@@ -1,8 +1,57 @@
 import { expect, test } from 'vitest'
 import { loadExamples } from './examples'
-import { describe, readSave, search } from './library'
+import { describe, formatCredits, readSave, search } from './library'
 
 const saves = loadExamples()
+
+test.each(['track', 'release'])(
+  '%s preserves ordered collaborators and independent artist references',
+  (collection) => {
+    const artistCredits = [
+      {
+        name: 'A',
+        joinPhrase: ' & ',
+        references: [
+          { catalogue: 'one.example', id: 'abc' },
+          { catalogue: 'two.example', id: '123' },
+        ],
+      },
+      { name: 'B' },
+    ]
+    const raw = {
+      $type: 'uk.co.jedthompson.music.library.' + collection,
+      title: 'Duet',
+      artistCredits,
+    }
+    const save = readSave(collection, '3jzfcijpj2z2c', raw)
+    expect(save.value).toEqual(raw)
+    expect(describe(save.value).credit).toBe('A & B')
+    expect(search([save], 'B')).toEqual([save])
+    expect(save.value.references).toBeUndefined()
+    for (const invalid of [
+      [],
+      [{}],
+      [{ name: ' ' }],
+      [{ name: 'A', references: [{ id: 'abc' }] }],
+    ]) {
+      expect(() =>
+        readSave(collection, '3jzfcijpj2z2c', { ...raw, artistCredits: invalid }),
+      ).toThrow()
+    }
+  },
+)
+
+test('a single credited name stays intact and explicit separators are preserved', () => {
+  expect(formatCredits([{ name: 'A & B' }])).toBe('A & B')
+  expect(formatCredits([{ name: 'A', joinPhrase: '' }, { name: 'B' }])).toBe('AB')
+  expect(
+    formatCredits([
+      { name: 'A', joinPhrase: ' (' },
+      { name: 'B', joinPhrase: ')' },
+    ]),
+  ).toBe('A (B)')
+  expect(formatCredits()).toBeUndefined()
+})
 
 test('the four explicit saves validate, with distinct addresses', () => {
   expect(saves).toHaveLength(4)

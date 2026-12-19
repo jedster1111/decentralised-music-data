@@ -5,15 +5,17 @@ import { TrackSearch } from './TrackSearch'
 import { parseResults, rankRecordings } from './musicbrainz'
 import { testAccount } from './testAccount'
 import { loadExamples } from './examples'
+import { describe, formatCredits } from './library'
 import nude from './nude.test.json'
 import pixies from './pixies.test.json'
 
 const id = 'f74b48a6-5a60-4b5a-864d-3ecb7e983c31'
 const title = 'Weird Fishes/Arpeggi'
+const radiohead = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const track = {
   id,
   title,
-  'artist-credit': [{ name: 'Radiohead' }],
+  'artist-credit': [{ name: 'Radiohead', artist: { id: radiohead } }],
   length: 318000,
   'first-release-date': '2007-10-10',
   releases: [
@@ -45,7 +47,32 @@ test('invalid results are skipped and credited names retain join phrases', () =>
     ],
   })
   expect(result.skipped).toBe(3)
-  expect(result.matches[0].value.artistCredit).toBe('A feat. B')
+  const { artistCredits } = result.matches[0].value
+  expect(artistCredits).toEqual([{ name: 'A', joinPhrase: ' feat. ' }, { name: 'B' }])
+  expect(formatCredits(artistCredits)).toBe('A feat. B')
+})
+
+test('keeps credited spellings, ignores malformed artist IDs and ranks individual collaborators', () => {
+  const { matches } = parseResults({
+    recordings: [
+      track,
+      {
+        ...track,
+        id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
+        'artist-credit': [
+          { name: 'A', artist: { name: 'Another name', id: radiohead.toUpperCase() } },
+          { name: 'B', artist: { id: 'bad' } },
+        ],
+      },
+    ],
+  })
+  const credits = matches[1].value.artistCredits
+  expect(credits).toEqual([
+    { name: 'A', references: [{ catalogue: 'musicbrainz.org', id: radiohead }] },
+    { name: 'B' },
+  ])
+  expect(formatCredits(credits)).toBe('A, B')
+  expect(rankRecordings(matches, title, 'B')[0]).toBe(matches[1])
 })
 
 test('shows an official appearance ahead of a bootleg without losing the other title', () => {
@@ -91,7 +118,9 @@ test('only submit searches, then preview locally with no write or lookup', async
   expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual({
     $type: 'uk.co.jedthompson.music.library.track',
     title,
-    artistCredit: 'Radiohead',
+    artistCredits: [
+      { name: 'Radiohead', references: [{ catalogue: 'musicbrainz.org', id: radiohead }] },
+    ],
     references: [{ catalogue: 'musicbrainz.org', id }],
   })
   fireEvent.click(screen.getByText('Hide preview'))
@@ -205,7 +234,7 @@ test('changing order keeps a preview beyond the first ten visible and a new sear
 test('exact title and credit take priority, then score breaks ties in catalogue order', () => {
   const { matches } = parseResults(nude)
   const base = matches[1]
-  const other = { ...base, value: { ...base.value, artistCredit: 'Other' } }
+  const other = { ...base, value: { ...base.value, artistCredits: [{ name: 'Other' }] } }
   const lower = { ...base, score: 98 }
   const equal = matches[4]
   const input = [other, lower, base, equal, matches[10]]
@@ -258,7 +287,22 @@ const { did } = testAccount
 const queen = loadExamples().find((save) => save.value.references?.[0].id.startsWith('b1a9c0e9'))!
 const saved = { uri: 'at://' + did + '/' + queen.key, cid: 'test', value: queen.value }
 const queenMatch = { id: queen.value.references![0].id, title: 'Bohemian Rhapsody' }
-const live = { ...track, id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e', length: 340000 }
+const live = {
+  ...track,
+  id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
+  length: 340000,
+  releases: [{ title: 'From the Basement' }],
+}
+
+test('studio and live matches share artist identity but lose their version cues in a saved library', () => {
+  const [studio, performance] = parseResults({ recordings: [track, live] }).matches
+  expect(studio.duration).toBe('5:18')
+  expect(performance.duration).toBe('5:40')
+  expect(performance.lead?.title).toBe('From the Basement')
+  expect(studio.value.artistCredits).toEqual(performance.value.artistCredits)
+  expect(studio.value.references).not.toEqual(performance.value.references)
+  expect(describe(studio.value)).toEqual(describe(performance.value))
+})
 
 function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true) {
   const requests: string[] = []
@@ -318,9 +362,7 @@ test('prepares the studio track separately from a live version, preserving the d
       {
         ...saved,
         value: {
-          ...saved.value,
-          title,
-          references: [{ catalogue: 'musicbrainz.org', id: live.id }],
+          ...parseResults({ recordings: [live] }).matches[0].value,
         },
       },
     ],

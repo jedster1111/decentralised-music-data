@@ -4,6 +4,10 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
+**3B structured credits.** `npm run check` passed all 52 tests and the production build. The offline seed preview showed artist references for Radiohead and Queen, plus a name-only credit for The Tide Tables. Offline tests cover collaboration and featured credits, missing and malformed IDs, more than one catalogue per artist, individual artist ranking and joining text. The earlier sample searches lacked nested artist IDs. Live multi-artist import remains unverified.
+
+**Recognition experiment.** [Compare offline labels](../track-review.html) uses local catalogue examples and the library formatter. The two Radiohead performances have different recording IDs but identical titles, names and artist references. The release titles and durations disappear from the library labels. Discuss which version cues to retain before adding more fields.
+
 **Checked after the rename.** `npm run check` passed all 47 tests and the production build. The offline `npm run seed` preview preserved the existing keys file and warned about provisional keys. In the browser, local examples showed one artist, one release and two tracks. **View my library** showed only the artist. The restored session displayed the old recording grant and correctly reported missing track permission. A new track grant and the public migration remain untested.
 
 **3B local collection rename.** [Prepare a track save](../README.md#prepare-a-track-save) on `127.0.0.1:5173`. The local reader now checks only `artist`, `release` and `track`. The four public saves and original seed keys have not been migrated. Only Radiohead is in a collection the new reader checks. The previous recording permission cannot authorise track creation. There is no browser write action.

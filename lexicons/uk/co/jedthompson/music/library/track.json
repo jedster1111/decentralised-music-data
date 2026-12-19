@@ -18,11 +18,14 @@
             "minLength": 1,
             "maxLength": 4096
           },
-          "artistCredit": {
-            "type": "string",
-            "description": "Display credit, including collaborators when known.",
+          "artistCredits": {
+            "type": "array",
+            "description": "Artists in credited order. Omit when unknown.",
             "minLength": 1,
-            "maxLength": 4096
+            "items": {
+              "type": "ref",
+              "ref": "uk.co.jedthompson.music.library.defs#artistCredit"
+            }
           },
           "references": {
             "type": "array",

@@ -64,6 +64,8 @@ Search requests up to 100 tracks that appear on an official release. The browser
 
 Only the Vite development server provides search. Restart it if it was already running when the configuration was added. Each submission sends the title and optional artist to the local server. It makes one MusicBrainz request on a cache miss. It keeps up to 32 result sets in memory for 30 minutes, including empty searches. Tabs using that server share the cache and cooldown. Restarting clears both. Run one server at a time because separate processes cannot coordinate requests.
 
+Tracks and releases store [ordered artist credits](docs/library.md#artist-credits). Search uses artist IDs supplied in the MusicBrainz response without extra artist requests. To compare the two Radiohead versions without a live search, open the [local review page](http://127.0.0.1:5173/track-review.html) and choose **Compare offline labels**. This simulates the labels from saved data. Signed-in membership checks still use the public repository.
+
 ## Prepare a track save
 
 [Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The earlier public *Bohemian Rhapsody* save is outside the new track collection.

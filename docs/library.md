@@ -20,6 +20,26 @@ The listener's DID, collection and [TID record key](https://atproto.com/specs/re
 
 An artist needs a nonblank name. Music needs a nonblank title and should include an artist credit when known. These display strings let a player show the library offline. A catalogue correction requires no automatic rewrite. Keep playback URLs, file paths and service accounts outside the library.
 
+## Artist credits
+
+Tracks and releases use the same optional `artistCredits` array. Keep the credited order and spelling. Each entry needs a nonblank `name` and may carry [catalogue references](../lexicons/uk/co/jedthompson/music/library/defs.json) for that artist. References on the parent identify the track or release. Crediting an artist creates no separate artist save.
+
+For example, a collaboration with a featured artist could look like this.
+
+```json
+{
+  "artistCredits": [
+    { "name": "North Pier Trio", "joinPhrase": " & " },
+    { "name": "The Tide Tables", "joinPhrase": " feat. " },
+    { "name": "Kai", "references": [{ "catalogue": "catalogue.example", "id": "artist-42" }] }
+  ]
+}
+```
+
+Render **North Pier Trio & The Tide Tables feat. Kai** by appending each `joinPhrase` verbatim after its name, including any spaces. Between names, a missing phrase defaults to a comma and a space. An explicit empty string adds nothing. Joining text is for display and makes no formal claim about roles.
+
+Omit the array when the credit is unknown. Names can stand alone when artist IDs are unavailable. A single act called “A & B” can have one credit. Splitting free text on punctuation could invent artists, so leave uncertain identities unlinked.
+
 ## MusicBrainz mapping
 
 The library names describe what a listener keeps. Use the following MusicBrainz entities when adding references.

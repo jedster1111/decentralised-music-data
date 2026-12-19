@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings } from './musicbrainz'
-
+import { formatCredits } from './library'
 import { useTrackLibrary, type Match } from './useTrackLibrary'
 import { testAccount } from './testAccount'
 
@@ -180,7 +180,8 @@ export function TrackRows({
           <article key={id}>
             <div className="match">
               <div>
-                <strong>{value.title}</strong> · {value.artistCredit ?? 'Unknown artist'}
+                <strong>{value.title}</strong> ·{' '}
+                {formatCredits(value.artistCredits) ?? 'Unknown artist'}
                 {note && <div className="version">{note}</div>}
                 {lead && (
                   <div className="appearance">

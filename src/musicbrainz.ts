@@ -1,18 +1,28 @@
 import { isObject } from './http'
-import { collections } from './library'
+import { collections, formatCredits, type ArtistCredit } from './library'
 
 function text(value: unknown) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function credit(parts: unknown) {
+function musicBrainzId(input: unknown) {
+  const id = text(input).toLowerCase()
+  return /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id) ? id : undefined
+}
+
+function credits(parts: unknown) {
   if (!Array.isArray(parts) || !parts.length) return undefined
-  let result = ''
+  const result: ArtistCredit[] = []
   for (const part of parts) {
     if (!isObject(part) || !text(part.name)) return undefined
-    result += text(part.name) + (typeof part.joinphrase === 'string' ? part.joinphrase : '')
+    const id = isObject(part.artist) && musicBrainzId(part.artist.id)
+    result.push({
+      name: text(part.name),
+      ...(typeof part.joinphrase === 'string' && { joinPhrase: part.joinphrase }),
+      ...(id && { references: [{ catalogue: 'musicbrainz.org', id }] }),
+    })
   }
-  return result.trim()
+  return result
 }
 
 function releaseInfo(raw: unknown) {
@@ -55,14 +65,14 @@ function releaseSummary(raw: unknown) {
 
 function candidate(raw: unknown) {
   if (!isObject(raw)) return
-  const id = text(raw.id).toLowerCase()
+  const id = musicBrainzId(raw.id)
   const title = text(raw.title)
-  if (!title || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) return
-  const artistCredit = credit(raw['artist-credit'])
+  if (!title || !id) return
+  const artistCredits = credits(raw['artist-credit'])
   const value = collections.track.$ifMatches({
     $type: collections.track.$type,
     title,
-    ...(artistCredit && { artistCredit }),
+    ...(artistCredits && { artistCredits }),
     references: [{ catalogue: 'musicbrainz.org', id }],
   })
   if (!value) return
@@ -103,7 +113,10 @@ export function rankRecordings(
     .map((match) => ({
       match,
       title: titleKey(match.value.title) === wantedTitle,
-      artist: !wantedArtist || normalize(match.value.artistCredit ?? '') === wantedArtist,
+      artist:
+        !wantedArtist ||
+        normalize(formatCredits(match.value.artistCredits) ?? '') === wantedArtist ||
+        !!match.value.artistCredits?.some(({ name }) => normalize(name) === wantedArtist),
     }))
     .sort(
       (a, b) =>

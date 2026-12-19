@@ -1,7 +1,14 @@
 {
   "$type": "uk.co.jedthompson.music.library.release",
   "title": "In Rainbows",
-  "artistCredit": "Radiohead",
+  "artistCredits": [
+    {
+      "name": "Radiohead",
+      "references": [
+        { "catalogue": "musicbrainz.org", "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711" }
+      ]
+    }
+  ],
   "references": [
     {
       "catalogue": "musicbrainz.org",

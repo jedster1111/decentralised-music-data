@@ -16,48 +16,80 @@
   import { useSession } from './src/useSession'
   import { trackScope } from './src/oauth'
   import { parseResults } from './src/musicbrainz'
+  import { describe } from './src/library'
   import './src/style.css'
+  const radiohead = [{ name: 'Radiohead', artist: { id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711' } }]
   const { matches } = parseResults({
     recordings: [
       {
         id: 'b1a9c0e9-d987-4042-ae91-78d6a3267d69',
         title: 'Bohemian Rhapsody',
-        'artist-credit': [{ name: 'Queen' }],
+        'artist-credit': [
+          { name: 'Queen', artist: { id: '0383dadf-2a4e-4d10-a46a-e9e041da8eb3' } },
+        ],
       },
       {
         id: 'f74b48a6-5a60-4b5a-864d-3ecb7e983c31',
         title: 'Weird Fishes/Arpeggi',
-        'artist-credit': [{ name: 'Radiohead' }],
+        'artist-credit': radiohead,
         length: 318000,
         'first-release-date': '2007',
         releases: [{ title: 'In Rainbows' }],
+      },
+      {
+        id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
+        title: 'Weird Fishes/Arpeggi',
+        'artist-credit': radiohead,
+        length: 340000,
+        releases: [{ title: 'From the Basement' }],
       },
     ],
   })
   function Review() {
     const { did, scope, busy } = useSession()
     const [selected, setSelected] = useState('')
-    if (busy || !did)
-      return h(
-        'p',
-        null,
-        busy ? 'Checking session…' : h('a', { href: '/' }, 'Sign in from the library'),
-      )
+    const [offline, setOffline] = useState(false)
+    if (busy) return h('p', null, 'Checking session…')
     const canCreate = scope?.split(' ').includes(trackScope)
     return h(
       'div',
       null,
-      h('p', null, 'Signed in as ' + did),
-      !canCreate &&
+      did && h('p', null, 'Signed in as ' + did),
+      !did && h('a', { href: '/' }, 'Sign in from the library'),
+      did &&
+        !canCreate &&
         h('a', { href: '/' }, 'Return to the library to request track creation permission'),
-      h(TrackRows, {
-        key: did,
-        visible: matches,
-        did,
-        canCreate,
-        selected,
-        setSelected,
-      }),
+      h(
+        'p',
+        null,
+        h(
+          'button',
+          { type: 'button', onClick: () => setOffline(!offline) },
+          offline ? 'Show catalogue details' : 'Compare offline labels',
+        ),
+      ),
+      offline &&
+        h(
+          'section',
+          null,
+          h('h2', null, 'Library labels from the proposed saves'),
+          matches.map(({ id, value }) => {
+            const { title, credit } = describe(value)
+            return h('article', { key: id }, h('strong', null, title), h('small', null, credit))
+          }),
+        ),
+      h(
+        'div',
+        { hidden: offline },
+        h(TrackRows, {
+          key: did,
+          visible: matches,
+          did,
+          canCreate,
+          selected,
+          setSelected,
+        }),
+      ),
     )
   }
   createRoot(document.getElementById('review')).render(h(Review))

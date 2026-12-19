@@ -1,6 +1,7 @@
-import { artist, release, track } from './generated/uk/co/jedthompson/music/library'
+import { artist, release, track, type defs } from './generated/uk/co/jedthompson/music/library'
 
 export const collections = { artist, release, track }
+export type ArtistCredit = defs.ArtistCredit
 type RecordValue = artist.Main | release.Main | track.Main
 export type Save = { key: string; value: RecordValue; source?: { uri: string; cid: string } }
 
@@ -9,13 +10,24 @@ export function readSave(collection: string, rkey: string, raw: unknown): Save {
   if (!schema) throw new Error('Unknown collection ' + collection)
   schema.main.keySchema.parse(rkey)
   const value = schema.$parse(raw)
+  if (value.$type !== artist.$type && value.artistCredits?.some(({ name }) => !name.trim()))
+    throw new Error('Missing credited name')
   return { key: value.$type + '/' + rkey, value }
+}
+
+export function formatCredits(credits?: ArtistCredit[]) {
+  return credits
+    ?.map(
+      ({ name, joinPhrase }, index) =>
+        name + (joinPhrase ?? (index < credits.length - 1 ? ', ' : '')),
+    )
+    .join('')
 }
 
 export function describe(value: RecordValue) {
   return value.$type === artist.$type
     ? { title: value.name, credit: undefined }
-    : { title: value.title, credit: value.artistCredit }
+    : { title: value.title, credit: formatCredits(value.artistCredits) }
 }
 
 export function search(saves: Save[], query: string) {
