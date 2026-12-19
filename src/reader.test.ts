@@ -62,6 +62,12 @@ test('reconstructs all four saves across pages, preserving addresses and CIDs', 
     expect(saves).toContainEqual({ key: uri.slice(('at://' + did + '/').length), value, source: { uri, cid } })
   }
   expect(urls[3].searchParams.get('cursor')).toBe('next+page')
+  expect(urls.map(url => url.searchParams.get('collection'))).toEqual([
+    'uk.co.jedthompson.music.library.artist',
+    'uk.co.jedthompson.music.library.releaseGroup',
+    'uk.co.jedthompson.music.library.recording',
+    'uk.co.jedthompson.music.library.recording',
+  ])
   expect(urls.every(url => url.origin === pds && url.searchParams.get('repo') === did)).toBe(true)
 })
 

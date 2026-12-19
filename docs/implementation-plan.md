@@ -8,9 +8,13 @@ Can a listener close the app that saved their music and see the same library in 
 
 **Verified.** In the browser, both `bsky.app` and `did:plc:z72i7hdynmk6r22z27h6tvur` reached `https://puffball.us-east.host.bsky.network` and returned three empty collections without signing in. All ten tests passed, as did type checking and the production build. [Simulated responses](../src/reader.test.ts) covered the four saves across multiple pages, invalid records, identity checks, web DIDs and failed reads.
 
-**Next experiment.** Jed plans to create a dedicated Bluesky account. Check its public handle, then switch the placeholder Lexicons, examples and tests to the agreed testing namespace before any writes. Review the four example saves and how to publish them with Jed. Once published, try a fresh load by handle and DID and compare the results with the local examples.
+**Milestone 2B · Four public saves published.** The Lexicons, examples and reader use `uk.co.jedthompson.music.library`. Only the namespace changed in the JSON files. The [seed script](../README.md#seed-the-dedicated-test-account) uses fresh TIDs stored locally for retries. All 13 tests and the browser build passed. Simulated writes covered readback, retries and mismatched identities.
 
-**Still open.** No live populated library, live web DID, other hosting provider, writes or independent reader have been tested. The browser relies on cross-origin access and trusts the PDS responses.
+**Before publishing.** The browser resolved the dedicated Bluesky test account by handle, then loaded it again directly by DID. Both reads reached the same PDS and returned zero artists, release groups and recordings in the test namespace.
+
+**Milestone 2C · Verified in the browser.** After publication, fresh loads by `@music-data-test.bsky.social` and `did:plc:jjo5byrotxycqwottwh2tlfd` returned the same four AT URIs, CIDs and record values. The keys matched the publisher’s saved TIDs. All values matched the examples, including the three MusicBrainz IDs and the one save date on *In Rainbows*. *North Pier* remained unmatched. Searching for Queen returned only *Bohemian Rhapsody*. Radiohead was the only saved artist.
+
+**Still open.** The publisher and reader share validation code. An independently implemented reader, live edits and removal, browser OAuth, live web DIDs and other hosting providers remain untested. The browser relies on cross-origin access and trusts the PDS responses.
 
 ## Design ideas to revisit when needed
 

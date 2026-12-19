@@ -13,7 +13,7 @@ test('the four explicit saves validate, with distinct addresses', () => {
 })
 
 test('a recording requires a title', () => {
-  const raw = { $type: 'example.music.library.recording' }
+  const raw = { $type: 'uk.co.jedthompson.music.library.recording' }
   const read = (data: unknown) => readSave('recording', '3jzfcijpj2z2c', data)
   expect(() => read(raw)).toThrow()
   expect(read({ ...raw, title: 'North Pier' }).value).toHaveProperty('title')

@@ -9,6 +9,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@atproto/common-web": "^0.5.23",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.1.2",
@@ -16,6 +17,7 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
+    "seed": "npm run generate && vite build --ssr scripts/seed.js --outDir node_modules/.music-seed && node node_modules/.music-seed/seed.js",
     "generate": "lex build --out src/generated --override",
     "dev": "npm run generate && vite",
     "test": "npm run generate && vitest run",

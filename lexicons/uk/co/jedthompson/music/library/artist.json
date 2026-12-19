@@ -1,6 +1,6 @@
 {
   "lexicon": 1,
-  "id": "example.music.library.artist",
+  "id": "uk.co.jedthompson.music.library.artist",
   "defs": {
     "main": {
       "type": "record",
@@ -25,7 +25,7 @@
             "maxLength": 32,
             "items": {
               "type": "ref",
-              "ref": "example.music.library.defs#reference"
+              "ref": "uk.co.jedthompson.music.library.defs#reference"
             }
           },
           "savedAt": {

@@ -1,14 +1,14 @@
 # A listener's library
 
-**Discussion draft.** Each record in the listener's public repository means “I keep this item in my library.” Anyone may retain copies, including dates, after deletion. Replace the placeholder namespace `example.music.library` with one under a domain we control before publishing.
+**Discussion draft.** Each record in the listener's public repository means “I keep this item in my library.” Anyone may retain copies, including dates, after deletion. The test collections use `uk.co.jedthompson.music.library`.
 
 ## What belongs in each collection?
 
 | Collection | What a save means | Example |
 | --- | --- | --- |
-| [artist](../lexicons/example/music/library/artist.json) | Keep a performer or group in my library, even if I haven't saved any of their music. No notifications implied. | [Radiohead](../examples/library/artist/3jzfcijpj2z2a.json) |
-| [releaseGroup](../lexicons/example/music/library/releaseGroup.json) | Keep an album, EP or single across editions. | [In Rainbows](../examples/library/releaseGroup/3jzfcijpj2z2b.json) |
-| [recording](../lexicons/example/music/library/recording.json) | Keep a particular recording, wherever it appears. A live performance and a studio recording are distinct. | [Bohemian Rhapsody](../examples/library/recording/3jzfcijpj2z2d.json) |
+| [artist](../lexicons/uk/co/jedthompson/music/library/artist.json) | Keep a performer or group in my library, even if I haven't saved any of their music. No notifications implied. | [Radiohead](../examples/library/artist/3jzfcijpj2z2a.json) |
+| [releaseGroup](../lexicons/uk/co/jedthompson/music/library/releaseGroup.json) | Keep an album, EP or single across editions. | [In Rainbows](../examples/library/releaseGroup/3jzfcijpj2z2b.json) |
+| [recording](../lexicons/uk/co/jedthompson/music/library/recording.json) | Keep a particular recording, wherever it appears. A live performance and a studio recording are distinct. | [Bohemian Rhapsody](../examples/library/recording/3jzfcijpj2z2d.json) |
 
 All three examples include a MusicBrainz reference. [North Pier](../examples/library/recording/3jzfcijpj2z2c.json) shows how to save a recording without a known catalogue ID.
 
@@ -35,7 +35,7 @@ Start with [the album example](../examples/library/releaseGroup/3jzfcijpj2z2b.js
 
 A player that understands only the second catalogue can now resolve the album. The AT URI and save date stay the same. The record's content hash changes. If a match proves wrong, remove that reference. If none remain, omit `references`. A temporary lookup failure alone changes nothing.
 
-Rules for [catalogue references](../lexicons/example/music/library/defs.json) that writers enforce beyond Lexicon validation:
+Rules for [catalogue references](../lexicons/uk/co/jedthompson/music/library/defs.json) that writers enforce beyond Lexicon validation:
 
 - Use a stable lowercase domain as the catalogue label. Treat it as an identifier, never as an instruction to fetch a URL. Preserve unfamiliar labels and opaque, nonblank IDs. Order has no meaning. Avoid duplicate pairs.
 - For `musicbrainz.org`, use the lowercase hyphenated UUID of the corresponding artist, release group or recording.

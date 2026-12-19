@@ -52,6 +52,14 @@ npm run dev
 
 Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a save to see its collection, record key and JSON. Choose **Local examples** to return to the [four example saves](examples/library/) at any time.
 
-To try a public read, enter `bsky.app` or a DID and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `example.music.library` collections, so an empty result is expected. No sign-in is needed and nothing is published.
+To see the four public test saves, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
 
 Run `npm test` for the record, search and simulated repository checks and `npm run build` for type checking and a production build. Each command generates TypeScript types and validators from the Lexicons before it runs. Restart the dev server after editing a Lexicon.
+
+## Seed the dedicated test account
+
+Run `npm run seed` for an offline preview of the four example records and the target account. The proposed keys can change until the first publish attempt.
+
+Only the operator of `music-data-test.bsky.social` should run `npm run seed -- --publish`. This creates **public records** that others can retain after deletion. Review the printed records and target before entering a temporary app password at the hidden terminal prompt. Press Enter with no password to cancel. Revoke the app password after testing.
+
+The script checks the expected DID and PDS, creates the four saves in one batch and reads them back to print their AT URIs and CIDs. Keep the ignored `.music-seed-keys.json` file for retries. It contains record keys only. If a request times out, repeat the same command with that file intact. Matching saves are reported without writing again. Unexpected saves stop the script.

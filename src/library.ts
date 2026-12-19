@@ -1,4 +1,4 @@
-import { artist, recording, releaseGroup } from './generated/example/music/library'
+import { artist, recording, releaseGroup } from './generated/uk/co/jedthompson/music/library'
 
 export const collections = { artist, releaseGroup, recording }
 type RecordValue = artist.Main | releaseGroup.Main | recording.Main

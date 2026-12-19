@@ -1,5 +1,5 @@
 {
-  "$type": "example.music.library.artist",
+  "$type": "uk.co.jedthompson.music.library.artist",
   "name": "Radiohead",
   "references": [
     {
