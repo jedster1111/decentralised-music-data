@@ -1,7 +1,9 @@
 export async function getJson(url: URL, action: string, signal: AbortSignal) {
   try {
     const response = await fetch(url, {
-      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
       signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
     })
     if (!response.ok) throw new Error('HTTP ' + response.status)
@@ -9,7 +11,7 @@ export async function getJson(url: URL, action: string, signal: AbortSignal) {
     if (!isObject(data)) throw new Error('Invalid response')
     return data
   } catch (error) {
-    throw new Error(action + ' — ' + String(error))
+    throw new Error(action + ' — ' + String(error), { cause: error })
   }
 }
 

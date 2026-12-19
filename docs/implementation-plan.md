@@ -6,6 +6,12 @@ Can a listener close the app that saved their music and see the same library in 
 
 **Milestone 2 complete.** Commits `ce1e3a0` and `1510ca1` cover public reads and the four published saves. The browser is read-only. [Run it](../README.md#run-the-local-library-browser) and load `music-data-test.bsky.social` to see the live library. The local examples appear by default. The [publisher](../scripts/publish.js) uses a temporary app password and is only for seeding the test account. The records already exist.
 
+**Before milestone 3.** [App](../src/App.tsx) handles account lookup controls, [useLibrary](../src/useLibrary.ts) manages the viewed library and request cancellation, and [LibraryView](../src/LibraryView.tsx) handles display and search. Keep the signed-in session separate from the viewed library.
+
+**Checked locally on Windows.** A fresh install with Node 24.13 passed `npm run check` and the offline seed preview. All 17 tests passed, including four [React interaction tests](../src/App.test.tsx) with simulated identity and repository calls covering search, retry, cancellation and out-of-order responses. The GitHub Actions workflow and live browser flow have yet to be verified after this refactor.
+
+**Validation cases to revisit.** The generated validators accepted a whitespace-only artist name and a blank MusicBrainz ID made of spaces. They also accepted `2026-02-31T00:00:00Z`, which the display formatter rendered as 3 March. Discuss how to handle these cases before changing validation or the shared format.
+
 ## Milestone 3 · Manage a library in the browser
 
 Can a listener find music, save it, correct a match and remove a save while keeping the rest of their library intact?

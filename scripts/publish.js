@@ -20,7 +20,7 @@ export function plan(keys = {}) {
     rkey: keys[key] ?? TID.nextStr(),
     value,
   }))
-  if (writes.some(w => !isValidTid(w.rkey)) || new Set(writes.map(w => w.rkey)).size !== 4) {
+  if (writes.some((w) => !isValidTid(w.rkey)) || new Set(writes.map((w) => w.rkey)).size !== 4) {
     throw new Error('Invalid seed keys.')
   }
   return {
@@ -31,8 +31,13 @@ export function plan(keys = {}) {
 
 async function post(method, body, token) {
   const response = await fetch(target.pds + '/xrpc/com.atproto.' + method, {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000),
-    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(20000),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: 'Bearer ' + token }),
+    },
     body: JSON.stringify(body),
   })
   if (!response.ok) throw new Error(method + ' failed (HTTP ' + response.status + ').')
@@ -43,11 +48,19 @@ async function inspect(writes, signal) {
   const { saves, warnings } = await loadRepository(target, signal)
   if (warnings.length) throw new Error('Unreadable records in the test collections.')
   if (!saves.length) return []
-  if (saves.length !== writes.length || !writes.every(({ collection, rkey, value }) =>
-    saves.some(save => save.key === collection + '/' + rkey && isDeepStrictEqual(save.value, value)))) {
-    throw new Error('Unexpected saves in the test collections. Inspect the library before retrying.')
+  if (
+    saves.length !== writes.length ||
+    !writes.every(({ collection, rkey, value }) =>
+      saves.some(
+        (save) => save.key === collection + '/' + rkey && isDeepStrictEqual(save.value, value),
+      ),
+    )
+  ) {
+    throw new Error(
+      'Unexpected saves in the test collections. Inspect the library before retrying.',
+    )
   }
-  return saves.map(save => save.source)
+  return saves.map((save) => save.source)
 }
 
 export async function publish(writes, password) {
@@ -58,12 +71,16 @@ export async function publish(writes, password) {
   const existing = await inspect(writes, signal)
   if (existing.length) return existing
 
-  const session = await post('server.createSession', { identifier: handle, password: await password() })
+  const session = await post('server.createSession', {
+    identifier: handle,
+    password: await password(),
+  })
   if (session.did !== did || session.handle !== handle || !session.accessJwt) {
     throw new Error('Session does not match the test account.')
   }
   await post('repo.applyWrites', { repo: did, writes }, session.accessJwt)
   const verified = await inspect(writes, signal)
-  if (!verified.length) throw new Error('Could not verify the new saves. Keep the seed keys for retry.')
+  if (!verified.length)
+    throw new Error('Could not verify the new saves. Keep the seed keys for retry.')
   return verified
 }

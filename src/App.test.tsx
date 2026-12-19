@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { App } from './App'
+import { loadExamples } from './examples'
+import { loadRepository } from './repository'
+
+vi.mock('./identity', () => ({
+  resolveIdentity: async (handle: string) => ({
+    handle,
+    did: 'did:web:' + handle,
+    pds: 'https://pds.test',
+  }),
+}))
+vi.mock('./repository', () => ({ loadRepository: vi.fn() }))
+
+const read = vi.mocked(loadRepository)
+const examples = { saves: loadExamples(), warnings: [] }
+
+afterEach(() => {
+  cleanup()
+  read.mockReset()
+})
+
+async function lookup(handle: string) {
+  fireEvent.change(screen.getByLabelText('Handle or DID'), { target: { value: handle } })
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Load library' }))
+  })
+}
+
+test('search filters the loaded library by artist credit', async () => {
+  read.mockResolvedValueOnce(examples)
+  render(<App examples={examples} />)
+  await lookup('listener.test')
+  screen.getByRole('heading', { name: 'listener.test' })
+  screen.getByText('North Pier')
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'queen' } })
+  screen.getByText('Bohemian Rhapsody')
+  expect(screen.queryByText('North Pier')).toBeNull()
+})
+
+test('returning to examples cancels a lookup and ignores late errors', async () => {
+  let fail!: (error: Error) => void
+  read.mockReturnValueOnce(
+    new Promise((_, reject) => {
+      fail = reject
+    }),
+  )
+  render(<App examples={examples} />)
+  await lookup('slow.test')
+  screen.getByRole('status')
+  fireEvent.click(screen.getByRole('button', { name: 'Local examples' }))
+  expect(read.mock.calls[0][1].aborted).toBe(true)
+  await act(async () => fail(new Error('late failure')))
+  expect(screen.queryByRole('alert')).toBeNull()
+  screen.getByText('North Pier')
+})
+
+test('a slow response cannot replace a newer library', async () => {
+  let finish!: (result: typeof examples) => void
+  read
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
+    .mockResolvedValueOnce({ saves: [], warnings: [] })
+  render(<App examples={examples} />)
+  await lookup('slow.test')
+  await lookup('fast.test')
+  expect(read.mock.calls[0][1].aborted).toBe(true)
+  await act(async () => finish(examples))
+  screen.getByRole('heading', { name: 'fast.test' })
+  expect(screen.queryByText('North Pier')).toBeNull()
+})
+
+test('a successful retry clears the previous error', async () => {
+  read.mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce(examples)
+  render(<App examples={examples} />)
+  await lookup('listener.test')
+  expect(screen.getByRole('alert').textContent).toContain('Offline')
+  await lookup('listener.test')
+  expect(screen.queryByRole('alert')).toBeNull()
+  screen.getByRole('heading', { name: 'listener.test' })
+})

@@ -2,7 +2,7 @@ import { artist, recording, releaseGroup } from './generated/uk/co/jedthompson/m
 
 export const collections = { artist, releaseGroup, recording }
 type RecordValue = artist.Main | releaseGroup.Main | recording.Main
-export type Save = { key: string, value: RecordValue, source?: { uri: string, cid: string } }
+export type Save = { key: string; value: RecordValue; source?: { uri: string; cid: string } }
 
 export function readSave(collection: string, rkey: string, raw: unknown): Save {
   const schema = Object.entries(collections).find(([name]) => name === collection)?.[1]
@@ -22,6 +22,6 @@ export function search(saves: Save[], query: string) {
   const term = query.trim().toLowerCase()
   return saves.filter(({ value }) => {
     const { title, credit } = describe(value)
-    return [title, credit].some(text => text?.toLowerCase().includes(term))
+    return [title, credit].some((text) => text?.toLowerCase().includes(term))
   })
 }

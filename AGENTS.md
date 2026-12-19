@@ -8,4 +8,5 @@ Check the current code and examples against those notes. The archive contains ea
 - Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
 - Keep implementation in the main chat unless Jed asks for subagents.
 - Treat the library draft and examples as hypotheses to test. If the experiment exposes a problem, show the concrete case and discuss the implications before changing the shared record format.
+- Between workstreams, run `npm run check` and briefly review module responsibilities, duplicated logic, input validation and test gaps. Flag concrete maintenance problems for Jed before taking on a wider refactor.
 - When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Record significant decisions with their reasons. Keep suggestions out of the decision log.

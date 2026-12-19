@@ -5,8 +5,13 @@ import { isDeepStrictEqual } from 'node:util'
 import { plan, publish, target } from './publish'
 
 async function password() {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error('Run in an interactive terminal.')
-  const silent = new Writable({ write(chunk, encoding, done) { done() } })
+  if (!process.stdin.isTTY || !process.stdout.isTTY)
+    throw new Error('Run in an interactive terminal.')
+  const silent = new Writable({
+    write(chunk, encoding, done) {
+      done()
+    },
+  })
   const prompt = createInterface({ input: process.stdin, output: silent, terminal: true })
   try {
     process.stdout.write('Test account app password (hidden, Enter to publish): ')
@@ -31,10 +36,14 @@ async function main() {
     if (error.code !== 'ENOENT') throw error
   }
   const { keys, writes } = plan(previous)
-  if (previous !== undefined && !isDeepStrictEqual(previous, keys)) throw new Error('Seed keys do not match the examples.')
+  if (previous !== undefined && !isDeepStrictEqual(previous, keys))
+    throw new Error('Seed keys do not match the examples.')
   console.log(live ? 'PUBLIC WRITE' : 'OFFLINE PREVIEW', target)
   for (const { collection, rkey, value } of writes) {
-    console.log('at://' + target.did + '/' + collection + '/' + rkey, JSON.stringify(value, null, 2))
+    console.log(
+      'at://' + target.did + '/' + collection + '/' + rkey,
+      JSON.stringify(value, null, 2),
+    )
   }
   if (!live) {
     console.log('Nothing published. New keys are provisional until the first publish attempt.')
@@ -46,7 +55,7 @@ async function main() {
   for (const { uri, cid } of results) console.log(uri, cid)
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error(error.message)
   process.exitCode = 1
 })

@@ -43,7 +43,7 @@ See the [prototype plan](docs/implementation-plan.md) for the experiment we're w
 
 ## Run the local library browser
 
-With Node.js 24 and npm, run the following from the repository root.
+With Node.js 24.11 or later in the 24.x series and npm, run the following from the repository root.
 
 ```sh
 npm ci
@@ -54,7 +54,13 @@ Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a s
 
 To see the four public test saves, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
 
-Run `npm test` for the record, search and simulated repository checks and `npm run build` for type checking and a production build. Each command generates TypeScript types and validators from the Lexicons before it runs. Restart the dev server after editing a Lexicon.
+## Check a change
+
+Run `npm run check` for the same checks as GitHub Actions on pushes and pull requests. It generates the Lexicon types and validators once, checks formatting, runs ESLint and TypeScript, runs the offline tests and builds the browser. No account or credentials are needed.
+
+For shorter checks, use `npm test` for the tests or `npm run build` for type checking and a production build. Both regenerate the Lexicon code. Restart the dev server after editing a Lexicon.
+
+Use `npm run format` to apply Prettier to the app, scripts, ESLint configuration and HTML. Generated files are ignored. Run `npm run lint` to check the code and React Hooks separately.
 
 ## Seed the dedicated test account
 

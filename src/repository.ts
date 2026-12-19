@@ -16,8 +16,13 @@ export async function loadRepository({ did, pds }: Identity, signal: AbortSignal
       const { records, cursor } = await getJson(url, 'Couldn’t read ' + collection, signal)
       if (!Array.isArray(records)) throw new Error('Missing records for ' + collection)
       for (const record of records) {
-        if (!isObject(record) || typeof record.uri !== 'string' || !record.uri.startsWith(prefix)
-          || typeof record.cid !== 'string' || !record.cid) {
+        if (
+          !isObject(record) ||
+          typeof record.uri !== 'string' ||
+          !record.uri.startsWith(prefix) ||
+          typeof record.cid !== 'string' ||
+          !record.cid
+        ) {
           warnings.push('Invalid record address or missing CID in ' + collection)
           continue
         }

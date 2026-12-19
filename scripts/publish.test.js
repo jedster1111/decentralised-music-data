@@ -5,17 +5,23 @@ afterEach(() => vi.unstubAllGlobals())
 
 function simulate({ did, pds, handle } = target) {
   const state = {
-    records: [], batches: [], session: { did, handle, accessJwt: 'test-token' },
+    records: [],
+    batches: [],
+    session: { did, handle, accessJwt: 'test-token' },
   }
   vi.stubGlobal('fetch', async (url, options) => {
     const { pathname, searchParams } = new URL(url)
     if (pathname.endsWith('resolveHandle')) return Response.json({ did })
-    if (pathname === '/' + did) return Response.json({
-      id: did, alsoKnownAs: ['at://' + handle],
-      service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: pds }],
-    })
+    if (pathname === '/' + did)
+      return Response.json({
+        id: did,
+        alsoKnownAs: ['at://' + handle],
+        service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: pds }],
+      })
     if (pathname.endsWith('listRecords')) {
-      return Response.json({ records: state.records.filter(r => r.value.$type === searchParams.get('collection')) })
+      return Response.json({
+        records: state.records.filter((r) => r.value.$type === searchParams.get('collection')),
+      })
     }
     expect(options.redirect).toBe('error')
     if (pathname.endsWith('createSession')) {
@@ -27,7 +33,9 @@ function simulate({ did, pds, handle } = target) {
     const batch = JSON.parse(options.body)
     state.batches.push(batch)
     state.records = batch.writes.map(({ collection, rkey, value }) => ({
-      uri: 'at://' + did + '/' + collection + '/' + rkey, cid: 'test-cid', value,
+      uri: 'at://' + did + '/' + collection + '/' + rkey,
+      cid: 'test-cid',
+      value,
     }))
     return Response.json({})
   })
@@ -40,7 +48,7 @@ test('one create-only transaction, verified by reading back, no second login on 
   const password = vi.fn(() => 'fake')
   const results = await publish(writes, password)
   expect(results).toHaveLength(4)
-  expect(writes.every(w => w.$type === 'com.atproto.repo.applyWrites#create')).toBe(true)
+  expect(writes.every((w) => w.$type === 'com.atproto.repo.applyWrites#create')).toBe(true)
   expect(await publish(plan(keys).writes, password)).toEqual(results)
   expect(state.batches).toEqual([{ repo: target.did, writes }])
   expect(password).toHaveBeenCalledTimes(1)
