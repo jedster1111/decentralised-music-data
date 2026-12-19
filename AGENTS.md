@@ -1,0 +1,11 @@
+# Working with Jed
+
+For prototype work, read the [README](README.md), [library draft](docs/library.md),
+[prototype plan](docs/implementation-plan.md) and [decision notes](docs/decisions.md).
+Check the current code and examples against those notes. The archive contains earlier explorations.
+
+- Start from Jed's current request. The plan is a handoff between chats. A suggested next step or a future idea doesn't authorize implementation or settle a design choice.
+- Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
+- Keep implementation in the main chat unless Jed asks for subagents.
+- Treat the library draft and examples as hypotheses to test. If the experiment exposes a problem, show the concrete case and discuss the implications before changing the shared record format.
+- When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Record significant decisions with their reasons. Keep suggestions out of the decision log.
