@@ -21,3 +21,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Read directly from the listener’s PDS.** This tests whether a browser can reconstruct one library without a project backend. Bluesky’s public resolver handles the initial handle lookup. A DID can be used independently of that resolver.
 
 **Use Jed’s domain and a dedicated Bluesky test account.** Use `uk.co.jedthompson.music.library` for test records because Jed controls the domain. A separate account keeps public experiments away from personal saves. The namespace is for testing and changing it later would change the records’ AT URIs.
+
+## After milestone 2
+
+**Prioritise library management before a second reader.** The browser recovered the published saves without the publishing tool running or access to its local keys. The two tools share code, so interoperability with a separate implementation remains open. We expect trying real saves, duplicate handling, corrections and removal to teach us more about the draft now.

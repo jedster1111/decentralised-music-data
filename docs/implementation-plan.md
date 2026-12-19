@@ -4,7 +4,21 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Milestone 2A · Public reads working.** [Run the browser](../README.md#run-the-local-library-browser) and load a handle or DID. The [identity resolver](../src/identity.ts) checks handles against the DID document. The [reader](../src/repository.ts) pages through the three collections directly on the PDS. It uses the same validators and search as the local examples. A bad record produces a warning and a failed page stops the load.
+**Milestone 2 complete.** Commits `ce1e3a0` and `1510ca1` cover public reads and the four published saves. The browser is read-only. [Run it](../README.md#run-the-local-library-browser) and load `music-data-test.bsky.social` to see the live library. The local examples appear by default. The [publisher](../scripts/publish.js) uses a temporary app password and is only for seeding the test account. The records already exist.
+
+## Milestone 3 · Manage a library in the browser
+
+Can a listener find music, save it, correct a match and remove a save while keeping the rest of their library intact?
+
+**Start with 3A · Sign in.** Talk through browser OAuth, local development setup and the permissions needed for the three test collections. Check what the host supports before settling the approach. Try signing in with the dedicated account, checking the signed-in DID, reloading and signing out. Keep public lookup available throughout. Make the signed-in account distinct from the library being viewed. This first experiment needs no public writes.
+
+**Then test one save end to end.** Agree on a new public test item with Jed. Find it on MusicBrainz, save it, then load the account signed out and check that it appears alongside the original four. Try saving the same match again and check the original key and date survive. Start with one collection before extending the flow to the others.
+
+**Edit and remove.** Correct a reference on the new test save and compare its AT URI, CID and save date before and after. Check the [draft’s conflict handling](library.md#how-clients-work-together) against a stale edit. Remove the new save and verify that the four originals remain. Discuss any concrete problems before changing the shared record format.
+
+## What milestone 2 established
+
+**Milestone 2A · Public reads working.** The [identity resolver](../src/identity.ts) checks handles against the DID document. The [reader](../src/repository.ts) pages through the three collections directly on the PDS. It uses the same validators and search as the local examples. A bad record produces a warning and a failed page stops the load.
 
 **Verified.** In the browser, both `bsky.app` and `did:plc:z72i7hdynmk6r22z27h6tvur` reached `https://puffball.us-east.host.bsky.network` and returned three empty collections without signing in. All ten tests passed, as did type checking and the production build. [Simulated responses](../src/reader.test.ts) covered the four saves across multiple pages, invalid records, identity checks, web DIDs and failed reads.
 
@@ -16,21 +30,6 @@ Can a listener close the app that saved their music and see the same library in 
 
 **Still open.** The publisher and reader share validation code. An independently implemented reader, live edits and removal, browser OAuth, live web DIDs and other hosting providers remain untested. The browser relies on cross-origin access and trusts the PDS responses.
 
-## Design ideas to revisit when needed
+## Later interoperability test
 
-These are starting points for discussion. Change the order, replace an approach or drop work as we learn. There is no need to settle the whole list before starting.
-
-| Question | Current idea |
-| --- | --- |
-| How little infrastructure can we get away with? | Try the browser talking directly to the listener's Personal Data Server (PDS). |
-| Can a real account grant the access we need? | Try browser OAuth with a dedicated test account. Verify local sign-in and permissions on the chosen PDS. Discuss what will be public before writing any data. |
-| Which interactions teach us most about the model? | Try manual saves, edits and removal. Inspect a save's URI and CID before and after correcting a catalogue match. Consider live MusicBrainz search if it helps test identification. |
-| How small can the independent reader be? | Try a separate page that resolves a handle or DID and reads the three collections directly. It could be useful as soon as the first real save exists. |
-
-## A possible demonstration
-
-1. Save Radiohead, *In Rainbows*, *Bohemian Rhapsody* and *North Pier* to a test account. Leave *North Pier* unmatched.
-2. Close the first app. Open the independent reader in a fresh browser profile and enter the listener's handle. Look for all four explicit saves without using an export, the first app's services or a catalogue lookup.
-3. Remove *In Rainbows* in the first app. Refresh the reader and check that Radiohead and both recordings remain.
-
-Record what the reader could reconstruct, any assumptions it had to make and any information the listener expected to see but couldn't recover. Use those findings to revisit the draft.
+A developer starting with the library draft, Lexicons and public handle could try reconstructing the four saves without importing this project’s code. Record any assumptions they had to make. See the [decision notes](decisions.md) for why this can wait.
