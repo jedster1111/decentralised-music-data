@@ -2,7 +2,7 @@ import { artist, recording, releaseGroup } from './generated/example/music/libra
 
 export const collections = { artist, releaseGroup, recording }
 type RecordValue = artist.Main | releaseGroup.Main | recording.Main
-export type Save = { key: string, value: RecordValue }
+export type Save = { key: string, value: RecordValue, source?: { uri: string, cid: string } }
 
 export function readSave(collection: string, rkey: string, raw: unknown): Save {
   const schema = Object.entries(collections).find(([name]) => name === collection)?.[1]

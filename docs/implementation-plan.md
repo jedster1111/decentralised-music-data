@@ -4,13 +4,13 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Milestone 1 · Local browser complete.** [Run the browser](../README.md#run-the-local-library-browser) to explore the four saves. The [loader](../src/examples.ts) reads the example files. The [library code](../src/library.ts) validates each key and record against the generated Lexicons and searches the resulting array. An invalid example stops loading and reports the file. Writer rules such as rejecting whitespace-only titles remain separate from Lexicon validation.
+**Milestone 2A · Public reads working.** [Run the browser](../README.md#run-the-local-library-browser) and load a handle or DID. The [identity resolver](../src/identity.ts) checks handles against the DID document. The [reader](../src/repository.ts) pages through the three collections directly on the PDS. It uses the same validators and search as the local examples. A bad record produces a warning and a failed page stops the load.
 
-**Verified locally.** Four tests passed, including rejection of a recording with no title. Type checking and the production build passed. In the browser, all four saves appeared, only *In Rainbows* showed a date, and *North Pier* expanded to show its key and JSON without a catalogue reference. Searching for Queen returned only *Bohemian Rhapsody*.
+**Verified.** In the browser, both `bsky.app` and `did:plc:z72i7hdynmk6r22z27h6tvur` reached `https://puffball.us-east.host.bsky.network` and returned three empty collections without signing in. All ten tests passed, as did type checking and the production build. [Simulated responses](../src/reader.test.ts) covered the four saves across multiple pages, invalid records, identity checks, web DIDs and failed reads.
 
-**Suggested next conversation · Read one listener's library from a PDS.** Start with a handle or DID, locate the listener's PDS and page through the three collections. Can the existing browser show the same saves after a fresh load? An empty collection can test connectivity, but we need actual records to check reconstruction. Discuss how to get them, including namespace and public visibility, before publishing anything.
+**Next experiment.** Jed plans to create a dedicated Bluesky account. Check its public handle, then switch the placeholder Lexicons, examples and tests to the agreed testing namespace before any writes. Review the four example saves and how to publish them with Jed. Once published, try a fresh load by handle and DID and compare the results with the local examples.
 
-**Still open.** No PDS reads, writes, relay events or independent client have been tested. The focus is individual library management. Network-wide analysis is for other tools.
+**Still open.** No live populated library, live web DID, other hosting provider, writes or independent reader have been tested. The browser relies on cross-origin access and trusts the PDS responses.
 
 ## Design ideas to revisit when needed
 
@@ -19,7 +19,6 @@ These are starting points for discussion. Change the order, replace an approach 
 | Question | Current idea |
 | --- | --- |
 | How little infrastructure can we get away with? | Try the browser talking directly to the listener's Personal Data Server (PDS). |
-| What should we call the collections? | Jed owns `jedthompson.co.uk`. One candidate is `uk.co.jedthompson.music.library.artist` and its siblings. Decide before publishing records because changing a collection changes its AT URIs. The existing `example.music.library` prefix is a placeholder. |
 | Can a real account grant the access we need? | Try browser OAuth with a dedicated test account. Verify local sign-in and permissions on the chosen PDS. Discuss what will be public before writing any data. |
 | Which interactions teach us most about the model? | Try manual saves, edits and removal. Inspect a save's URI and CID before and after correcting a catalogue match. Consider live MusicBrainz search if it helps test identification. |
 | How small can the independent reader be? | Try a separate page that resolves a handle or DID and reads the three collections directly. It could be useful as soon as the first real save exists. |

@@ -50,6 +50,8 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a save to see its collection, record key and JSON. The browser reads [local examples](examples/library/) only. It needs no account and publishes nothing.
+Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a save to see its collection, record key and JSON. Choose **Local examples** to return to the [four example saves](examples/library/) at any time.
 
-Run `npm test` for the record and search checks and `npm run build` for type checking and a production build. Each command generates TypeScript types and validators from the Lexicons before it runs. Restart the dev server after editing a Lexicon.
+To try a public read, enter `bsky.app` or a DID and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `example.music.library` collections, so an empty result is expected. No sign-in is needed and nothing is published.
+
+Run `npm test` for the record, search and simulated repository checks and `npm run build` for type checking and a production build. Each command generates TypeScript types and validators from the Lexicons before it runs. Restart the dev server after editing a Lexicon.

@@ -15,3 +15,9 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 ## Local browser
 
 **Start with a read-only view of the examples.** This lets us check what a listener can see from the saves alone before choosing account and hosting arrangements. The React and TypeScript browser uses Vite and generates types and validators from the existing Lexicons so the app and examples share one set of record definitions.
+
+## Public repository experiment
+
+**Read directly from the listener’s PDS.** This tests whether a browser can reconstruct one library without a project backend. Bluesky’s public resolver handles the initial handle lookup. A DID can be used independently of that resolver.
+
+**Use Jed’s domain and a dedicated Bluesky test account.** Use `uk.co.jedthompson.music.library` for test records because Jed controls the domain. A separate account keeps public experiments away from personal saves. The namespace is for testing and changing it later would change the records’ AT URIs.

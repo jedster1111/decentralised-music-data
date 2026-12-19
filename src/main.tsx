@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { resolveIdentity, type Identity } from './identity'
+import { loadRepository } from './repository'
+import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { loadExamples } from './examples'
 import { collections, describe, search, type Save } from './library'
@@ -19,19 +21,28 @@ function Entry({ save }: { save: Save }) {
         ref.catalogue === 'musicbrainz.org' ? 'MusicBrainz' : ref.catalogue
       ).join(', ') ?? 'Unmatched'}</span>
     </summary>
-    <pre>{key}{'\n\n'}{JSON.stringify(value, null, 2)}</pre>
+    <pre>{save.source ? save.source.uri + '\nCID ' + save.source.cid : key}{'\n\n'}{JSON.stringify(value, null, 2)}</pre>
   </details>
 }
 
-function Library({ saves }: { saves: Save[] }) {
+type LibraryData = { saves: Save[], identity?: Identity, warnings: string[] }
+
+function Library({ saves, identity, warnings }: LibraryData) {
   const [query, setQuery] = useState('')
   const results = search(saves, query)
-  return <main>
+  return <>
     <header>
-      <div><span className="caption">Local examples</span><h1>My library</h1></div>
+      <div><span className="caption">{identity ? 'Public repository' : 'Local examples'}</span>
+        <h1>{identity?.handle ?? (identity ? 'Public library' : 'My library')}</h1>
+        {identity && <small>{identity.did}<br />{identity.pds}</small>}
+      </div>
       <input type="search" aria-label="Search by title or artist" placeholder="Search by title or artist"
         value={query} onChange={event => setQuery(event.target.value)} />
     </header>
+    {warnings.length > 0 && <details role="status">
+      <summary>Skipped {warnings.length} records. The library may be incomplete.</summary>
+      <pre>{warnings.join('\n')}</pre>
+    </details>}
     {Object.entries(collections).map(([name, schema]) => {
       const group = results.filter(save => save.value.$type === schema.$type)
       return group.length > 0 && <section key={name} className={name}>
@@ -39,14 +50,56 @@ function Library({ saves }: { saves: Save[] }) {
         {group.map(save => <Entry key={save.key} save={save} />)}
       </section>
     })}
-    {!results.length && <p>No saves match this search.</p>}
-    <footer>Open a save to inspect its record.</footer>
+    {!saves.length && <p>{warnings.length ? 'No readable saves.' : 'No saved artists, release groups or recordings in these collections.'}</p>}
+    {saves.length > 0 && !results.length && <p>No saves match this search.</p>}
+
+    {results.length > 0 && <footer>Open a save to inspect its record.</footer>}
+  </>
+}
+
+function App({ examples }: { examples: LibraryData }) {
+  const [data, setData] = useState<LibraryData | null>(examples)
+  const [error, setError] = useState('')
+  const request = useRef<AbortController | null>(null)
+
+  async function load(input: string) {
+    request.current?.abort()
+    const controller = new AbortController()
+    request.current = controller
+    const { signal } = controller
+    setData(null)
+    setError('')
+    try {
+      const identity = await resolveIdentity(input, signal)
+      const result = await loadRepository(identity, signal)
+      if (!signal.aborted) setData({ ...result, identity })
+    } catch (error) {
+      if (!signal.aborted) setError(String(error))
+    }
+  }
+
+  return <main>
+    <form onSubmit={event => {
+      event.preventDefault()
+      void load(String(new FormData(event.currentTarget).get('account')))
+    }}>
+      <input name="account" required aria-label="Handle or DID" placeholder="Handle or DID" />
+      <button>Load library</button>
+      <button type="button" onClick={() => {
+        request.current?.abort()
+        setError('')
+        setData(examples)
+      }}>Local examples</button>
+    </form>
+    {error ? <p role="alert">{error}</p> : data
+      ? <Library key={data.identity?.did} {...data} />
+      : <p role="status">Loading public library…</p>}
   </main>
 }
 
 const root = createRoot(document.getElementById('root')!)
 try {
-  root.render(<Library saves={loadExamples()} />)
+  root.render(<App examples={{ saves: loadExamples(), warnings: [] }} />)
 } catch (error) {
   root.render(<main><h1>Couldn’t load examples</h1><pre>{String(error)}</pre></main>)
 }

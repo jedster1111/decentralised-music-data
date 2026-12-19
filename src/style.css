@@ -34,3 +34,8 @@ footer { margin-top: 24px; }
   .source, time { grid-column: 2; justify-self: start; }
   summary::after { grid-column: 3; grid-row: 1; }
 }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+button { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #202b2b; cursor: pointer; background: #202b2b; color: white; }
+button[type=button] { color: #202b2b; background: transparent; }
+header > div, p { min-width: 0; overflow-wrap: anywhere; }
+[role=alert], [role=status] { color: #a33c21; }
