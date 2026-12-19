@@ -33,3 +33,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Back off after consecutive failures.** A fixed minute made transient failures frustrating. Wait 5, 10, 20, 40 and then 60 seconds, honouring longer Retry-After values. Only a successful upstream response resets the sequence. The button counts down until a manual retry is possible.
 
 **Try official releases for 3B search.** The intended Radiohead recording appeared 22nd among equally scored matches. Request up to 25 recordings with at least one official release in one search to reduce bootleg-only matches while retaining MusicBrainz ordering. This filter applies only to discovery. The library can still represent any recording.
+
+**Compare local ranking with MusicBrainz order.** Official filtering still put a music video first and the 2007 album recording tenth for Radiohead’s *Nude*. Let listeners switch between a suggested order and the original response without hiding candidates or making another request. Ranking applies only to the returned page and adds nothing to the shared record.
+
+**Rank up to 100 recordings and show ten at a time.** The 25-result limit excluded the Pixies album recording entirely. A larger response costs more bandwidth but avoids extra requests for each page. Ignore punctuation when comparing titles because the missing question mark in *Where Is My Mind?* gave an unrelated live version priority. Keep the catalogue spelling in previews.

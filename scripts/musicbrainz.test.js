@@ -26,7 +26,7 @@ test('shares concurrent searches, caches even empty results, and never queues ot
   expect(url.searchParams.get('query')).toBe(
     'recording:"Weird Fishes\\/Arpeggi" AND artist:"Radiohead" AND status:official',
   )
-  expect(url.searchParams.get('limit')).toBe('25')
+  expect(url.searchParams.get('limit')).toBe('100')
   expect(options.headers['User-Agent']).toContain('github.com/jedster1111')
   vi.advanceTimersByTime(1999)
   expect((await search('other')).status).toBe(429)

@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { searchRecordings, type parseResults } from './musicbrainz'
+import { searchRecordings } from './musicbrainz'
+
+const pageSize = 10
 
 export function RecordingSearch() {
-  const [results, setResults] = useState<ReturnType<typeof parseResults>>()
+  const [results, setResults] = useState<Awaited<ReturnType<typeof searchRecordings>>['results']>()
+  const [order, setOrder] = useState('suggested')
+  const [limit, setLimit] = useState(pageSize)
+  const matches = (order === 'suggested' ? results?.suggested : results?.matches) ?? []
+  const visible = matches.slice(0, limit)
   const [seconds, setSeconds] = useState(0)
   const deadline = useRef(0)
   const countingDown = seconds > 0
@@ -18,12 +24,21 @@ export function RecordingSearch() {
   const [selected, setSelected] = useState('')
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
+
+  function changeOrder(next: string) {
+    const sorted = next === 'suggested' ? results?.suggested : results?.matches
+    const position = sorted?.findIndex((match) => match.id === selected) ?? -1
+    if (position >= limit) setLimit((Math.floor(position / pageSize) + 1) * pageSize)
+    setOrder(next)
+  }
+
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending.current || seconds) return
     const fields = new FormData(event.currentTarget)
     const title = String(fields.get('title')).trim()
     setResults(undefined)
+    setLimit(pageSize)
     setSelected('')
     if (!title) return setError('Enter a recording title.')
     setError('')
@@ -75,19 +90,38 @@ export function RecordingSearch() {
         {error && <p role="alert">{error}</p>}
         {results && (
           <>
-            <p role="status">
-              {results.matches.length
-                ? 'Showing ' +
-                  results.matches.length +
-                  (results.total > results.matches.length ? ' of ' + results.total : '') +
-                  (results.total === 1 ? ' match' : ' matches') +
-                  ' in MusicBrainz order.'
-                : results.skipped
-                  ? 'No readable recordings.'
-                  : 'No recordings found.'}
-              {results.skipped > 0 && ' Skipped ' + results.skipped + ' invalid results.'}
-            </p>
-            {results.matches.map(({ id, value, duration, year, note, lead, others }) => (
+            <div className="result-order">
+              <p role="status">
+                {results.matches.length
+                  ? 'Showing ' +
+                    visible.length +
+                    (results.total > visible.length ? ' of ' + results.total : '') +
+                    (results.total === 1 ? ' match' : ' matches') +
+                    '.'
+                  : results.skipped
+                    ? 'No readable recordings.'
+                    : 'No recordings found.'}
+                {results.skipped > 0 && ' Skipped ' + results.skipped + ' invalid results.'}
+                {results.total > matches.length + results.skipped &&
+                  ' Only the first ' + (matches.length + results.skipped) + ' were retrieved.'}
+              </p>
+              {results.matches.length > 1 && (
+                <label>
+                  Order
+                  <select value={order} onChange={(event) => changeOrder(event.target.value)}>
+                    <option value="suggested">Suggested</option>
+                    <option value="original">MusicBrainz</option>
+                  </select>
+                </label>
+              )}
+            </div>
+            {order === 'suggested' && results.matches.length > 1 && (
+              <small className="ranking-note">
+                Favours exact matches and recordings on official albums and singles. Live versions,
+                remixes and videos usually appear lower.
+              </small>
+            )}
+            {visible.map(({ id, value, duration, year, note, lead, others, appearances }) => (
               <article key={id}>
                 <div className="match">
                   <div>
@@ -96,6 +130,9 @@ export function RecordingSearch() {
                     {lead && (
                       <div className="appearance">
                         <span>{lead.label || 'Release'}</span> <b>{lead.title}</b>
+                        {appearances > 1 && (
+                          <small>On {appearances} official album or single releases</small>
+                        )}
                       </div>
                     )}
                     {others.length > 0 && (
@@ -143,6 +180,11 @@ export function RecordingSearch() {
                 )}
               </article>
             ))}
+            {visible.length < matches.length && (
+              <button type="button" onClick={() => setLimit((current) => current + pageSize)}>
+                Show more
+              </button>
+            )}
           </>
         )}
       </div>

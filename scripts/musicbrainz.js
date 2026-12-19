@@ -25,7 +25,7 @@ export function createSearch(request = fetch) {
 
   async function lookup(query, key) {
     const url = new URL('https://musicbrainz.org/ws/2/recording')
-    url.search = new URLSearchParams({ query, fmt: 'json', limit: '25' })
+    url.search = new URLSearchParams({ query, fmt: 'json', limit: '100' })
     try {
       const response = await request(url, {
         headers: { 'User-Agent': userAgent },

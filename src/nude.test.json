@@ -1,0 +1,462 @@
+{
+  "created": "2026-12-19T22:19:10.117Z",
+  "count": 16,
+  "recordings": [
+    {
+      "id": "6f759c68-c86e-4b65-8296-d415167d96fb",
+      "score": 100,
+      "title": "Nude",
+      "length": 258000,
+      "disambiguation": "music video",
+      "video": true,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2010",
+      "releases": [
+        {
+          "id": "2dac4f4c-d812-4360-b984-bb7a4f0057ce",
+          "status": "Official",
+          "title": "The Hammer & Tongs Collection",
+          "release-group": { "primary-type": "Other", "secondary-types": ["Compilation"] }
+        }
+      ]
+    },
+    {
+      "id": "681c1a34-e904-4258-857e-959b511bb3cb",
+      "score": 100,
+      "title": "Nude",
+      "length": 257213,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2008-05-05",
+      "releases": [
+        {
+          "id": "65f64198-4f3d-41c8-b965-ec2691305fb2",
+          "status": "Official",
+          "title": "Fierce Angel Present Angels Fall II",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation"] }
+        }
+      ]
+    },
+    {
+      "id": "32269b53-caa7-441f-a169-b77446d3b3dd",
+      "score": 100,
+      "title": "Nude",
+      "length": 248826,
+      "disambiguation": "part of a “MoS: Chilled 1991–2008” DJ‐mix",
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2008-05-19",
+      "releases": [
+        {
+          "id": "8d233ebf-bb75-475d-87bd-1b4b1202e4f7",
+          "status": "Official",
+          "title": "Ministry of Sound: Chilled 1991–2009",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation", "DJ-mix"] }
+        },
+        {
+          "id": "0a23107c-4349-444c-ab21-f9cd36df294e",
+          "status": "Official",
+          "title": "Chilled: 1991-2008",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation", "DJ-mix"] }
+        }
+      ]
+    },
+    {
+      "id": "9d2715f1-f0e8-4355-86b6-7fab19284f19",
+      "score": 100,
+      "title": "Nude",
+      "length": 265000,
+      "disambiguation": "live, 2018-04: São Paulo, Brazil",
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2020-06-11",
+      "releases": [
+        {
+          "id": "cccea0a1-3c15-47ed-84fa-59b7f5c17675",
+          "status": "Official",
+          "title": "Live in São Paulo (April 2018) At Home #WithMe",
+          "release-group": { "primary-type": "Broadcast", "secondary-types": ["Live"] }
+        }
+      ]
+    },
+    {
+      "id": "0c7eb74e-48d3-4e40-a813-8c6ea8dba862",
+      "score": 100,
+      "title": "Nude",
+      "length": 255480,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2024-09-27",
+      "releases": [
+        {
+          "id": "8a4b54dd-4c41-456d-96a8-ed1cf4799044",
+          "status": "Official",
+          "title": "Now Millennium 2008-2009",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation"] }
+        }
+      ]
+    },
+    {
+      "id": "e7d0bcb1-b79f-4c97-b0d5-e7e4f7113c4e",
+      "score": 100,
+      "title": "Nude",
+      "length": 251253,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2008-10-01",
+      "releases": [
+        {
+          "id": "9748acc1-65db-4c60-93da-27f5333014dc",
+          "status": "Official",
+          "title": "Winter Chill",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation"] }
+        },
+        {
+          "id": "fdaed873-1acf-3cbd-b340-964fb5f6b193",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        }
+      ]
+    },
+    {
+      "id": "aef59581-ab90-49e6-93b7-c90982f04a09",
+      "score": 99,
+      "title": "Nude",
+      "length": 269000,
+      "disambiguation": "live, 2008-06-24: From the Basement, The Hospital Club, London",
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2008-06-24",
+      "releases": [
+        {
+          "id": "73b5f683-d9a5-4b51-a06e-f7f68b8ae58d",
+          "title": "In Rainbows: From the Basement",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Live"] }
+        },
+        {
+          "id": "023abf42-e340-4a45-84d1-1fc95eaa46e9",
+          "status": "Official",
+          "title": "In Rainbows: From the Basement",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Live"] }
+        },
+        {
+          "id": "aa70b625-e60d-4bb5-86b2-23c827a7a375",
+          "status": "Bootleg",
+          "title": "In Rainbows: From the Basement",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Live"] }
+        }
+      ]
+    },
+    {
+      "id": "e0fa38d8-54c0-4b95-8ed7-d6a63fe3a022",
+      "score": 99,
+      "title": "Nude",
+      "length": 291000,
+      "disambiguation": "live, 2016‐09‐11: Lollapalooza: Treptower Park, Berlin, Germany",
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2020-04-16",
+      "releases": [
+        {
+          "id": "f1b1e221-1fc7-46d7-9c41-2d7199da1807",
+          "status": "Official",
+          "title": "Live in Berlin (September 2016) #StayHome #WithMe",
+          "release-group": { "primary-type": "Broadcast", "secondary-types": ["Live"] }
+        },
+        {
+          "id": "ac6a0e98-7b9e-4390-84d5-c251d0228e03",
+          "status": "Bootleg",
+          "title": "2016‐09‐11: Lollapalooza: Treptower Park, Berlin, Germany",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Live"] }
+        }
+      ]
+    },
+    {
+      "id": "ed4e3029-8be7-4c0f-aa71-e41d8ddeca53",
+      "score": 99,
+      "title": "Nude",
+      "length": 253594,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2008-06",
+      "releases": [
+        {
+          "id": "a88d717a-caa6-444a-a77d-1682006e4984",
+          "status": "Bootleg",
+          "title": "Indie/Rock Playlist: June 2008",
+          "release-group": { "primary-type": "Other", "secondary-types": ["Compilation"] }
+        },
+        {
+          "id": "350e0532-51dd-47f3-a6c1-1ba31be0b5ff",
+          "status": "Official",
+          "title": "10 (International Edition)",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation"] }
+        }
+      ]
+    },
+    {
+      "id": "f3bea96c-5ebf-4d37-990d-14f1bc281459",
+      "score": 99,
+      "title": "Nude",
+      "length": 255386,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2007-10-10",
+      "releases": [
+        {
+          "id": "ec6ee773-fdda-4d4a-a152-5d5768fe2d99",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "f6efda86-9dd8-427a-b564-53ce1e7489e6",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "3b408cb5-7d51-4188-b07c-fabcf308cda3",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "55bd8c9d-1230-423e-bf26-77e8d542c5e2",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "2ea2402a-1c7a-4d11-a250-afdf7067d81a",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "cd061329-348f-46f7-b6c1-7460a88e5edb",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "3e71085d-35ce-4e75-92bf-a5437f80a41f",
+          "status": "Promotion",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "d0d344d4-a21a-4a78-9155-47461cab9a10",
+          "status": "Official",
+          "title": "Nude",
+          "release-group": { "primary-type": "Single" }
+        },
+        {
+          "id": "e9b0f69e-ee3d-36ed-8c12-f8ee65f87e45",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "219e7d7c-806c-44b3-9972-cdb3614b3411",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "90cf3f7e-a93a-45e0-8391-8863635ae0d5",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "68e18fe3-1c1c-406f-83b0-26ae08642f19",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "d4e08a8b-375d-474d-b960-9aaad7c04d30",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "ea92a194-2d60-35c7-9d56-0e1dba20cd45",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "cba282c5-dd83-3157-afb6-9af6a5af7709",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "fdaed873-1acf-3cbd-b340-964fb5f6b193",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "3110fcd2-b50f-4216-b0a2-2734500cbe84",
+          "status": "Official",
+          "title": "Nude",
+          "release-group": { "primary-type": "Single" }
+        },
+        {
+          "id": "b6c8db61-daef-4cfb-9312-0c9c4cdbaff7",
+          "status": "Official",
+          "title": "Brit Awards 2009: The Year in Music",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation"] }
+        },
+        {
+          "id": "1475431a-cfd3-43ad-bf09-b3826118446f",
+          "status": "Promotion",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "cb05d8c5-f86f-4fe5-a7a0-37ac339a492d",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "ea92a194-2d60-35c7-9d56-0e1dba20cd45",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "a58f4eb2-9829-37d5-b46c-e8163038e0f5",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "200f0a5a-41c4-49f3-b997-1ef5f975f060",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "1a33443c-3fff-450f-8298-efbc65659d32",
+          "status": "Official",
+          "title": "In Rainbows",
+          "release-group": { "primary-type": "Album" }
+        }
+      ]
+    },
+    {
+      "id": "13b95176-5d33-4613-83af-381dff19557b",
+      "score": 81,
+      "title": "Nude (Voodoo Friends remix)",
+      "length": 252000,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2010-01-01",
+      "releases": [
+        {
+          "id": "691c9e2b-bccd-48b1-bb17-10872fd665de",
+          "status": "Official",
+          "title": "Remixes",
+          "release-group": { "primary-type": "EP", "secondary-types": ["Remix"] }
+        }
+      ]
+    },
+    {
+      "id": "1831f4e8-e5fd-452e-8cf9-9c6e2834b16a",
+      "score": 81,
+      "title": "Nude (Justin Martin remix)",
+      "length": 353000,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2008-10-27",
+      "releases": [
+        {
+          "id": "42ad2852-bae4-49df-9316-e9a615586edf",
+          "status": "Official",
+          "title": "Chaos Restored, Volume 2",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation"] }
+        }
+      ]
+    },
+    {
+      "id": "9eb6e781-da7a-40a4-a21c-c15415cabf5d",
+      "score": 81,
+      "title": "Nude (Ripperton $9 mix)",
+      "length": 250000,
+      "disambiguation": "part of a “Balance 014: Joris Voorn” DJ‐mix",
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2009-02-07",
+      "releases": [
+        {
+          "id": "7393c9c7-e62a-4d6c-adde-95da776708a9",
+          "status": "Official",
+          "title": "Balance 014: Joris Voorn",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation", "DJ-mix"] }
+        }
+      ]
+    },
+    {
+      "id": "b3db00e2-28d0-49f0-a758-c2d258e200b5",
+      "score": 81,
+      "title": "Nude (Max Tannone remix)",
+      "length": 226000,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "releases": [
+        {
+          "id": "ff54a318-04ec-4fc5-9c47-29f17483e5bf",
+          "status": "Official",
+          "title": "Hors D'Oeuvres",
+          "release-group": { "primary-type": "Album" }
+        }
+      ]
+    },
+    {
+      "id": "35736ba8-b947-4000-ba2a-50b063931d32",
+      "score": 81,
+      "title": "Nude early band version",
+      "length": 338000,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2017-06-23",
+      "releases": [
+        {
+          "id": "af163290-388d-4454-b2f1-57db24ccda07",
+          "status": "Bootleg",
+          "title": "OKNOTOK: White Cassette Tape",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation"] }
+        },
+        {
+          "id": "839966ab-7612-447c-b805-2a36b3e18aa5",
+          "status": "Official",
+          "title": "OK Computer: OKNOTOK 1997 2017",
+          "release-group": { "primary-type": "Album" }
+        }
+      ]
+    },
+    {
+      "id": "38c3f400-36cc-489b-be67-3bbfc38a354f",
+      "score": 74,
+      "title": "Nude (aka Big Ideas) (live acoustic)",
+      "length": 298438,
+      "video": null,
+      "artist-credit": [{ "name": "Radiohead" }],
+      "first-release-date": "2000-09-04",
+      "releases": [
+        {
+          "id": "5a8fcf4f-5f6e-47b8-8e89-60aade86c69c",
+          "status": "Official",
+          "title": "Meeting People Is Easy",
+          "release-group": { "primary-type": "Other", "secondary-types": ["Soundtrack"] }
+        }
+      ]
+    }
+  ]
+}

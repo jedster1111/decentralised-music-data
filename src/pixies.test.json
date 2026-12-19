@@ -1,0 +1,53 @@
+{
+  "recordings": [
+    {
+      "id": "b834d456-49bf-4531-9433-80f89c1e3ea9",
+      "title": "Where Is My Mind",
+      "score": 100,
+      "disambiguation": "live, 2004: Move Festival, Manchester, England",
+      "artist-credit": [{ "name": "Pixies" }],
+      "releases": [
+        {
+          "id": "e087c4c0-0519-44a9-ac28-a74137e65a1c",
+          "title": "Sell Out 2004 Reunion Tour",
+          "status": "Official",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Compilation", "Live"] }
+        }
+      ]
+    },
+    {
+      "id": "d201070b-ff15-49ce-877b-f91032617faf",
+      "title": "Where Is My Mind?",
+      "score": 99,
+      "artist-credit": [{ "name": "Pixies" }],
+      "releases": [
+        {
+          "id": "ec7c974c-65ba-490d-b9a5-61e7263b1802",
+          "title": "Surfer Rosa",
+          "status": "Official",
+          "release-group": { "primary-type": "Album" }
+        },
+        {
+          "id": "6db3263e-baa2-4e5f-80dc-c8bad0677777",
+          "title": "Surfer Rosa",
+          "status": "Official",
+          "release-group": { "primary-type": "Album" }
+        }
+      ]
+    },
+    {
+      "id": "316c4202-7274-4996-9fc9-4f8b1ea8276c",
+      "title": "Where Is My Mind? (live)",
+      "score": 94,
+      "artist-credit": [{ "name": "Pixies" }],
+      "releases": [
+        {
+          "id": "121c5f92-cd79-47f1-b602-afa48bfdf679",
+          "title": "Come On Pilgrim…It’s Surfer Rosa Live in London",
+          "status": "Official",
+          "release-group": { "primary-type": "Album", "secondary-types": ["Live"] }
+        }
+      ]
+    }
+  ]
+}

@@ -231,6 +231,32 @@ p {
   white-space: pre-wrap;
 }
 
+.result-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 16px 0 8px;
+}
+.result-order p {
+  margin: 0;
+}
+.catalogue .result-order label {
+  flex: none;
+}
+.result-order select {
+  margin-left: 8px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #babab1;
+  border-radius: 6px;
+  padding: 6px;
+  background: white;
+}
+.ranking-note {
+  margin-bottom: 12px;
+}
 .match {
   display: flex;
   justify-content: space-between;

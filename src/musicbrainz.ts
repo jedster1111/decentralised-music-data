@@ -24,22 +24,33 @@ function releaseInfo(raw: unknown) {
   const secondary = isObject(group) && group['secondary-types']
   const types = Array.isArray(secondary) ? secondary.map(text).filter(Boolean) : []
   const label = [...types, primary].filter(Boolean).join(' · ')
+  const alternate = types.some((type) => ['Live', 'Remix', 'DJ-mix'].includes(type))
   return {
+    id: text(raw.id),
     title,
     label,
+    alternate,
+    albumOrSingle:
+      ['Album', 'Single'].includes(primary) && !alternate && !types.includes('Compilation'),
     compilation: types.includes('Compilation'),
     official: text(raw.status).toLowerCase() === 'official',
   }
 }
 
-function appearances(raw: unknown) {
+function releaseSummary(raw: unknown) {
   const releases = Array.isArray(raw) ? raw.map(releaseInfo).filter((r) => r !== undefined) : []
-  // Pick a useful example within each match. Never reorder recordings.
   const official = releases.filter((r) => r.official)
+  const preferred = official.filter((r) => r.albumOrSingle)
+  const appearances = new Set(preferred.map((r) => r.id || r.title)).size
   const choices = official.length ? official : releases
-  const lead = choices.find((r) => !r.compilation) ?? choices[0]
+  const lead = preferred[0] ?? choices.find((r) => !r.compilation) ?? choices[0]
   const others = [...new Set(releases.map((r) => r.title))].filter((title) => title !== lead?.title)
-  return { lead, others }
+  return {
+    lead,
+    others,
+    appearances,
+    alternateOnly: choices.length > 0 && choices.every((r) => r.alternate),
+  }
 }
 
 function candidate(raw: unknown) {
@@ -62,7 +73,47 @@ function candidate(raw: unknown) {
       : ''
   const year = text(raw['first-release-date']).match(/^\d{4}\b/)?.[0]
   const note = text(raw.disambiguation)
-  return { id, value, duration, year, note, ...appearances(raw.releases) }
+  const score = typeof raw.score === 'number' && raw.score >= 0 && raw.score <= 100 ? raw.score : 0
+  const releases = releaseSummary(raw.releases)
+  const alternateVersion =
+    raw.video === true ||
+    releases.alternateOnly ||
+    /\b(live|remix|music video|dj[-‐ ]?mix)\b/i.test(note) ||
+    /[([][^)\]]*\b(live|remix|dj[-‐ ]?mix)\b/i.test(title)
+  return { id, value, duration, year, note, score, alternateVersion, ...releases }
+}
+
+const normalize = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+
+function titleKey(title: string) {
+  // Compare words without changing the query, displayed title or preview.
+  const words = normalize(title.replace(/['’]/gu, '').replace(/\p{P}+/gu, ' '))
+  return words || normalize(title)
+}
+
+export function rankRecordings(
+  matches: ReturnType<typeof parseResults>['matches'],
+  title: string,
+  artist: string,
+) {
+  const wantedTitle = titleKey(title)
+  const wantedArtist = normalize(artist)
+  // Stable ties keep the catalogue order. Only rank the submitted search, never edits in progress.
+  return matches
+    .map((match) => ({
+      match,
+      title: titleKey(match.value.title) === wantedTitle,
+      artist: !wantedArtist || normalize(match.value.artistCredit ?? '') === wantedArtist,
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.title) - Number(a.title) ||
+        Number(b.artist) - Number(a.artist) ||
+        Number(a.match.alternateVersion) - Number(b.match.alternateVersion) ||
+        b.match.appearances - a.match.appearances ||
+        b.match.score - a.match.score,
+    )
+    .map((item) => item.match)
 }
 
 export function parseResults(data: unknown) {
@@ -91,5 +142,9 @@ export async function searchRecordings(title: string, artist: string, signal: Ab
     typeof seconds === 'number' && Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 0
   if (!response.ok)
     return { cooldown, error: (isObject(data) && text(data.error)) || 'Search failed.' }
-  return { cooldown, results: parseResults(data) }
+  const results = parseResults(data)
+  return {
+    cooldown,
+    results: { ...results, suggested: rankRecordings(results.matches, title, artist) },
+  }
 }
