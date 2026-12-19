@@ -1,0 +1,50 @@
+{
+  "version": "0.2",
+  "libraryId": "demo",
+  "subjects": [
+    {
+      "id": "r1",
+      "kind": "recording",
+      "references": [
+        { "catalogue": "musicbrainz", "id": "b1a9c0e9-d987-4042-ae91-78d6a3267d69" }
+      ],
+      "fallback": { "name": "Bohemian Rhapsody", "artistCredit": "Queen" }
+    },
+    {
+      "id": "r2",
+      "kind": "recording",
+      "fallback": { "name": "North Pier", "artistCredit": "The Tide Tables" }
+    },
+    {
+      "id": "r3",
+      "kind": "recording",
+      "fallback": { "name": "North Pier", "artistCredit": "The Tide Tables" }
+    },
+    {
+      "id": "a1",
+      "kind": "album",
+      "fallback": { "name": "A Night at the Opera", "artistCredit": "Queen" }
+    },
+    {
+      "id": "artist1",
+      "kind": "artist",
+      "references": [
+        { "catalogue": "musicbrainz", "id": "0383dadf-2a4e-4d10-a46a-e9e041da8eb3" }
+      ]
+    }
+  ],
+  "entries": [
+    { "subject": "r1", "saved": true, "savedAt": "2026-02-01T09:00:00Z", "favourite": true, "listenLater": true, "note": "Try the harmonies with Sam.", "rating": 5 },
+    { "subject": "r2", "saved": true, "listenLater": true, "tags": ["demos"], "note": "The original demo, before the brass section." },
+    { "subject": "a1", "saved": true },
+    { "subject": "artist1", "favourite": true }
+  ],
+  "playlists": [
+    { "id": "p1", "name": "Rehearsal", "items": ["r2", "r1", "r2"] }
+  ],
+  "listens": [
+    { "id": "e1", "recording": "r1", "startedAt": "2026-02-02T19:00:00Z", "selection": "listener" },
+    { "id": "e2", "recording": "r1", "startedAt": "2026-02-03T11:00:00Z" },
+    { "id": "e3", "recording": "r3", "startedAt": "2026-02-03T11:08:00Z" }
+  ]
+}

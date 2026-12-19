@@ -1,0 +1,40 @@
+# Decentralised Music Data
+
+*An open approach to user-owned personal music data, built on AT Protocol.*
+
+You should be able to cancel your last streaming subscription and still have a music library.
+
+The aim is to give people a lasting record of the music they care about and what they've heard. They should be able to change players, streaming services and even the application they use to manage their collection without starting again.
+
+## What that would feel like
+
+Imagine you save an album in a music discovery app. Months later, you open a player built by someone else. The album is already in your library. The player can look for it on a service you use or among your local files. If it can't find a playable copy, you still have the album saved.
+
+As you listen, the player can record what you heard. A separate statistics app can use that history to show which artists you've returned to over the years, across every player you've used. If the discovery app shuts down, neither the player nor the statistics app needs it to keep working.
+
+## What belongs to the listener
+
+Saving music and listening to it are two independent actions. You can save a recording you've never heard, hear something you never save, or remove an album from your collection without erasing years of listening history.
+
+Those distinctions matter when different apps interpret the same data. A recommendation engine might take repeated listens as a sign of interest. Only the listener can say whether a recording is a favourite.
+
+## Where the boundaries are
+
+| Question | Responsibility |
+| --- | --- |
+| Which artist, album or recording is this? | A music catalogue. MusicBrainz is our starting point for shared identifiers. |
+| What have I saved or listened to? | Personal records in the listener's AT Protocol repository. |
+| Where can I play it? | Each player resolves the music against the sources available to it. |
+| What can I learn from my history? | Independent applications interpret the records and build their own views. |
+
+The library should need very little copied catalogue data. A catalogue correction shouldn't change what someone saved, and a missing match shouldn't erase a listen. Playback URLs, provider accounts and availability belong with the player.
+
+## Why AT Protocol
+
+The inspiration is Dan Abramov's [A Social Filesystem](https://overreacted.io/a-social-filesystem/). Think of a save or a listen as a small file in a folder the listener controls. A player can add a listen without rewriting the collection. Another app can read it without asking the player for an export.
+
+We want to work directly with AT Protocol records and lexicons. The practical test is whether an independent developer can build a useful app from the shared record definitions and a listener's repository alone. The original app's database and API should be unnecessary.
+
+This is an exploratory project. We're assuming **public records** for the initial experiment. Anyone could read and retain them, including the timestamps of individual listens. Publishing listening history is a separate choice from saving music.
+
+The record shapes are open. Earlier [design explorations](archive/README.md) are preserved for context.

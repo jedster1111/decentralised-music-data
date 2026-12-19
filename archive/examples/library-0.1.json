@@ -1,0 +1,23 @@
+{
+  "version": "0.1",
+  "libraryId": "demo",
+  "subjects": [
+    { "id": "r1", "kind": "recording", "name": "Bohemian Rhapsody", "artistCredit": "Queen", "mbid": "b1a9c0e9-d987-4042-ae91-78d6a3267d69" },
+    { "id": "r2", "kind": "recording", "name": "North Pier", "artistCredit": "The Tide Tables" },
+    { "id": "r3", "kind": "recording", "name": "North Pier", "artistCredit": "The Tide Tables" },
+    { "id": "a1", "kind": "album", "name": "A Night at the Opera", "artistCredit": "Queen" }
+  ],
+  "entries": [
+    { "subject": "r1", "saved": true, "savedAt": "2026-02-01T09:00:00Z", "favourite": true, "listenLater": true, "note": "Try the harmonies with Sam.", "rating": 5 },
+    { "subject": "r2", "saved": true, "listenLater": true, "tags": ["demos"], "note": "The original demo, before the brass section." },
+    { "subject": "a1", "saved": true }
+  ],
+  "playlists": [
+    { "id": "p1", "name": "Rehearsal", "items": ["r2", "r1", "r2"] }
+  ],
+  "listens": [
+    { "id": "e1", "recording": "r1", "startedAt": "2026-02-02T19:00:00Z", "context": "manual" },
+    { "id": "e2", "recording": "r1", "startedAt": "2026-02-03T11:00:00Z" },
+    { "id": "e3", "recording": "r3", "startedAt": "2026-02-03T11:08:00Z", "context": "radio" }
+  ]
+}

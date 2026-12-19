@@ -1,0 +1,7 @@
+{
+  "kind": "recording",
+  "references": [
+    { "catalogue": "musicbrainz", "id": "b1a9c0e9-d987-4042-ae91-78d6a3267d69" }
+  ],
+  "fallback": { "name": "Bohemian Rhapsody", "artistCredit": "Queen" }
+}
