@@ -1,5 +1,5 @@
 {
-  "$type": "uk.co.jedthompson.music.library.recording",
+  "$type": "uk.co.jedthompson.music.library.track",
   "title": "Bohemian Rhapsody",
   "artistCredit": "Queen",
   "references": [

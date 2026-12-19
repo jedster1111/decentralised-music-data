@@ -59,8 +59,8 @@ function candidate(raw: unknown) {
   const title = text(raw.title)
   if (!title || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) return
   const artistCredit = credit(raw['artist-credit'])
-  const value = collections.recording.$ifMatches({
-    $type: collections.recording.$type,
+  const value = collections.track.$ifMatches({
+    $type: collections.track.$type,
     title,
     ...(artistCredit && { artistCredit }),
     references: [{ catalogue: 'musicbrainz.org', id }],

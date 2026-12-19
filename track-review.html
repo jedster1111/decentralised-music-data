@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Track save review</title>
+<main class="catalogue">
+  <h1>Track save review</h1>
+  <p>
+    These local examples check membership against the live track collection. The earlier Queen save
+    is still in the old recording collection.
+  </p>
+  <section id="review"></section>
+</main>
+<script type="module">
+  import { createElement as h, useState } from 'react'
+  import { createRoot } from 'react-dom/client'
+  import { TrackRows } from './src/TrackSearch'
+  import { useSession } from './src/useSession'
+  import { trackScope } from './src/oauth'
+  import { parseResults } from './src/musicbrainz'
+  import './src/style.css'
+  const { matches } = parseResults({
+    recordings: [
+      {
+        id: 'b1a9c0e9-d987-4042-ae91-78d6a3267d69',
+        title: 'Bohemian Rhapsody',
+        'artist-credit': [{ name: 'Queen' }],
+      },
+      {
+        id: 'f74b48a6-5a60-4b5a-864d-3ecb7e983c31',
+        title: 'Weird Fishes/Arpeggi',
+        'artist-credit': [{ name: 'Radiohead' }],
+        length: 318000,
+        'first-release-date': '2007',
+        releases: [{ title: 'In Rainbows' }],
+      },
+    ],
+  })
+  function Review() {
+    const { did, scope, busy } = useSession()
+    const [selected, setSelected] = useState('')
+    if (busy || !did)
+      return h(
+        'p',
+        null,
+        busy ? 'Checking session…' : h('a', { href: '/' }, 'Sign in from the library'),
+      )
+    const canCreate = scope?.split(' ').includes(trackScope)
+    return h(
+      'div',
+      null,
+      h('p', null, 'Signed in as ' + did),
+      !canCreate &&
+        h('a', { href: '/' }, 'Return to the library to request track creation permission'),
+      h(TrackRows, {
+        key: did,
+        visible: matches,
+        did,
+        canCreate,
+        selected,
+        setSelected,
+      }),
+    )
+  }
+  createRoot(document.getElementById('review')).render(h(Review))
+</script>

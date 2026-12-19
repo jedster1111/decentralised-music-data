@@ -3,7 +3,7 @@ import type { LibraryData } from './useLibrary'
 import { collections, describe, search, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const labels = { artist: 'Artists', releaseGroup: 'Release groups', recording: 'Recordings' }
+const labels = { artist: 'Artists', release: 'Releases', track: 'Tracks' }
 
 function Entry({ save }: { save: Save }) {
   const { value, key } = save
@@ -84,7 +84,7 @@ export function LibraryView({ saves, identity, warnings }: LibraryData) {
         <p>
           {warnings.length
             ? 'No readable saves.'
-            : 'No saved artists, release groups or recordings in these collections.'}
+            : 'No saved artists, releases or tracks in these collections.'}
         </p>
       )}
       {saves.length > 0 && !results.length && <p>No saves match this search.</p>}

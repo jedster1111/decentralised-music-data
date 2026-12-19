@@ -1,5 +1,5 @@
 {
-  "$type": "uk.co.jedthompson.music.library.releaseGroup",
+  "$type": "uk.co.jedthompson.music.library.release",
   "title": "In Rainbows",
   "artistCredit": "Radiohead",
   "references": [

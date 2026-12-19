@@ -1,7 +1,7 @@
-import { artist, recording, releaseGroup } from './generated/uk/co/jedthompson/music/library'
+import { artist, release, track } from './generated/uk/co/jedthompson/music/library'
 
-export const collections = { artist, releaseGroup, recording }
-type RecordValue = artist.Main | releaseGroup.Main | recording.Main
+export const collections = { artist, release, track }
+type RecordValue = artist.Main | release.Main | track.Main
 export type Save = { key: string; value: RecordValue; source?: { uri: string; cid: string } }
 
 export function readSave(collection: string, rkey: string, raw: unknown): Save {

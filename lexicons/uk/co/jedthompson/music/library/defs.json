@@ -4,7 +4,7 @@
   "defs": {
     "reference": {
       "type": "object",
-      "description": "A catalogue and the ID an app can use to look up the saved artist, release group or recording in that catalogue.",
+      "description": "A catalogue and the ID an app can use to look up the saved artist, release or track in that catalogue.",
       "required": [
         "catalogue",
         "id"

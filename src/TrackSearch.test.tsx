@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { RecordingSearch } from './RecordingSearch'
+import { TrackSearch } from './TrackSearch'
 import { parseResults, rankRecordings } from './musicbrainz'
+import { testAccount } from './testAccount'
+import { loadExamples } from './examples'
 import nude from './nude.test.json'
 import pixies from './pixies.test.json'
 
 const id = 'f74b48a6-5a60-4b5a-864d-3ecb7e983c31'
 const title = 'Weird Fishes/Arpeggi'
-const recording = {
+const track = {
   id,
   title,
   'artist-credit': [{ name: 'Radiohead' }],
@@ -50,7 +52,7 @@ test('shows an official appearance ahead of a bootleg without losing the other t
   const { matches } = parseResults({
     recordings: [
       {
-        ...recording,
+        ...track,
         releases: [
           { title: 'Unofficial anthology', status: 'Bootleg' },
           { title: 'In Rainbows', status: 'Official' },
@@ -63,23 +65,21 @@ test('shows an official appearance ahead of a bootleg without losing the other t
 })
 
 function enter() {
-  render(<RecordingSearch />)
-  fireEvent.click(screen.getByText('Find a recording'))
+  render(<TrackSearch />)
+  fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: 'Radiohead' } })
   return screen.getByText('Search MusicBrainz')
 }
 
 test('only submit searches, then preview locally with no write or lookup', async () => {
-  const request = vi.fn(async (_url: string) =>
-    Response.json({ count: 37, recordings: [recording] }),
-  )
+  const request = vi.fn(async (_url: string) => Response.json({ count: 37, recordings: [track] }))
   vi.stubGlobal('fetch', request)
   const submit = enter()
   expect(request).not.toHaveBeenCalled()
   fireEvent.click(submit)
   fireEvent.click(submit)
-  fireEvent.click(await screen.findByText('Preview record'))
+  fireEvent.click(await screen.findByText('Preview save'))
   screen.getByText(/Showing 1 of 37 matches/)
   expect(screen.queryByText('Show more')).toBeNull()
   screen.getByText('5:18')
@@ -89,7 +89,7 @@ test('only submit searches, then preview locally with no write or lookup', async
   fireEvent.click(screen.getByText('Also appears on 1 other title'))
   screen.getByText('Hits')
   expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual({
-    $type: 'uk.co.jedthompson.music.library.recording',
+    $type: 'uk.co.jedthompson.music.library.track',
     title,
     artistCredit: 'Radiohead',
     references: [{ catalogue: 'musicbrainz.org', id }],
@@ -101,7 +101,7 @@ test('only submit searches, then preview locally with no write or lookup', async
   )
 })
 
-test('preserves recording order and keeps release labels distinct from version notes', () => {
+test('preserves track order and keeps release labels distinct from version notes', () => {
   const liveId = 'c01875b4-0928-41e8-9002-a6dba4f4fe2e'
   const { matches } = parseResults({
     recordings: [
@@ -117,8 +117,8 @@ test('preserves recording order and keeps release labels distinct from version n
           },
         ],
       },
-      recording,
-      { id: 'adb125df-a4dc-446b-987c-9dedd8306363', title, releases: [recording.releases[0]] },
+      track,
+      { id: 'adb125df-a4dc-446b-987c-9dedd8306363', title, releases: [track.releases[0]] },
     ],
   })
   expect(matches.map((m) => m.id)).toEqual([liveId, id, 'adb125df-a4dc-446b-987c-9dedd8306363'])
@@ -136,12 +136,12 @@ test('a remix note survives missing release data without becoming part of the re
   fireEvent.click(enter())
   await screen.findByText('club remix')
   screen.getByText('Showing 1 match.')
-  fireEvent.click(screen.getByText('Preview record'))
+  fireEvent.click(screen.getByText('Preview save'))
   expect(document.querySelector('pre')!.textContent).not.toContain('club remix')
   expect(screen.queryByText('Release')).toBeNull()
 })
 
-test('compares all Nude matches locally without changing the selected recording', async () => {
+test('compares all Nude matches locally without changing the selected track', async () => {
   const request = vi.fn(async () => Response.json(nude))
   vi.stubGlobal('fetch', request)
   const submit = enter()
@@ -162,7 +162,7 @@ test('compares all Nude matches locally without changing the selected recording'
   expect(screen.queryByText('Show more')).toBeNull()
   expect(ids().sort()).toEqual([...original].sort())
   screen.getByText('On 20 official album or single releases')
-  fireEvent.click(screen.getAllByText('Preview record')[0])
+  fireEvent.click(screen.getAllByText('Preview save')[0])
   const preview = document.querySelector('pre')!.textContent
   expect(preview).toContain(album)
   fireEvent.change(order, { target: { value: 'original' } })
@@ -173,7 +173,7 @@ test('compares all Nude matches locally without changing the selected recording'
   expect(request).toHaveBeenCalledTimes(1)
 })
 
-test('a missing question mark does not promote the Pixies live recording over Surfer Rosa', () => {
+test('a missing question mark does not promote the Pixies live track over Surfer Rosa', () => {
   const { matches } = parseResults(pixies)
   for (const title of ['Where is my mind', 'Where Is My Mind?']) {
     const [first] = rankRecordings(matches, title, 'Pixies')
@@ -193,7 +193,7 @@ test('changing order keeps a preview beyond the first ten visible and a new sear
   fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: 'Pixies' } })
   fireEvent.click(submit)
   const order = await screen.findByRole('combobox')
-  fireEvent.click(screen.getAllByText('Preview record')[0])
+  fireEvent.click(screen.getAllByText('Preview save')[0])
   fireEvent.change(order, { target: { value: 'original' } })
   expect(document.querySelector('pre')!.textContent).toContain(pixies.recordings[1].id)
   expect(request).toHaveBeenCalledTimes(1)
@@ -250,6 +250,126 @@ test('counts down on the button and waits for a manual retry', async () => {
     fireEvent.click(submit)
   })
   screen.getByText('Search in 2s')
-  screen.getByText('No recordings found.')
+  screen.getByText('No tracks found.')
   expect(screen.queryByRole('alert')).toBeNull()
+})
+
+const { did } = testAccount
+const queen = loadExamples().find((save) => save.value.references?.[0].id.startsWith('b1a9c0e9'))!
+const saved = { uri: 'at://' + did + '/' + queen.key, cid: 'test', value: queen.value }
+const queenMatch = { id: queen.value.references![0].id, title: 'Bohemian Rhapsody' }
+const live = { ...track, id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e', length: 340000 }
+
+function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true) {
+  const requests: string[] = []
+  vi.stubGlobal('fetch', async (url: URL | string, options: RequestInit) => {
+    requests.push((options.method ?? 'GET') + ' ' + url)
+    if (typeof url === 'string' && url.startsWith('/api/recordings?'))
+      return Response.json({ recordings })
+    if (String(url) === 'https://plc.directory/' + did)
+      return Response.json({
+        id: did,
+        service: [
+          {
+            id: '#atproto_pds',
+            type: 'AtprotoPersonalDataServer',
+            serviceEndpoint: 'https://pds.test',
+          },
+        ],
+      })
+    const page = await pages.shift()
+    return Response.json(page)
+  })
+  const view = render(<TrackSearch did={did} canCreate={canCreate} />)
+  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
+  fireEvent.click(screen.getByText('Search MusicBrainz'))
+  return { requests, ...view }
+}
+
+test('checks all pages once for all matches and shows existing addresses without preparing duplicates', async () => {
+  const second = {
+    ...saved,
+    uri: saved.uri.slice(0, -1) + 'e',
+    value: { ...saved.value, title: 'Other spelling', savedAt: '2026-01-01T00:00:00Z' },
+  }
+  const { requests } = signedSearch(
+    [queenMatch, track],
+    [{ records: [], cursor: 'more' }, { records: [saved, second] }],
+  )
+  await screen.findByText('✓ In library')
+  expect(screen.getAllByText('Prepare save')).toHaveLength(1)
+  fireEvent.click(screen.getAllByText('Preview save')[1])
+  screen.getByText(/Date unknown/)
+  screen.getByText(/Existing save · 2026/)
+  expect(requests).toHaveLength(4)
+  expect(requests[3]).toBe(
+    'GET https://pds.test/xrpc/com.atproto.repo.listRecords?repo=' +
+      encodeURIComponent(did) +
+      '&collection=' +
+      queen.value.$type +
+      '&limit=100&cursor=more',
+  )
+})
+
+test('prepares the studio track separately from a live version, preserving the draft across reordering', async () => {
+  const page = {
+    records: [
+      {
+        ...saved,
+        value: {
+          ...saved.value,
+          title,
+          references: [{ catalogue: 'musicbrainz.org', id: live.id }],
+        },
+      },
+    ],
+  }
+  const { requests, rerender } = signedSearch([live, track], [page, page, page])
+  fireEvent.click(await screen.findByText('Prepare save'))
+  const region = await screen.findByRole('region', { name: 'Prepared track save' })
+  const json = JSON.parse(region.querySelector('pre')!.textContent!)
+  expect(json).toEqual({
+    ...parseResults({ recordings: [track] }).matches[0].value,
+    savedAt: expect.any(String),
+  })
+  expect(new Date(json.savedAt).toISOString()).toBe(json.savedAt)
+  const uri = screen.getByText(/^at:\/\//).textContent
+  expect(uri).toContain('at://' + did + '/' + queen.value.$type + '/')
+  fireEvent.change(screen.getByLabelText('Order'), { target: { value: 'original' } })
+  expect(screen.getByText(/^at:\/\//).textContent).toBe(uri)
+  expect(requests).toHaveLength(5)
+  expect(requests.every((request) => request.startsWith('GET '))).toBe(true)
+  fireEvent.click(screen.getByText('Discard preparation'))
+  fireEvent.click(screen.getByText('Prepare save'))
+  expect((await screen.findByText(/^at:\/\//)).textContent).not.toBe(uri)
+  rerender(<TrackSearch />)
+  expect(screen.queryByText(/^at:\/\//)).toBeNull()
+  expect(screen.queryByText('Prepare save')).toBeNull()
+})
+
+test('rechecks membership when preparing and recognises a save by another app', async () => {
+  signedSearch([queenMatch], [{ records: [] }, { records: [saved] }])
+  fireEvent.click(await screen.findByText('Prepare save'))
+  await screen.findByText('✓ In library')
+  screen.getByText(/Date unknown/)
+  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Discard preparation')).toBeNull()
+})
+
+test('failed pages and skipped records block preparation until a complete read', async () => {
+  signedSearch([track], [{ records: [], cursor: 'next' }, {}, { records: [{}] }, { records: [] }])
+  await screen.findByText(/Couldn’t check/)
+  expect(screen.queryByText('Prepare save')).toBeNull()
+  fireEvent.click(screen.getByText('Retry check'))
+  await screen.findByText(/Some tracks/)
+  expect(screen.queryByText('Prepare save')).toBeNull()
+  fireEvent.click(screen.getByText('Retry check'))
+  await screen.findByText('Prepare save')
+})
+
+test('identity-only sessions see membership without preparation controls', async () => {
+  signedSearch([queenMatch, track], [{ records: [saved] }], false)
+  await screen.findByText('✓ In library')
+  expect(screen.queryByText('Prepare save')).toBeNull()
 })

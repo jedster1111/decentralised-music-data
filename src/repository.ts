@@ -2,10 +2,15 @@ import { getJson, isObject } from './http'
 import type { Identity } from './identity'
 import { collections, readSave, type Save } from './library'
 
-export async function loadRepository({ did, pds }: Identity, signal: AbortSignal) {
+export async function loadRepository(
+  { did, pds }: Identity,
+  signal: AbortSignal,
+  only?: keyof typeof collections,
+) {
   const saves: Save[] = []
   const warnings: string[] = []
   for (const [name, schema] of Object.entries(collections)) {
+    if (only && name !== only) continue
     const collection = schema.$type
     const prefix = 'at://' + did + '/' + collection + '/'
     const url = new URL('/xrpc/com.atproto.repo.listRecords', pds)

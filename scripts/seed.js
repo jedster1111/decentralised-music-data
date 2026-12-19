@@ -36,8 +36,13 @@ async function main() {
     if (error.code !== 'ENOENT') throw error
   }
   const { keys, writes } = plan(previous)
-  if (previous !== undefined && !isDeepStrictEqual(previous, keys))
-    throw new Error('Seed keys do not match the examples.')
+  if (previous !== undefined && !isDeepStrictEqual(previous, keys)) {
+    if (live)
+      throw new Error('Seed keys do not match the examples. Keep the existing keys for review.')
+    console.warn(
+      'Saved keys differ from the current examples. Unmatched keys are provisional. The original file is unchanged.',
+    )
+  }
   console.log(live ? 'PUBLIC WRITE' : 'OFFLINE PREVIEW', target)
   for (const { collection, rkey, value } of writes) {
     console.log(

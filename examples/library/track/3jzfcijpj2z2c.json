@@ -1,5 +1,5 @@
 {
-  "$type": "uk.co.jedthompson.music.library.recording",
+  "$type": "uk.co.jedthompson.music.library.track",
   "title": "North Pier",
   "artistCredit": "The Tide Tables"
 }

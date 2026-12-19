@@ -1,13 +1,14 @@
-import { RecordingSearch } from './RecordingSearch'
+import { TrackSearch } from './TrackSearch'
 import { LibraryView } from './LibraryView'
 import { useLibrary, type LibraryData } from './useLibrary'
 import { useSession } from './useSession'
 import { testAccount } from './testAccount'
-import { recordingScope } from './oauth'
+import { trackScope } from './oauth'
 
 export function App({ examples }: { examples: LibraryData }) {
   const { state, load, showExamples } = useLibrary(examples)
   const session = useSession()
+  const canCreate = session.scope?.split(' ').includes(trackScope)
 
   return (
     <main>
@@ -17,17 +18,16 @@ export function App({ examples }: { examples: LibraryData }) {
           <strong>@{testAccount.handle}</strong>
           {session.did && <small>{session.did}</small>}
           {!session.did && (
-            <small>
-              Requests permission to create recording saves. This test publishes nothing.
-            </small>
+            <small>Requests permission to create track saves. This test publishes nothing.</small>
           )}
           {session.scope && (
             <>
               <small>
-                {session.scope.split(' ').includes(recordingScope)
-                  ? 'Create-only recording scope granted.'
-                  : 'Create-only recording scope missing.'}
+                {canCreate
+                  ? 'Create-only track scope granted.'
+                  : 'Create-only track scope missing.'}
               </small>
+              {!canCreate && <small>Sign out and sign in again to request track creation.</small>}
               <small>
                 Granted scopes <code>{session.scope}</code>
               </small>
@@ -56,7 +56,9 @@ export function App({ examples }: { examples: LibraryData }) {
           Local examples
         </button>
       </form>
-      {import.meta.env.DEV && <RecordingSearch />}
+      {import.meta.env.DEV && (
+        <TrackSearch did={session.did} canCreate={canCreate && !session.busy} />
+      )}
       {state.status === 'error' && <p role="alert">{state.message}</p>}
       {state.status === 'loading' && <p role="status">Loading public library…</p>}
       {state.status === 'ready' && <LibraryView key={state.data.identity?.did} {...state.data} />}

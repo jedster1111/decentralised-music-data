@@ -64,8 +64,8 @@ const records = examples.map(({ key, value }) => ({
 
 test('reconstructs all four saves across pages, preserving addresses and CIDs', async () => {
   const artist = records.filter((r) => r.value.$type.endsWith('.artist'))
-  const album = records.filter((r) => r.value.$type.endsWith('.releaseGroup'))
-  const tracks = records.filter((r) => r.value.$type.endsWith('.recording'))
+  const album = records.filter((r) => r.value.$type.endsWith('.release'))
+  const tracks = records.filter((r) => r.value.$type.endsWith('.track'))
   const urls = respond(
     { records: artist },
     { records: album },
@@ -85,9 +85,9 @@ test('reconstructs all four saves across pages, preserving addresses and CIDs', 
   expect(urls[3].searchParams.get('cursor')).toBe('next+page')
   expect(urls.map((url) => url.searchParams.get('collection'))).toEqual([
     'uk.co.jedthompson.music.library.artist',
-    'uk.co.jedthompson.music.library.releaseGroup',
-    'uk.co.jedthompson.music.library.recording',
-    'uk.co.jedthompson.music.library.recording',
+    'uk.co.jedthompson.music.library.release',
+    'uk.co.jedthompson.music.library.track',
+    'uk.co.jedthompson.music.library.track',
   ])
   expect(urls.every((url) => url.origin === pds && url.searchParams.get('repo') === did)).toBe(true)
 })

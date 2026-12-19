@@ -1,10 +1,10 @@
 {
   "lexicon": 1,
-  "id": "uk.co.jedthompson.music.library.recording",
+  "id": "uk.co.jedthompson.music.library.track",
   "defs": {
     "main": {
       "type": "record",
-      "description": "A particular recording, regardless of which releases include it.",
+      "description": "A particular recording, wherever it appears. For MusicBrainz use a recording ID.",
       "key": "tid",
       "record": {
         "type": "object",
@@ -26,7 +26,7 @@
           },
           "references": {
             "type": "array",
-            "description": "Each entry pairs a music catalogue with the ID it uses for this recording. Omit this field if no catalogue ID is known.",
+            "description": "Each entry pairs a music catalogue with the ID it uses for this track. Omit this field if no catalogue ID is known.",
             "minLength": 1,
             "maxLength": 32,
             "items": {

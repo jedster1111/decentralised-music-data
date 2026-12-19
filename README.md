@@ -14,15 +14,15 @@ As you listen, the player can record what you heard. A separate statistics app c
 
 ## What belongs to the listener
 
-Saving music and listening to it are two independent actions. You can save a recording you've never heard, hear something you never save, or remove an album from your collection without erasing years of listening history.
+Saving music and listening to it are two independent actions. You can save a track you've never heard, hear something you never save, or remove an album from your collection without erasing years of listening history.
 
-Those distinctions matter when different apps interpret the same data. A recommendation engine might take repeated listens as a sign of interest. Only the listener can say whether a recording is a favourite.
+Those distinctions matter when different apps interpret the same data. A recommendation engine might take repeated listens as a sign of interest. Only the listener can say whether a track is a favourite.
 
 ## Where the boundaries are
 
 | Question | Responsibility |
 | --- | --- |
-| Which artist, album or recording is this? | A music catalogue. MusicBrainz is our starting point for shared identifiers. |
+| Which artist, release or track is this? | A music catalogue. MusicBrainz is our starting point for shared identifiers. |
 | What have I saved or listened to? | Personal records in the listener's AT Protocol repository. |
 | Where can I play it? | Each player resolves the music against the sources available to it. |
 | What can I learn from my history? | Independent applications interpret the records and build their own views. |
@@ -37,7 +37,7 @@ We want to work directly with AT Protocol records and lexicons. The practical te
 
 This is an exploratory project. We're assuming **public records** for the initial experiment. Anyone could read and retain them, including the timestamps of individual listens. Publishing listening history is a separate choice from saving music.
 
-The [first library draft](docs/library.md) explores separate collections for artists, release groups and recordings. Each save keeps its address as catalogue matches change. Earlier [design explorations](archive/README.md) are preserved for context.
+The [first library draft](docs/library.md) explores separate collections for artists, releases and tracks. Each save keeps its address as catalogue matches change. Earlier [design explorations](archive/README.md) are preserved for context.
 
 See the [prototype plan](docs/implementation-plan.md) for the experiment we're working on and the questions still open.
 
@@ -52,15 +52,25 @@ npm run dev
 
 Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a save to see its collection, record key and JSON. Choose **Local examples** to return to the [four example saves](examples/library/) at any time.
 
-To see the four public test saves, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
+To inspect the public test account, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
 
-## Preview a recording
+The reader checks `artist`, `release` and `track`. The public test account still uses the older `releaseGroup` and `recording` collections for three saves, so only the Radiohead artist appears until those saves are migrated. All four local examples use the current names.
 
-Run `npm run dev` and open **Find a recording**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview record**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
+## Preview a track
 
-Search requests up to 100 recordings that appear on an official release. The browser ranks the whole response and shows ten matches at a time. **Show more** reveals the next ten locally. Title comparisons ignore punctuation while preserving the original title in the preview. **Suggested** favours exact title and artist matches, then recordings without live, remix, DJ mix or video markers. It compares the number of distinct official album and single releases in the response, excluding compilations, live releases, remixes and DJ mixes. MusicBrainz score breaks remaining ties. Switch **Order** to **MusicBrainz** to compare the original results without making another request. Expand a result’s other titles to see where else the recording appears, including unofficial releases.
+Run `npm run dev` and open **Find a track**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview save**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
+
+Search requests up to 100 tracks that appear on an official release. The browser ranks the whole response and shows ten matches at a time. **Show more** reveals the next ten locally. Title comparisons ignore punctuation while preserving the original title in the preview. **Suggested** favours exact title and artist matches, then tracks without live, remix, DJ mix or video markers. It compares the number of distinct official album and single releases in the response, excluding compilations, live releases, remixes and DJ mixes. MusicBrainz score breaks remaining ties. Switch **Order** to **MusicBrainz** to compare the original results without making another request. Expand a result’s other titles to see where else the track appears, including unofficial releases.
 
 Only the Vite development server provides search. Restart it if it was already running when the configuration was added. Each submission sends the title and optional artist to the local server. It makes one MusicBrainz request on a cache miss. It keeps up to 32 result sets in memory for 30 minutes, including empty searches. Tabs using that server share the cache and cooldown. Restarting clears both. Run one server at a time because separate processes cannot coordinate requests.
+
+## Prepare a track save
+
+[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The earlier public *Bohemian Rhapsody* save is outside the new track collection.
+
+For Radiohead’s *Weird Fishes/Arpeggi*, check the *In Rainbows* result against [the intended track](https://musicbrainz.org/recording/f74b48a6-5a60-4b5a-864d-3ecb7e983c31). With track creation permission, choose **Prepare save** to check again and inspect the proposed AT URI, date and JSON. An incomplete check blocks preparation until a successful retry.
+
+Nothing is published. The draft stays in memory while you change result order. Discarding it, hiding the preview, selecting another track, starting another search, signing out or reloading clears it.
 
 ## Check a change
 
@@ -72,6 +82,8 @@ Use `npm run format` to apply Prettier to the app, scripts, ESLint configuration
 
 ## Seed the dedicated test account
 
+**The public migration is pending.** Keep the existing `.music-seed-keys.json` for the original saves. The seed script refuses publication with mismatched keys or a partial set of saves. It cannot migrate the existing public library.
+
 Run `npm run seed` for an offline preview of the four example records and the target account. The proposed keys can change until the first publish attempt.
 
 Only the operator of `music-data-test.bsky.social` should run `npm run seed -- --publish`. This creates **public records** that others can retain after deletion. Review the printed records and target before entering a temporary app password at the hidden terminal prompt. Press Enter with no password to cancel. Revoke the app password after testing.
@@ -82,6 +94,6 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
 
-The permission test requests `atproto` and `repo:uk.co.jedthompson.music.library.recording?action=create`. This allows creating records across the recording collection. The browser displays the granted scopes and publishes nothing. If you restored an identity-only session, sign out and sign in again to request the new scope.
+The permission test requests `atproto` and `repo:uk.co.jedthompson.music.library.track?action=create`. This allows creating records across the track collection. The browser displays the granted scopes and publishes nothing. If your session has only `atproto` or the previous `recording` grant, sign out and sign in again to request the new scope.
 
 Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.

@@ -86,10 +86,10 @@ details[open] > summary::after {
 .artist {
   --ink: #e97145;
 }
-.releaseGroup {
+.release {
   --ink: #efba37;
 }
-.recording {
+.track {
   --ink: #58b8a7;
 }
 .title {
@@ -322,4 +322,25 @@ p {
     flex-direction: column;
     gap: 6px;
   }
+}
+.membership {
+  color: #205f55;
+  margin-right: 16px;
+  font-size: 14px;
+}
+.prepared {
+  margin-top: 10px;
+  border-left: 4px solid #28665c;
+  padding: 16px;
+  background: #eff6f2;
+  font-size: 14px;
+}
+.prepared dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 16px;
+}
+.prepared dd {
+  margin: 0;
+  font-family: monospace;
 }

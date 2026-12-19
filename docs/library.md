@@ -7,12 +7,12 @@
 | Collection | What a save means | Example |
 | --- | --- | --- |
 | [artist](../lexicons/uk/co/jedthompson/music/library/artist.json) | Keep a performer or group in my library, even if I haven't saved any of their music. No notifications implied. | [Radiohead](../examples/library/artist/3jzfcijpj2z2a.json) |
-| [releaseGroup](../lexicons/uk/co/jedthompson/music/library/releaseGroup.json) | Keep an album, EP or single across editions. | [In Rainbows](../examples/library/releaseGroup/3jzfcijpj2z2b.json) |
-| [recording](../lexicons/uk/co/jedthompson/music/library/recording.json) | Keep a particular recording, wherever it appears. A live performance and a studio recording are distinct. | [Bohemian Rhapsody](../examples/library/recording/3jzfcijpj2z2d.json) |
+| [release](../lexicons/uk/co/jedthompson/music/library/release.json) | Keep an album, EP or single across editions. | [In Rainbows](../examples/library/release/3jzfcijpj2z2b.json) |
+| [track](../lexicons/uk/co/jedthompson/music/library/track.json) | Keep a particular recording, wherever it appears. A live performance and a studio recording are distinct. | [Bohemian Rhapsody](../examples/library/track/3jzfcijpj2z2d.json) |
 
-All three examples include a MusicBrainz reference. [North Pier](../examples/library/recording/3jzfcijpj2z2c.json) shows how to save a recording without a known catalogue ID.
+All three examples include a MusicBrainz reference. [North Pier](../examples/library/track/3jzfcijpj2z2c.json) shows how to save a track without a known catalogue ID.
 
-Saving *In Rainbows* adds one release group. A player can show its tracks and include Radiohead in a derived artist browser. Neither creates additional saves. Removing the album leaves explicit artist and recording saves alone. Listening history must also survive removal.
+Saving *In Rainbows* adds one release. A player can show its tracks and include Radiohead in a derived artist browser. Neither creates additional saves. Removing the album leaves explicit artist and track saves alone. Listening history must also survive removal.
 
 ## What stays stable?
 
@@ -20,9 +20,19 @@ The listener's DID, collection and [TID record key](https://atproto.com/specs/re
 
 An artist needs a nonblank name. Music needs a nonblank title and should include an artist credit when known. These display strings let a player show the library offline. A catalogue correction requires no automatic rewrite. Keep playback URLs, file paths and service accounts outside the library.
 
+## MusicBrainz mapping
+
+The library names describe what a listener keeps. Use the following MusicBrainz entities when adding references.
+
+| Library collection | MusicBrainz entity | What the ID identifies |
+| --- | --- | --- |
+| Artist | Artist | An individual or group. |
+| Release | Release group | An album, EP or single across editions. A MusicBrainz release ID identifies a specific edition. |
+| Track | Recording | A particular recording across releases. A MusicBrainz track ID identifies an appearance on a particular release. |
+
 ## Changing catalogues
 
-Start with [the album example](../examples/library/releaseGroup/3jzfcijpj2z2b.json). Suppose a second catalogue identifies the same album across editions. After confirming the match, update just the following field in the existing record. The second catalogue is fictional.
+Start with [the album example](../examples/library/release/3jzfcijpj2z2b.json). Suppose a second catalogue identifies the same album across editions. After confirming the match, update just the following field in the existing record. The second catalogue is fictional.
 
 ```json
 {
@@ -38,8 +48,8 @@ A player that understands only the second catalogue can now resolve the album. T
 Rules for [catalogue references](../lexicons/uk/co/jedthompson/music/library/defs.json) that writers enforce beyond Lexicon validation:
 
 - Use a stable lowercase domain as the catalogue label. Treat it as an identifier, never as an instruction to fetch a URL. Preserve unfamiliar labels and opaque, nonblank IDs. Order has no meaning. Avoid duplicate pairs.
-- For `musicbrainz.org`, use the lowercase hyphenated UUID of the corresponding artist, release group or recording.
-- All references must identify the same item at the collection's level of detail. A catalogue with only edition IDs cannot directly identify an album across editions. Leave uncertain matches out. Moving between catalogues still requires matching data or listener input.
+- For `musicbrainz.org`, use the lowercase hyphenated UUID of the corresponding entity in the mapping above.
+- All references must identify the same item at the collection's level of detail. A catalogue with only edition IDs cannot directly identify a release across editions. Leave uncertain matches out. Moving between catalogues still requires matching data or listener input.
 
 ## How clients work together
 

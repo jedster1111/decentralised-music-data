@@ -32,6 +32,7 @@ const examples = { saves: loadExamples(), warnings: [] }
 afterEach(() => {
   cleanup()
   read.mockReset()
+  vi.unstubAllGlobals()
   vi.clearAllMocks()
 })
 
@@ -98,9 +99,47 @@ test('a successful retry clears the previous error', async () => {
   screen.getByRole('heading', { name: 'listener.test' })
 })
 
-const createScope = 'repo:uk.co.jedthompson.music.library.recording?action=create'
+const createScope = 'repo:uk.co.jedthompson.music.library.track?action=create'
 
-test('requests identification and recording creation only', async () => {
+test('the old recording grant does not enable track preparation', async () => {
+  const scope = 'atproto repo:uk.co.jedthompson.music.library.recording?action=create'
+  oauth.init.mockResolvedValueOnce({
+    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }) },
+  })
+  render(<App examples={examples} />)
+  await screen.findByText('Create-only track scope missing.')
+  screen.getByRole('heading', { name: 'Releases 1' })
+  screen.getByRole('heading', { name: 'Tracks 2' })
+  screen.getByText('Sign out and sign in again to request track creation.')
+})
+
+test('preparation checks the signed-in DID even while browsing an empty foreign library', async () => {
+  oauth.init.mockResolvedValueOnce({
+    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope: createScope }) },
+  })
+  const track = examples.saves.find(
+    (save) => save.value.$type.endsWith('.track') && save.value.references,
+  )!
+  vi.stubGlobal('fetch', async () =>
+    Response.json({
+      recordings: [{ title: 'Bohemian Rhapsody', id: track.value.references![0].id }],
+    }),
+  )
+  read.mockResolvedValueOnce({ saves: [], warnings: [] }).mockResolvedValueOnce(examples)
+  render(<App examples={examples} />)
+  await screen.findByText('Create-only track scope granted.')
+  await lookup('listener.test')
+  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Bohemian Rhapsody' } })
+  fireEvent.click(screen.getByText('Search MusicBrainz'))
+  await screen.findByText('✓ In library')
+  expect(read.mock.calls[1][0].did).toBe(testAccount.did)
+  expect(read.mock.calls[1][2]).toBe('track')
+  screen.getByRole('heading', { name: 'listener.test' })
+  expect(screen.queryByText('Prepare save')).toBeNull()
+})
+
+test('requests identification and track creation only', async () => {
   oauth.signInRedirect.mockRejectedValueOnce(new Error('cancelled'))
   await act(async () => {
     render(<App examples={examples} />)
@@ -119,7 +158,7 @@ test('restoring and ending a session leaves public browsing independent', async 
   })
   read.mockResolvedValue(examples)
   render(<App examples={examples} />)
-  await screen.findByText('Create-only recording scope missing.')
+  await screen.findByText('Create-only track scope missing.')
   expect(read).not.toHaveBeenCalled()
   await act(async () => {
     fireEvent.click(screen.getByText('View my library'))
@@ -141,7 +180,7 @@ test('shows the actual scopes returned by the provider after sign-in', async () 
     state: null,
   })
   render(<App examples={examples} />)
-  await screen.findByText('Create-only recording scope granted.')
+  await screen.findByText('Create-only track scope granted.')
   screen.getByText(scope)
 })
 
