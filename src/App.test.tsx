@@ -1,14 +1,23 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
+import { testAccount } from './testAccount'
 import { App } from './App'
 import { loadExamples } from './examples'
 import { loadRepository } from './repository'
 
+const oauth = vi.hoisted(() => ({
+  init: vi.fn(),
+  signInRedirect: vi.fn(),
+  revoke: vi.fn(),
+  dispose: vi.fn(),
+}))
+vi.mock('./oauth', () => ({ createClient: async () => oauth }))
+
 vi.mock('./identity', () => ({
   resolveIdentity: async (handle: string) => ({
     handle,
-    did: 'did:web:' + handle,
+    did: handle.startsWith('did:') ? handle : 'did:web:' + handle,
     pds: 'https://pds.test',
   }),
 }))
@@ -20,6 +29,7 @@ const examples = { saves: loadExamples(), warnings: [] }
 afterEach(() => {
   cleanup()
   read.mockReset()
+  vi.clearAllMocks()
 })
 
 async function lookup(handle: string) {
@@ -82,5 +92,51 @@ test('a successful retry clears the previous error', async () => {
   expect(screen.getByRole('alert').textContent).toContain('Offline')
   await lookup('listener.test')
   expect(screen.queryByRole('alert')).toBeNull()
+  screen.getByRole('heading', { name: 'listener.test' })
+})
+
+test('requests only authentication for the dedicated account', async () => {
+  oauth.signInRedirect.mockRejectedValueOnce(new Error('cancelled'))
+  await act(async () => {
+    render(<App examples={examples} />)
+  })
+  fireEvent.click(screen.getByText('Sign in with test account'))
+  await screen.findByRole('alert')
+  expect(oauth.signInRedirect).toHaveBeenCalledWith(testAccount.handle, { scope: 'atproto' })
+  screen.getByText('North Pier')
+})
+
+test('restoring and ending a session leaves public browsing independent', async () => {
+  oauth.init.mockResolvedValueOnce({ session: { sub: testAccount.did } })
+  read.mockResolvedValue(examples)
+  render(<App examples={examples} />)
+  await screen.findByText(testAccount.did)
+  expect(read).not.toHaveBeenCalled()
+  await act(async () => {
+    fireEvent.click(screen.getByText('View my library'))
+  })
+  expect(read.mock.calls[0][0].did).toBe(testAccount.did)
+  await lookup('listener.test')
+  screen.getByText(testAccount.did)
+  fireEvent.click(screen.getByText('Sign out'))
+  await screen.findByText('Sign in with test account')
+  expect(oauth.revoke).toHaveBeenCalledWith(testAccount.did)
+  screen.getByRole('heading', { name: 'listener.test' })
+})
+
+test('rejects and revokes a different account on callback', async () => {
+  oauth.init.mockResolvedValueOnce({ session: { sub: 'did:web:other.test' }, state: null })
+  render(<App examples={examples} />)
+  await screen.findByRole('alert')
+  expect(oauth.revoke).toHaveBeenCalledWith('did:web:other.test')
+  expect(screen.queryByText('Sign out')).toBeNull()
+})
+
+test('a failed session restore still allows public lookup', async () => {
+  oauth.init.mockRejectedValueOnce(new Error('expired'))
+  read.mockResolvedValueOnce(examples)
+  render(<App examples={examples} />)
+  await screen.findByRole('alert')
+  await lookup('listener.test')
   screen.getByRole('heading', { name: 'listener.test' })
 })

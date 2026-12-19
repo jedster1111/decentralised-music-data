@@ -4,10 +4,10 @@ import { isValidTid } from '@atproto/syntax'
 import { loadExamples } from '../src/examples'
 import { resolveIdentity } from '../src/identity'
 import { loadRepository } from '../src/repository'
+import { testAccount } from '../src/testAccount'
 
 export const target = {
-  handle: 'music-data-test.bsky.social',
-  did: 'did:plc:jjo5byrotxycqwottwh2tlfd',
+  ...testAccount,
   pds: 'https://scalycap.us-west.host.bsky.network',
 }
 

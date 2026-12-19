@@ -1,11 +1,30 @@
 import { LibraryView } from './LibraryView'
 import { useLibrary, type LibraryData } from './useLibrary'
+import { useSession } from './useSession'
+import { testAccount } from './testAccount'
 
 export function App({ examples }: { examples: LibraryData }) {
   const { state, load, showExamples } = useLibrary(examples)
+  const session = useSession()
 
   return (
     <main>
+      <section className="session" aria-label="Test account">
+        <div>
+          <span className="caption">{session.did ? 'Signed in as' : 'Test account'}</span>
+          <strong>@{testAccount.handle}</strong>
+          {session.did && <small>{session.did}</small>}
+        </div>
+        {session.did && (
+          <button type="button" onClick={() => void load(testAccount.did)}>
+            View my library
+          </button>
+        )}
+        <button disabled={session.busy || !session.available} onClick={session.toggleSession}>
+          {session.did ? 'Sign out' : 'Sign in with test account'}
+        </button>
+      </section>
+      {session.error && <p role="alert">{session.error}</p>}
       <form
         onSubmit={(event) => {
           event.preventDefault()

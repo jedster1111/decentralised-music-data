@@ -4,11 +4,11 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Milestone 2 complete.** Commits `ce1e3a0` and `1510ca1` cover public reads and the four published saves. The browser is read-only. [Run it](../README.md#run-the-local-library-browser) and load `music-data-test.bsky.social` to see the live library. The local examples appear by default. The [publisher](../scripts/publish.js) uses a temporary app password and is only for seeding the test account. The records already exist.
+**Milestone 3A complete.** [Browser sign-in](../README.md#try-browser-sign-in) requests only `atproto`. [useSession](../src/useSession.ts) checks the dedicated account DID independently of [useLibrary](../src/useLibrary.ts). The browser still makes no repository writes. The four public saves already exist.
 
-**Before milestone 3.** [App](../src/App.tsx) handles account lookup controls, [useLibrary](../src/useLibrary.ts) manages the viewed library and request cancellation, and [LibraryView](../src/LibraryView.tsx) handles display and search. Keep the signed-in session separate from the viewed library.
+**Verified live on 127.0.0.1:5173.** Cancelling at Bluesky returned to the app. After Jed signed in, the app showed `did:plc:jjo5byrotxycqwottwh2tlfd` and restored the session on reload. **View my library** loaded all four saves. Looking up `bsky.app` kept the signed-in DID unchanged. Signing out left that library visible. After reloading, the app stayed signed out and public lookup by test handle returned the same four items.
 
-**Checked locally on Windows.** A fresh install with Node 24.13 passed `npm run check` and the offline seed preview. All 17 tests passed, including four [React interaction tests](../src/App.test.tsx) with simulated identity and repository calls covering search, retry, cancellation and out-of-order responses. The GitHub Actions workflow and live browser flow have yet to be verified after this refactor.
+**Checked locally.** All 21 tests passed, including simulated cancellation, wrong-account rejection, restoration failure and sign-out. Live token expiry, cross-tab behaviour and collection write permissions remain untested. Before trying a save, agree on one test item and check whether Bluesky accepts create access for its collection.
 
 **Validation cases to revisit.** The generated validators accepted a whitespace-only artist name and a blank MusicBrainz ID made of spaces. They also accepted `2026-02-31T00:00:00Z`, which the display formatter rendered as 3 March. Discuss how to handle these cases before changing validation or the shared format.
 
@@ -16,9 +16,7 @@ Can a listener close the app that saved their music and see the same library in 
 
 Can a listener find music, save it, correct a match and remove a save while keeping the rest of their library intact?
 
-**Start with 3A · Sign in.** Talk through browser OAuth, local development setup and the permissions needed for the three test collections. Check what the host supports before settling the approach. Try signing in with the dedicated account, checking the signed-in DID, reloading and signing out. Keep public lookup available throughout. Make the signed-in account distinct from the library being viewed. This first experiment needs no public writes.
-
-**Then test one save end to end.** Agree on a new public test item with Jed. Find it on MusicBrainz, save it, then load the account signed out and check that it appears alongside the original four. Try saving the same match again and check the original key and date survive. Start with one collection before extending the flow to the others.
+**Test one save end to end.** Agree on a new public test item with Jed. Find it on MusicBrainz, save it, then load the account signed out and check that it appears alongside the original four. Try saving the same match again and check the original key and date survive. Start with one collection before extending the flow to the others.
 
 **Edit and remove.** Correct a reference on the new test save and compare its AT URI, CID and save date before and after. Check the [draft’s conflict handling](library.md#how-clients-work-together) against a stale edit. Remove the new save and verify that the four originals remain. Discuss any concrete problems before changing the shared record format.
 
@@ -34,7 +32,7 @@ Can a listener find music, save it, correct a match and remove a save while keep
 
 **Milestone 2C · Verified in the browser.** After publication, fresh loads by `@music-data-test.bsky.social` and `did:plc:jjo5byrotxycqwottwh2tlfd` returned the same four AT URIs, CIDs and record values. The keys matched the publisher’s saved TIDs. All values matched the examples, including the three MusicBrainz IDs and the one save date on *In Rainbows*. *North Pier* remained unmatched. Searching for Queen returned only *Bohemian Rhapsody*. Radiohead was the only saved artist.
 
-**Still open.** The publisher and reader share validation code. An independently implemented reader, live edits and removal, browser OAuth, live web DIDs and other hosting providers remain untested. The browser relies on cross-origin access and trusts the PDS responses.
+**Still open.** The publisher and reader share validation code. An independently implemented reader, live edits and removal, live web DIDs and other hosting providers remain untested. The browser relies on cross-origin access and trusts the PDS responses.
 
 ## Later interoperability test
 

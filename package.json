@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@atproto/lex": "^0.8.4",
+    "@atproto/oauth-client-browser": "^0.6.1",
     "@atproto/syntax": "^0.8.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -30,7 +31,7 @@
   "scripts": {
     "seed": "npm run generate && vite build --ssr scripts/seed.js --outDir node_modules/.music-seed && node node_modules/.music-seed/seed.js",
     "generate": "lex build --out src/generated --override",
-    "dev": "npm run generate && vite",
+    "dev": "npm run generate && vite --host 127.0.0.1 --port 5173 --strictPort",
     "test": "npm run generate && vitest run",
     "build": "npm run generate && tsc && vite build",
     "format": "prettier --write src scripts eslint.config.js index.html",

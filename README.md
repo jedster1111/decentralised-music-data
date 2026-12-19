@@ -69,3 +69,9 @@ Run `npm run seed` for an offline preview of the four example records and the ta
 Only the operator of `music-data-test.bsky.social` should run `npm run seed -- --publish`. This creates **public records** that others can retain after deletion. Review the printed records and target before entering a temporary app password at the hidden terminal prompt. Press Enter with no password to cancel. Revoke the app password after testing.
 
 The script checks the expected DID and PDS, creates the four saves in one batch and reads them back to print their AT URIs and CIDs. Keep the ignored `.music-seed-keys.json` file for retries. It contains record keys only. If a request times out, repeat the same command with that file intact. Matching saves are reported without writing again. Unexpected saves stop the script.
+
+## Try browser sign-in
+
+Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. The client requests only `atproto` for identification. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
+
+Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.
