@@ -72,6 +72,8 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 ## Try browser sign-in
 
-Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. The client requests only `atproto` for identification. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
+Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
+
+The permission test requests `atproto` and `repo:uk.co.jedthompson.music.library.recording?action=create`. This allows creating records across the recording collection. The browser displays the granted scopes and publishes nothing. If you restored an identity-only session, sign out and sign in again to request the new scope.
 
 Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.

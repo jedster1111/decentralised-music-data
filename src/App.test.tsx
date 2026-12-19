@@ -12,7 +12,10 @@ const oauth = vi.hoisted(() => ({
   revoke: vi.fn(),
   dispose: vi.fn(),
 }))
-vi.mock('./oauth', () => ({ createClient: async () => oauth }))
+vi.mock('./oauth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./oauth')>()),
+  createClient: async () => oauth,
+}))
 
 vi.mock('./identity', () => ({
   resolveIdentity: async (handle: string) => ({
@@ -95,22 +98,28 @@ test('a successful retry clears the previous error', async () => {
   screen.getByRole('heading', { name: 'listener.test' })
 })
 
-test('requests only authentication for the dedicated account', async () => {
+const createScope = 'repo:uk.co.jedthompson.music.library.recording?action=create'
+
+test('requests identification and recording creation only', async () => {
   oauth.signInRedirect.mockRejectedValueOnce(new Error('cancelled'))
   await act(async () => {
     render(<App examples={examples} />)
   })
   fireEvent.click(screen.getByText('Sign in with test account'))
   await screen.findByRole('alert')
-  expect(oauth.signInRedirect).toHaveBeenCalledWith(testAccount.handle, { scope: 'atproto' })
+  expect(oauth.signInRedirect).toHaveBeenCalledWith(testAccount.handle, {
+    scope: 'atproto ' + createScope,
+  })
   screen.getByText('North Pier')
 })
 
 test('restoring and ending a session leaves public browsing independent', async () => {
-  oauth.init.mockResolvedValueOnce({ session: { sub: testAccount.did } })
+  oauth.init.mockResolvedValueOnce({
+    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope: 'atproto' }) },
+  })
   read.mockResolvedValue(examples)
   render(<App examples={examples} />)
-  await screen.findByText(testAccount.did)
+  await screen.findByText('Create-only recording scope missing.')
   expect(read).not.toHaveBeenCalled()
   await act(async () => {
     fireEvent.click(screen.getByText('View my library'))
@@ -120,8 +129,20 @@ test('restoring and ending a session leaves public browsing independent', async 
   screen.getByText(testAccount.did)
   fireEvent.click(screen.getByText('Sign out'))
   await screen.findByText('Sign in with test account')
+  expect(screen.queryByText('atproto')).toBeNull()
   expect(oauth.revoke).toHaveBeenCalledWith(testAccount.did)
   screen.getByRole('heading', { name: 'listener.test' })
+})
+
+test('shows the actual scopes returned by the provider after sign-in', async () => {
+  const scope = createScope + ' atproto'
+  oauth.init.mockResolvedValueOnce({
+    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }) },
+    state: null,
+  })
+  render(<App examples={examples} />)
+  await screen.findByText('Create-only recording scope granted.')
+  screen.getByText(scope)
 })
 
 test('rejects and revokes a different account on callback', async () => {

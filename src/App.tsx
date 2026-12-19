@@ -2,6 +2,7 @@ import { LibraryView } from './LibraryView'
 import { useLibrary, type LibraryData } from './useLibrary'
 import { useSession } from './useSession'
 import { testAccount } from './testAccount'
+import { recordingScope } from './oauth'
 
 export function App({ examples }: { examples: LibraryData }) {
   const { state, load, showExamples } = useLibrary(examples)
@@ -14,6 +15,23 @@ export function App({ examples }: { examples: LibraryData }) {
           <span className="caption">{session.did ? 'Signed in as' : 'Test account'}</span>
           <strong>@{testAccount.handle}</strong>
           {session.did && <small>{session.did}</small>}
+          {!session.did && (
+            <small>
+              Requests permission to create recording saves. This test publishes nothing.
+            </small>
+          )}
+          {session.scope && (
+            <>
+              <small>
+                {session.scope.split(' ').includes(recordingScope)
+                  ? 'Create-only recording scope granted.'
+                  : 'Create-only recording scope missing.'}
+              </small>
+              <small>
+                Granted scopes <code>{session.scope}</code>
+              </small>
+            </>
+          )}
         </div>
         {session.did && (
           <button type="button" onClick={() => void load(testAccount.did)}>

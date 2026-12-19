@@ -4,11 +4,13 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Milestone 3A complete.** [Browser sign-in](../README.md#try-browser-sign-in) requests only `atproto`. [useSession](../src/useSession.ts) checks the dedicated account DID independently of [useLibrary](../src/useLibrary.ts). The browser still makes no repository writes. The four public saves already exist.
+**3B permission test verified live.** Bluesky summarised the request as “Publish changes”. Expanding Repository showed only Create for the recording collection. After approval, [browser sign-in](../README.md#try-browser-sign-in) reported exactly `atproto repo:uk.co.jedthompson.music.library.recording?action=create` for the test DID, including after reload. All 22 tests passed. No writes were attempted, so PDS enforcement remains untested. Jed chose Radiohead’s *Weird Fishes/Arpeggi* for the later save experiment.
+
+**Milestone 3A complete.** The initial sign-in requested only `atproto`. [useSession](../src/useSession.ts) checks the dedicated account DID independently of [useLibrary](../src/useLibrary.ts). The browser still makes no repository writes. The four public saves already exist.
 
 **Verified live on 127.0.0.1:5173.** Cancelling at Bluesky returned to the app. After Jed signed in, the app showed `did:plc:jjo5byrotxycqwottwh2tlfd` and restored the session on reload. **View my library** loaded all four saves. Looking up `bsky.app` kept the signed-in DID unchanged. Signing out left that library visible. After reloading, the app stayed signed out and public lookup by test handle returned the same four items.
 
-**Checked locally.** All 21 tests passed, including simulated cancellation, wrong-account rejection, restoration failure and sign-out. Live token expiry, cross-tab behaviour and collection write permissions remain untested. Before trying a save, agree on one test item and check whether Bluesky accepts create access for its collection.
+**Checked locally for 3A.** All 21 tests passed, including simulated cancellation, wrong-account rejection, restoration failure and sign-out. Live token expiry and cross-tab behaviour remain untested.
 
 **Validation cases to revisit.** The generated validators accepted a whitespace-only artist name and a blank MusicBrainz ID made of spaces. They also accepted `2026-02-31T00:00:00Z`, which the display formatter rendered as 3 March. Discuss how to handle these cases before changing validation or the shared format.
 

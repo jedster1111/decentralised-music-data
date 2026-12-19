@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { createClient } from './oauth'
+import { createClient, requestedScope } from './oauth'
 import { testAccount } from './testAccount'
 
 export function useSession() {
   const [client, setClient] = useState<Awaited<ReturnType<typeof createClient>>>()
-  const [did, setDid] = useState<string>()
+  const [account, setAccount] = useState<{ did: string; scope?: string }>()
+  const did = account?.did
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
 
@@ -13,7 +14,7 @@ export function useSession() {
     let dispose: (() => Promise<void>) | undefined
     async function start() {
       const oauth = await createClient((sub) => {
-        if (active && sub === testAccount.did) setDid(undefined)
+        if (active && sub === testAccount.did) setAccount(undefined)
       })
       if (!active) return oauth.dispose()
       dispose = () => oauth.dispose()
@@ -26,7 +27,13 @@ export function useSession() {
         await oauth.revoke(sub)
         return
       }
-      setDid(sub)
+      setAccount({ did: sub })
+      try {
+        const { scope } = await result.session.getTokenInfo()
+        if (active) setAccount((current) => current && { ...current, scope })
+      } catch {
+        if (active) setError('Couldn’t check granted permissions.')
+      }
     }
     start()
       .catch(() => {
@@ -49,9 +56,9 @@ export function useSession() {
     try {
       if (did) {
         await oauth.revoke(did)
-        setDid(undefined)
+        setAccount(undefined)
       } else {
-        await oauth.signInRedirect(testAccount.handle, { scope: 'atproto' })
+        await oauth.signInRedirect(testAccount.handle, { scope: requestedScope })
       }
     } catch {
       setError(did ? 'Couldn’t confirm sign-out.' : 'Sign-in didn’t finish. Try again.')
@@ -60,5 +67,5 @@ export function useSession() {
     }
   }
 
-  return { did, busy, error, toggleSession, available: !!client }
+  return { did, scope: account?.scope, busy, error, toggleSession, available: !!client }
 }
