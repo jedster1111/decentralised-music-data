@@ -34,9 +34,9 @@
     "dev": "npm run generate && vite --host 127.0.0.1 --port 5173 --strictPort",
     "test": "npm run generate && vitest run",
     "build": "npm run generate && tsc && vite build",
-    "format": "prettier --write src scripts eslint.config.js index.html",
-    "format:check": "prettier --check src scripts eslint.config.js index.html",
-    "lint": "eslint src scripts eslint.config.js --max-warnings 0",
+    "format": "prettier --write src scripts vite.config.js eslint.config.js index.html",
+    "format:check": "prettier --check src scripts vite.config.js eslint.config.js index.html",
+    "lint": "eslint src scripts vite.config.js eslint.config.js --max-warnings 0",
     "check": "npm run generate && npm run format:check && npm run lint && tsc && vitest run && vite build"
   }
 }

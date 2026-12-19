@@ -1,3 +1,4 @@
+import { RecordingSearch } from './RecordingSearch'
 import { LibraryView } from './LibraryView'
 import { useLibrary, type LibraryData } from './useLibrary'
 import { useSession } from './useSession'
@@ -55,6 +56,7 @@ export function App({ examples }: { examples: LibraryData }) {
           Local examples
         </button>
       </form>
+      {import.meta.env.DEV && <RecordingSearch />}
       {state.status === 'error' && <p role="alert">{state.message}</p>}
       {state.status === 'loading' && <p role="status">Loading public library…</p>}
       {state.status === 'ready' && <LibraryView key={state.data.identity?.did} {...state.data} />}

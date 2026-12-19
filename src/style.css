@@ -71,7 +71,7 @@ summary::after {
   content: '+';
   font: 20px monospace;
 }
-details[open] summary::after {
+details[open] > summary::after {
   content: '−';
 }
 .disc {
@@ -186,4 +186,114 @@ p {
 [role='alert'],
 [role='status'] {
   color: #a33c21;
+}
+
+.catalogue {
+  margin-bottom: 32px;
+}
+.catalogue summary {
+  display: flex;
+}
+.catalogue > div {
+  padding: 0 18px 16px;
+}
+.catalogue form {
+  align-items: end;
+  margin-bottom: 10px;
+}
+.catalogue label {
+  flex: 1 1 190px;
+  font-size: 14px;
+}
+.catalogue input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  font-size: 16px;
+}
+.catalogue article {
+  border-top: 1px solid #dfdfd6;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.catalogue article button {
+  font-size: 14px;
+  padding: 6px 12px;
+  margin: 10px 16px 6px 0;
+}
+.catalogue a {
+  color: #28665c;
+  font-size: 14px;
+}
+.catalogue pre {
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+.match {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.catalogue [role='status'] {
+  color: #596462;
+  font-size: 14px;
+}
+.match strong {
+  font-size: 18px;
+}
+.facts {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.facts span {
+  font-size: 13px;
+  color: #596462;
+}
+.facts > b {
+  min-width: 4ch;
+  text-align: right;
+}
+.version {
+  color: #94391e;
+  font-weight: 600;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.appearance {
+  margin-top: 6px;
+  color: #205f55;
+}
+.appearance span {
+  font-size: 13px;
+  margin-right: 5px;
+}
+.match details {
+  font-size: 14px;
+  color: #596462;
+  border: 0;
+  margin: 0;
+}
+.match summary {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  width: fit-content;
+}
+.match summary::after {
+  font-size: 16px;
+}
+.match ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+@media (max-width: 620px) {
+  .match {
+    flex-direction: column;
+    gap: 6px;
+  }
 }

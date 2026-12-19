@@ -54,6 +54,14 @@ Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a s
 
 To see the four public test saves, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
 
+## Preview a recording
+
+Run `npm run dev` and open **Find a recording**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview record**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
+
+Search returns up to 25 recordings that appear on an official release, in MusicBrainz order. Official live performances and remixes can still match. Expand a result’s other titles to see where else the recording appears, including unofficial releases.
+
+Only the Vite development server provides search. Restart it if it was already running when the configuration was added. Each submission sends the title and optional artist to the local server. It makes one MusicBrainz request on a cache miss. It keeps up to 32 result sets in memory for 30 minutes, including empty searches. Tabs using that server share the cache and cooldown. Restarting clears both. Run one server at a time because separate processes cannot coordinate requests.
+
 ## Check a change
 
 Run `npm run check` for the same checks as GitHub Actions on pushes and pull requests. It generates the Lexicon types and validators once, checks formatting, runs ESLint and TypeScript, runs the offline tests and builds the browser. No account or credentials are needed.

@@ -4,6 +4,22 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
+**3B search cooldown.** All 35 tests and the build passed. Simulated time verified the button countdown, manual retries, increasing waits up to 60 seconds, longer Retry-After values and reset after a successful upstream response. No live searches were made for this change.
+
+**3B official-release search.** The browser now requests up to 25 matches with `status:official` and shows an official appearance first when available. All 34 tests and the build passed. Both upstream checks for Radiohead returned HTTP 503. The local cooldown blocked an early submission. The filtered count and position of the intended recording remain unverified. No changes to caching or publishing.
+
+**3B search diagnosis.** The full Radiohead query returned HTTP 503 with a busy message. After the cooldown, a single diagnostic request for 25 results reported 108 matches. All 25 scored 100. Two recordings listed *In Rainbows* at positions 11 (`ecee0780-e1ea-4f3a-9766-8cc77c3e3329`) and 22 (`f74b48a6-5a60-4b5a-864d-3ecb7e983c31`, the intended match). Earlier the intended match appeared first. At that point the browser requested ten, preserved order and showed the total when available. Search failures report the upstream HTTP status and JSON error separately from local cooldowns. All 33 tests and the build passed.
+
+**3B search display refinement.** Results keep MusicBrainz order. Each shows a recording note, duration and first release year when available. Within a result, show the first release title that isn't marked as a compilation when possible. Expand the remaining distinct titles locally. Release types describe the release and don't establish which version was recorded.
+
+**Verification limits.** The earlier Radiohead results showed a second 5:18 match on *Greatest Hits* with a different ID. Duration alone would still leave ambiguity offline. Fresh searches for Radiohead’s *Weird Fishes/Arpeggi*, New Order’s *Blue Monday* and Jeff Buckley’s *Hallelujah* returned unavailable responses. The revised layout was checked in the browser with simulated Radiohead data. Live release-group labels and a broader comparison remain unverified.
+
+**3B recording search and preview verified.** A single signed-out [search](../README.md#preview-a-recording) on port 5174 returned ten matches. The first was the 5:18 *In Rainbows* recording (`f74b48a6-5a60-4b5a-864d-3ecb7e983c31`). Previewing it and the 5:40 *From the Basement* performance (`c01875b4-0928-41e8-9002-a6dba4f4fe2e`) left the four local examples intact. The browser has no write path. No key or date is allocated.
+
+**Open question.** Search shows release and performance details. Both previews have identical titles and credits and differ only by recording ID. An offline reader using the current display fields cannot tell the performances apart. Discuss this before changing the draft.
+
+**Checks.** All 30 tests and the build passed. Offline tests cover duplicate requests, cache expiry, spacing, failure cooldowns, malformed candidates, artist credits and preview without another fetch. Live throttling was deliberately left untested. Search is development-only. OAuth still uses port 5173.
+
 **3B permission test verified live.** Bluesky summarised the request as “Publish changes”. Expanding Repository showed only Create for the recording collection. After approval, [browser sign-in](../README.md#try-browser-sign-in) reported exactly `atproto repo:uk.co.jedthompson.music.library.recording?action=create` for the test DID, including after reload. All 22 tests passed. No writes were attempted, so PDS enforcement remains untested. Jed chose Radiohead’s *Weird Fishes/Arpeggi* for the later save experiment.
 
 **Milestone 3A complete.** The initial sign-in requested only `atproto`. [useSession](../src/useSession.ts) checks the dedicated account DID independently of [useLibrary](../src/useLibrary.ts). The browser still makes no repository writes. The four public saves already exist.

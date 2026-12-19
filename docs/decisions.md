@@ -27,3 +27,9 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Prioritise library management before a second reader.** The browser recovered the published saves without the publishing tool running or access to its local keys. The two tools share code, so interoperability with a separate implementation remains open. We expect trying real saves, duplicate handling, corrections and removal to teach us more about the draft now.
 
 **Limit browser sign-in to the test account for 3A.** Check the returned DID to keep personal accounts out of the experiment. Public reads already work anonymously, so we only request `atproto`.
+
+**Keep MusicBrainz traffic low during 3B.** Search only on explicit submission of a title and optional artist. A restricted Vite endpoint identifies the project to [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting) and shares cached results and in-flight requests across tabs. It allows one upstream request at a time and waits two seconds after success. It never queues or automatically retries searches. Previews use the returned data locally.
+
+**Back off after consecutive failures.** A fixed minute made transient failures frustrating. Wait 5, 10, 20, 40 and then 60 seconds, honouring longer Retry-After values. Only a successful upstream response resets the sequence. The button counts down until a manual retry is possible.
+
+**Try official releases for 3B search.** The intended Radiohead recording appeared 22nd among equally scored matches. Request up to 25 recordings with at least one official release in one search to reduce bootleg-only matches while retaining MusicBrainz ordering. This filter applies only to discovery. The library can still represent any recording.
