@@ -40,3 +40,16 @@ This is an exploratory project. We're assuming **public records** for the initia
 The [first library draft](docs/library.md) explores separate collections for artists, release groups and recordings. Each save keeps its address as catalogue matches change. Earlier [design explorations](archive/README.md) are preserved for context.
 
 See the [prototype plan](docs/implementation-plan.md) for the experiment we're working on and the questions still open.
+
+## Run the local library browser
+
+With Node.js 24 and npm, run the following from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a save to see its collection, record key and JSON. The browser reads [local examples](examples/library/) only. It needs no account and publishes nothing.
+
+Run `npm test` for the record and search checks and `npm run build` for type checking and a production build. Each command generates TypeScript types and validators from the Lexicons before it runs. Restart the dev server after editing a Lexicon.

@@ -4,11 +4,13 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Milestone 0 · Planning complete.** The repository contains a [library draft](library.md), [Lexicons](../lexicons/example/music/library/) and [four example saves](../examples/library/). No application has been built or tested against a PDS yet. The [decision notes](decisions.md) explain the scope we've agreed so far.
+**Milestone 1 · Local browser complete.** [Run the browser](../README.md#run-the-local-library-browser) to explore the four saves. The [loader](../src/examples.ts) reads the example files. The [library code](../src/library.ts) validates each key and record against the generated Lexicons and searches the resulting array. An invalid example stops loading and reports the file. Writer rules such as rejecting whitespace-only titles remain separate from Lexicon validation.
 
-**Suggested next conversation · Project foundations.** Decide what the smallest useful first test looks like. One option is to validate the four examples against the Lexicons and show them in a minimal local app. Another is to investigate real account access first if that's the bigger uncertainty.
+**Verified locally.** Four tests passed, including rejection of a recording with no title. Type checking and the production build passed. In the browser, all four saves appeared, only *In Rainbows* showed a date, and *North Pier* expanded to show its key and JSON without a catalogue reference. Searching for Queen returned only *Bohemian Rhapsody*.
 
-If we start with the examples, a useful checkpoint is a repeatable local check that accepts all four and catches a recording missing its title. Check that *North Pier* still displays without a catalogue ID and that only *In Rainbows* has a known save date. This would test our interpretation of the records. It wouldn't yet demonstrate portability.
+**Suggested next conversation · Read one listener's library from a PDS.** Start with a handle or DID, locate the listener's PDS and page through the three collections. Can the existing browser show the same saves after a fresh load? An empty collection can test connectivity, but we need actual records to check reconstruction. Discuss how to get them, including namespace and public visibility, before publishing anything.
+
+**Still open.** No PDS reads, writes, relay events or independent client have been tested. The focus is individual library management. Network-wide analysis is for other tools.
 
 ## Design ideas to revisit when needed
 
@@ -16,7 +18,7 @@ These are starting points for discussion. Change the order, replace an approach 
 
 | Question | Current idea |
 | --- | --- |
-| How little infrastructure can we get away with? | Try a browser app talking directly to the listener's Personal Data Server (PDS). React, TypeScript, Vite and generated Lexicon types are candidates. |
+| How little infrastructure can we get away with? | Try the browser talking directly to the listener's Personal Data Server (PDS). |
 | What should we call the collections? | Jed owns `jedthompson.co.uk`. One candidate is `uk.co.jedthompson.music.library.artist` and its siblings. Decide before publishing records because changing a collection changes its AT URIs. The existing `example.music.library` prefix is a placeholder. |
 | Can a real account grant the access we need? | Try browser OAuth with a dedicated test account. Verify local sign-in and permissions on the chosen PDS. Discuss what will be public before writing any data. |
 | Which interactions teach us most about the model? | Try manual saves, edits and removal. Inspect a save's URI and CID before and after correcting a catalogue match. Consider live MusicBrainz search if it helps test identification. |

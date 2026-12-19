@@ -1,0 +1,36 @@
+body {
+  margin: 0;
+  background: #faf9f4;
+  color: #202b2b;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+main { width: min(900px, 90%); margin: 6vh auto; }
+header, summary, h2 { display: flex; align-items: center; gap: 16px; }
+header { justify-content: space-between; flex-wrap: wrap; border-bottom: 2px solid; padding-bottom: 24px; }
+.caption { font: bold 12px monospace; color: #a33c21; text-transform: uppercase; letter-spacing: .13em; }
+h1 { margin: 4px 0 0; font: 56px/1 Georgia, serif; letter-spacing: -.05em; }
+input { border: 1px solid #babab1; background: white; padding: 12px 16px; font: inherit; border-radius: 8px; width: min(100%, 280px); }
+h2 { margin: 30px 0 10px; font-size: 18px; gap: 8px; }
+h2 span { font: 14px monospace; color: #606866; }
+details { background: white; border: 1px solid #dfdfd6; border-radius: 10px; margin-bottom: 6px; }
+summary { cursor: pointer; padding: 14px 18px; list-style: none; }
+summary:hover { background: #00000004; }
+summary::after { content: '+'; font: 20px monospace; }
+details[open] summary::after { content: '−'; }
+.disc { flex: none; width: 44px; height: 44px; border-radius: 50%;
+  background: radial-gradient(circle, white 4%, var(--ink) 6% 27%, transparent 29%),
+    repeating-radial-gradient(circle, #253130 0 2px, #414a49 3px 4px); }
+.artist { --ink: #e97145; }
+.releaseGroup { --ink: #efba37; }
+.recording { --ink: #58b8a7; }
+.title { margin-right: auto; font-weight: 600; overflow-wrap: anywhere; }
+small, time, footer { display: block; font-size: 14px; color: #596462; font-weight: 400; }
+.source { font-size: 13px; background: #f1f3ef; padding: 4px 10px; border-radius: 12px; overflow-wrap: anywhere; }
+pre { background: #223332; color: #e5f5ec; padding: 18px; margin: 0; overflow: auto; font-size: 13px; }
+footer { margin-top: 24px; }
+@media (max-width: 620px) {
+  input { width: 100%; }
+  summary { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 12px; }
+  .source, time { grid-column: 2; justify-self: start; }
+  summary::after { grid-column: 3; grid-row: 1; }
+}

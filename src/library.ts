@@ -1,0 +1,27 @@
+import { artist, recording, releaseGroup } from './generated/example/music/library'
+
+export const collections = { artist, releaseGroup, recording }
+type RecordValue = artist.Main | releaseGroup.Main | recording.Main
+export type Save = { key: string, value: RecordValue }
+
+export function readSave(collection: string, rkey: string, raw: unknown): Save {
+  const schema = Object.entries(collections).find(([name]) => name === collection)?.[1]
+  if (!schema) throw new Error('Unknown collection ' + collection)
+  schema.main.keySchema.parse(rkey)
+  const value = schema.$parse(raw)
+  return { key: value.$type + '/' + rkey, value }
+}
+
+export function describe(value: RecordValue) {
+  return value.$type === artist.$type
+    ? { title: value.name, credit: undefined }
+    : { title: value.title, credit: value.artistCredit }
+}
+
+export function search(saves: Save[], query: string) {
+  const term = query.trim().toLowerCase()
+  return saves.filter(({ value }) => {
+    const { title, credit } = describe(value)
+    return [title, credit].some(text => text?.toLowerCase().includes(term))
+  })
+}

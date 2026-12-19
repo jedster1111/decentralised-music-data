@@ -1,0 +1,23 @@
+{
+  "name": "music-library",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@atproto/lex": "^0.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "generate": "lex build --out src/generated --override",
+    "dev": "npm run generate && vite",
+    "test": "npm run generate && vitest run",
+    "build": "npm run generate && tsc && vite build"
+  }
+}
