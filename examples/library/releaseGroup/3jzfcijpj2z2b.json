@@ -1,0 +1,12 @@
+{
+  "$type": "example.music.library.releaseGroup",
+  "title": "In Rainbows",
+  "artistCredit": "Radiohead",
+  "references": [
+    {
+      "catalogue": "musicbrainz.org",
+      "id": "6e335887-60ba-38f0-95af-fae7774336bf"
+    }
+  ],
+  "savedAt": "2026-02-01T09:00:00Z"
+}

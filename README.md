@@ -37,4 +37,4 @@ We want to work directly with AT Protocol records and lexicons. The practical te
 
 This is an exploratory project. We're assuming **public records** for the initial experiment. Anyone could read and retain them, including the timestamps of individual listens. Publishing listening history is a separate choice from saving music.
 
-The record shapes are open. Earlier [design explorations](archive/README.md) are preserved for context.
+The [first library draft](docs/library.md) explores separate collections for artists, release groups and recordings. Each save keeps its address as catalogue matches change. Earlier [design explorations](archive/README.md) are preserved for context.

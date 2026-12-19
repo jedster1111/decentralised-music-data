@@ -1,0 +1,28 @@
+{
+  "lexicon": 1,
+  "id": "example.music.library.defs",
+  "defs": {
+    "reference": {
+      "type": "object",
+      "description": "A catalogue and the ID an app can use to look up the saved artist, release group or recording in that catalogue.",
+      "required": [
+        "catalogue",
+        "id"
+      ],
+      "properties": {
+        "catalogue": {
+          "type": "string",
+          "description": "Stable catalogue identifier, e.g. musicbrainz.org.",
+          "minLength": 1,
+          "maxLength": 253
+        },
+        "id": {
+          "type": "string",
+          "description": "Opaque identifier in that catalogue, preserved verbatim.",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      }
+    }
+  }
+}

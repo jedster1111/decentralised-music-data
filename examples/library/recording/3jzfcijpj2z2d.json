@@ -1,0 +1,11 @@
+{
+  "$type": "example.music.library.recording",
+  "title": "Bohemian Rhapsody",
+  "artistCredit": "Queen",
+  "references": [
+    {
+      "catalogue": "musicbrainz.org",
+      "id": "b1a9c0e9-d987-4042-ae91-78d6a3267d69"
+    }
+  ]
+}
