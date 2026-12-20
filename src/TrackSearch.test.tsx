@@ -88,8 +88,51 @@ test('shows an official appearance ahead of a bootleg without losing the other t
       },
     ],
   })
-  expect(matches[0].lead?.title).toBe('In Rainbows')
-  expect(matches[0].others).toEqual(['Unofficial anthology'])
+  expect(matches[0].value.release).toEqual({ title: 'In Rainbows' })
+  expect(matches[0].options.map((option) => option.context.title)).toEqual([
+    'In Rainbows',
+    'Unofficial anthology',
+  ])
+})
+
+test('the selector groups editions by release group ID and keeps distinct namesakes apart', () => {
+  const album = '6e335887-60ba-38f0-95af-fae7774336bf'
+  const single = '00000000-0000-0000-0000-000000000002'
+  const edition = {
+    title: 'Edition',
+    id: '00000000-0000-0000-0000-000000000001',
+    'release-group': { title: 'Same', id: album },
+  }
+  const [match] = parseResults({
+    recordings: [
+      {
+        ...track,
+        releases: [
+          edition,
+          { ...edition, id: 'another' },
+          { ...edition, 'release-group': { title: 'Same', id: single } },
+          { ...edition, 'release-group': { id: 'bad' } },
+        ],
+      },
+    ],
+  }).matches
+  expect(match.options.map((option) => option.context)).toEqual([
+    { title: 'Same', catalogueIds: ['musicbrainz.org:' + album] },
+    { title: 'Same', catalogueIds: ['musicbrainz.org:' + single] },
+    { title: 'Edition' },
+  ])
+  expect(match.options[0].label).not.toBe(match.options[1].label)
+})
+
+test('unknown or invalid optional metadata is omitted', () => {
+  for (const length of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1, '100']) {
+    const [match] = parseResults({
+      recordings: [{ id, title, length, disambiguation: '  ', releases: [{ title: ' ' }] }],
+    }).matches
+    expect(match.value.durationMs).toBeUndefined()
+    expect(match.value.version).toBeUndefined()
+    expect(match.value.release).toBeUndefined()
+  }
 })
 
 function enter() {
@@ -112,16 +155,21 @@ test('only submit searches, then preview locally with no write or lookup', async
   expect(screen.queryByText('Show more')).toBeNull()
   screen.getByText('5:18')
   screen.getByText('2007')
-  screen.getByText('Album')
-  screen.getByText('In Rainbows')
-  fireEvent.click(screen.getByText('Also appears on 1 other title'))
-  screen.getByText('Hits')
+  const release = screen.getByRole('combobox', { name: 'Release' })
+  screen.getByText('In Rainbows · Album')
+  screen.getByText('Hits · Compilation · Album')
   expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual({
     $type: 'uk.co.jedthompson.music.library.track',
     title,
+    durationMs: 318000,
+    release: { title: 'In Rainbows' },
     artistCredits: [{ name: 'Radiohead', catalogueIds: ['musicbrainz.org:' + radiohead] }],
     catalogueIds: ['musicbrainz.org:' + id],
   })
+  fireEvent.change(release, { target: { value: '1' } })
+  expect(JSON.parse(document.querySelector('pre')!.textContent!).release).toEqual({ title: 'Hits' })
+  fireEvent.change(release, { target: { value: '-1' } })
+  expect(JSON.parse(document.querySelector('pre')!.textContent!)).not.toHaveProperty('release')
   fireEvent.click(screen.getByText('Hide preview'))
   expect(request).toHaveBeenCalledTimes(1)
   expect(request.mock.calls[0][0]).toBe(
@@ -150,14 +198,14 @@ test('preserves track order and keeps release labels distinct from version notes
     ],
   })
   expect(matches.map((m) => m.id)).toEqual([liveId, id, 'adb125df-a4dc-446b-987c-9dedd8306363'])
-  expect(matches[0].note).toBe('live, London')
-  expect(matches[0].lead?.label).toBe('Live · Album')
+  expect(matches[0].value.version).toBe('live, London')
+  expect(matches[0].options[0].label).toBe('From the Basement · Live · Album')
   expect(matches[0].year).toBeUndefined()
-  expect(matches[2].lead?.label).toBe('Compilation · Album')
-  expect(matches[2].note).toBe('')
+  expect(matches[2].options[0].label).toBe('Hits · Compilation · Album')
+  expect(matches[2].value.version).toBeUndefined()
 })
 
-test('a remix note survives missing release data without becoming part of the record', async () => {
+test('a remix description is saved even without a known release or duration', async () => {
   vi.stubGlobal('fetch', async () =>
     Response.json({ recordings: [{ id, title: 'Example', disambiguation: 'club remix' }] }),
   )
@@ -165,7 +213,10 @@ test('a remix note survives missing release data without becoming part of the re
   await screen.findByText('club remix')
   screen.getByText('Showing 1 match.')
   fireEvent.click(screen.getByText('Preview save'))
-  expect(document.querySelector('pre')!.textContent).not.toContain('club remix')
+  const value = JSON.parse(document.querySelector('pre')!.textContent!)
+  expect(value.version).toBe('club remix')
+  expect(value.durationMs).toBeUndefined()
+  expect(value.release).toBeUndefined()
   expect(screen.queryByText('Release')).toBeNull()
 })
 
@@ -189,9 +240,14 @@ test('compares all Nude matches locally without changing the selected track', as
   screen.getByText('Showing 16 matches.')
   expect(screen.queryByText('Show more')).toBeNull()
   expect(ids().sort()).toEqual([...original].sort())
-  screen.getByText('On 20 official album or single releases')
+  screen.getByText('On 20 official album or single editions')
   fireEvent.click(screen.getAllByText('Preview save')[0])
+  const picker = screen.getAllByRole('combobox', { name: 'Release' })[0]
+  expect(picker.querySelectorAll('option')).toHaveLength(4)
+  fireEvent.change(picker, { target: { value: '1' } })
   const preview = document.querySelector('pre')!.textContent
+  expect(JSON.parse(preview!).durationMs).toBe(255386)
+  expect(JSON.parse(preview!).release.title).not.toBe('In Rainbows')
   expect(preview).toContain(album)
   fireEvent.change(order, { target: { value: 'original' } })
   expect(ids()).toEqual(original)
@@ -205,7 +261,7 @@ test('a missing question mark does not promote the Pixies live track over Surfer
   const { matches } = parseResults(pixies)
   for (const title of ['Where is my mind', 'Where Is My Mind?']) {
     const [first] = rankRecordings(matches, title, 'Pixies')
-    expect(first.lead?.title).toBe('Surfer Rosa')
+    expect(first.value.release?.title).toBe('Surfer Rosa')
     expect(first.value.title).toBe('Where Is My Mind?')
   }
   expect(rankRecordings(matches, 'Where Is My Mind? (live)', 'Pixies')[0]).toBe(matches[2])
@@ -220,7 +276,7 @@ test('changing order keeps a preview beyond the first ten visible and a new sear
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Where is my mind' } })
   fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: 'Pixies' } })
   fireEvent.click(submit)
-  const order = await screen.findByRole('combobox')
+  const order = await screen.findByRole('combobox', { name: 'Order' })
   fireEvent.click(screen.getAllByText('Preview save')[0])
   fireEvent.change(order, { target: { value: 'original' } })
   expect(document.querySelector('pre')!.textContent).toContain(pixies.recordings[1].id)
@@ -295,17 +351,16 @@ const live = {
   ...track,
   id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
   length: 340000,
+  disambiguation: 'Live session',
   releases: [{ title: 'From the Basement' }],
 }
 
-test('studio and live matches share artist identity but lose their version cues in a saved library', () => {
+test('studio and live matches share artist identity and remain distinguishable offline', () => {
   const [studio, performance] = parseResults({ recordings: [track, live] }).matches
-  expect(studio.duration).toBe('5:18')
-  expect(performance.duration).toBe('5:40')
-  expect(performance.lead?.title).toBe('From the Basement')
+  expect(describe(studio.value).details).toBe('In Rainbows · 5:18')
+  expect(describe(performance.value).details).toBe('Live session · From the Basement · 5:40')
   expect(studio.value.artistCredits).toEqual(performance.value.artistCredits)
   expect(studio.value.catalogueIds).not.toEqual(performance.value.catalogueIds)
-  expect(describe(studio.value)).toEqual(describe(performance.value))
 })
 
 function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true) {
@@ -391,6 +446,39 @@ test('prepares the studio track separately from a live version, preserving the d
   expect((await screen.findByText(/^at:\/\//)).textContent).not.toBe(uri)
   rerender(<TrackSearch />)
   expect(screen.queryByText(/^at:\/\//)).toBeNull()
+  expect(screen.queryByText('Prepare save')).toBeNull()
+})
+
+test('preparation captures the chosen release and freezes it until discard', async () => {
+  const page = { records: [] }
+  const { requests } = signedSearch([track], [page, page, page])
+  const prepare = await screen.findByText('Prepare save')
+  const picker = screen.getByRole('combobox', { name: 'Release' }) as HTMLSelectElement
+  fireEvent.change(picker, { target: { value: '1' } })
+  fireEvent.click(prepare)
+  const prepared = await screen.findByRole('region', { name: 'Prepared track save' })
+  expect(JSON.parse(prepared.querySelector('pre')!.textContent!).release).toEqual({ title: 'Hits' })
+  expect(picker.disabled).toBe(true)
+  fireEvent.click(screen.getByText('Discard preparation'))
+  fireEvent.change(picker, { target: { value: '-1' } })
+  fireEvent.click(screen.getByText('Prepare save'))
+  const next = await screen.findByRole('region', { name: 'Prepared track save' })
+  expect(JSON.parse(next.querySelector('pre')!.textContent!).release).toBeUndefined()
+  expect(requests).toHaveLength(7)
+})
+
+test('a saved track on another release still shows its original release and blocks preparation', async () => {
+  const existing = {
+    ...saved,
+    value: {
+      ...parseResults({ recordings: [track] }).matches[0].value,
+      release: { title: 'Other album' },
+    },
+  }
+  signedSearch([track], [{ records: [existing] }])
+  await screen.findByText('✓ In library')
+  fireEvent.click(screen.getByText('Preview save'))
+  screen.getByText('Saved release · Other album')
   expect(screen.queryByText('Prepare save')).toBeNull()
 })
 

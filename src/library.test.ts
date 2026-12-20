@@ -5,6 +5,33 @@ import { describe, formatCredits, readSave, search } from './library'
 
 const saves = loadExamples()
 
+test('track metadata is optional, validated and searchable without a separate release save', () => {
+  const read = (fields: object) =>
+    readSave('track', '3jzfcijpj2z2c', {
+      $type: 'uk.co.jedthompson.music.library.track',
+      title: 'Track',
+      ...fields,
+    })
+  const save = read({
+    version: 'Club mix',
+    release: { title: 'Anthology', catalogueIds: ['example.org:abc:123'] },
+    durationMs: 255386,
+  })
+  expect(search([save], 'anthology')).toEqual([save])
+  expect(search([save], 'club mix')).toEqual([save])
+  for (const fields of [
+    { durationMs: 0 },
+    { durationMs: 1.1 },
+    { durationMs: -1 },
+    { version: ' ' },
+    { release: {} },
+    { release: { title: ' ' } },
+    { release: { title: 'EP', catalogueIds: ['invalid'] } },
+    { release: [{ title: 'EP' }] },
+  ])
+    expect(() => read(fields)).toThrow()
+})
+
 test('split at the first colon and preserve the opaque ID verbatim', () => {
   const entry = 'music.catalogue.example:Artist:abc/DEF:9 '
   expect(parseCatalogueId(entry)).toEqual({

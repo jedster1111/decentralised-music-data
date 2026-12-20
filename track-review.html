@@ -4,8 +4,9 @@
 <main class="catalogue">
   <h1>Track save review</h1>
   <p>
-    These local examples check membership against the live track collection. The earlier Queen save
-    is still in the old recording collection.
+    Choose a release, then compare the labels a library can display from the saves alone. These
+    local examples use a sample version label for the live performance. Signed-in membership checks
+    use the public track collection.
   </p>
   <section id="review"></section>
 </main>
@@ -16,7 +17,7 @@
   import { useSession } from './src/useSession'
   import { trackScope } from './src/oauth'
   import { parseResults } from './src/musicbrainz'
-  import { describe } from './src/library'
+  import nude from './src/nude.test.json'
   import './src/style.css'
   const radiohead = [{ name: 'Radiohead', artist: { id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711' } }]
   const { matches } = parseResults({
@@ -34,15 +35,25 @@
         'artist-credit': radiohead,
         length: 318000,
         'first-release-date': '2007',
-        releases: [{ title: 'In Rainbows' }],
+        releases: [
+          {
+            title: 'In Rainbows',
+            'release-group': {
+              id: '6e335887-60ba-38f0-95af-fae7774336bf',
+              'primary-type': 'Album',
+            },
+          },
+        ],
       },
       {
         id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
         title: 'Weird Fishes/Arpeggi',
         'artist-credit': radiohead,
         length: 340000,
+        disambiguation: 'Live session',
         releases: [{ title: 'From the Basement' }],
       },
+      nude.recordings.find((row) => row.id === 'f3bea96c-5ebf-4d37-990d-14f1bc281459'),
     ],
   })
   function Review() {
@@ -68,28 +79,16 @@
           offline ? 'Show catalogue details' : 'Compare offline labels',
         ),
       ),
-      offline &&
-        h(
-          'section',
-          null,
-          h('h2', null, 'Library labels from the proposed saves'),
-          matches.map(({ id, value }) => {
-            const { title, credit } = describe(value)
-            return h('article', { key: id }, h('strong', null, title), h('small', null, credit))
-          }),
-        ),
-      h(
-        'div',
-        { hidden: offline },
-        h(TrackRows, {
-          key: did,
-          visible: matches,
-          did,
-          canCreate,
-          selected,
-          setSelected,
-        }),
-      ),
+      offline && h('h2', null, 'Library labels from the proposed saves'),
+      h(TrackRows, {
+        offline,
+        key: did,
+        visible: matches,
+        did,
+        canCreate,
+        selected,
+        setSelected,
+      }),
     )
   }
   createRoot(document.getElementById('review')).render(h(Review))

@@ -6,17 +6,24 @@ import { collections, describe, search, type Save } from './library'
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const labels = { artist: 'Artists', release: 'Releases', track: 'Tracks' }
 
+export function LibraryLabel({ value }: { value: Save['value'] }) {
+  const { title, credit, details } = describe(value)
+  return (
+    <span className="title">
+      {title}
+      {credit && <small>{credit}</small>}
+      {details && <small className="track-details">{details}</small>}
+    </span>
+  )
+}
+
 function Entry({ save }: { save: Save }) {
   const { value, key } = save
-  const { title, credit } = describe(value)
   return (
     <details>
       <summary>
         <span className="disc" aria-hidden="true" />
-        <span className="title">
-          {title}
-          {credit && <small>{credit}</small>}
-        </span>
+        <LibraryLabel value={value} />
         {value.savedAt && (
           <time dateTime={value.savedAt}>Saved {dates.format(new Date(value.savedAt))}</time>
         )}
@@ -58,7 +65,7 @@ export function LibraryView({ saves, identity, warnings }: LibraryData) {
         <input
           type="search"
           aria-label="Search by title or artist"
-          placeholder="Search by title or artist"
+          placeholder="Title, artist, version or release"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings } from './musicbrainz'
 import { musicBrainzCatalogueId } from './catalogue'
-import { formatCredits } from './library'
+import { collections, formatCredits, formatDuration } from './library'
+import { LibraryLabel } from './LibraryView'
 import { useTrackLibrary, type Match } from './useTrackLibrary'
 import { testAccount } from './testAccount'
 
@@ -155,12 +156,15 @@ export function TrackRows({
   visible,
   selected,
   setSelected,
+  offline = false,
 }: Account & {
   visible: Match[]
   selected: string
   setSelected: (id: string) => void
+  offline?: boolean
 }) {
   const { result, refresh, discard } = useTrackLibrary(did)
+  const [choices, setChoices] = useState<Record<string, number>>({})
   return (
     <>
       {did && result === undefined && <p role="status">Checking your tracks…</p>}
@@ -174,7 +178,18 @@ export function TrackRows({
         </p>
       )}
       {visible.map((match) => {
-        const { id, value, duration, year, note, lead, others, appearances } = match
+        const { id, year, options, appearances } = match
+        const choice = choices[id] ?? 0
+        const value = { ...match.value }
+        if (choice < 0) delete value.release
+        else if (options[choice]) value.release = options[choice].context
+        if (offline)
+          return (
+            <article key={id}>
+              <LibraryLabel value={value} />
+            </article>
+          )
+        const duration = formatDuration(value.durationMs)
         const existing = result?.index.get(musicBrainzCatalogueId(id))
         const prepared = result?.prepared?.id === id ? result.prepared : undefined
         return (
@@ -183,27 +198,30 @@ export function TrackRows({
               <div>
                 <strong>{value.title}</strong> ·{' '}
                 {formatCredits(value.artistCredits) ?? 'Unknown artist'}
-                {note && <div className="version">{note}</div>}
-                {lead && (
+                {value.version && <div className="version">{value.version}</div>}
+                {options.length > 0 && (
                   <div className="appearance">
-                    <span>{lead.label || 'Release'}</span> <b>{lead.title}</b>
+                    <label>
+                      Release
+                      <select
+                        value={choice}
+                        disabled={!!prepared || (!!did && result === undefined)}
+                        onChange={(event) =>
+                          setChoices({ ...choices, [id]: Number(event.target.value) })
+                        }
+                      >
+                        {options.map(({ label }, index) => (
+                          <option key={index} value={index}>
+                            {label}
+                          </option>
+                        ))}
+                        <option value={-1}>No release</option>
+                      </select>
+                    </label>
                     {appearances > 1 && (
-                      <small>On {appearances} official album or single releases</small>
+                      <small>On {appearances} official album or single editions</small>
                     )}
                   </div>
-                )}
-                {others.length > 0 && (
-                  <details>
-                    <summary>
-                      Also appears on {others.length} other{' '}
-                      {others.length === 1 ? 'title' : 'titles'}
-                    </summary>
-                    <ul>
-                      {others.map((title) => (
-                        <li key={title}>{title}</li>
-                      ))}
-                    </ul>
-                  </details>
                 )}
               </div>
               <div className="facts">
@@ -236,7 +254,7 @@ export function TrackRows({
                   type="button"
                   onClick={() => {
                     setSelected(id)
-                    refresh(match)
+                    refresh({ ...match, value })
                   }}
                 >
                   Prepare save
@@ -276,6 +294,9 @@ export function TrackRows({
                 {existing?.map((save) => (
                   <p className="source" key={save.key}>
                     Existing save · {save.value.savedAt ?? 'Date unknown'}
+                    {save.value.$type === collections.track.$type && (
+                      <small>Saved release · {save.value.release?.title ?? 'No release'}</small>
+                    )}
                     <br />
                     {save.source?.uri}
                   </p>

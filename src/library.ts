@@ -3,6 +3,7 @@ import { parseCatalogueId } from './catalogue'
 
 export const collections = { artist, release, track }
 export type ArtistCredit = defs.ArtistCredit
+export type Track = track.Main
 type RecordValue = artist.Main | release.Main | track.Main
 export type Save = { key: string; value: RecordValue; source?: { uri: string; cid: string } }
 
@@ -12,6 +13,11 @@ export function readSave(collection: string, rkey: string, raw: unknown): Save {
   schema.main.keySchema.parse(rkey)
   const value = schema.$parse(raw)
   value.catalogueIds?.forEach(parseCatalogueId)
+  if (value.$type === track.$type) {
+    if (value.version !== undefined && !value.version.trim()) throw new Error('Blank version')
+    if (value.release && !value.release.title.trim()) throw new Error('Blank release title')
+    value.release?.catalogueIds?.forEach(parseCatalogueId)
+  }
   if (value.$type !== artist.$type) {
     for (const credit of value.artistCredits ?? []) {
       if (!credit.name.trim()) throw new Error('Missing credited name')
@@ -30,16 +36,27 @@ export function formatCredits(credits?: ArtistCredit[]) {
     .join('')
 }
 
+export function formatDuration(ms?: number) {
+  if (!ms) return undefined
+  const seconds = Math.round(ms / 1000)
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+}
+
 export function describe(value: RecordValue) {
-  return value.$type === artist.$type
-    ? { title: value.name, credit: undefined }
-    : { title: value.title, credit: formatCredits(value.artistCredits) }
+  if (value.$type === artist.$type) return { title: value.name }
+  const details =
+    value.$type === track.$type
+      ? [value.version, value.release?.title, formatDuration(value.durationMs)]
+          .filter(Boolean)
+          .join(' · ')
+      : undefined
+  return { title: value.title, credit: formatCredits(value.artistCredits), details }
 }
 
 export function search(saves: Save[], query: string) {
   const term = query.trim().toLowerCase()
   return saves.filter(({ value }) => {
-    const { title, credit } = describe(value)
-    return [title, credit].some((text) => text?.toLowerCase().includes(term))
+    const { title, credit, details } = describe(value)
+    return [title, credit, details].some((text) => text?.toLowerCase().includes(term))
   })
 }

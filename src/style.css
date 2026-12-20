@@ -245,7 +245,8 @@ p {
 .catalogue .result-order label {
   flex: none;
 }
-.result-order select {
+.result-order select,
+.appearance select {
   margin-left: 8px;
   font: inherit;
   color: inherit;
@@ -294,28 +295,23 @@ p {
   margin-top: 6px;
   color: #205f55;
 }
-.appearance span {
-  font-size: 13px;
-  margin-right: 5px;
+.match > div:first-child {
+  min-width: 0;
+  flex: 1;
 }
-.match details {
-  font-size: 14px;
-  color: #596462;
-  border: 0;
-  margin: 0;
-}
-.match summary {
+.appearance label {
   display: flex;
-  gap: 8px;
-  padding: 4px 0;
-  width: fit-content;
+  align-items: center;
 }
-.match summary::after {
-  font-size: 16px;
+.appearance select {
+  min-width: 0;
+  max-width: 28rem;
+  text-overflow: ellipsis;
 }
-.match ul {
-  margin: 4px 0;
-  padding-left: 20px;
+.track-details {
+  color: #205f55;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 620px) {
   .match {

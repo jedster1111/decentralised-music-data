@@ -20,6 +20,28 @@ The listener's DID, collection and [TID record key](https://atproto.com/specs/re
 
 An artist needs a nonblank name. Music needs a nonblank title and should include an artist credit when known. These display strings let a player show the library offline. A catalogue correction requires no automatic rewrite. Keep playback URLs, file paths and service accounts outside the library.
 
+## Recognising a saved track
+
+A track can retain three optional details for offline browsing.
+
+- `durationMs` is a positive whole number of milliseconds. Round only for display.
+- `version` is nonblank display text such as “Live session” or “Club remix”. Omit it when unknown.
+- `release` is the single release the listener associates with this recording. Include a nonblank `title` and optional `catalogueIds` identifying the release across editions. Omit the object when no release is chosen.
+
+For example, a track saved from *In Rainbows* can include these fields.
+
+```json
+{
+  "durationMs": 318000,
+  "release": {
+    "title": "In Rainbows",
+    "catalogueIds": ["musicbrainz.org:6e335887-60ba-38f0-95af-fae7774336bf"]
+  }
+}
+```
+
+This association creates no separate release save. Encountering the same recording on a compilation still shows it as saved. Changing the association is an edit to the original save and preserves its address and save date. Never use release IDs, duration or version to decide track membership.
+
 ## Artist credits
 
 Tracks and releases use the same optional `artistCredits` array. Keep the credited order and spelling. Each entry needs a nonblank `name` and may carry `catalogueIds` for that artist. IDs on the parent identify the track or release. Crediting an artist creates no separate artist save.

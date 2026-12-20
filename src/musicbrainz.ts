@@ -1,6 +1,6 @@
 import { isObject } from './http'
 import { musicBrainzCatalogueId, musicBrainzId } from './catalogue'
-import { collections, formatCredits, type ArtistCredit } from './library'
+import { collections, formatCredits, type ArtistCredit, type Track } from './library'
 
 function text(value: unknown) {
   return typeof value === 'string' ? value.trim() : ''
@@ -26,14 +26,18 @@ function releaseInfo(raw: unknown) {
   const group = raw['release-group']
   const title = (isObject(group) && text(group.title)) || text(raw.title)
   if (!title) return
+  const groupId = isObject(group) && musicBrainzId(group.id)
+  const context = { title, ...(groupId && { catalogueIds: [musicBrainzCatalogueId(groupId)] }) }
+  if (!collections.track.releaseContext.matches(context)) return
   const primary = isObject(group) ? text(group['primary-type']) : ''
   const secondary = isObject(group) && group['secondary-types']
   const types = Array.isArray(secondary) ? secondary.map(text).filter(Boolean) : []
   const label = [...types, primary].filter(Boolean).join(' · ')
   const alternate = types.some((type) => ['Live', 'Remix', 'DJ-mix'].includes(type))
   return {
-    id: text(raw.id),
-    title,
+    editionId: text(raw.id),
+    context,
+    key: groupId || 'title:' + title,
     label,
     alternate,
     albumOrSingle:
@@ -47,13 +51,26 @@ function releaseSummary(raw: unknown) {
   const releases = Array.isArray(raw) ? raw.map(releaseInfo).filter((r) => r !== undefined) : []
   const official = releases.filter((r) => r.official)
   const preferred = official.filter((r) => r.albumOrSingle)
-  const appearances = new Set(preferred.map((r) => r.id || r.title)).size
+  const appearances = new Set(preferred.map((r) => r.editionId || r.context.title)).size
   const choices = official.length ? official : releases
   const lead = preferred[0] ?? choices.find((r) => !r.compilation) ?? choices[0]
-  const others = [...new Set(releases.map((r) => r.title))].filter((title) => title !== lead?.title)
+  // Rank by editions, but offer one choice per release group. Keep title-only
+  // options separate because a shared title cannot establish identity.
+  const groups = new Map<string, (typeof releases)[number]>()
+  if (lead) groups.set(lead.key, lead)
+  for (const release of [...official, ...releases]) {
+    if (!groups.has(release.key)) groups.set(release.key, release)
+  }
+  const counts = new Map<string, number>()
+  for (const { context } of groups.values())
+    counts.set(context.title, (counts.get(context.title) ?? 0) + 1)
+  const options = Array.from(groups.values(), ({ context, label }) => {
+    const suffix =
+      counts.get(context.title) === 1 ? '' : (context.catalogueIds?.[0] ?? 'Title only')
+    return { context, label: [context.title, label, suffix].filter(Boolean).join(' · ') }
+  })
   return {
-    lead,
-    others,
+    options,
     appearances,
     alternateOnly: choices.length > 0 && choices.every((r) => r.alternate),
   }
@@ -65,28 +82,30 @@ function candidate(raw: unknown) {
   const title = text(raw.title)
   if (!title || !id) return
   const artistCredits = credits(raw['artist-credit'])
-  const value = collections.track.$ifMatches({
+  const releases = releaseSummary(raw.releases)
+  const release = releases.options[0]?.context
+  const durationMs = raw.length
+  const note = text(raw.disambiguation)
+  const value: Track | undefined = collections.track.$ifMatches({
     $type: collections.track.$type,
     title,
+    ...(typeof durationMs === 'number' &&
+      Number.isSafeInteger(durationMs) &&
+      durationMs > 0 && { durationMs }),
+    ...(note && { version: note }),
+    ...(release && { release }),
     ...(artistCredits && { artistCredits }),
     catalogueIds: [musicBrainzCatalogueId(id)],
   })
   if (!value) return
-  const seconds = typeof raw.length === 'number' ? Math.round(raw.length / 1000) : 0
-  const duration =
-    Number.isFinite(seconds) && seconds > 0
-      ? Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-      : ''
   const year = text(raw['first-release-date']).match(/^\d{4}\b/)?.[0]
-  const note = text(raw.disambiguation)
   const score = typeof raw.score === 'number' && raw.score >= 0 && raw.score <= 100 ? raw.score : 0
-  const releases = releaseSummary(raw.releases)
   const alternateVersion =
     raw.video === true ||
     releases.alternateOnly ||
     /\b(live|remix|music video|dj[-‐ ]?mix)\b/i.test(note) ||
     /[([][^)\]]*\b(live|remix|dj[-‐ ]?mix)\b/i.test(title)
-  return { id, value, duration, year, note, score, alternateVersion, ...releases }
+  return { id, value, year, score, alternateVersion, ...releases }
 }
 
 const normalize = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
