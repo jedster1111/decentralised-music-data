@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-libra
 import { afterEach, expect, test, vi } from 'vitest'
 import type { CreateTrack } from '../library/TrackWriter'
 import { TrackSearch } from './TrackSearch'
+import { useListenerLibrary } from '../library/useListenerLibrary'
 import { parseResults } from './musicbrainz'
 import { testAccount } from '../session/testAccount'
 import { loadExamples } from '../library/examples'
@@ -12,6 +13,11 @@ import pixies from './pixies.test.json'
 
 import { id, title, radiohead, track, live } from './recordingFixtures'
 
+function SearchPage({ did, createTrack }: { did?: string; createTrack?: CreateTrack }) {
+  const { listener } = useListenerLibrary(did, { createTrack })
+  return <TrackSearch library={listener} />
+}
+
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
@@ -19,7 +25,7 @@ afterEach(() => {
 })
 
 function enter() {
-  render(<TrackSearch />)
+  render(<SearchPage />)
   fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: 'Radiohead' } })
@@ -198,7 +204,7 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
     return Response.json(page)
   })
   const createTrack = vi.fn<CreateTrack>().mockResolvedValue(undefined)
-  const view = render(<TrackSearch did={did} createTrack={canCreate ? createTrack : undefined} />)
+  const view = render(<SearchPage did={did} createTrack={canCreate ? createTrack : undefined} />)
   fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
@@ -253,7 +259,7 @@ test('adds the studio recording separately and preserves an uncertain save acros
   await screen.findByText('Retry public save')
   expect(createTrack.mock.calls[1][0]).toEqual(draft)
   expect(requests.filter((url) => url.includes('/api/recordings'))).toHaveLength(1)
-  rerender(<TrackSearch />)
+  rerender(<SearchPage />)
   expect(screen.queryByText('Retry public save')).toBeNull()
   expect(screen.queryByText('Add to library')).toBeNull()
 })
@@ -342,7 +348,7 @@ test('signing out during a pending duplicate check cancels the write', async () 
   const { requests, createTrack, rerender } = signedSearch([track], [{ records: [] }, delayed])
   fireEvent.click(await screen.findByText('Add to library'))
   await waitFor(() => expect(requests).toHaveLength(5))
-  rerender(<TrackSearch />)
+  rerender(<SearchPage />)
   await act(async () => finish({ records: [] }))
   expect(createTrack).not.toHaveBeenCalled()
   expect(screen.queryByText('Add to library')).toBeNull()

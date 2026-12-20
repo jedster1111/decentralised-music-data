@@ -1,10 +1,11 @@
+import type { ListenerLibrary } from '../library/useListenerLibrary'
 import { useState } from 'react'
 import type { Track } from '../library/library'
 import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
 import type { RecordingMatch } from './musicbrainz'
 import { SavePreview } from './SavePreview'
-import { useTrackLibrary, type SaveState, type TrackLibraryOptions } from './useTrackLibrary'
+import { useTrackLibrary, type SaveState } from './useTrackLibrary'
 
 export function TrackRows({
   library: options,
@@ -13,7 +14,7 @@ export function TrackRows({
   setSelected,
   offline = false,
 }: {
-  library: TrackLibraryOptions
+  library: ListenerLibrary
   visible: RecordingMatch[]
   selected: string
   setSelected: (id: string) => void

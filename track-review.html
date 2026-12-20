@@ -13,6 +13,7 @@
 <script type="module">
   import { createElement as h, useState } from 'react'
   import { createRoot } from 'react-dom/client'
+  import { useListenerLibrary } from './src/library/useListenerLibrary'
   import { TrackRows } from './src/search/TrackRows'
   import { useSession } from './src/session/useSession'
   import { parseResults } from './src/search/musicbrainz'
@@ -57,6 +58,7 @@
   })
   function Review() {
     const { did, busy } = useSession()
+    const { listener } = useListenerLibrary(did)
     const [selected, setSelected] = useState('')
     const [offline, setOffline] = useState(false)
     if (busy) return h('p', null, 'Checking session…')
@@ -79,7 +81,7 @@
         offline,
         key: did,
         visible: matches,
-        library: { did },
+        library: listener,
         selected,
         setSelected,
       }),

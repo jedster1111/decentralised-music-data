@@ -672,3 +672,110 @@ test('a concurrent edit during removal keeps the changed record without retrying
   screen.getByText(/CID new/)
   expect(fetchHandler).toHaveBeenCalledTimes(1)
 })
+
+test('refreshing my library updates an open search and signing out keeps the public view', async () => {
+  await selectNudeSingle()
+  read.mockResolvedValueOnce(empty)
+  fireEvent.click(screen.getByText('View my library'))
+  await screen.findByText('Add to library')
+  expect(screen.queryByText('✓ In library')).toBeNull()
+  fireEvent.click(screen.getByText('View my library'))
+  await screen.findByText('✓ In library')
+  expect(read).toHaveBeenCalledTimes(3)
+  fireEvent.click(screen.getByText('Sign out'))
+  await screen.findByText('Sign in with test account')
+  screen.getByRole('heading', { name: 'Tracks 1' })
+  expect(screen.queryByText('✓ In library')).toBeNull()
+  expect(screen.queryByText('Remove from library')).toBeNull()
+  read.mockResolvedValueOnce(empty)
+  await lookup(testAccount.did)
+  screen.getByText(/No saved artists/)
+})
+
+test('a new search refreshes the tracks in my open library', async () => {
+  await viewSavedTracks()
+  vi.stubGlobal('fetch', async () => Response.json({ recordings: [recording] }))
+  read.mockResolvedValueOnce(empty)
+  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
+  fireEvent.click(screen.getByText('Search MusicBrainz'))
+  await screen.findByText('Add to library')
+  screen.getByText(/No saved artists/)
+  expect(screen.queryByText('Remove from library')).toBeNull()
+})
+
+test('a slow full lookup cannot replace a verified save with stale tracks', async () => {
+  const { publish, savedTrack, fetchHandler } = await findRadiohead()
+  let finish!: (result: typeof examples) => void
+  read.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve
+    }),
+  )
+  await lookup(testAccount.did)
+  read
+    .mockResolvedValueOnce(empty)
+    .mockImplementationOnce(async () => ({ saves: [savedTrack()], warnings: [] }))
+  fetchHandler.mockResolvedValueOnce(Response.json({}))
+  fireEvent.click(publish)
+  await screen.findByText('Public save verified.')
+  await act(async () => finish(examples))
+  screen.getByRole('heading', { name: 'Tracks 1' })
+  screen.getByRole('heading', { name: 'Artists 1' })
+  screen.getByText('✓ In library')
+  expect(screen.queryByText('North Pier')).toBeNull()
+})
+
+test('a pending removal prevents an edit from starting in search', async () => {
+  const fetchHandler = await selectNudeSingle()
+  fireEvent.click(screen.getByText('View my library'))
+  await screen.findByRole('heading', { name: 'Tracks 1' })
+  let finish!: (result: typeof saved) => void
+  read
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
+    .mockResolvedValueOnce(empty)
+  fetchHandler.mockResolvedValueOnce(Response.json({}))
+  fireEvent.click(askToRemove())
+  const edit = screen.getByText(editButton)
+  expect(edit.hasAttribute('disabled')).toBe(true)
+  fireEvent.click(edit)
+  expect(fetchHandler).not.toHaveBeenCalled()
+  await act(async () => finish(saved))
+  await screen.findByText('Add to library')
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+  expect(fetchHandler.mock.calls[0][0]).toContain('deleteRecord')
+})
+
+test('an incomplete track refresh does not imply an empty library or enable adding', async () => {
+  await viewSavedTracks()
+  vi.stubGlobal('fetch', async () => Response.json({ recordings: [recording] }))
+  read.mockResolvedValueOnce({ saves: [], warnings: ['Invalid track'] })
+  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
+  fireEvent.click(screen.getByText('Search MusicBrainz'))
+  await screen.findByText('Retry check')
+  screen.getByText(/Some tracks could not be loaded/)
+  expect(screen.queryByText(/No saved artists/)).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
+  fireEvent.click(screen.getByText('Retry check'))
+  await screen.findByText('✓ In library')
+  screen.getByRole('heading', { name: 'Tracks 1' })
+  expect(screen.queryByText(/Some tracks could not be loaded/)).toBeNull()
+})
+
+test('an unrelated track at a pending address blocks another add on library refresh', async () => {
+  const { fetchHandler, savedTrack, publish } = await findRadiohead()
+  fetchHandler.mockResolvedValueOnce(Response.json({}))
+  fireEvent.click(publish)
+  await screen.findByText('Retry public save')
+  read.mockResolvedValueOnce({ saves: [{ ...savedTrack(), value: album.value }], warnings: [] })
+  await lookup(testAccount.did)
+  screen.getByText(/different record/)
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(screen.queryByText('Retry public save')).toBeNull()
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+})

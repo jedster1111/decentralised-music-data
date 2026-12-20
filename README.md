@@ -68,7 +68,7 @@ Tracks and releases store [ordered artist credits](docs/library.md#artist-credit
 
 ## Add a track to your library
 
-[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
+[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. If your library is open, the check also refreshes its track list. Loading your library updates membership in open search results. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
 
 Choose a release or **No release**, then click **Add to library** once. **This publishes the track and save date publicly without another confirmation.** Anyone can retain them. **Preview save** is optional and makes no writes. The separate sample review page only offers previews.
 
@@ -102,7 +102,7 @@ Use `npm run format` to apply Prettier to the app, scripts, ESLint configuration
 
 ## Keep changes readable
 
-- Keep tests and fixtures beside the feature they exercise. Use [library](src/library/) for saved records and browsing, [reader](src/reader/) for identity and repository reads, [session](src/session/) for sign-in and [search](src/search/) for MusicBrainz and track preparation. Keep app wiring in [App.tsx](src/App.tsx).
+- Keep tests and fixtures beside the feature they exercise. Use [library](src/library/) for saved records, browsing and library changes, [reader](src/reader/) for identity and repository reads, [session](src/session/) for sign-in and [search](src/search/) for MusicBrainz search and previews. Keep app wiring in [App.tsx](src/App.tsx).
 - Give each function one job. Name steps after the decisions they make. For example, [resolveIdentity](src/reader/identity.ts) resolves the account, checks the document, verifies the handle and returns the PDS origin.
 - Prefer `const` and leave inputs unchanged. Keep mutable state local and make its lifetime clear. A local index can be built in a loop. A cooldown can change between requests. ESLint catches variables that never need reassignment, but `const` still allows object mutation.
 - Run `npm run complexity` to see functions scoring above 10. ESLint starts at one and counts branches, including short-circuit operations and optional chains. Use the report to look for mixed responsibilities. Extract a step when its name makes the caller easier to read. The starting limit for `npm run check` is 12 per function, including tests and scripts.

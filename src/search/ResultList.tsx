@@ -1,7 +1,7 @@
+import type { ListenerLibrary } from '../library/useListenerLibrary'
 import { useState } from 'react'
 import type { SearchResults } from './searchRecordings'
 import { TrackRows } from './TrackRows'
-import type { TrackLibraryOptions } from './useTrackLibrary'
 
 export type Order = 'suggested' | 'original'
 
@@ -32,12 +32,12 @@ export function ResultList({
   order,
   setOrder,
 }: {
-  library: TrackLibraryOptions
+  library: ListenerLibrary
   results: SearchResults
   order: Order
   setOrder: (order: Order) => void
 }) {
-  const { did, createTrack } = library
+  const { did, addTrack } = library
   const [selected, setSelected] = useState('')
   const [limit, setLimit] = useState(pageSize)
   const matches = orderedMatches(results, order)
@@ -77,7 +77,7 @@ export function ResultList({
       )}
       {visible.length > 0 && (
         <TrackRows
-          key={did ? did + String(!!createTrack) : 'anonymous'}
+          key={did ? did + String(!!addTrack) : 'anonymous'}
           library={library}
           visible={visible}
           selected={selected}

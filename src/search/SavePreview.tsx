@@ -1,5 +1,5 @@
 import { collections, type Save, type Track } from '../library/library'
-import { releaseChange } from './editTrack'
+import { releaseChange } from '../library/editTrack'
 
 type EditControls = { saving: boolean; onEdit?: (save: Save) => void }
 

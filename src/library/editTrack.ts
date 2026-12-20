@@ -1,7 +1,7 @@
 import { lexEquals } from '@atproto/lex'
-import { readSave, type Save, type Track } from '../library/library'
-import { checkTrack, readAfterWrite } from '../library/trackWrites'
-import type { UpdateTrack } from '../library/TrackWriter'
+import { readSave, type Save, type Track } from './library'
+import { checkTrack, readAfterWrite } from './trackWrites'
+import type { UpdateTrack } from './TrackWriter'
 
 export function releaseChange(current: Track['release'], next: Track['release']) {
   if (!current) return next ? 'change' : 'same'

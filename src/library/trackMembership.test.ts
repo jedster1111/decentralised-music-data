@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { collections, readSave, type Save } from '../library/library'
-import { id } from './recordingFixtures'
+import { collections, readSave, type Save } from './library'
+import { id } from '../search/recordingFixtures'
 import { indexTracks, membershipFor } from './trackMembership'
 
 const recording = 'musicbrainz.org:' + id

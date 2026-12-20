@@ -1,154 +1,103 @@
-import type { TrackResult } from '../library/LibraryReader'
-import { useContext, useEffect, useState, useRef } from 'react'
-import { LibraryReaderContext } from '../LibraryReaderContext'
+import { useEffect, useState } from 'react'
 import type { Save, Track } from '../library/library'
-import { editTrack } from './editTrack'
-import { testAccount } from '../session/testAccount'
-import { prepareTrack, publishTrack, type PreparedTrack } from './publishTrack'
-import { membershipFor, withTrackIndex, type TrackRead } from './trackMembership'
-import type { TrackWriters } from '../library/TrackWriter'
-import type { RemovalResult } from '../library/useRemoval'
-
-export type TrackLibraryOptions = Pick<TrackWriters, 'createTrack' | 'updateTrack'> & {
-  did?: string
-  afterRemoval?: RemovalResult
-  removing?: boolean
-  onPublishingChange?: (busy: boolean) => void
-  onTracksRead?: (did: string, saves: Save[]) => void
-}
-
-type LibraryState = { status: 'signedOut' | 'checking' | 'failed' } | TrackRead
+import { atDraftAddress, prepareTrack, type PreparedTrack } from '../library/publishTrack'
+import { membershipFor } from '../library/trackMembership'
+import type { ListenerLibrary } from '../library/useListenerLibrary'
 
 export type SaveState = 'saving' | 'blocked' | 'uncertain' | 'conflict' | 'verified' | 'existing'
-type Attempt = { draft: PreparedTrack; status: SaveState }
-type EditState = { id: string; status: Exclude<SaveState, 'existing'> }
+type Attempt = { draft: PreparedTrack; status: SaveState; revision?: number }
+type EditState = { id: string; status: Exclude<SaveState, 'existing'>; revision?: number }
 
-// TrackRows is keyed by account and mounted for one search. All rows share this check.
+type Attempts = Record<string, Attempt | undefined>
+
+function reconcileAttempts(
+  attempts: Attempts,
+  { tracks, revision }: Pick<ListenerLibrary, 'tracks' | 'revision'>,
+) {
+  const current: Attempts = {}
+  for (const [id, attempt] of Object.entries(attempts)) {
+    if (!attempt) continue
+    if (attempt.status === 'verified' || attempt.status === 'existing') {
+      if (attempt.revision === revision) current[id] = attempt
+      continue
+    }
+    // A later read may find a delayed save. Retire its retry key only for an exact match.
+    if (attempt.status === 'uncertain' && tracks) {
+      const found = atDraftAddress(tracks.saves, attempt.draft)
+      if (found === 'verified') continue
+      if (found === 'conflict') {
+        current[id] = { ...attempt, status: 'conflict' }
+        continue
+      }
+    }
+    current[id] = attempt
+  }
+  return current
+}
+
+// Keep feedback and retry details local to one search. Membership belongs to the listener.
 export function useTrackLibrary({
   did,
-  createTrack,
-  updateTrack,
-  onTracksRead,
-  afterRemoval,
-  removing,
-  onPublishingChange,
-}: TrackLibraryOptions) {
-  const reader = useContext(LibraryReaderContext)
-  const [state, setState] = useState<LibraryState>(
-    did ? { status: 'checking' } : { status: 'signedOut' },
-  )
-  const [attempts, setAttempts] = useState<Record<string, Attempt | undefined>>({})
+  tracks,
+  revision,
+  status,
+  refreshTracks,
+  writing,
+  addTrack,
+  changeRelease,
+}: ListenerLibrary) {
+  const [attempts, setAttempts] = useState<Attempts>({})
   const [edit, setEdit] = useState<EditState>()
-  // Apply a fresh repository snapshot to an already open search, keeping release selections.
-  const [lastRemoval, setLastRemoval] = useState(afterRemoval)
-  if (afterRemoval && afterRemoval !== lastRemoval) {
-    setLastRemoval(afterRemoval)
-    setState(withTrackIndex(afterRemoval))
-    setEdit(undefined)
-    setAttempts(
-      Object.fromEntries(
-        Object.entries(attempts).filter(
-          ([, attempt]) =>
-            attempt &&
-            attempt.draft.uri !== afterRemoval.removedUri &&
-            attempt.status !== 'verified' &&
-            attempt.status !== 'existing',
-        ),
-      ),
-    )
-  }
-  const pending = useRef<AbortController | null>(null)
-  useEffect(() => () => pending.current?.abort(), [])
-
   useEffect(() => {
-    if (!did || state.status !== 'checking') return
-    const controller = new AbortController()
-    const { signal } = controller
-    void reader.loadTracks(did, signal).then(
-      (result) => {
-        if (!signal.aborted) setState(withTrackIndex(result))
-      },
-      () => {
-        if (!signal.aborted) setState({ status: 'failed' })
-      },
-    )
-    return () => controller.abort()
-  }, [did, state.status, reader])
+    void refreshTracks()
+  }, [refreshTracks])
 
-  function showLibrary(library: TrackResult, account: string) {
-    setState(withTrackIndex(library))
-    onTracksRead?.(account, library.saves)
+  const [previous, setPrevious] = useState(tracks)
+  if (tracks !== previous) {
+    setPrevious(tracks)
+    if (edit && edit.revision !== revision) setEdit(undefined)
+    setAttempts(reconcileAttempts(attempts, { tracks, revision }))
   }
 
-  async function runWrite(write: (signal: AbortSignal) => Promise<void>) {
-    if (pending.current) return
-    const controller = new AbortController()
-    pending.current = controller
-    onPublishingChange?.(true)
-    try {
-      await write(controller.signal)
-    } finally {
-      pending.current = null
-      onPublishingChange?.(false)
-    }
-  }
+  const canEdit = !!changeRelease && status === 'complete'
 
-  const canEdit = did === testAccount.did && !!updateTrack && state.status === 'complete'
-
-  async function changeRelease(id: string, save: Save, release: Track['release']) {
-    if (!canEdit || !updateTrack || !statusFor(id).existing?.includes(save)) return
-    await runWrite(async (signal) => {
-      setEdit({ id, status: 'saving' })
-      try {
-        const result = await editTrack(save, release, updateTrack, signal)
-        if (signal.aborted) return
-        setEdit({ id, status: result.outcome })
-        if (result.library) showLibrary(result.library, testAccount.did)
-      } catch {
-        setEdit({ id, status: 'blocked' })
-      }
-    })
+  async function editRelease(id: string, save: Save, release: Track['release']) {
+    if (!canEdit || !changeRelease || !statusFor(id).existing?.includes(save)) return
+    setEdit({ id, status: 'saving' })
+    const result = await changeRelease(save, release)
+    if (result) setEdit({ id, status: result.outcome, revision: result.revision })
   }
 
   async function add(id: string, value: Track) {
-    if (!did || !createTrack || !statusFor(id).canAdd) return
+    if (!did || !addTrack || !statusFor(id).canAdd) return
     const previous = attempts[id]
     const retry = previous?.status === 'uncertain'
     const draft = retry ? previous.draft : prepareTrack(did, id, value)
-    function report(status: SaveState) {
-      setAttempts({ ...attempts, [id]: { draft, status } })
+    function report(status: SaveState, revision?: number) {
+      setAttempts((current) => ({ ...current, [id]: { draft, status, revision } }))
     }
-    await runWrite(async (signal) => {
-      report('saving')
-      setEdit(undefined)
-      try {
-        const result = await publishTrack(draft, createTrack, signal)
-        if (signal.aborted) return
-        report(result.outcome)
-        if (result.library) showLibrary(result.library, did)
-      } catch {
-        report(retry ? 'uncertain' : 'blocked')
-      }
-    })
+    report('saving')
+    setEdit(undefined)
+    const result = await addTrack(draft)
+    if (result)
+      report(retry && result.outcome === 'blocked' ? 'uncertain' : result.outcome, result.revision)
   }
 
   function statusFor(id: string) {
     const attempt = attempts[id]
-    if (!('index' in state)) return { existing: undefined, canAdd: false, attempt }
-    const { existing, confirmedAbsent } = membershipFor(state, id)
-    const canAdd = !!createTrack && confirmedAbsent && attempt?.status !== 'conflict'
+    if (!tracks || status === 'failed' || status === 'checking')
+      return { existing: undefined, canAdd: false, attempt }
+    const { existing, confirmedAbsent } = membershipFor(tracks, id)
+    const canAdd = !!addTrack && confirmedAbsent && attempt?.status !== 'conflict'
     return { existing, canAdd, attempt }
   }
 
   return {
-    status: state.status,
-    refresh: () => setState({ status: 'checking' }),
-    saving:
-      !!removing ||
-      edit?.status === 'saving' ||
-      Object.values(attempts).some((attempt) => attempt?.status === 'saving'),
+    status,
+    refresh: refreshTracks,
+    saving: !!writing,
     canEdit,
-    changeRelease,
+    changeRelease: editRelease,
     edit,
     statusFor,
     add,

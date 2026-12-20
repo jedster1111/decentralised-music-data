@@ -1,58 +1,24 @@
-import type { DeleteTrack } from './TrackWriter'
-import { useEffect, useRef, useState } from 'react'
-import { testAccount } from '../session/testAccount'
+import { useState } from 'react'
 import type { Save } from './library'
-import type { TrackResult } from './LibraryReader'
-import { removeTrack } from './removeTrack'
-
-export type RemovalResult = TrackResult & { removedUri?: string }
+import type { ListenerLibrary } from './useListenerLibrary'
 
 export function useRemoval(
-  remove: DeleteTrack | undefined,
-  viewedDid: string | undefined,
-  updateTracks: (did: string, tracks: Save[]) => void,
+  { did, writing, removeTrack }: Pick<ListenerLibrary, 'did' | 'writing' | 'removeTrack'>,
+  viewedDid?: string,
 ) {
-  const [publishing, setPublishing] = useState(false)
   const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [tracks, setTracks] = useState<RemovalResult>()
-  const pending = useRef<AbortController | null>(null)
-  useEffect(() => () => pending.current?.abort(), [remove])
+  const available = did && did === viewedDid && removeTrack
+  if (message && (!available || writing)) setMessage('')
 
   async function confirm(save: Save) {
-    if (!remove || pending.current) return
-    const controller = new AbortController()
-    pending.current = controller
-    setBusy(true)
-    setMessage('')
-    try {
-      const result = await removeTrack(save, remove, controller.signal)
-      if (controller.signal.aborted) return
-      if (result.library) {
-        updateTracks(testAccount.did, result.library.saves)
-        setTracks({
-          ...result.library,
-          removedUri: result.outcome === 'verified' ? save.source?.uri : undefined,
-        })
-      }
-      setMessage(messages[result.outcome])
-    } catch {
-      if (!controller.signal.aborted) setMessage('Couldn’t check this save. No removal sent.')
-    } finally {
-      pending.current = null
-      setBusy(false)
-    }
+    if (!removeTrack) return
+    const result = await removeTrack(save)
+    if (result) setMessage(messages[result.outcome])
   }
 
-  const ownLibrary = viewedDid === testAccount.did
-  const available = ownLibrary && remove && !publishing
-  if (!available && message) setMessage('')
   return {
-    onRemove: available && !busy ? confirm : undefined,
-    busy,
-    message: available && busy ? 'Removing track…' : message,
-    tracks,
-    setPublishing,
+    onRemove: available && !writing ? confirm : undefined,
+    message: available && writing === 'remove' ? 'Removing track…' : message,
   }
 }
 
@@ -60,4 +26,5 @@ const messages = {
   verified: 'Track removed from your public library.',
   conflict: 'This save changed or disappeared. Review the refreshed library.',
   uncertain: 'Removal unconfirmed. Reload your public library before trying again.',
+  blocked: 'Couldn’t check this save. No removal sent.',
 }

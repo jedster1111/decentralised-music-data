@@ -1,6 +1,6 @@
-import { musicBrainzCatalogueId } from '../library/catalogue'
-import { collections, type Save } from '../library/library'
-import type { TrackResult } from '../library/LibraryReader'
+import { musicBrainzCatalogueId } from './catalogue'
+import { collections, type Save } from './library'
+import type { TrackResult } from './LibraryReader'
 
 export type TrackIndex = ReadonlyMap<string, Save[]>
 export type TrackRead = TrackResult & { index: TrackIndex }

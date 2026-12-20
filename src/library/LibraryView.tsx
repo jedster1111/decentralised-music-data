@@ -86,7 +86,13 @@ function LibraryHeading({ identity }: Pick<LibraryData, 'identity'>) {
   )
 }
 
-export function LibraryView({ saves, identity, warnings, onRemove }: LibraryData & Removal) {
+export function LibraryView({
+  saves,
+  identity,
+  warnings,
+  incompleteTracks,
+  onRemove,
+}: LibraryData & Removal & { incompleteTracks?: boolean }) {
   const [query, setQuery] = useState('')
   const results = search(saves, query)
   return (
@@ -101,6 +107,9 @@ export function LibraryView({ saves, identity, warnings, onRemove }: LibraryData
           onChange={(event) => setQuery(event.target.value)}
         />
       </header>
+      {incompleteTracks && (
+        <p role="status">Some tracks could not be loaded. The library may be incomplete.</p>
+      )}
       {warnings.length > 0 && (
         <details role="status">
           <summary>Skipped {warnings.length} records. The library may be incomplete.</summary>
@@ -124,7 +133,7 @@ export function LibraryView({ saves, identity, warnings, onRemove }: LibraryData
       })}
       {!saves.length && (
         <p>
-          {warnings.length
+          {warnings.length || incompleteTracks
             ? 'No readable saves.'
             : 'No saved artists, releases or tracks in these collections.'}
         </p>

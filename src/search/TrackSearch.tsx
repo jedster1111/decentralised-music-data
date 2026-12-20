@@ -1,8 +1,8 @@
+import type { ListenerLibrary } from '../library/useListenerLibrary'
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings, type SearchResults } from './searchRecordings'
 import { ResultList, type Order } from './ResultList'
 import { useCooldown } from './useCooldown'
-import type { TrackLibraryOptions } from './useTrackLibrary'
 
 function searchLabel(busy: boolean, seconds: number) {
   if (busy) return 'Searching…'
@@ -15,10 +15,10 @@ type SearchState =
   | { status: 'failed'; message: string }
   | { status: 'ready'; results: SearchResults }
 
-export function TrackSearch(library: TrackLibraryOptions) {
+export function TrackSearch({ library }: { library: ListenerLibrary }) {
   const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
-  const [publishing, setPublishing] = useState(false)
+  const publishing = !!library.writing
   const busy = search.status === 'searching'
   const { seconds, startCooldown } = useCooldown()
   const pending = useRef<AbortController | null>(null)
@@ -73,10 +73,10 @@ export function TrackSearch(library: TrackLibraryOptions) {
           go to MusicBrainz. Previewing a record publishes nothing.
         </small>
 
-        {library.createTrack && search.status === 'ready' && (
-          <p>Adding a track makes it and its save date public on your test library.</p>
+        {library.addTrack && search.status === 'ready' && (
+          <p>Adding a track makes it and its save date public on your test account.</p>
         )}
-        {library.updateTrack && search.status === 'ready' && (
+        {library.changeRelease && search.status === 'ready' && (
           <p>
             Choose a different release to see the public change button. Only the track’s release
             changes.
@@ -86,13 +86,7 @@ export function TrackSearch(library: TrackLibraryOptions) {
         {search.status === 'failed' && search.message && <p role="alert">{search.message}</p>}
         {search.status === 'ready' && (
           <ResultList
-            library={{
-              ...library,
-              onPublishingChange(busy) {
-                setPublishing(busy)
-                library.onPublishingChange?.(busy)
-              },
-            }}
+            library={library}
             results={search.results}
             order={order}
             setOrder={setOrder}
