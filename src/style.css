@@ -151,6 +151,15 @@ footer {
   margin-right: auto;
   overflow-wrap: anywhere;
 }
+.session details {
+  margin: 8px 0 0;
+  background: transparent;
+  border: 0;
+}
+.session summary {
+  padding: 0;
+  font-size: 14px;
+}
 .session strong {
   display: block;
 }
@@ -177,6 +186,9 @@ button {
 button[type='button'] {
   color: #202b2b;
   background: transparent;
+}
+main > button {
+  margin-bottom: 16px;
 }
 header > div,
 p {

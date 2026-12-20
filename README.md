@@ -50,11 +50,9 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a save to see its collection, record key and JSON. Choose **Local examples** to return to the [four example saves](examples/library/) at any time.
+Open [the local browser](http://127.0.0.1:5173/) and [sign in with the dedicated test account](#try-browser-sign-in). The app loads the signed-in account’s artists, releases and tracks directly from its public repository. Search your saves by title or artist, or expand a save to inspect its address and JSON. **Refresh library** checks for changes from other apps.
 
-To inspect the public test account, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. Public lookup needs no sign-in and makes no writes.
-
-The public test account contains one artist, one release and three tracks. It includes Radiohead’s *Nude* alongside the four local examples. Both use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
+Signing out closes the library and clears search results. The records are public and anyone can still read them outside this app.
 
 ## Choose a MusicBrainz search mode
 
@@ -78,35 +76,35 @@ Run `npm run dev`, open **Find a track, release or artist** and set **Find** to 
 
 Only a separate artist save counts towards **✓ In library**. The original test library credits Queen on *Bohemian Rhapsody* and saves Radiohead explicitly. Sign out and back in if your session lacks artist permissions.
 
-**Add to library immediately publishes the artist and save date.** In **View my library**, expand the artist, choose **Remove from library** and then **Confirm removal** to delete that save. Tracks, releases and their credits stay intact.
+**Add to library immediately publishes the artist and save date.** In your library, expand the artist, choose **Remove from library** and then **Confirm removal** to delete that save. Tracks, releases and their credits stay intact.
 
 ## Find and save a release
 
 Run `npm run dev`, open **Find a track, release or artist** and set **Find** to **Release**. Try `In Rainbows` by `Radiohead`. Search looks for [MusicBrainz release groups](https://musicbrainz.org/doc/MusicBrainz_API/Search#Release_Group) with an official edition. Suggested order favours exact titles and artist credits. **Preview save** shows the group ID, title and credits. The year, release type and disambiguation help distinguish results and stay out of the record.
 
-Sign in again if your session only has track permissions. A matching release save shows **✓ In library** even when you’re browsing someone else’s library. *In Rainbows* is already in the original test library. You can check its address in the preview without changing it. A track associated with the album doesn’t count as a release save.
+Sign in again if your session only has track permissions. A matching release save shows **✓ In library**. *In Rainbows* is already in the original test library. You can check its address in the preview without changing it. A track associated with the album doesn’t count as a release save.
 
 For an unsaved release, **Add to library publishes the release and date immediately**. The app checks for duplicates and verifies the public record. If the result is uncertain, use **Retry public save** before switching search type or starting another search. Both actions clear retry details.
 
-In **View my library**, expand a release and choose **Remove from library**. **Confirm removal** deletes only that public release save. Anyone may retain earlier copies. Adding or removing a release leaves tracks, their release associations and artists untouched.
+In your library, expand a release and choose **Remove from library**. **Confirm removal** deletes only that public release save. Anyone may retain earlier copies. Adding or removing a release leaves tracks, their release associations and artists untouched.
 
 ## Preview a track
 
-Run `npm run dev` and open **Find a track, release or artist**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview save**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
+Run `npm run dev` and open **Find a track, release or artist**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview save**. You can compare other matches without another search. Previewing saves nothing.
 
 Search requests up to 100 tracks that appear on an official release. The browser ranks the whole response and shows ten matches at a time. **Show more** reveals the next ten locally. Title comparisons ignore punctuation while preserving the original title in the preview. **Suggested** favours exact title and artist matches, then tracks without live, remix, DJ mix or video markers. It compares the number of distinct official album and single releases in the response, excluding compilations, live releases, remixes and DJ mixes. MusicBrainz score breaks remaining ties. Switch **Order** to **MusicBrainz** to compare the original results without making another request. Use **Release** to choose one appearance, including unofficial releases, or **No release** to omit the association. The picker starts on a suggested release. Changing the selection updates the preview locally and keeps the recording ID unchanged.
 
 Only the Vite development server provides search. In live and record modes it makes one MusicBrainz request on a cache miss. It keeps up to 32 result sets in memory for 30 minutes, including empty searches. Tabs using that server share the cache and cooldown. Restarting clears both. Run one server at a time because separate processes cannot coordinate requests.
 
-Tracks and releases store [ordered artist credits](docs/library.md#artist-credits). Search uses artist IDs supplied in the MusicBrainz response without extra artist requests. To compare the two Radiohead versions without a live search, open the [local review page](http://127.0.0.1:5173/track-review.html) and choose **Compare offline labels**. Try changing *Nude* from the album to the single. The comparison uses only the proposed saved fields, including duration, version and the selected release. The live performance uses an illustrative version label. Signed-in membership checks still use the public repository.
+Tracks and releases store [ordered artist credits](docs/library.md#artist-credits). Search uses artist IDs supplied in the MusicBrainz response without extra artist requests.
 
 ## Add a track to your library
 
-[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. If your library is open, the check also refreshes its track list. Loading your library updates membership in open search results. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
+[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results refreshes the corresponding collection in your library. **Refresh library** also updates membership in open search results. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
 
-Choose a release or **No release**, then click **Add to library** once. **This publishes the track and save date publicly without another confirmation.** Anyone can retain them. **Preview save** is optional and makes no writes. The separate sample review page only offers previews.
+Choose a release or **No release**, then click **Add to library** once. **This publishes the track and save date publicly without another confirmation.** Anyone can retain them. **Preview save** is optional and makes no writes.
 
-The app rechecks the test account for the recording, skips existing saves and stops on incomplete reads. It sends the record to the account’s PDS and verifies the exact address and contents through a public read. No further MusicBrainz request is needed. If you’re viewing the signed-in account, its track list updates automatically. Otherwise choose **View my library** to see the result.
+The app rechecks the test account for the recording, skips existing saves and stops on incomplete reads. It sends the record to the account’s PDS and verifies the exact address and contents through a public read. No further MusicBrainz request is needed. Your track list updates automatically.
 
 If confirmation fails, **Retry public save** checks the address first and reuses the key and date if another request is needed. A different record at that address stops the retry. Starting a new search, signing out or reloading clears pending retry details. Check the public library before trying again. Another client can still save the recording between the last check and creation.
 
@@ -116,15 +114,15 @@ Sign in with track update permission. In **Find a track, release or artist**, se
 
 **The change button publishes immediately.** If several saves match, use the button beneath the address you want to edit. Only that track’s release changes. The app keeps its key, recording IDs, save date and other fields. It leaves separate release saves alone. It blocks replacement if the old release has unfamiliar fields or references to another catalogue.
 
-The app rechecks the public record and sends its observed CID with the update. If another client changed the save, review the refreshed result. If verification is uncertain, check **View my library** before trying again.
+The app rechecks the public record and sends its observed CID with the update. If another client changed the save, review the refreshed result. If verification is uncertain, choose **Refresh library** before trying again.
 
 ## Remove a saved track
 
-Sign in with track deletion permission and choose **View my library**. Expand a track and choose **Remove from library**. Review the save in place, then choose **Cancel** or **Confirm removal**. You can try the first step with *North Pier* without a MusicBrainz match. Cancel to keep the original test saves intact.
+Sign in with track deletion permission. Expand a track and choose **Remove from library**. Review the save in place, then choose **Cancel** or **Confirm removal**. You can try the first step with *North Pier* without a MusicBrainz match. Cancel to keep the original test saves intact.
 
 **Confirm removal deletes that public save.** Anyone may retain earlier copies. Other saves of the same recording, artists and releases stay in place. Saving again creates a new key and date.
 
-The app checks the selected address and CID before deleting and reads the tracks back afterwards. If the save changed, review the refreshed library. If removal is unconfirmed, reload **View my library** before trying again.
+The app checks the selected address and CID before deleting and reads the tracks back afterwards. If the save changed, review the refreshed library. If removal is unconfirmed, choose **Refresh library** before trying again.
 
 ## Check a change
 
@@ -163,6 +161,6 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
 
-The app requests `atproto` and separate `create`, `update` and `delete` permissions for `uk.co.jedthompson.music.library.track`. It also requests `create` and `delete` for `uk.co.jedthompson.music.library.release` and `uk.co.jedthompson.music.library.artist`. Each permission covers its whole collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing and removal.
+The app requests `atproto` and separate `create`, `update` and `delete` permissions for `uk.co.jedthompson.music.library.track`. It also requests `create` and `delete` for `uk.co.jedthompson.music.library.release` and `uk.co.jedthompson.music.library.artist`. Each permission covers its whole collection. Signing in publishes nothing. Expand **Account details** to inspect the granted scopes. A create-only session can still add tracks. Sign out and sign in again to request editing and removal.
 
-Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.
+Check that the signed-in DID is `did:plc:jjo5byrotxycqwottwh2tlfd`.

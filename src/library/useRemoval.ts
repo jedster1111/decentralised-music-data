@@ -2,14 +2,13 @@ import { useState } from 'react'
 import { collections, type Save } from './library'
 import type { ListenerLibrary } from './useListenerLibrary'
 
-export function useRemoval(listener: ListenerLibrary, viewedDid?: string) {
+export function useRemoval(listener: ListenerLibrary) {
   const [message, setMessage] = useState('')
-  const { did, writing } = listener.track
-  const available = did && did === viewedDid
-  if (message && (!available || writing)) setMessage('')
+  const { writing } = listener.track
+  if (message && writing) setMessage('')
 
   function removalFor(save: Save) {
-    if (!available || writing || !save.source) return
+    if (writing || !save.source) return
     const collection = Object.values(listener).find(
       ({ kind }) => collections[kind].$type === save.value.$type,
     )
@@ -27,7 +26,7 @@ export function useRemoval(listener: ListenerLibrary, viewedDid?: string) {
       )
     }
   }
-  return { removalFor, message: available && writing === 'remove' ? 'Removing save…' : message }
+  return { removalFor, message: writing === 'remove' ? 'Removing save…' : message }
 }
 
 const messages = {

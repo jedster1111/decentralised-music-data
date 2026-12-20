@@ -45,39 +45,56 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-async function lookup(handle: string) {
-  fireEvent.change(screen.getByLabelText('Handle or DID'), { target: { value: handle } })
+function restoreSession(scope = 'atproto') {
+  const fetchHandler = vi.fn()
+  oauth.init.mockResolvedValueOnce({
+    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }), fetchHandler },
+  })
+  return fetchHandler
+}
+
+async function refreshLibrary() {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Load library' }))
+    fireEvent.click(screen.getByText('Refresh library'))
   })
 }
 
+test('signed out shows only sign-in and makes no library request', async () => {
+  await act(async () => {
+    render(<App />)
+  })
+  screen.getByText('Sign in with test account')
+  expect(screen.queryByText('Find a track, release or artist')).toBeNull()
+  expect(screen.queryByRole('searchbox')).toBeNull()
+  expect(read).not.toHaveBeenCalled()
+})
+
 test('search filters the loaded library by artist credit', async () => {
   read.mockResolvedValueOnce(examples)
-  render(<App examples={examples} />)
-  await lookup('listener.test')
-  screen.getByRole('heading', { name: 'listener.test' })
-  screen.getByText('North Pier')
+  restoreSession()
+  render(<App />)
+  await screen.findByText('North Pier')
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'queen' } })
   screen.getByText('Bohemian Rhapsody')
   expect(screen.queryByText('North Pier')).toBeNull()
 })
 
-test('returning to examples cancels a lookup and ignores late errors', async () => {
+test('signing out cancels the initial load and ignores late errors', async () => {
   let fail!: (error: Error) => void
   read.mockReturnValueOnce(
     new Promise((_, reject) => {
       fail = reject
     }),
   )
-  render(<App examples={examples} />)
-  await lookup('slow.test')
-  screen.getByRole('status')
-  fireEvent.click(screen.getByRole('button', { name: 'Local examples' }))
+  restoreSession()
+  render(<App />)
+  await screen.findByText('Loading public library…')
+  fireEvent.click(screen.getByText('Sign out'))
+  await screen.findByText('Sign in with test account')
   expect(read.mock.calls[0][1].aborted).toBe(true)
   await act(async () => fail(new Error('late failure')))
   expect(screen.queryByRole('alert')).toBeNull()
-  screen.getByText('North Pier')
+  expect(screen.queryByText('North Pier')).toBeNull()
 })
 
 test('a slow response cannot replace a newer library', async () => {
@@ -89,43 +106,41 @@ test('a slow response cannot replace a newer library', async () => {
       }),
     )
     .mockResolvedValueOnce({ saves: [], warnings: [] })
-  render(<App examples={examples} />)
-  await lookup('slow.test')
-  await lookup('fast.test')
+  restoreSession()
+  render(<App />)
+  await screen.findByText('Loading public library…')
+  await refreshLibrary()
   expect(read.mock.calls[0][1].aborted).toBe(true)
   await act(async () => finish(examples))
-  screen.getByRole('heading', { name: 'fast.test' })
+  screen.getByText(/No saved artists/)
   expect(screen.queryByText('North Pier')).toBeNull()
 })
 
 test('a successful retry clears the previous error', async () => {
   read.mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce(examples)
-  render(<App examples={examples} />)
-  await lookup('listener.test')
-  expect(screen.getByRole('alert').textContent).toContain('Offline')
-  await lookup('listener.test')
+  restoreSession()
+  render(<App />)
+  expect((await screen.findByRole('alert')).textContent).toContain('Offline')
+  await refreshLibrary()
   expect(screen.queryByRole('alert')).toBeNull()
-  screen.getByRole('heading', { name: 'listener.test' })
+  screen.getByText('North Pier')
 })
 
 const createScope = 'repo:uk.co.jedthompson.music.library.track?action=create'
 
 test('the old recording grant does not enable track saves', async () => {
+  read.mockResolvedValue(examples)
   const scope = 'atproto repo:uk.co.jedthompson.music.library.recording?action=create'
-  oauth.init.mockResolvedValueOnce({
-    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }) },
-  })
-  render(<App examples={examples} />)
-  await screen.findByText('Track creation missing.')
+  restoreSession(scope)
+  render(<App />)
+  await screen.findByText('North Pier')
   screen.getByRole('heading', { name: 'Releases 1' })
   screen.getByRole('heading', { name: 'Tracks 2' })
   screen.getByText('Sign out and sign in again to request track creation.')
 })
 
-test('membership checks the signed-in DID even while browsing an empty foreign library', async () => {
-  oauth.init.mockResolvedValueOnce({
-    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope: createScope }) },
-  })
+test('search refreshes membership using the signed-in DID', async () => {
+  restoreSession(createScope)
   const track = examples.saves.find(
     (save) => save.value.$type.endsWith('.track') && save.value.catalogueIds,
   )!
@@ -137,23 +152,21 @@ test('membership checks the signed-in DID even while browsing an empty foreign l
     }),
   )
   read.mockResolvedValueOnce({ saves: [], warnings: [] }).mockResolvedValueOnce(examples)
-  render(<App examples={examples} />)
-  await screen.findByText('Track creation granted.')
-  await lookup('listener.test')
-  fireEvent.click(screen.getByText('Find a track, release or artist'))
+  render(<App />)
+  fireEvent.click(await screen.findByText('Find a track, release or artist'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Bohemian Rhapsody' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('✓ In library')
   expect(read.mock.calls[1][0].did).toBe(testAccount.did)
   expect(read.mock.calls[1][2]).toBe('track')
-  screen.getByRole('heading', { name: 'listener.test' })
+  screen.getByRole('heading', { name: 'Tracks 2' })
   expect(screen.queryByText('Add to library')).toBeNull()
 })
 
 test('requests identification and track creation, update and deletion only', async () => {
   oauth.signInRedirect.mockRejectedValueOnce(new Error('cancelled'))
   await act(async () => {
-    render(<App examples={examples} />)
+    render(<App />)
   })
   fireEvent.click(screen.getByText('Sign in with test account'))
   await screen.findByRole('alert')
@@ -163,78 +176,63 @@ test('requests identification and track creation, update and deletion only', asy
       createScope +
       ' repo:uk.co.jedthompson.music.library.track?action=update repo:uk.co.jedthompson.music.library.track?action=delete repo:uk.co.jedthompson.music.library.release?action=create repo:uk.co.jedthompson.music.library.release?action=delete repo:uk.co.jedthompson.music.library.artist?action=create repo:uk.co.jedthompson.music.library.artist?action=delete',
   })
-  screen.getByText('North Pier')
+  expect(read).not.toHaveBeenCalled()
 })
 
-test('restoring and ending a session leaves public browsing independent', async () => {
-  oauth.init.mockResolvedValueOnce({
-    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope: 'atproto' }) },
-  })
+test('restoring a session loads the listener once and signing out clears the library', async () => {
+  restoreSession()
   read.mockResolvedValue(examples)
-  render(<App examples={examples} />)
-  await screen.findByText('Track creation missing.')
-  expect(read).not.toHaveBeenCalled()
-  await act(async () => {
-    fireEvent.click(screen.getByText('View my library'))
-  })
+  render(<App />)
+  await screen.findByText('North Pier')
+  expect(read).toHaveBeenCalledTimes(1)
   expect(read.mock.calls[0][0].did).toBe(testAccount.did)
-  await lookup('listener.test')
-  screen.getByText(testAccount.did)
   fireEvent.click(screen.getByText('Sign out'))
   await screen.findByText('Sign in with test account')
-  expect(screen.queryByText('atproto')).toBeNull()
+  expect(screen.queryByText('North Pier')).toBeNull()
+  expect(screen.queryByText('Refresh library')).toBeNull()
   expect(oauth.revoke).toHaveBeenCalledWith(testAccount.did)
-  screen.getByRole('heading', { name: 'listener.test' })
 })
 
 test('shows the actual scopes returned by the provider after sign-in', async () => {
+  read.mockResolvedValue(empty)
   const scope = createScope + ' atproto'
   oauth.init.mockResolvedValueOnce({
     session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }) },
     state: null,
   })
-  render(<App examples={examples} />)
-  await screen.findByText('Track creation granted.')
+  render(<App />)
+  fireEvent.click(await screen.findByText('Account details'))
   screen.getByText(scope)
 })
 
 test('rejects and revokes a different account on callback', async () => {
   oauth.init.mockResolvedValueOnce({ session: { sub: 'did:web:other.test' }, state: null })
-  render(<App examples={examples} />)
+  render(<App />)
   await screen.findByRole('alert')
   expect(oauth.revoke).toHaveBeenCalledWith('did:web:other.test')
   expect(screen.queryByText('Sign out')).toBeNull()
 })
 
-test('a failed session restore still allows public lookup', async () => {
+test('a failed session restore leaves the library closed', async () => {
   oauth.init.mockRejectedValueOnce(new Error('expired'))
-  read.mockResolvedValueOnce(examples)
-  render(<App examples={examples} />)
+  render(<App />)
   await screen.findByRole('alert')
-  await lookup('listener.test')
-  screen.getByRole('heading', { name: 'listener.test' })
+  expect(read).not.toHaveBeenCalled()
+  expect(screen.queryByText('Find a track, release or artist')).toBeNull()
 })
 
 const empty = { saves: [], warnings: [] }
 
 async function findRadiohead(reader: LibraryReader = pdsLibraryReader, scope = createScope) {
-  const fetchHandler = vi.fn()
-  oauth.init.mockResolvedValueOnce({
-    session: {
-      sub: testAccount.did,
-      getTokenInfo: async () => ({ scope }),
-      fetchHandler,
-    },
-  })
+  const fetchHandler = restoreSession(scope)
   vi.stubGlobal('fetch', async () => Response.json({ recordings: [track] }))
   read.mockResolvedValue(empty)
   render(
     <LibraryReaderContext value={reader}>
-      <App examples={examples} />
+      <App />
     </LibraryReaderContext>,
   )
-  await screen.findByText('Track creation granted.')
-  fireEvent.click(screen.getByText('Find a track, release or artist'))
+  fireEvent.click(await screen.findByText('Find a track, release or artist'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: track.title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   const publish = await screen.findByText('Add to library')
@@ -247,16 +245,31 @@ async function findRadiohead(reader: LibraryReader = pdsLibraryReader, scope = c
   return { fetchHandler, savedTrack, publish }
 }
 
+test('a library returned for a different DID is never displayed', async () => {
+  restoreSession(requestedScope)
+  const reader = {
+    ...pdsLibraryReader,
+    loadLibrary: async () => ({ ...examples, identity: { did: 'did:web:other.test' } }),
+  }
+  render(
+    <LibraryReaderContext value={reader}>
+      <App />
+    </LibraryReaderContext>,
+  )
+  await screen.findByText('Library belongs to another account.')
+  expect(screen.queryByText('North Pier')).toBeNull()
+  expect(screen.queryByText('Remove from library')).toBeNull()
+})
+
 test('a custom reader supplies browsing and search while publishing still checks the PDS', async () => {
-  const identity = { did: 'did:web:listener.test', handle: 'listener.test' }
+  const identity = { did: testAccount.did, handle: 'listener.test' }
   const reader = {
     loadLibrary: vi.fn(async () => ({ ...empty, identity })),
     loadCollection: vi.fn(async () => ({ saves: [], status: 'complete' as const })),
   }
   const { publish, savedTrack } = await findRadiohead(reader)
-  await lookup(identity.handle)
   screen.getByRole('heading', { name: identity.handle })
-  expect(reader.loadLibrary).toHaveBeenCalledWith(identity.handle, expect.any(AbortSignal))
+  expect(reader.loadLibrary).toHaveBeenCalledWith(testAccount.did, expect.any(AbortSignal))
   expect(reader.loadCollection).toHaveBeenCalledWith(
     testAccount.did,
     'track',
@@ -349,27 +362,24 @@ test('a delayed public save is recognised before retrying the request', async ()
   expect(fetchHandler).toHaveBeenCalledTimes(1)
 })
 
-test.each([testAccount.did, 'listener.test'])(
-  'updates only the signed-in library while viewing %s',
-  async (account) => {
-    const { fetchHandler, savedTrack, publish } = await findRadiohead()
-    read.mockResolvedValueOnce(examples)
-    await lookup(account)
-    fireEvent.click(screen.getByText('Preview save'))
-    expect(fetchHandler).not.toHaveBeenCalled()
-    const tracks = examples.saves.filter((save) => save.value.$type.endsWith('.track'))
-    read
-      .mockResolvedValueOnce({ saves: tracks, warnings: [] })
-      .mockImplementationOnce(async () => ({ saves: [savedTrack(), ...tracks], warnings: [] }))
-    fetchHandler.mockResolvedValueOnce(Response.json({}))
-    fireEvent.click(publish)
-    await screen.findByText('Public save verified.')
-    screen.getByRole('heading', { name: account === testAccount.did ? 'Tracks 3' : 'Tracks 2' })
-    screen.getByRole('heading', { name: 'Releases 1' })
-    screen.getByRole('heading', { name: 'Artists 1' })
-    expect(fetchHandler).toHaveBeenCalledTimes(1)
-  },
-)
+test('adding a track keeps the other collections visible', async () => {
+  const { fetchHandler, savedTrack, publish } = await findRadiohead()
+  read.mockResolvedValueOnce(examples)
+  await refreshLibrary()
+  fireEvent.click(screen.getByText('Preview save'))
+  expect(fetchHandler).not.toHaveBeenCalled()
+  const tracks = examples.saves.filter((save) => save.value.$type.endsWith('.track'))
+  read
+    .mockResolvedValueOnce({ saves: tracks, warnings: [] })
+    .mockImplementationOnce(async () => ({ saves: [savedTrack(), ...tracks], warnings: [] }))
+  fetchHandler.mockResolvedValueOnce(Response.json({}))
+  fireEvent.click(publish)
+  await screen.findByText('Public save verified.')
+  screen.getByRole('heading', { name: 'Tracks 3' })
+  screen.getByRole('heading', { name: 'Releases 1' })
+  screen.getByRole('heading', { name: 'Artists 1' })
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+})
 
 const recording = nude.recordings.find((item) => item.length === 255386)!
 const rkey = '3n54hdyhr4s2k'
@@ -391,15 +401,11 @@ const album = stored(original, 'initial')
 const saved = { saves: [album], warnings: [] }
 
 async function selectNudeSingle(scope = requestedScope) {
-  const fetchHandler = vi.fn()
-  oauth.init.mockResolvedValueOnce({
-    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }), fetchHandler },
-  })
+  const fetchHandler = restoreSession(scope)
   vi.stubGlobal('fetch', async () => Response.json({ recordings: [recording] }))
   read.mockResolvedValue(saved)
-  render(<App examples={examples} />)
-  await screen.findByText('Track creation granted.')
-  fireEvent.click(screen.getByText('Find a track, release or artist'))
+  render(<App />)
+  fireEvent.click(await screen.findByText('Find a track, release or artist'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('✓ In library')
@@ -426,8 +432,7 @@ test('preview is optional and changing the selection alone never publishes', asy
 
 test('updates only the saved release and verifies the new CID even after a timeout', async () => {
   const fetchHandler = await selectNudeSingle()
-  fireEvent.click(screen.getByText('View my library'))
-  await screen.findByRole('heading', { name: 'Tracks 1' })
+  screen.getByRole('heading', { name: 'Tracks 1' })
   const single = { ...original, release: { title: 'Nude' } }
   read
     .mockResolvedValueOnce(saved)
@@ -504,7 +509,7 @@ test('clearing the release omits that field and reports unconfirmed readback', a
 test('edits the selected address when two saves match the recording', async () => {
   const other = stored(original, 'second', '3jzfcijpj2z2d')
   const both = { saves: [album, other], warnings: [] }
-  read.mockResolvedValueOnce(both)
+  read.mockResolvedValueOnce(both).mockResolvedValueOnce(both)
   const fetchHandler = await selectNudeSingle()
   read.mockResolvedValueOnce(both).mockResolvedValueOnce({
     saves: [album, stored({ ...original, release: { title: 'Nude' } }, 'updated', '3jzfcijpj2z2d')],
@@ -525,7 +530,9 @@ test.each([{ note: 'keep' }, { catalogueIds: ['other.example:album'] }])(
   'protects additional release data %j',
   async (extra) => {
     const value = { ...original, release: { ...original.release, ...extra } }
-    read.mockResolvedValueOnce({ saves: [stored(value, 'extended')], warnings: [] })
+    read
+      .mockResolvedValueOnce(empty)
+      .mockResolvedValueOnce({ saves: [stored(value, 'extended')], warnings: [] })
     await selectNudeSingle()
     screen.getByText(/extra data/)
     expect(screen.queryByText(editButton)).toBeNull()
@@ -533,13 +540,9 @@ test.each([{ note: 'keep' }, { catalogueIds: ['other.example:album'] }])(
 )
 
 async function viewSavedTracks(saves: Save[] = [album], scope = requestedScope) {
-  const fetchHandler = vi.fn()
-  oauth.init.mockResolvedValueOnce({
-    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }), fetchHandler },
-  })
+  const fetchHandler = restoreSession(scope)
   read.mockResolvedValue({ saves, warnings: [] })
-  render(<App examples={examples} />)
-  fireEvent.click(await screen.findByText('View my library'))
+  render(<App />)
   await screen.findByRole('heading', {
     name: 'Tracks ' + saves.filter((save) => save.value.$type === original.$type).length,
   })
@@ -587,7 +590,7 @@ test('removing one duplicate keeps membership until the last save disappears', a
   const both = { saves: [album, other], warnings: [] }
   read.mockResolvedValueOnce(both).mockResolvedValueOnce(both).mockResolvedValueOnce(saved)
   fetchHandler.mockResolvedValue(Response.json({}))
-  fireEvent.click(screen.getByText('View my library'))
+  fireEvent.click(screen.getByText('Refresh library'))
   await screen.findByRole('heading', { name: 'Tracks 2' })
   fireEvent.click(askToRemove(1))
   await screen.findByRole('heading', { name: 'Tracks 1' })
@@ -637,14 +640,6 @@ test('removal requires delete permission', async () => {
   screen.getByText(/request track removal/)
 })
 
-test('a delete grant never enables removal in another library or local examples', async () => {
-  await viewSavedTracks()
-  await lookup('another.test')
-  expect(screen.queryByText('Remove from library')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Local examples' }))
-  expect(screen.queryByText('Remove from library')).toBeNull()
-})
-
 test('removing a delayed save discards its retry key before adding again', async () => {
   const { fetchHandler, savedTrack, publish } = await findRadiohead(
     pdsLibraryReader,
@@ -655,8 +650,8 @@ test('removing a delayed save discards its retry key before adding again', async
   await screen.findByText('Retry public save')
   const delayed = { saves: [savedTrack()], warnings: [] }
   read.mockResolvedValueOnce(delayed).mockResolvedValueOnce(delayed).mockResolvedValueOnce(empty)
-  fireEvent.click(screen.getByText('View my library'))
-  await screen.findByRole('heading', { name: 'Tracks 1' })
+  await refreshLibrary()
+  screen.getByRole('heading', { name: 'Tracks 1' })
   fireEvent.click(askToRemove())
   await screen.findByText(/Track removed/)
   fireEvent.click(screen.getByText('Add to library'))
@@ -679,23 +674,21 @@ test('a concurrent edit during removal keeps the changed record without retrying
   expect(fetchHandler).toHaveBeenCalledTimes(1)
 })
 
-test('refreshing my library updates an open search and signing out keeps the public view', async () => {
+test('refreshing my library updates an open search and signing out clears it', async () => {
   await selectNudeSingle()
   read.mockResolvedValueOnce(empty)
-  fireEvent.click(screen.getByText('View my library'))
+  fireEvent.click(screen.getByText('Refresh library'))
   await screen.findByText('Add to library')
   expect(screen.queryByText('✓ In library')).toBeNull()
-  fireEvent.click(screen.getByText('View my library'))
+  fireEvent.click(screen.getByText('Refresh library'))
   await screen.findByText('✓ In library')
-  expect(read).toHaveBeenCalledTimes(3)
+  expect(read).toHaveBeenCalledTimes(4)
   fireEvent.click(screen.getByText('Sign out'))
   await screen.findByText('Sign in with test account')
-  screen.getByRole('heading', { name: 'Tracks 1' })
   expect(screen.queryByText('✓ In library')).toBeNull()
   expect(screen.queryByText('Remove from library')).toBeNull()
-  read.mockResolvedValueOnce(empty)
-  await lookup(testAccount.did)
-  screen.getByText(/No saved artists/)
+  expect(screen.queryByLabelText('Title')).toBeNull()
+  expect(screen.queryByRole('searchbox')).toBeNull()
 })
 
 test('a new search refreshes the tracks in my open library', async () => {
@@ -718,7 +711,7 @@ test('a slow full lookup cannot replace a verified save with stale tracks', asyn
       finish = resolve
     }),
   )
-  await lookup(testAccount.did)
+  await refreshLibrary()
   read
     .mockResolvedValueOnce(empty)
     .mockImplementationOnce(async () => ({ saves: [savedTrack()], warnings: [] }))
@@ -734,8 +727,7 @@ test('a slow full lookup cannot replace a verified save with stale tracks', asyn
 
 test('a pending removal prevents an edit from starting in search', async () => {
   const fetchHandler = await selectNudeSingle()
-  fireEvent.click(screen.getByText('View my library'))
-  await screen.findByRole('heading', { name: 'Tracks 1' })
+  screen.getByRole('heading', { name: 'Tracks 1' })
   let finish!: (result: typeof saved) => void
   read
     .mockReturnValueOnce(
@@ -779,7 +771,7 @@ test('an unrelated track at a pending address blocks another add on library refr
   fireEvent.click(publish)
   await screen.findByText('Retry public save')
   read.mockResolvedValueOnce({ saves: [{ ...savedTrack(), value: album.value }], warnings: [] })
-  await lookup(testAccount.did)
+  await refreshLibrary()
   screen.getByText(/different record/)
   expect(screen.queryByText('Add to library')).toBeNull()
   expect(screen.queryByText('Retry public save')).toBeNull()
@@ -975,7 +967,7 @@ test('earlier grants allow artist membership checks without artist writes', asyn
   const write = await findArtist(createScope)
   expect(screen.queryByText('Add to library')).toBeNull()
   read.mockResolvedValue(examples)
-  fireEvent.click(screen.getByText('View my library'))
+  fireEvent.click(screen.getByText('Refresh library'))
   await screen.findByText('✓ In library')
   screen.getByRole('heading', { name: 'Artists 1' })
   expect(document.querySelector('section.artist button')).toBeNull()

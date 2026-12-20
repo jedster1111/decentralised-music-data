@@ -1,14 +1,14 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { LibraryReaderContext } from '../LibraryReaderContext'
 import { collections, type ManagedCollection } from './library'
-import type { LibraryData, CollectionResult } from './LibraryReader'
+import type { LibraryData, LibraryResult, CollectionResult } from './LibraryReader'
 import type { LibraryWriters } from './LibraryWriter'
 import { useLibraryWrites } from './useLibraryWrites'
 import { withIndex, type CollectionRead } from './membership'
 
-type Snapshot = { kind: ManagedCollection; did: string; items: CollectionRead; revision: number }
+type Snapshot = { items: CollectionRead; revision: number }
 
-function useCollection(kind: ManagedCollection, did?: string) {
+function useCollection(kind: ManagedCollection, did: string) {
   const reader = useContext(LibraryReaderContext)
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [checking, setChecking] = useState<'checking' | 'failed'>()
@@ -19,18 +19,16 @@ function useCollection(kind: ManagedCollection, did?: string) {
 
   const accept = useCallback(
     (result: CollectionResult) => {
-      if (!did) return revision.current
       revision.current++
       refresh.current?.abort()
       setChecking(undefined)
-      setSnapshot({ kind, did, items: withIndex(kind, result), revision: revision.current })
+      setSnapshot({ items: withIndex(kind, result), revision: revision.current })
       return revision.current
     },
-    [did, kind],
+    [kind],
   )
 
   const refreshItems = useCallback(async () => {
-    if (!did) return
     refresh.current?.abort()
     const controller = new AbortController()
     refresh.current = controller
@@ -55,42 +53,84 @@ function useCollection(kind: ManagedCollection, did?: string) {
     }
   }
 
-  const items = snapshot?.did === did ? snapshot?.items : undefined
+  const items = snapshot?.items
   const listener = {
     kind,
     did,
     items,
     revision: snapshot?.revision,
     refreshItems,
-    status: did ? (checking ?? items?.status ?? 'checking') : 'signedOut',
+    status: checking ?? items?.status ?? 'checking',
   }
-  return { listener, snapshot, beginLookup, accept }
+  return { listener, beginLookup, accept }
 }
 
-export function useListenerLibrary(did?: string, writers: LibraryWriters = {}) {
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; identity: LibraryResult['identity']; warnings: string[] }
+
+function libraryView(
+  state: LoadState,
+  collections: ReturnType<typeof useCollection>['listener'][],
+) {
+  if (state.status !== 'ready') return state
+  const saves = collections.flatMap(({ items }) => items?.saves ?? [])
+  const incomplete = collections
+    .filter(({ items }) => items?.status === 'incomplete')
+    .map(({ kind }) => kind + 's')
+    .join(' and ')
+  return { ...state, saves, incomplete: state.warnings.length ? undefined : incomplete }
+}
+
+export function useListenerLibrary(did: string, writers: LibraryWriters) {
+  const reader = useContext(LibraryReaderContext)
+  const [state, setState] = useState<LoadState>({ status: 'loading' })
+  const [request, setRequest] = useState(0)
   const track = useCollection('track', did)
   const release = useCollection('release', did)
   const artist = useCollection('artist', did)
-  const all = [track, release, artist]
-  const writes = useLibraryWrites(did ? writers : {})
+  const writes = useLibraryWrites(writers)
 
-  function beginLookup() {
-    const receivers = all.map((collection) => collection.beginLookup())
-    return (data: LibraryData) => receivers.forEach((receive) => receive(data))
+  const beginLookup = useEffectEvent(() => [
+    track.beginLookup(),
+    release.beginLookup(),
+    artist.beginLookup(),
+  ])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    const receivers = beginLookup()
+    async function load() {
+      try {
+        const data = await reader.loadLibrary(did, signal)
+        if (signal.aborted) return
+        if (data.identity.did !== did) throw new Error('Library belongs to another account.')
+        receivers.forEach((receive) => receive(data))
+        setState({ status: 'ready', identity: data.identity, warnings: data.warnings })
+      } catch (error) {
+        if (signal.aborted) return
+        setState({
+          status: 'error',
+          message: error instanceof Error ? error.message : String(error),
+        })
+      }
+    }
+    void load()
+    return () => controller.abort()
+  }, [did, reader, request])
+
+  function refresh() {
+    setState({ status: 'loading' })
+    setRequest((current) => current + 1)
   }
 
   function managed({ listener, accept }: ReturnType<typeof useCollection>) {
     return { ...listener, ...writes(listener.kind, accept) }
   }
-  return {
-    listener: {
-      track: managed(track),
-      release: managed(release),
-      artist: managed(artist),
-    },
-    snapshots: all.map((collection) => collection.snapshot),
-    beginLookup,
-  }
+  const listener = { track: managed(track), release: managed(release), artist: managed(artist) }
+  return { listener, state: libraryView(state, Object.values(listener)), refresh }
 }
 export type ListenerLibrary = ReturnType<typeof useListenerLibrary>['listener']
 export type ListenerCollection = ListenerLibrary[ManagedCollection]

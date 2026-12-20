@@ -70,7 +70,7 @@ export function useSearchLibrary({
   }
 
   async function add(id: string, value: RecordValue) {
-    if (!did || !addSave || !statusFor(id).canAdd) return
+    if (!addSave || !statusFor(id).canAdd) return
     const previous = attempts[id]
     const retry = previous?.status === 'uncertain'
     const draft = retry ? previous.draft : prepareSave(kind, did, id, value)

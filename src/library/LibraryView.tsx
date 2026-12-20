@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { parseCatalogueId } from './catalogue'
-import type { LibraryData } from './LibraryReader'
+import type { LibraryResult } from './LibraryReader'
 import { LibraryLabel } from './LibraryLabel'
 import { describe, search } from './display'
 import { collections, type Save } from './library'
@@ -66,22 +66,20 @@ function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
   )
 }
 
-function LibraryHeading({ identity }: Pick<LibraryData, 'identity'>) {
+function LibraryHeading({ identity }: Pick<LibraryResult, 'identity'>) {
   return (
     <div>
-      <span className="caption">{identity ? 'Public repository' : 'Local examples'}</span>
-      <h1>{identity?.handle ?? (identity ? 'Public library' : 'My library')}</h1>
-      {identity && (
-        <small>
-          {identity.did}
-          {identity.pds && (
-            <>
-              <br />
-              {identity.pds}
-            </>
-          )}
-        </small>
-      )}
+      <span className="caption">Public repository</span>
+      <h1>{identity.handle ?? 'My library'}</h1>
+      <small>
+        {identity.did}
+        {identity.pds && (
+          <>
+            <br />
+            {identity.pds}
+          </>
+        )}
+      </small>
     </div>
   )
 }
@@ -92,7 +90,7 @@ export function LibraryView({
   warnings,
   incomplete,
   removalFor,
-}: LibraryData & Removal & { incomplete?: string }) {
+}: LibraryResult & Removal & { incomplete?: string }) {
   const [query, setQuery] = useState('')
   const results = search(saves, query)
   return (

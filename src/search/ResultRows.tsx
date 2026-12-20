@@ -13,13 +13,11 @@ export function ResultRows({
   visible,
   selected,
   setSelected,
-  offline = false,
 }: {
   library: ListenerCollection
   visible: Match[]
   selected: string
   setSelected: (id: string) => void
-  offline?: boolean
 }) {
   const library = useSearchLibrary(options)
   const { status, refresh, kind } = library
@@ -46,7 +44,6 @@ export function ResultRows({
           library={library}
           choice={choices[match.id] ?? 0}
           onChoice={(choice) => setChoices({ ...choices, [match.id]: choice })}
-          offline={offline}
           selected={selected === match.id}
           setSelected={setSelected}
         />
@@ -74,24 +71,16 @@ function ResultRow({
   library,
   choice,
   onChoice,
-  offline,
   selected,
   setSelected,
 }: Omit<ReleaseSelection, 'match'> & {
   match: Match
   library: SearchLibrary
-  offline: boolean
   selected: boolean
   setSelected: (id: string) => void
 }) {
   const { id } = match
   const value = 'options' in match ? withRelease(match, choice) : match.value
-  if (offline)
-    return (
-      <article>
-        <LibraryLabel value={value} />
-      </article>
-    )
   const { existing, canAdd, attempt } = library.statusFor(id)
   const status = attempt?.status
   return (

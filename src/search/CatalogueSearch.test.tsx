@@ -3,6 +3,8 @@ import { parseCatalogueId } from '../library/catalogue'
 import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { CreateSave } from '../library/LibraryWriter'
+import { LibraryReaderContext } from '../LibraryReaderContext'
+import { pdsLibraryReader } from '../reader/pdsLibraryReader'
 import { CatalogueSearch } from './CatalogueSearch'
 import { useListenerLibrary } from '../library/useListenerLibrary'
 import { parseResults } from './musicbrainz'
@@ -13,8 +15,17 @@ import pixies from './pixies.test.json'
 
 import { id, title, radiohead, track, live } from './recordingFixtures'
 
-function SearchPage({ did, createTrack }: { did?: string; createTrack?: CreateSave }) {
-  const { listener } = useListenerLibrary(did, { track: { create: createTrack } })
+const reader = {
+  ...pdsLibraryReader,
+  loadLibrary: async (did: string) => ({ identity: { did }, saves: [], warnings: [] }),
+}
+const emptyReader = {
+  ...reader,
+  loadCollection: async () => ({ saves: [], status: 'complete' as const }),
+}
+
+function SearchPage({ createTrack }: { createTrack?: CreateSave }) {
+  const { listener } = useListenerLibrary(testAccount.did, { track: { create: createTrack } })
   return <CatalogueSearch library={listener} />
 }
 
@@ -25,7 +36,11 @@ afterEach(() => {
 })
 
 function enter() {
-  render(<SearchPage />)
+  render(
+    <LibraryReaderContext value={emptyReader}>
+      <SearchPage />
+    </LibraryReaderContext>,
+  )
   fireEvent.click(screen.getByText('Find a track, release or artist'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: 'Radiohead' } })
@@ -204,7 +219,11 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
     return Response.json(page)
   })
   const createTrack = vi.fn<CreateSave>().mockResolvedValue(undefined)
-  const view = render(<SearchPage did={did} createTrack={canCreate ? createTrack : undefined} />)
+  const view = render(
+    <LibraryReaderContext value={reader}>
+      <SearchPage createTrack={canCreate ? createTrack : undefined} />
+    </LibraryReaderContext>,
+  )
   fireEvent.click(screen.getByText('Find a track, release or artist'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
@@ -240,7 +259,7 @@ test('adds the studio recording separately and preserves an uncertain save acros
   const page = {
     records: [{ ...saved, value: parseResults({ recordings: [live] }).matches[0].value }],
   }
-  const { requests, createTrack, rerender } = signedSearch(
+  const { requests, createTrack, unmount } = signedSearch(
     [live, track],
     [page, page, page, page, page],
   )
@@ -259,7 +278,7 @@ test('adds the studio recording separately and preserves an uncertain save acros
   await screen.findByText('Retry public save')
   expect(createTrack.mock.calls[1][0]).toEqual(draft)
   expect(requests.filter((url) => url.includes('/api/recordings'))).toHaveLength(1)
-  rerender(<SearchPage />)
+  unmount()
   expect(screen.queryByText('Retry public save')).toBeNull()
   expect(screen.queryByText('Add to library')).toBeNull()
 })
@@ -345,10 +364,10 @@ test('signing out during a pending duplicate check cancels the write', async () 
   const delayed = new Promise((resolve) => {
     finish = resolve
   })
-  const { requests, createTrack, rerender } = signedSearch([track], [{ records: [] }, delayed])
+  const { requests, createTrack, unmount } = signedSearch([track], [{ records: [] }, delayed])
   fireEvent.click(await screen.findByText('Add to library'))
   await waitFor(() => expect(requests).toHaveLength(5))
-  rerender(<SearchPage />)
+  unmount()
   await act(async () => finish({ records: [] }))
   expect(createTrack).not.toHaveBeenCalled()
   expect(screen.queryByText('Add to library')).toBeNull()

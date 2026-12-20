@@ -51,7 +51,6 @@ export function ResultList({
   order: Order
   setOrder: (order: Order) => void
 }) {
-  const { did, addSave } = library
   const [selected, setSelected] = useState('')
   const [limit, setLimit] = useState(pageSize)
   const matches = orderedMatches(results, order)
@@ -88,7 +87,6 @@ export function ResultList({
       )}
       {visible.length > 0 && (
         <ResultRows
-          key={did ? did + String(!!addSave) : 'anonymous'}
           library={library}
           visible={visible}
           selected={selected}

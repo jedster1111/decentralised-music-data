@@ -33,7 +33,7 @@ function SearchHelp({ kind }: { kind: ManagedCollection }) {
       {local ? (
         <>
           {kind === 'artist' ? hints.artist : 'Search local samples by title or artist.'} Try
-          Radiohead or Queen. Signed-in library changes are still public.
+          Radiohead or Queen. Library changes are public.
         </>
       ) : (
         <>

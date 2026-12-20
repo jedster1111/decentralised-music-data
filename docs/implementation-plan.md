@@ -4,6 +4,10 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
+**One library per session.** [Sign in](../README.md#try-browser-sign-in) to load the dedicated account automatically. **Refresh library** reloads all three collections. Signing out closes the library and search together. The example viewer, account lookup and separate review page have been retired. Earlier milestone notes describe the UI at the time.
+
+**Checked offline.** `npm run check` passed all 123 tests and the production build. Simulated sessions covered automatic loading, sign-out during a read, a mismatched library DID, refresh retries and a slow read overlapping a verified save. The new flow has not been tried with live OAuth or a live repository.
+
 **Artists implemented locally.** [Try artist search](../README.md#find-and-save-an-artist) with Queen and Radiohead. Artists use the same membership checks, duplicate prevention, retry and confirmed removal as releases. Existing sessions may need fresh grants. Agree on a test item with Jed before any public change.
 
 **Checked locally.** `npm run check` passed 123 tests and the production build. Loopback requests found Queen and Radiohead by partial name and rejected a missing name and missing search headers. Simulated tests covered the upstream query, malformed results, same-name artists, older grants and adding and removing Radiohead while preserving both track and release credits. Live MusicBrainz artist results, sign-in grants and public artist writes remain unverified.
@@ -62,7 +66,7 @@ Can a listener close the app that saved their music and see the same library in 
 
 **3B recognition experiment.** The [track draft](library.md#recognising-a-saved-track) now supports `durationMs`, `version` and one optional `release`. All 60 tests and the build passed via `npm run check`. Tests cover invalid metadata, selection across sorting, grouping editions, omitting a release, preserving the choice during preparation and recognising an existing save on another release.
 
-**Browser check with local results.** On the [review page](../track-review.html), the studio preview included the *In Rainbows* release group ID. Choosing the *Nude* single preserved 255386 ms and displayed 4:15. The offline comparison distinguished both *Weird Fishes/Arpeggi* performances. The live performance uses a sample version description. The stored *Nude* results lack release group IDs, so selections retain titles only. Live MusicBrainz search returned HTTP 503. A live search with release IDs and signed-in track preparation are still unverified. No browser writes were added.
+**Browser check with local results.** On the retired review page, the studio preview included the *In Rainbows* release group ID. Choosing the *Nude* single preserved 255386 ms and displayed 4:15. The offline comparison distinguished both *Weird Fishes/Arpeggi* performances. The live performance uses a sample version description. The stored *Nude* results lack release group IDs, so selections retain titles only. Live MusicBrainz search returned HTTP 503. A live search with release IDs and signed-in track preparation are still unverified. No browser writes were added.
 
 **3B catalogue IDs.** Local records now use `catalogueIds` strings. All 55 tests and the production build passed via `npm run check`. The offline seed preview left the original keys intact. Tests cover opaque IDs with colons, invalid IDs and matching only full track IDs across catalogues. In the browser, the local studio preview showed separate Radiohead and recording IDs. The public artist still displays as **Earlier format** and will need a field change during any future public migration. No public records changed.
 
@@ -72,7 +76,7 @@ Can a listener close the app that saved their music and see the same library in 
 
 **3B local collection rename.** [Prepare a track save](../README.md#prepare-a-track-save) on `127.0.0.1:5173`. The local reader now checks only `artist`, `release` and `track`. The four public saves and original seed keys have not been migrated. Only Radiohead is in a collection the new reader checks. The previous recording permission cannot authorise track creation. There is no browser write action.
 
-**Before the rename.** MusicBrainz returned repeated HTTP 503s. The [temporary review page](../track-review.html) used the earlier studio match and the Queen example. The live test account showed **In library** for Queen and **Prepare save** for Radiohead. Jed reviewed the unpublished `recording` draft for *Weird Fishes/Arpeggi* (key `3n52mqeeh6s2i`, date `2026-12-19T23:06:27.791Z`). That draft is obsolete. Prepare a fresh `track` draft for review before any publication. The combined live search and preparation flow remains unverified.
+**Before the rename.** MusicBrainz returned repeated HTTP 503s. The retired review page used the earlier studio match and the Queen example. The live test account showed **In library** for Queen and **Prepare save** for Radiohead. Jed reviewed the unpublished `recording` draft for *Weird Fishes/Arpeggi* (key `3n52mqeeh6s2i`, date `2026-12-19T23:06:27.791Z`). That draft is obsolete. Prepare a fresh `track` draft for review before any publication. The combined live search and preparation flow remains unverified.
 
 **Simulated reads.** Tests cover a different viewed library, multiple matching addresses, incomplete pages, skipped records, identity-only sessions, a new match on recheck, distinct studio and live IDs, draft stability across sorting, discard and sign-out. Review the live Radiohead preparation with Jed before considering any write. A separate client could still save after the last check. Recovery after an uncertain write remains open.
 
@@ -84,7 +88,7 @@ Can a listener close the app that saved their music and see the same library in 
 
 **3B permission test verified live.** Bluesky summarised the request as “Publish changes”. Expanding Repository showed only Create for the recording collection. After approval, [browser sign-in](../README.md#try-browser-sign-in) reported exactly `atproto repo:uk.co.jedthompson.music.library.recording?action=create` for the test DID, including after reload. All 22 tests passed. No writes were attempted, so PDS enforcement remains untested. Jed chose Radiohead’s *Weird Fishes/Arpeggi* for the later save experiment.
 
-**Milestone 3A complete.** The initial sign-in requested only `atproto`. [useSession](../src/session/useSession.ts) checks the dedicated account DID independently of [useLibrary](../src/library/useLibrary.ts). The browser still makes no repository writes. The four public saves already exist.
+**Milestone 3A complete.** The initial sign-in requested only `atproto`. [useSession](../src/session/useSession.ts) checks the dedicated account DID independently of the original library view. The browser still makes no repository writes. The four public saves already exist.
 
 **Verified live on 127.0.0.1:5173.** Cancelling at Bluesky returned to the app. After Jed signed in, the app showed `did:plc:jjo5byrotxycqwottwh2tlfd` and restored the session on reload. **View my library** loaded all four saves. Looking up `bsky.app` kept the signed-in DID unchanged. Signing out left that library visible. After reloading, the app stayed signed out and public lookup by test handle returned the same four items.
 
@@ -96,7 +100,7 @@ Can a listener close the app that saved their music and see the same library in 
 
 Can a listener find music, save it, correct a match and remove a save while keeping the rest of their library intact?
 
-**Test one save end to end.** Agree on a new public test item with Jed. Find it on MusicBrainz, save it, then load the account signed out and check that it appears alongside the original four. Try saving the same match again and check the original key and date survive. Start with one collection before extending the flow to the others.
+**Test one save end to end.** Agree on a new public test item with Jed. Find it on MusicBrainz, save it, then verify the public record independently and check that it appears alongside the original four. Try saving the same match again and check the original key and date survive. Start with one collection before extending the flow to the others.
 
 **Edit and remove.** Correct a reference on the new test save and compare its AT URI, CID and save date before and after. Check the [draft’s conflict handling](library.md#how-clients-work-together) against a stale edit. Remove the new save and verify that the four originals remain. Discuss any concrete problems before changing the shared record format.
 
