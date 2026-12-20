@@ -1,4 +1,4 @@
-import { formatCredits } from '../library/library'
+import { formatCredits } from '../library/display'
 import type { RecordingMatch } from './musicbrainz'
 
 const normalize = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()

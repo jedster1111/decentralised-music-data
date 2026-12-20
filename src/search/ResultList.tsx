@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SearchResults } from './searchRecordings'
-import { TrackRows, type Account } from './TrackRows'
+import { TrackRows } from './TrackRows'
+import type { SearchAccount } from './TrackSearch'
 
 export type Order = 'suggested' | 'original'
 
@@ -31,7 +32,7 @@ export function ResultList({
   results,
   order,
   setOrder,
-}: Account & {
+}: SearchAccount & {
   results: SearchResults
   order: Order
   setOrder: (order: Order) => void

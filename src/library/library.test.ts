@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { parseCatalogueId } from './catalogue'
 import { loadExamples } from './examples'
-import { describe, formatCredits, readSave, search } from './library'
+import { describe, formatCredits, search } from './display'
+import { readSave } from './library'
 
 const saves = loadExamples()
 

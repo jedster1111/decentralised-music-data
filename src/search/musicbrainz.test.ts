@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { parseResults } from './musicbrainz'
 import { rankRecordings } from './ranking'
-import { describe, formatCredits } from '../library/library'
+import { describe, formatCredits } from '../library/display'
 import nude from './nude.test.json'
 import pixies from './pixies.test.json'
 import { id, title, radiohead, track, live } from './recordingFixtures'

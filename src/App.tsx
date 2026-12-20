@@ -1,4 +1,5 @@
 import { TrackSearch } from './search/TrackSearch'
+import { LibraryLookup } from './library/LibraryLookup'
 import { LibraryView } from './library/LibraryView'
 import { useLibrary, type LibraryData } from './library/useLibrary'
 import { SessionPanel } from './session/SessionPanel'
@@ -19,18 +20,7 @@ export function App({ examples }: { examples: LibraryData }) {
         onViewLibrary={() => void load(testAccount.did)}
       />
       {session.error && <p role="alert">{session.error}</p>}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void load(String(new FormData(event.currentTarget).get('account')))
-        }}
-      >
-        <input name="account" required aria-label="Handle or DID" placeholder="Handle or DID" />
-        <button>Load library</button>
-        <button type="button" onClick={showExamples}>
-          Local examples
-        </button>
-      </form>
+      <LibraryLookup onLoad={load} onShowExamples={showExamples} />
       {import.meta.env.DEV && (
         <TrackSearch did={session.did} canCreate={canCreate && !session.busy} />
       )}

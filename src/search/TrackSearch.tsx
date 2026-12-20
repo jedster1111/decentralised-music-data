@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings, type SearchResults } from './searchRecordings'
 import { ResultList, type Order } from './ResultList'
-import type { Account } from './TrackRows'
 import { useCooldown } from './useCooldown'
+
+export type SearchAccount = { did?: string; canCreate?: boolean }
 
 function searchLabel(busy: boolean, seconds: number) {
   if (busy) return 'Searching…'
@@ -15,7 +16,7 @@ type SearchState =
   | { status: 'failed'; message: string }
   | { status: 'ready'; results: SearchResults }
 
-export function TrackSearch(account: Account) {
+export function TrackSearch(account: SearchAccount) {
   const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
   const busy = search.status === 'searching'

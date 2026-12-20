@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { formatCredits, formatDuration } from '../library/library'
+import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
 import type { RecordingMatch } from './musicbrainz'
 import { PreparedSave, SavePreview } from './SavePreview'
 import { useTrackLibrary } from './useTrackLibrary'
-
-export type Account = { did?: string; canCreate?: boolean }
+import type { SearchAccount } from './TrackSearch'
 
 export function TrackRows({
   did,
@@ -14,7 +13,7 @@ export function TrackRows({
   selected,
   setSelected,
   offline = false,
-}: Account & {
+}: SearchAccount & {
   visible: RecordingMatch[]
   selected: string
   setSelected: (id: string) => void

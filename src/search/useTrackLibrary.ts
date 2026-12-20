@@ -1,12 +1,11 @@
 import { TID } from '@atproto/common-web'
-import { musicBrainzCatalogueId } from '../library/catalogue'
 import { useEffect, useState } from 'react'
 import { resolveIdentity } from '../reader/identity'
-import { collections, readSave, type Track, type Save } from '../library/library'
+import { readSave, type Track } from '../library/library'
 import { loadRepository } from '../reader/repository'
+import { indexTracks, membershipFor, type TrackIndex } from './trackMembership'
 
 type Candidate = { id: string; value: Track }
-type TrackIndex = ReadonlyMap<string, Save[]>
 type CheckedLibrary =
   | { status: 'incomplete'; index: TrackIndex }
   | { status: 'complete'; index: TrackIndex; prepared?: PreparedTrack }
@@ -27,24 +26,11 @@ async function checkTracks(
   const { saves, warnings } = await loadRepository(identity, signal, 'track')
   signal.throwIfAborted()
   const index = indexTracks(saves)
-  if (warnings.length) return { status: 'incomplete', index }
-  if (!candidate || index.has(musicBrainzCatalogueId(candidate.id)))
-    return { status: 'complete', index }
+  const library: CheckedLibrary = warnings.length
+    ? { status: 'incomplete', index }
+    : { status: 'complete', index }
+  if (!candidate || !membershipFor(library, candidate.id).confirmedAbsent) return library
   return { status: 'complete', index, prepared: prepareSave(did, candidate) }
-}
-
-function indexTracks(saves: Save[]) {
-  const index = new Map<string, Save[]>()
-  for (const save of saves) {
-    if (save.value.$type !== collections.track.$type) continue
-    for (const id of save.value.catalogueIds ?? []) {
-      const entries = index.get(id) ?? []
-      if (!entries.includes(save)) entries.push(save)
-      index.set(id, entries)
-    }
-  }
-
-  return index
 }
 
 function prepareSave(did: string, candidate: Candidate) {
@@ -91,10 +77,11 @@ export function useTrackLibrary(did?: string) {
   }
 
   function statusFor(id: string) {
-    const existing = 'index' in state ? state.index.get(musicBrainzCatalogueId(id)) : undefined
+    if (!('index' in state)) return { existing: undefined, prepared: undefined, canPrepare: false }
+    const { existing, confirmedAbsent } = membershipFor(state, id)
     const draft = state.status === 'complete' ? state.prepared : undefined
     const prepared = draft?.id === id ? draft : undefined
-    const canPrepare = state.status === 'complete' && !existing && !prepared
+    const canPrepare = confirmedAbsent && !prepared
     return { existing, prepared, canPrepare }
   }
 

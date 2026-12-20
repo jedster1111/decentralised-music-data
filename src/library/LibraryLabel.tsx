@@ -1,4 +1,5 @@
-import { describe, type Save } from './library'
+import { describe } from './display'
+import type { Save } from './library'
 
 export function LibraryLabel({ value }: { value: Save['value'] }) {
   const { title, credit, details } = describe(value)

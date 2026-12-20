@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { parseCatalogueId } from './catalogue'
 import type { LibraryData } from './useLibrary'
 import { LibraryLabel } from './LibraryLabel'
-import { collections, search, type Save } from './library'
+import { search } from './display'
+import { collections, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const labels = { artist: 'Artists', release: 'Releases', track: 'Tracks' }
