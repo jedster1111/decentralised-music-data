@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { resolveIdentity, type Identity } from '../reader/identity'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { LibraryReaderContext } from '../LibraryReaderContext'
+import type { LibraryData } from './LibraryReader'
 import { collections, type Save } from './library'
-import { loadRepository } from '../reader/repository'
-
-export type LibraryData = { saves: Save[]; identity?: Identity; warnings: string[] }
 
 type LibraryState =
   | { status: 'loading' }
@@ -11,6 +9,7 @@ type LibraryState =
   | { status: 'error'; message: string }
 
 export function useLibrary(examples: LibraryData) {
+  const reader = useContext(LibraryReaderContext)
   const [state, setState] = useState<LibraryState>({ status: 'ready', data: examples })
   const request = useRef<AbortController | null>(null)
 
@@ -27,10 +26,8 @@ export function useLibrary(examples: LibraryData) {
     const { signal } = request.current
     setState({ status: 'loading' })
     try {
-      const identity = await resolveIdentity(input, signal)
-      if (signal.aborted) return
-      const result = await loadRepository(identity, signal)
-      if (!signal.aborted) setState({ status: 'ready', data: { ...result, identity } })
+      const data = await reader.loadLibrary(input, signal)
+      if (!signal.aborted) setState({ status: 'ready', data })
     } catch (error) {
       if (!signal.aborted) setState({ status: 'error', message: String(error) })
     }

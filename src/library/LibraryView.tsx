@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { parseCatalogueId } from './catalogue'
-import type { LibraryData } from './useLibrary'
+import type { LibraryData } from './LibraryReader'
 import { LibraryLabel } from './LibraryLabel'
 import { search } from './display'
 import { collections, type Save } from './library'
@@ -36,23 +36,33 @@ function Entry({ save }: { save: Save }) {
   )
 }
 
+function LibraryHeading({ identity }: Pick<LibraryData, 'identity'>) {
+  return (
+    <div>
+      <span className="caption">{identity ? 'Public repository' : 'Local examples'}</span>
+      <h1>{identity?.handle ?? (identity ? 'Public library' : 'My library')}</h1>
+      {identity && (
+        <small>
+          {identity.did}
+          {identity.pds && (
+            <>
+              <br />
+              {identity.pds}
+            </>
+          )}
+        </small>
+      )}
+    </div>
+  )
+}
+
 export function LibraryView({ saves, identity, warnings }: LibraryData) {
   const [query, setQuery] = useState('')
   const results = search(saves, query)
   return (
     <>
       <header>
-        <div>
-          <span className="caption">{identity ? 'Public repository' : 'Local examples'}</span>
-          <h1>{identity?.handle ?? (identity ? 'Public library' : 'My library')}</h1>
-          {identity && (
-            <small>
-              {identity.did}
-              <br />
-              {identity.pds}
-            </small>
-          )}
-        </div>
+        <LibraryHeading identity={identity} />
         <input
           type="search"
           aria-label="Search by title or artist"

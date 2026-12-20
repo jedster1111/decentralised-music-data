@@ -55,3 +55,5 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Review before publishing a browser save.** Keep preparation separate from **Publish publicly** so Jed can inspect the exact public address, date and contents. Recheck recording membership after review and read the address back publicly because a lost response alone cannot tell us whether the write succeeded.
 
 **Add a track in one click.** After verifying the first public browser write, Jed chose to remove the review step. Mistakes on the dedicated test account are manageable. Keep preview optional, explain that saves are public and run the duplicate check and readback automatically. An uncertain save still needs an explicit retry with its original key and date.
+
+**Separate browsing from write verification.** Browsing and search membership share a replaceable reader so the UI can work with different sources of saved records. Publishing always checks the PDS directly for duplicates and reads the saved address back there. An index that lags behind the repository could miss a recent save or make a successful write look uncertain.

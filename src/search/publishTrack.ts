@@ -1,10 +1,9 @@
 import { TID } from '@atproto/common-web'
 import { lexEquals } from '@atproto/lex'
 import { collections, readSave, type Track, type Save } from '../library/library'
-import { resolveIdentity } from '../reader/identity'
-import { loadRepository } from '../reader/repository'
+import { pdsLibraryReader } from '../reader/pdsLibraryReader'
 import { testAccount } from '../session/testAccount'
-import { indexTracks, membershipFor } from './trackMembership'
+import { membershipFor, withTrackIndex } from './trackMembership'
 
 export type PreparedTrack = {
   id: string
@@ -22,13 +21,9 @@ export function prepareTrack(did: string, id: string, track: Track): PreparedTra
   return { id, did, rkey, uri: 'at://' + did + '/' + key, value }
 }
 
-export async function readTracks(did: string, signal: AbortSignal) {
-  const identity = await resolveIdentity(did, signal)
-  signal.throwIfAborted()
-  const { saves, warnings } = await loadRepository(identity, signal, 'track')
-  signal.throwIfAborted()
-  const status = warnings.length ? ('incomplete' as const) : ('complete' as const)
-  return { status, index: indexTracks(saves), saves }
+// A browsing index may lag behind writes. Check the repository directly on both sides of creation.
+async function readTracks(did: string, signal: AbortSignal) {
+  return withTrackIndex(await pdsLibraryReader.loadTracks(did, signal))
 }
 
 function atDraftAddress(saves: Save[], draft: PreparedTrack) {

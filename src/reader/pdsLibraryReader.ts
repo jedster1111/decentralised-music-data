@@ -1,0 +1,20 @@
+import type { LibraryReader } from '../library/LibraryReader'
+import { resolveIdentity } from './identity'
+import { loadRepository } from './repository'
+
+export const pdsLibraryReader: LibraryReader = {
+  async loadLibrary(input, signal) {
+    const identity = await resolveIdentity(input, signal)
+    signal.throwIfAborted()
+    const result = await loadRepository(identity, signal)
+    return { ...result, identity }
+  },
+
+  async loadTracks(did, signal) {
+    const identity = await resolveIdentity(did, signal)
+    signal.throwIfAborted()
+    const { saves, warnings } = await loadRepository(identity, signal, 'track')
+    signal.throwIfAborted()
+    return { saves, status: warnings.length ? 'incomplete' : 'complete' }
+  },
+}

@@ -6,6 +6,9 @@ import { testAccount } from './session/testAccount'
 import { parseResults } from './search/musicbrainz'
 import { track } from './search/recordingFixtures'
 import { App } from './App'
+import { LibraryReaderContext } from './LibraryReaderContext'
+import type { LibraryReader } from './library/LibraryReader'
+import { pdsLibraryReader } from './reader/pdsLibraryReader'
 import { loadExamples } from './library/examples'
 import { loadRepository } from './reader/repository'
 
@@ -208,7 +211,7 @@ test('a failed session restore still allows public lookup', async () => {
 
 const empty = { saves: [], warnings: [] }
 
-async function findRadiohead() {
+async function findRadiohead(reader: LibraryReader = pdsLibraryReader) {
   const fetchHandler = vi.fn()
   oauth.init.mockResolvedValueOnce({
     session: {
@@ -218,8 +221,12 @@ async function findRadiohead() {
     },
   })
   vi.stubGlobal('fetch', async () => Response.json({ recordings: [track] }))
-  read.mockResolvedValueOnce(empty)
-  render(<App examples={examples} />)
+  read.mockResolvedValue(empty)
+  render(
+    <LibraryReaderContext value={reader}>
+      <App examples={examples} />
+    </LibraryReaderContext>,
+  )
   await screen.findByText('Create-only track scope granted.')
   fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: track.title } })
@@ -233,6 +240,28 @@ async function findRadiohead() {
   }
   return { fetchHandler, savedTrack, publish }
 }
+
+test('a custom reader supplies browsing and search while publishing still checks the PDS', async () => {
+  const identity = { did: 'did:web:listener.test', handle: 'listener.test' }
+  const reader = {
+    loadLibrary: vi.fn(async () => ({ ...empty, identity })),
+    loadTracks: vi.fn(async () => ({ saves: [], status: 'complete' as const })),
+  }
+  const { publish, savedTrack } = await findRadiohead(reader)
+  await lookup(identity.handle)
+  screen.getByRole('heading', { name: identity.handle })
+  expect(reader.loadLibrary).toHaveBeenCalledWith(identity.handle, expect.any(AbortSignal))
+  expect(reader.loadTracks).toHaveBeenCalledWith(testAccount.did, expect.any(AbortSignal))
+  expect(read).not.toHaveBeenCalled()
+
+  read
+    .mockResolvedValueOnce(empty)
+    .mockImplementationOnce(async () => ({ saves: [savedTrack()], warnings: [] }))
+  fireEvent.click(publish)
+  await screen.findByText('Public save verified.')
+  expect(reader.loadTracks).toHaveBeenCalledTimes(1)
+  expect(read).toHaveBeenCalledTimes(2)
+})
 
 test('posts the selected track once and verifies it publicly even after a lost response', async () => {
   const { fetchHandler, savedTrack, publish } = await findRadiohead()

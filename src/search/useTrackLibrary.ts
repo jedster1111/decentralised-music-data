@@ -1,12 +1,11 @@
-import { useEffect, useState, useRef } from 'react'
+import { useContext, useEffect, useState, useRef } from 'react'
+import { LibraryReaderContext } from '../LibraryReaderContext'
 import type { Track } from '../library/library'
-import { prepareTrack, publishTrack, readTracks, type PreparedTrack } from './publishTrack'
-import { membershipFor, type TrackIndex } from './trackMembership'
+import { prepareTrack, publishTrack, type PreparedTrack } from './publishTrack'
+import { membershipFor, withTrackIndex, type TrackRead } from './trackMembership'
 import type { SearchAccount } from './TrackSearch'
 
-type LibraryState =
-  | { status: 'signedOut' | 'checking' | 'failed' }
-  | { status: 'complete' | 'incomplete'; index: TrackIndex }
+type LibraryState = { status: 'signedOut' | 'checking' | 'failed' } | TrackRead
 
 export type SaveState = 'saving' | 'blocked' | 'uncertain' | 'conflict' | 'verified' | 'existing'
 type Attempt = { draft: PreparedTrack; status: SaveState }
@@ -16,6 +15,7 @@ export function useTrackLibrary(
   { did, createTrack, onTracksRead }: SearchAccount,
   setPublishing: (busy: boolean) => void = () => {},
 ) {
+  const reader = useContext(LibraryReaderContext)
   const [state, setState] = useState<LibraryState>(
     did ? { status: 'checking' } : { status: 'signedOut' },
   )
@@ -27,18 +27,18 @@ export function useTrackLibrary(
     if (!did || state.status !== 'checking') return
     const controller = new AbortController()
     const { signal } = controller
-    void readTracks(did, signal).then(
+    void reader.loadTracks(did, signal).then(
       (result) => {
-        if (!signal.aborted) setState(result)
+        if (!signal.aborted) setState(withTrackIndex(result))
       },
       () => {
         if (!signal.aborted) setState({ status: 'failed' })
       },
     )
     return () => controller.abort()
-  }, [did, state.status])
+  }, [did, state.status, reader])
 
-  function showLibrary(library: Awaited<ReturnType<typeof readTracks>>, account: string) {
+  function showLibrary(library: TrackRead, account: string) {
     setState(library)
     onTracksRead?.(account, library.saves)
   }

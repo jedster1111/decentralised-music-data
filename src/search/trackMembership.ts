@@ -1,10 +1,15 @@
 import { musicBrainzCatalogueId } from '../library/catalogue'
 import { collections, type Save } from '../library/library'
+import type { TrackResult } from '../library/LibraryReader'
 
 export type TrackIndex = ReadonlyMap<string, Save[]>
-type TrackRead = { status: 'complete' | 'incomplete'; index: TrackIndex }
+export type TrackRead = TrackResult & { index: TrackIndex }
 
-export function membershipFor(library: TrackRead, id: string) {
+export function withTrackIndex(result: TrackResult): TrackRead {
+  return { ...result, index: indexTracks(result.saves) }
+}
+
+export function membershipFor(library: Pick<TrackRead, 'status' | 'index'>, id: string) {
   const existing = library.index.get(musicBrainzCatalogueId(id))
   return { existing, confirmedAbsent: library.status === 'complete' && !existing }
 }
