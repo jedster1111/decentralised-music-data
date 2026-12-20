@@ -1,3 +1,4 @@
+import type { RemovalResult } from '../library/useRemoval'
 import type { Save } from '../library/library'
 import type { CreateTrack } from './publishTrack'
 import type { UpdateTrack } from './editTrack'
@@ -8,6 +9,9 @@ import { useCooldown } from './useCooldown'
 
 export type SearchAccount = {
   did?: string
+  afterRemoval?: RemovalResult
+  removing?: boolean
+  onPublishingChange?: (busy: boolean) => void
   onTracksRead?: (did: string, saves: Save[]) => void
   createTrack?: CreateTrack
   updateTrack?: UpdateTrack
@@ -95,7 +99,10 @@ export function TrackSearch(account: SearchAccount) {
         {search.status === 'failed' && search.message && <p role="alert">{search.message}</p>}
         {search.status === 'ready' && (
           <ResultList
-            setPublishing={setPublishing}
+            setPublishing={(busy) => {
+              setPublishing(busy)
+              account.onPublishingChange?.(busy)
+            }}
             {...account}
             results={search.results}
             order={order}

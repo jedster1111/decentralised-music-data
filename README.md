@@ -84,6 +84,14 @@ Sign in with track update permission. In **Find a track**, search for `Nude` by 
 
 The app rechecks the public record and sends its observed CID with the update. If another client changed the save, review the refreshed result. If verification is uncertain, check **View my library** before trying again.
 
+## Remove a saved track
+
+Sign in with track deletion permission and choose **View my library**. Expand a track and choose **Remove from library**. Review the save in place, then choose **Cancel** or **Confirm removal**. You can try the first step with *North Pier* without a MusicBrainz match. Cancel to keep the original test saves intact.
+
+**Confirm removal deletes that public save.** Anyone may retain earlier copies. Other saves of the same recording, artists and releases stay in place. Saving again creates a new key and date.
+
+The app checks the selected address and CID before deleting and reads the tracks back afterwards. If the save changed, review the refreshed library. If removal is unconfirmed, reload **View my library** before trying again.
+
 ## Check a change
 
 Run `npm run check` for the same checks as GitHub Actions on pushes and pull requests. It generates the Lexicon types and validators once, checks formatting, runs ESLint and TypeScript, runs the offline tests and builds the browser. No account or credentials are needed.
@@ -121,6 +129,6 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
 
-The app requests `atproto`, `repo:uk.co.jedthompson.music.library.track?action=create` and `repo:uk.co.jedthompson.music.library.track?action=update`. These permissions cover the whole track collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing.
+The app requests `atproto` and separate `create`, `update` and `delete` permissions for `uk.co.jedthompson.music.library.track`. These permissions cover the whole track collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing and removal.
 
 Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.

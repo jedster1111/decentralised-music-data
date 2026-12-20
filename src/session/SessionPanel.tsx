@@ -16,7 +16,8 @@ export function SessionPanel({
         {session.did && <small>{session.did}</small>}
         {!session.did && (
           <small>
-            Requests permission to create and update track saves. Signing in publishes nothing.
+            Requests permission to create, update and delete track saves. Signing in publishes
+            nothing.
           </small>
         )}
         {session.scope && (
@@ -29,6 +30,9 @@ export function SessionPanel({
             )}
             {!session.updateTrack && (
               <small>Sign out and sign in again to request track editing.</small>
+            )}
+            {!session.deleteTrack && (
+              <small>Sign out and sign in again to request track removal.</small>
             )}
             <small>
               Granted scopes <code>{session.scope}</code>

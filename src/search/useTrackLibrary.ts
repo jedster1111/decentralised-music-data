@@ -1,3 +1,4 @@
+import type { TrackResult } from '../library/LibraryReader'
 import { useContext, useEffect, useState, useRef } from 'react'
 import { LibraryReaderContext } from '../LibraryReaderContext'
 import type { Save, Track } from '../library/library'
@@ -15,7 +16,7 @@ type EditState = { id: string; status: Exclude<SaveState, 'existing'> }
 
 // TrackRows is keyed by account and mounted for one search. All rows share this check.
 export function useTrackLibrary(
-  { did, createTrack, updateTrack, onTracksRead }: SearchAccount,
+  { did, createTrack, updateTrack, onTracksRead, afterRemoval, removing }: SearchAccount,
   setPublishing: (busy: boolean) => void = () => {},
 ) {
   const reader = useContext(LibraryReaderContext)
@@ -24,6 +25,24 @@ export function useTrackLibrary(
   )
   const [attempts, setAttempts] = useState<Record<string, Attempt | undefined>>({})
   const [edit, setEdit] = useState<EditState>()
+  // Apply a fresh repository snapshot to an already open search, keeping release selections.
+  const [lastRemoval, setLastRemoval] = useState(afterRemoval)
+  if (afterRemoval && afterRemoval !== lastRemoval) {
+    setLastRemoval(afterRemoval)
+    setState(withTrackIndex(afterRemoval))
+    setEdit(undefined)
+    setAttempts(
+      Object.fromEntries(
+        Object.entries(attempts).filter(
+          ([, attempt]) =>
+            attempt &&
+            attempt.draft.uri !== afterRemoval.removedUri &&
+            attempt.status !== 'verified' &&
+            attempt.status !== 'existing',
+        ),
+      ),
+    )
+  }
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
 
@@ -42,8 +61,8 @@ export function useTrackLibrary(
     return () => controller.abort()
   }, [did, state.status, reader])
 
-  function showLibrary(library: TrackRead, account: string) {
-    setState(library)
+  function showLibrary(library: TrackResult, account: string) {
+    setState(withTrackIndex(library))
     onTracksRead?.(account, library.saves)
   }
 
@@ -111,6 +130,7 @@ export function useTrackLibrary(
     status: state.status,
     refresh: () => setState({ status: 'checking' }),
     saving:
+      !!removing ||
       edit?.status === 'saving' ||
       Object.values(attempts).some((attempt) => attempt?.status === 'saving'),
     canEdit,

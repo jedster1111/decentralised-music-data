@@ -12,6 +12,8 @@ export function TrackRows({
   createTrack,
   updateTrack,
   onTracksRead,
+  afterRemoval,
+  removing,
   setPublishing,
   visible,
   selected,
@@ -24,7 +26,10 @@ export function TrackRows({
   setSelected: (id: string) => void
   offline?: boolean
 }) {
-  const library = useTrackLibrary({ did, createTrack, updateTrack, onTracksRead }, setPublishing)
+  const library = useTrackLibrary(
+    { did, createTrack, updateTrack, onTracksRead, afterRemoval, removing },
+    setPublishing,
+  )
   const { status, refresh } = library
   const [choices, setChoices] = useState<Record<string, number>>({})
   return (

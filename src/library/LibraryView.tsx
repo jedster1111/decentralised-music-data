@@ -8,10 +8,17 @@ import { collections, type Save } from './library'
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const labels = { artist: 'Artists', release: 'Releases', track: 'Tracks' }
 
-function Entry({ save }: { save: Save }) {
+type Removal = { onRemove?: (save: Save) => void }
+
+function Entry({ save, onRemove }: { save: Save } & Removal) {
+  const [confirming, setConfirming] = useState(false)
   const { value, key } = save
   return (
-    <details>
+    <details
+      onToggle={(event) => {
+        if (!event.currentTarget.open) setConfirming(false)
+      }}
+    >
       <summary>
         <span className="disc" aria-hidden="true" />
         <LibraryLabel value={value} />
@@ -27,6 +34,29 @@ function Entry({ save }: { save: Save }) {
             .join(', ') ?? ('references' in value ? 'Earlier format' : 'Unmatched')}
         </span>
       </summary>
+      {onRemove && save.source && value.$type === collections.track.$type && (
+        <div className="removal">
+          {confirming && (
+            <span>
+              Delete this public save of <strong>{value.title}</strong>?
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (confirming) onRemove(save)
+              setConfirming(!confirming)
+            }}
+          >
+            {confirming ? 'Confirm removal' : 'Remove from library'}
+          </button>
+          {confirming && (
+            <button type="button" onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+          )}
+        </div>
+      )}
       <pre>
         {save.source ? save.source.uri + '\nCID ' + save.source.cid : key}
         {'\n\n'}
@@ -56,7 +86,7 @@ function LibraryHeading({ identity }: Pick<LibraryData, 'identity'>) {
   )
 }
 
-export function LibraryView({ saves, identity, warnings }: LibraryData) {
+export function LibraryView({ saves, identity, warnings, onRemove }: LibraryData & Removal) {
   const [query, setQuery] = useState('')
   const results = search(saves, query)
   return (
@@ -86,7 +116,7 @@ export function LibraryView({ saves, identity, warnings }: LibraryData) {
                 {labels[name as keyof typeof labels]} <span>{group.length}</span>
               </h2>
               {group.map((save) => (
-                <Entry key={save.key} save={save} />
+                <Entry onRemove={onRemove} key={save.key + (save.source?.cid ?? '')} save={save} />
               ))}
             </section>
           )

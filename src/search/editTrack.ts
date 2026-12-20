@@ -1,9 +1,8 @@
 import { lexEquals } from '@atproto/lex'
-import { collections, readSave, type Save, type Track } from '../library/library'
-import { testAccount } from '../session/testAccount'
-import { readTracks } from './publishTrack'
+import { readSave, type Save, type Track } from '../library/library'
+import { checkTrack, readAfterWrite, type TrackTarget } from '../library/trackWrites'
 
-type Edit = { rkey: string; cid: string; value: Track }
+type Edit = TrackTarget & { value: Track }
 export type UpdateTrack = (edit: Edit, signal: AbortSignal) => Promise<Response>
 
 export function releaseChange(current: Track['release'], next: Track['release']) {
@@ -19,46 +18,22 @@ export function releaseChange(current: Track['release'], next: Track['release'])
   return 'change'
 }
 
-function prepareEdit(save: Save, next: Track['release']): Edit {
-  const { source, value, key } = save
-  if (
-    !source?.cid ||
-    source.uri !== 'at://' + testAccount.did + '/' + key ||
-    value.$type !== collections.track.$type ||
-    !key.startsWith(value.$type + '/')
-  )
-    throw new Error('Invalid track address')
-  const rkey = key.slice(value.$type.length + 1)
-  const { release, ...track } = value
-  if (releaseChange(release, next) !== 'change') throw new Error('Unsupported release change')
-  const record = next ? { ...track, release: next } : track
-  readSave('track', rkey, record)
-  return { rkey, cid: source.cid, value: record }
-}
-
 export async function editTrack(
   save: Save,
   next: Track['release'],
   update: UpdateTrack,
   signal: AbortSignal,
 ) {
-  const did = testAccount.did
-  const before = await readTracks(did, signal)
-  if (before.status !== 'complete') throw new Error('Incomplete track check')
-  const current = before.saves.find((item) => item.source?.uri === save.source?.uri)
-  if (!current || current.source?.cid !== save.source?.cid || !lexEquals(current.value, save.value))
-    return { outcome: 'conflict', library: before } as const
-
-  const edit = prepareEdit(current, next)
-  signal.throwIfAborted()
-  await update(edit, signal).catch(() => undefined)
-  return verifyEdit(current, edit, signal)
-}
-
-async function verifyEdit(current: Save, edit: Edit, signal: AbortSignal) {
-  const after = await readTracks(testAccount.did, signal).catch(() => undefined)
-  if (after?.status !== 'complete') return { outcome: 'uncertain' } as const
-  const found = after.saves.find((item) => item.source?.uri === current.source?.uri)
+  const check = await checkTrack(save, signal)
+  if (check.outcome === 'conflict') return check
+  const { release, ...track } = check.value
+  if (releaseChange(release, next) !== 'change') throw new Error('Unsupported release change')
+  const value = next ? { ...track, release: next } : track
+  readSave('track', check.target.rkey, value)
+  const edit = { ...check.target, value }
+  const after = await readAfterWrite(() => update(edit, signal), signal)
+  if (!after) return { outcome: 'uncertain' } as const
+  const found = after.saves.find((item) => item.source?.uri === save.source?.uri)
   if (!found || found.source?.cid !== edit.cid) {
     const verified = found && lexEquals(found.value, edit.value)
     return { outcome: verified ? 'verified' : 'conflict', library: after } as const

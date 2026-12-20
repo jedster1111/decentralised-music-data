@@ -1,3 +1,4 @@
+import { useRemoval } from './library/useRemoval'
 import { TrackSearch } from './search/TrackSearch'
 import { LibraryLookup } from './library/LibraryLookup'
 import { LibraryView } from './library/LibraryView'
@@ -8,8 +9,10 @@ import { useSession } from './session/useSession'
 import { testAccount } from './session/testAccount'
 
 export function App({ examples }: { examples: LibraryData }) {
-  const { state, load, showExamples, updateTracks } = useLibrary(examples)
+  const library = useLibrary(examples)
+  const { state, load, showExamples, updateTracks } = library
   const session = useSession()
+  const removal = useRemoval(session.busy ? undefined : session.deleteTrack, library)
 
   return (
     <main>
@@ -22,11 +25,17 @@ export function App({ examples }: { examples: LibraryData }) {
           updateTrack={session.busy ? undefined : session.updateTrack}
           did={session.did}
           onTracksRead={updateTracks}
+          afterRemoval={removal.tracks}
+          removing={removal.busy}
+          onPublishingChange={removal.setPublishing}
         />
       )}
+      {removal.message && <p role="status">{removal.message}</p>}
       {state.status === 'error' && <p role="alert">{state.message}</p>}
       {state.status === 'loading' && <p role="status">Loading public library…</p>}
-      {state.status === 'ready' && <LibraryView key={state.data.identity?.did} {...state.data} />}
+      {state.status === 'ready' && (
+        <LibraryView onRemove={removal.onRemove} key={state.data.identity?.did} {...state.data} />
+      )}
     </main>
   )
 }

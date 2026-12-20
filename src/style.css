@@ -324,3 +324,21 @@ p {
   margin-right: 16px;
   font-size: 14px;
 }
+
+.removal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 14px;
+  overflow-wrap: anywhere;
+}
+.removal button:first-child {
+  color: #a33c21;
+  border-color: currentColor;
+}
+.removal span + button {
+  background: #a33c21;
+  border-color: #a33c21;
+  color: white;
+}

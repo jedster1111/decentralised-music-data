@@ -59,3 +59,5 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Separate browsing from write verification.** Browsing and search membership share a replaceable reader so the UI can work with different sources of saved records. Publishing always checks the PDS directly for duplicates and reads the saved address back there. An index that lags behind the repository could miss a recent save or make a successful write look uncertain.
 
 **Try release changes as the first track edit.** Switching *Nude* from the album to the single tests whether we can keep the same save and recording while changing one association. Use the selected save’s address and CID because two independent saves can match the same recording. Build the edit from the current public record so catalogue search results cannot replace unrelated listener data.
+
+**Confirm track removal in the library.** A listener can remove an unmatched track or just one of two saves of the same recording. Ask for confirmation inside the expanded save because adding the track again gives it a new address and date. Keep the save visible for review without opening a dialog.

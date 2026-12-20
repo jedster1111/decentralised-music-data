@@ -4,7 +4,11 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Suggested next experiment.** Remove one track directly from the signed-in library so even an unmatched track like *North Pier* can be removed without a MusicBrainz search. Simulate duplicate saves, a stale CID and a lost response. Verify only the selected address disappears. Keep *Nude* available for the live edit test before considering a public deletion.
+**Direction to discuss next.** Jed is leaning towards release and artist management, then a UX pass and simple hosting. Try one collection end to end before generalising the track code. Review duplication as it emerges. Search currently depends on the Vite development server and sign-in uses a loopback redirect. A wrong song can already be removed and the intended song saved. Defer recording replacement, custom save dates, matching unmatched tracks and the independent reader for now.
+
+**Track removal.** [Remove a saved track](../README.md#remove-a-saved-track) from its expanded library entry with inline confirmation. All 102 offline tests and the production build passed via `npm run check`. Simulations covered cancellation, unmatched tracks, duplicate saves, open search results, missing permission, incomplete reads, stale and concurrent changes, a lost response and a fresh key after removing a delayed save.
+
+**Browser check.** The signed-in test session showed create, update and delete grants for tracks. After fixing a CSS conflict, we verified the white **Confirm removal** label on red for *Nude* and chose **Cancel**. No deletion was sent during this check. Live deletion and conflict handling against the PDS remain unverified.
 
 **One-click release edits.** Search results show the saved release and offer a public change button when the selection differs. Preview is optional. Duplicate saves show separate addresses and actions. All 93 offline tests and the production build passed via `npm run check`. Simulated edits now run with the preview closed. Opening and closing it, changing selections and returning to the original release sent no writes. Live authorisation and editing remain untested.
 

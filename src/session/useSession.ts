@@ -1,7 +1,8 @@
+import type { DeleteTrack } from '../library/removeTrack'
 import type { CreateTrack } from '../search/publishTrack'
 import { collections } from '../library/library'
 import { useEffect, useState } from 'react'
-import { createClient, requestedScope, trackScope, updateScope } from './oauth'
+import { createClient, requestedScope, trackScope, updateScope, deleteScope } from './oauth'
 import type { UpdateTrack } from '../search/editTrack'
 import { testAccount } from './testAccount'
 
@@ -12,6 +13,7 @@ export function useSession() {
     scope?: string
     createTrack?: CreateTrack
     updateTrack?: UpdateTrack
+    deleteTrack?: DeleteTrack
   }>()
   const did = account?.did
   const [busy, setBusy] = useState(true)
@@ -80,6 +82,7 @@ export function useSession() {
     did,
     createTrack: account?.createTrack,
     updateTrack: account?.updateTrack,
+    deleteTrack: account?.deleteTrack,
     scope: account?.scope,
     busy,
     error,
@@ -94,16 +97,19 @@ type Session = NonNullable<Awaited<ReturnType<Client['init']>>>['session']
 function trackWriters(session: Session, scope: string) {
   const grants = scope.split(' ')
   const createTrack: CreateTrack = (draft, signal) => write('createRecord', draft, signal)
+  const deleteTrack: DeleteTrack = (target, signal) =>
+    write('deleteRecord', target, signal, target.cid)
   const updateTrack: UpdateTrack = (edit, signal) => write('putRecord', edit, signal, edit.cid)
 
   return {
     createTrack: grants.includes(trackScope) ? createTrack : undefined,
+    deleteTrack: grants.includes(deleteScope) ? deleteTrack : undefined,
     updateTrack: grants.includes(updateScope) ? updateTrack : undefined,
   }
 
   async function write(
-    method: 'createRecord' | 'putRecord',
-    draft: { rkey: string; value: unknown },
+    method: 'createRecord' | 'putRecord' | 'deleteRecord',
+    draft: { rkey: string; value?: unknown },
     signal: AbortSignal,
     swapRecord?: string,
   ) {

@@ -29,6 +29,8 @@ function ResultStatus({ results, shown }: { results: SearchResults; shown: numbe
 export function ResultList({
   did,
   onTracksRead,
+  afterRemoval,
+  removing,
   createTrack,
   updateTrack,
   setPublishing,
@@ -83,6 +85,8 @@ export function ResultList({
           key={did ? did + String(!!createTrack) : 'anonymous'}
           did={did}
           onTracksRead={onTracksRead}
+          afterRemoval={afterRemoval}
+          removing={removing}
           createTrack={createTrack}
           updateTrack={updateTrack}
           setPublishing={setPublishing}

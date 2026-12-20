@@ -150,7 +150,7 @@ test('membership checks the signed-in DID even while browsing an empty foreign l
   expect(screen.queryByText('Add to library')).toBeNull()
 })
 
-test('requests identification and track creation and update only', async () => {
+test('requests identification and track creation, update and deletion only', async () => {
   oauth.signInRedirect.mockRejectedValueOnce(new Error('cancelled'))
   await act(async () => {
     render(<App examples={examples} />)
@@ -158,7 +158,10 @@ test('requests identification and track creation and update only', async () => {
   fireEvent.click(screen.getByText('Sign in with test account'))
   await screen.findByRole('alert')
   expect(oauth.signInRedirect).toHaveBeenCalledWith(testAccount.handle, {
-    scope: 'atproto ' + createScope + ' repo:uk.co.jedthompson.music.library.track?action=update',
+    scope:
+      'atproto ' +
+      createScope +
+      ' repo:uk.co.jedthompson.music.library.track?action=update repo:uk.co.jedthompson.music.library.track?action=delete',
   })
   screen.getByText('North Pier')
 })
@@ -214,12 +217,12 @@ test('a failed session restore still allows public lookup', async () => {
 
 const empty = { saves: [], warnings: [] }
 
-async function findRadiohead(reader: LibraryReader = pdsLibraryReader) {
+async function findRadiohead(reader: LibraryReader = pdsLibraryReader, scope = createScope) {
   const fetchHandler = vi.fn()
   oauth.init.mockResolvedValueOnce({
     session: {
       sub: testAccount.did,
-      getTokenInfo: async () => ({ scope: createScope }),
+      getTokenInfo: async () => ({ scope }),
       fetchHandler,
     },
   })
@@ -524,3 +527,148 @@ test.each([{ note: 'keep' }, { catalogueIds: ['other.example:album'] }])(
     expect(screen.queryByText(editButton)).toBeNull()
   },
 )
+
+async function viewSavedTracks(saves = [album], scope = requestedScope) {
+  const fetchHandler = vi.fn()
+  oauth.init.mockResolvedValueOnce({
+    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }), fetchHandler },
+  })
+  read.mockResolvedValue({ saves, warnings: [] })
+  render(<App examples={examples} />)
+  fireEvent.click(await screen.findByText('View my library'))
+  await screen.findByRole('heading', { name: 'Tracks ' + saves.length })
+  return fetchHandler
+}
+
+function askToRemove(index = 0) {
+  const button = screen.getAllByText('Remove from library')[index]
+  fireEvent.click(button.closest('details')!.querySelector('summary')!)
+  fireEvent.click(button)
+  return screen.getByRole('button', { name: 'Confirm removal' })
+}
+
+test('removes an unmatched track only after inline confirmation and verifies a lost response', async () => {
+  const unmatched = stored({ $type: original.$type, title: 'North Pier' }, 'north')
+  const fetchHandler = await viewSavedTracks([unmatched])
+  askToRemove()
+  fireEvent.click(screen.getByText('Cancel'))
+  expect(screen.queryByText('Confirm removal')).toBeNull()
+  fireEvent.click(screen.getByText('Remove from library'))
+  expect(fetchHandler).not.toHaveBeenCalled()
+  read
+    .mockResolvedValueOnce({ saves: [unmatched], warnings: [] })
+    .mockResolvedValueOnce({ saves: [], warnings: [] })
+  fetchHandler.mockRejectedValueOnce(new Error('timeout'))
+  const confirm = screen.getByText('Confirm removal')
+  fireEvent.click(confirm)
+  fireEvent.click(confirm)
+  await screen.findByText(/Track removed/)
+  screen.getByText(/No saved artists/)
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+  const [path, options] = fetchHandler.mock.calls[0]
+  expect(path).toBe('/xrpc/com.atproto.repo.deleteRecord')
+  expect(JSON.parse(options.body)).toEqual({
+    repo: testAccount.did,
+    collection: original.$type,
+    rkey,
+    swapRecord: 'north',
+  })
+})
+
+test('removing one duplicate keeps membership until the last save disappears', async () => {
+  const fetchHandler = await selectNudeSingle()
+  const other = stored(original, 'other', '3jzfcijpj2z2d')
+  const both = { saves: [album, other], warnings: [] }
+  read.mockResolvedValueOnce(both).mockResolvedValueOnce(both).mockResolvedValueOnce(saved)
+  fetchHandler.mockResolvedValue(Response.json({}))
+  fireEvent.click(screen.getByText('View my library'))
+  await screen.findByRole('heading', { name: 'Tracks 2' })
+  fireEvent.click(askToRemove(1))
+  await screen.findByRole('heading', { name: 'Tracks 1' })
+  expect(JSON.parse(fetchHandler.mock.calls[0][1].body)).toMatchObject({
+    rkey: '3jzfcijpj2z2d',
+    swapRecord: 'other',
+  })
+  screen.getByText('✓ In library')
+  screen.getByText(/CID initial/, { selector: 'pre' })
+  read.mockResolvedValueOnce(saved).mockResolvedValueOnce({ saves: [], warnings: [] })
+  fireEvent.click(askToRemove())
+  await screen.findByText('Add to library')
+  expect(screen.queryByText('✓ In library')).toBeNull()
+  expect(screen.queryByText(editButton)).toBeNull()
+})
+
+test('a stale removal refreshes the save without writing', async () => {
+  const fetchHandler = await viewSavedTracks()
+  read.mockResolvedValueOnce({ saves: [stored(original, 'changed')], warnings: [] })
+  fireEvent.click(askToRemove())
+  await screen.findByText(/This save changed/)
+  screen.getByText(/CID changed/)
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
+
+test('an incomplete track check blocks deletion', async () => {
+  const fetchHandler = await viewSavedTracks()
+  read.mockResolvedValueOnce({ ...saved, warnings: ['invalid'] })
+  fireEvent.click(askToRemove())
+  await screen.findByText(/No removal sent/)
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
+
+test('an incomplete readback cannot confirm deletion', async () => {
+  const fetchHandler = await viewSavedTracks()
+  read.mockResolvedValueOnce(saved).mockResolvedValueOnce({ saves: [], warnings: ['invalid'] })
+  fetchHandler.mockResolvedValueOnce(Response.json({}))
+  fireEvent.click(askToRemove())
+  await screen.findByText(/Removal unconfirmed/)
+  screen.getByText(/CID initial/)
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+})
+
+test('removal requires delete permission', async () => {
+  await viewSavedTracks([album], createScope)
+  expect(screen.queryByText('Remove from library')).toBeNull()
+  screen.getByText(/request track removal/)
+})
+
+test('a delete grant never enables removal in another library or local examples', async () => {
+  await viewSavedTracks()
+  await lookup('another.test')
+  expect(screen.queryByText('Remove from library')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Local examples' }))
+  expect(screen.queryByText('Remove from library')).toBeNull()
+})
+
+test('removing a delayed save discards its retry key before adding again', async () => {
+  const { fetchHandler, savedTrack, publish } = await findRadiohead(
+    pdsLibraryReader,
+    requestedScope,
+  )
+  fetchHandler.mockResolvedValue(Response.json({}))
+  fireEvent.click(publish)
+  await screen.findByText('Retry public save')
+  const delayed = { saves: [savedTrack()], warnings: [] }
+  read.mockResolvedValueOnce(delayed).mockResolvedValueOnce(delayed).mockResolvedValueOnce(empty)
+  fireEvent.click(screen.getByText('View my library'))
+  await screen.findByRole('heading', { name: 'Tracks 1' })
+  fireEvent.click(askToRemove())
+  await screen.findByText(/Track removed/)
+  fireEvent.click(screen.getByText('Add to library'))
+  await screen.findByText('Retry public save')
+  const requests = fetchHandler.mock.calls.map(([, options]) => JSON.parse(options.body))
+  expect(requests[1].rkey).toBe(requests[0].rkey)
+  expect(requests[2].rkey).not.toBe(requests[0].rkey)
+})
+
+test('a concurrent edit during removal keeps the changed record without retrying', async () => {
+  const fetchHandler = await viewSavedTracks()
+  fetchHandler.mockResolvedValueOnce(Response.json({ error: 'InvalidSwap' }, { status: 400 }))
+  read.mockResolvedValueOnce(saved).mockResolvedValueOnce({
+    saves: [stored({ ...original, title: 'Other' }, 'new')],
+    warnings: [],
+  })
+  fireEvent.click(askToRemove())
+  await screen.findByText(/This save changed/)
+  screen.getByText(/CID new/)
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+})
