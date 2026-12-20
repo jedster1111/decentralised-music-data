@@ -13,38 +13,41 @@ function ReleaseEdit({
   const change = releaseChange(save.value.release, next)
   if (change === 'unsupported')
     return <small>This release has extra data that this editor can’t safely replace.</small>
-  if (change === 'same') return <small>Choose a different release above to edit this save.</small>
+  if (change === 'same') return null
   return (
-    <>
-      <small>Only this track’s release will change. The save date and address stay the same.</small>
-      <button type="button" disabled={saving} onClick={() => onEdit(save)}>
-        {next ? 'Change public release to ' + next.title : 'Remove release from public track'}
-      </button>
-    </>
+    <button type="button" disabled={saving} onClick={() => onEdit(save)}>
+      {next ? 'Change public release to ' + next.title : 'Remove release from public track'}
+    </button>
   )
 }
 
 export function SavePreview({
   existing,
   value,
+  expanded,
   ...controls
-}: EditControls & { existing?: Save[]; value: Track }) {
+}: EditControls & { existing?: Save[]; value: Track; expanded: boolean }) {
+  if (!expanded && !controls.onEdit) return null
+  const showAddress = expanded || (existing?.length ?? 0) > 1
   return (
     <>
       {existing?.map((save) => (
         <p className="source" key={save.key}>
-          Existing save · {save.value.savedAt ?? 'Date unknown'}
+          {showAddress && <>Existing save · {save.value.savedAt ?? 'Date unknown'}</>}
           {save.value.$type === collections.track.$type && (
             <small>Saved release · {save.value.release?.title ?? 'No release'}</small>
           )}
-          <br />
-          {save.source?.uri}
-          {save.source && <small>CID · {save.source.cid}</small>}
+          {showAddress && save.source && <small>{save.source.uri}</small>}
+          {expanded && save.source && <small>CID · {save.source.cid}</small>}
           <ReleaseEdit save={save} next={value.release} {...controls} />
         </p>
       ))}
-      <small>Catalogue preview</small>
-      <pre>{JSON.stringify(value, null, 2)}</pre>
+      {expanded && (
+        <>
+          <small>Catalogue preview</small>
+          <pre>{JSON.stringify(value, null, 2)}</pre>
+        </>
+      )}
     </>
   )
 }

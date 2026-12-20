@@ -86,7 +86,10 @@ export function TrackSearch(account: SearchAccount) {
           <p>Adding a track makes it and its save date public on your test account.</p>
         )}
         {account.updateTrack && search.status === 'ready' && (
-          <p>To change a saved track’s release, open Preview save on a result marked In library.</p>
+          <p>
+            Choose a different release to see the public change button. Only the track’s release
+            changes.
+          </p>
         )}
 
         {search.status === 'failed' && search.message && <p role="alert">{search.message}</p>}

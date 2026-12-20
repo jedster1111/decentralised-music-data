@@ -122,18 +122,17 @@ function TrackRow({
       </a>
 
       <WriteStatus library={library} id={id} />
-      {selected && (
-        <SavePreview
-          existing={existing}
-          value={value}
-          saving={library.saving}
-          onEdit={
-            library.canEdit
-              ? (save) => void library.changeRelease(id, save, value.release)
-              : undefined
-          }
-        />
-      )}
+      <SavePreview
+        expanded={selected}
+        existing={existing}
+        value={value}
+        saving={library.saving}
+        onEdit={
+          library.canEdit
+            ? (save) => void library.changeRelease(id, save, value.release)
+            : undefined
+        }
+      />
     </article>
   )
 }

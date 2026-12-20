@@ -78,9 +78,9 @@ If confirmation fails, **Retry public save** checks the address first and reuses
 
 ## Change a saved track’s release
 
-Sign in with track update permission. In **Find a track**, search for `Nude` by `Radiohead`. Open **Preview save** on the result marked **✓ In library**. Check the saved release, address and CID. Choose the *Nude* single in **Release**, or **No release** to clear just the association. Previewing and selecting publish nothing.
+Sign in with track update permission. In **Find a track**, search for `Nude` by `Radiohead`. On the result marked **✓ In library**, compare the saved release with the **Release** picker. Choose the *Nude* single, or **No release** to clear just the association. **Preview save** is optional and shows the address and CID. Previewing and selecting publish nothing.
 
-**The change button publishes immediately.** Use the button beneath the address you want to edit. Only that track’s release changes. The app keeps its key, recording IDs, save date and other fields. It leaves separate release saves alone. It blocks replacement if the old release has unfamiliar fields or references to another catalogue.
+**The change button publishes immediately.** If several saves match, use the button beneath the address you want to edit. Only that track’s release changes. The app keeps its key, recording IDs, save date and other fields. It leaves separate release saves alone. It blocks replacement if the old release has unfamiliar fields or references to another catalogue.
 
 The app rechecks the public record and sends its observed CID with the update. If another client changed the save, review the refreshed result. If verification is uncertain, check **View my library** before trying again.
 

@@ -383,7 +383,7 @@ function stored(value: unknown, cid: string, key = rkey) {
 const album = stored(original, 'initial')
 const saved = { saves: [album], warnings: [] }
 
-async function previewNude(scope = requestedScope) {
+async function selectNudeSingle(scope = requestedScope) {
   const fetchHandler = vi.fn()
   oauth.init.mockResolvedValueOnce({
     session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }), fetchHandler },
@@ -396,7 +396,6 @@ async function previewNude(scope = requestedScope) {
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('✓ In library')
-  fireEvent.click(screen.getByText('Preview save'))
   fireEvent.change(screen.getByLabelText('Release'), { target: { value: '1' } })
   expect(fetchHandler).not.toHaveBeenCalled()
   return fetchHandler
@@ -404,8 +403,22 @@ async function previewNude(scope = requestedScope) {
 
 const editButton = 'Change public release to Nude'
 
+test('preview is optional and changing the selection alone never publishes', async () => {
+  const fetchHandler = await selectNudeSingle()
+  screen.getByText('Saved release · In Rainbows')
+  screen.getByText(editButton)
+  expect(screen.queryByText('Catalogue preview')).toBeNull()
+  fireEvent.click(screen.getByText('Preview save'))
+  screen.getByText('CID · initial')
+  screen.getByText(editButton)
+  fireEvent.click(screen.getByText('Hide preview'))
+  fireEvent.change(screen.getByLabelText('Release'), { target: { value: '0' } })
+  expect(screen.queryByText(editButton)).toBeNull()
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
+
 test('updates only the saved release and verifies the new CID even after a timeout', async () => {
-  const fetchHandler = await previewNude()
+  const fetchHandler = await selectNudeSingle()
   fireEvent.click(screen.getByText('View my library'))
   await screen.findByRole('heading', { name: 'Tracks 1' })
   const single = { ...original, release: { title: 'Nude' } }
@@ -434,13 +447,13 @@ test('updates only the saved release and verifies the new CID even after a timeo
 })
 
 test('create-only sessions cannot edit a track', async () => {
-  await previewNude(createScope)
+  await selectNudeSingle(createScope)
   expect(screen.queryByText(editButton)).toBeNull()
   screen.getByText(/request track editing/)
 })
 
-test('refreshes a stale preview without sending the edit', async () => {
-  const fetchHandler = await previewNude()
+test('refreshes a stale result without sending the edit', async () => {
+  const fetchHandler = await selectNudeSingle()
   read.mockResolvedValueOnce({
     saves: [stored({ ...original, release: { title: 'Other' } }, 'new')],
     warnings: [],
@@ -452,19 +465,20 @@ test('refreshes a stale preview without sending the edit', async () => {
 })
 
 test('a concurrent edit after the preflight is shown without retrying', async () => {
-  const fetchHandler = await previewNude()
+  const fetchHandler = await selectNudeSingle()
   fetchHandler.mockResolvedValueOnce(Response.json({ error: 'InvalidSwap' }, { status: 400 }))
   read
     .mockResolvedValueOnce(saved)
     .mockResolvedValueOnce({ saves: [stored({ ...original, title: 'New' }, 'race')], warnings: [] })
   fireEvent.click(screen.getByText(editButton))
   await screen.findByText(/This save changed/)
+  fireEvent.click(screen.getByText('Preview save'))
   screen.getByText('CID · race')
   expect(fetchHandler).toHaveBeenCalledTimes(1)
 })
 
 test('an incomplete recheck blocks an edit', async () => {
-  const fetchHandler = await previewNude()
+  const fetchHandler = await selectNudeSingle()
   read.mockResolvedValueOnce({ ...saved, warnings: ['invalid'] })
   fireEvent.click(screen.getByText(editButton))
   await screen.findByText(/No edit sent/)
@@ -472,7 +486,7 @@ test('an incomplete recheck blocks an edit', async () => {
 })
 
 test('clearing the release omits that field and reports unconfirmed readback', async () => {
-  const fetchHandler = await previewNude()
+  const fetchHandler = await selectNudeSingle()
   fetchHandler.mockResolvedValueOnce(Response.json({}))
   fireEvent.change(screen.getByLabelText('Release'), { target: { value: '-1' } })
   fireEvent.click(screen.getByText('Remove release from public track'))
@@ -484,12 +498,13 @@ test('edits the selected address when two saves match the recording', async () =
   const other = stored(original, 'second', '3jzfcijpj2z2d')
   const both = { saves: [album, other], warnings: [] }
   read.mockResolvedValueOnce(both)
-  const fetchHandler = await previewNude()
+  const fetchHandler = await selectNudeSingle()
   read.mockResolvedValueOnce(both).mockResolvedValueOnce({
     saves: [album, stored({ ...original, release: { title: 'Nude' } }, 'updated', '3jzfcijpj2z2d')],
     warnings: [],
   })
   fetchHandler.mockResolvedValueOnce(Response.json({}))
+  screen.getByText(other.source.uri)
   fireEvent.click(screen.getAllByText(editButton)[1])
   await screen.findByText('Public release change verified.')
   expect(JSON.parse(fetchHandler.mock.calls[0][1].body)).toMatchObject({
@@ -504,7 +519,7 @@ test.each([{ note: 'keep' }, { catalogueIds: ['other.example:album'] }])(
   async (extra) => {
     const value = { ...original, release: { ...original.release, ...extra } }
     read.mockResolvedValueOnce({ saves: [stored(value, 'extended')], warnings: [] })
-    await previewNude()
+    await selectNudeSingle()
     screen.getByText(/extra data/)
     expect(screen.queryByText(editButton)).toBeNull()
   },
