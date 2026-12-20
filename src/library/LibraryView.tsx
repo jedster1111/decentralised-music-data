@@ -1,21 +1,11 @@
 import { useState } from 'react'
 import { parseCatalogueId } from './catalogue'
 import type { LibraryData } from './useLibrary'
-import { collections, describe, search, type Save } from './library'
+import { LibraryLabel } from './LibraryLabel'
+import { collections, search, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const labels = { artist: 'Artists', release: 'Releases', track: 'Tracks' }
-
-export function LibraryLabel({ value }: { value: Save['value'] }) {
-  const { title, credit, details } = describe(value)
-  return (
-    <span className="title">
-      {title}
-      {credit && <small>{credit}</small>}
-      {details && <small className="track-details">{details}</small>}
-    </span>
-  )
-}
 
 function Entry({ save }: { save: Save }) {
   const { value, key } = save

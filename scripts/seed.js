@@ -24,17 +24,20 @@ async function password() {
   }
 }
 
+function readSeedKeys(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const live = args.length === 1 && args[0] === '--publish'
   if (args.length && !live) throw new Error('Usage: npm run seed [-- --publish]')
   const path = '.music-seed-keys.json'
-  let previous
-  try {
-    previous = JSON.parse(readFileSync(path, 'utf8'))
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error
-  }
+  const previous = readSeedKeys(path)
   const { keys, writes } = plan(previous)
   if (previous !== undefined && !isDeepStrictEqual(previous, keys)) {
     if (live)

@@ -1,4 +1,4 @@
-import { artist, release, track, type defs } from './generated/uk/co/jedthompson/music/library'
+import { artist, release, track, type defs } from '../generated/uk/co/jedthompson/music/library'
 import { parseCatalogueId } from './catalogue'
 
 export const collections = { artist, release, track }
@@ -13,18 +13,20 @@ export function readSave(collection: string, rkey: string, raw: unknown): Save {
   schema.main.keySchema.parse(rkey)
   const value = schema.$parse(raw)
   value.catalogueIds?.forEach(parseCatalogueId)
-  if (value.$type === track.$type) {
-    if (value.version !== undefined && !value.version.trim()) throw new Error('Blank version')
-    if (value.release && !value.release.title.trim()) throw new Error('Blank release title')
-    value.release?.catalogueIds?.forEach(parseCatalogueId)
-  }
-  if (value.$type !== artist.$type) {
-    for (const credit of value.artistCredits ?? []) {
-      if (!credit.name.trim()) throw new Error('Missing credited name')
-      credit.catalogueIds?.forEach(parseCatalogueId)
-    }
-  }
+  if (value.$type === track.$type) validateTrackDetails(value)
+  if (value.$type !== artist.$type) value.artistCredits?.forEach(validateCredit)
   return { key: value.$type + '/' + rkey, value }
+}
+
+function validateTrackDetails(value: Track) {
+  if (value.version !== undefined && !value.version.trim()) throw new Error('Blank version')
+  if (value.release && !value.release.title.trim()) throw new Error('Blank release title')
+  value.release?.catalogueIds?.forEach(parseCatalogueId)
+}
+
+function validateCredit(credit: ArtistCredit) {
+  if (!credit.name.trim()) throw new Error('Missing credited name')
+  credit.catalogueIds?.forEach(parseCatalogueId)
 }
 
 export function formatCredits(credits?: ArtistCredit[]) {

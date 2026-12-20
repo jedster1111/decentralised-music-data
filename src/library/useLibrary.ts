@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { resolveIdentity, type Identity } from './identity'
+import { resolveIdentity, type Identity } from '../reader/identity'
 import type { Save } from './library'
-import { loadRepository } from './repository'
+import { loadRepository } from '../reader/repository'
 
 export type LibraryData = { saves: Save[]; identity?: Identity; warnings: string[] }
 

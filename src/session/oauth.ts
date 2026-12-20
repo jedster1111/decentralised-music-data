@@ -1,4 +1,4 @@
-import { collections } from './library'
+import { collections } from '../library/library'
 
 export const trackScope = 'repo:' + collections.track.$type + '?action=create'
 export const requestedScope = 'atproto ' + trackScope

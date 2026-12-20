@@ -1,9 +1,10 @@
-import { TrackSearch } from './TrackSearch'
-import { LibraryView } from './LibraryView'
-import { useLibrary, type LibraryData } from './useLibrary'
-import { useSession } from './useSession'
-import { testAccount } from './testAccount'
-import { trackScope } from './oauth'
+import { TrackSearch } from './search/TrackSearch'
+import { LibraryView } from './library/LibraryView'
+import { useLibrary, type LibraryData } from './library/useLibrary'
+import { SessionPanel } from './session/SessionPanel'
+import { useSession } from './session/useSession'
+import { testAccount } from './session/testAccount'
+import { trackScope } from './session/oauth'
 
 export function App({ examples }: { examples: LibraryData }) {
   const { state, load, showExamples } = useLibrary(examples)
@@ -12,37 +13,11 @@ export function App({ examples }: { examples: LibraryData }) {
 
   return (
     <main>
-      <section className="session" aria-label="Test account">
-        <div>
-          <span className="caption">{session.did ? 'Signed in as' : 'Test account'}</span>
-          <strong>@{testAccount.handle}</strong>
-          {session.did && <small>{session.did}</small>}
-          {!session.did && (
-            <small>Requests permission to create track saves. This test publishes nothing.</small>
-          )}
-          {session.scope && (
-            <>
-              <small>
-                {canCreate
-                  ? 'Create-only track scope granted.'
-                  : 'Create-only track scope missing.'}
-              </small>
-              {!canCreate && <small>Sign out and sign in again to request track creation.</small>}
-              <small>
-                Granted scopes <code>{session.scope}</code>
-              </small>
-            </>
-          )}
-        </div>
-        {session.did && (
-          <button type="button" onClick={() => void load(testAccount.did)}>
-            View my library
-          </button>
-        )}
-        <button disabled={session.busy || !session.available} onClick={session.toggleSession}>
-          {session.did ? 'Sign out' : 'Sign in with test account'}
-        </button>
-      </section>
+      <SessionPanel
+        session={session}
+        canCreate={canCreate}
+        onViewLibrary={() => void load(testAccount.did)}
+      />
       {session.error && <p role="alert">{session.error}</p>}
       <form
         onSubmit={(event) => {

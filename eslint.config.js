@@ -6,6 +6,7 @@ import globals from 'globals'
 export default [
   { ignores: ['src/generated/**', 'dist/**', 'archive/**'] },
   js.configs.recommended,
+  { rules: { complexity: ['error', 12], 'prefer-const': 'error' } },
   {
     files: ['**/*.js'],
     languageOptions: { globals: globals.nodeBuiltin },

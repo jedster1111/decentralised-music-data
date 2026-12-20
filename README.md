@@ -82,6 +82,13 @@ For shorter checks, use `npm test` for the tests or `npm run build` for type che
 
 Use `npm run format` to apply Prettier to the app, scripts, ESLint configuration and HTML. Generated files are ignored. Run `npm run lint` to check the code and React Hooks separately.
 
+## Keep changes readable
+
+- Keep tests and fixtures beside the feature they exercise. Use [library](src/library/) for saved records and browsing, [reader](src/reader/) for identity and repository reads, [session](src/session/) for sign-in and [search](src/search/) for MusicBrainz and track preparation. Keep app wiring in [App.tsx](src/App.tsx).
+- Give each function one job. Name steps after the decisions they make. For example, [resolveIdentity](src/reader/identity.ts) resolves the account, checks the document, verifies the handle and returns the PDS origin.
+- Prefer `const` and leave inputs unchanged. Keep mutable state local and make its lifetime clear. A local index can be built in a loop. A cooldown can change between requests. ESLint catches variables that never need reassignment, but `const` still allows object mutation.
+- Run `npm run complexity` to see functions scoring above 10. ESLint starts at one and counts branches, including short-circuit operations and optional chains. Use the report to look for mixed responsibilities. Extract a step when its name makes the caller easier to read. The starting limit for `npm run check` is 12 per function, including tests and scripts.
+
 ## Seed the dedicated test account
 
 **The public migration is pending.** Keep the existing `.music-seed-keys.json` for the original saves. The seed script refuses publication with mismatched keys or a partial set of saves. It cannot migrate the existing public library.

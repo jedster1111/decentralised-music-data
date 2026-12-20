@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from 'node:util'
 import { TID } from '@atproto/common-web'
 import { isValidTid } from '@atproto/syntax'
-import { loadExamples } from '../src/examples'
-import { resolveIdentity } from '../src/identity'
-import { loadRepository } from '../src/repository'
-import { testAccount } from '../src/testAccount'
+import { loadExamples } from '../src/library/examples'
+import { resolveIdentity } from '../src/reader/identity'
+import { loadRepository } from '../src/reader/repository'
+import { testAccount } from '../src/session/testAccount'
 
 export const target = {
   ...testAccount,

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { parseCatalogueId } from './catalogue'
+import { parseCatalogueId } from './library/catalogue'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { testAccount } from './testAccount'
+import { testAccount } from './session/testAccount'
 import { App } from './App'
-import { loadExamples } from './examples'
-import { loadRepository } from './repository'
+import { loadExamples } from './library/examples'
+import { loadRepository } from './reader/repository'
 
 const oauth = vi.hoisted(() => ({
   init: vi.fn(),
@@ -13,19 +13,19 @@ const oauth = vi.hoisted(() => ({
   revoke: vi.fn(),
   dispose: vi.fn(),
 }))
-vi.mock('./oauth', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./oauth')>()),
+vi.mock('./session/oauth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./session/oauth')>()),
   createClient: async () => oauth,
 }))
 
-vi.mock('./identity', () => ({
+vi.mock('./reader/identity', () => ({
   resolveIdentity: async (handle: string) => ({
     handle,
     did: handle.startsWith('did:') ? handle : 'did:web:' + handle,
     pds: 'https://pds.test',
   }),
 }))
-vi.mock('./repository', () => ({ loadRepository: vi.fn() }))
+vi.mock('./reader/repository', () => ({ loadRepository: vi.fn() }))
 
 const read = vi.mocked(loadRepository)
 const examples = { saves: loadExamples(), warnings: [] }

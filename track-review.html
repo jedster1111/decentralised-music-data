@@ -13,11 +13,11 @@
 <script type="module">
   import { createElement as h, useState } from 'react'
   import { createRoot } from 'react-dom/client'
-  import { TrackRows } from './src/TrackSearch'
-  import { useSession } from './src/useSession'
-  import { trackScope } from './src/oauth'
-  import { parseResults } from './src/musicbrainz'
-  import nude from './src/nude.test.json'
+  import { TrackRows } from './src/search/TrackRows'
+  import { useSession } from './src/session/useSession'
+  import { trackScope } from './src/session/oauth'
+  import { parseResults } from './src/search/musicbrainz'
+  import nude from './src/search/nude.test.json'
   import './src/style.css'
   const radiohead = [{ name: 'Radiohead', artist: { id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711' } }]
   const { matches } = parseResults({

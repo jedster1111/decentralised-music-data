@@ -1,138 +1,20 @@
 // @vitest-environment jsdom
-import { parseCatalogueId } from './catalogue'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { parseCatalogueId } from '../library/catalogue'
+import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { TrackSearch } from './TrackSearch'
-import { parseResults, rankRecordings } from './musicbrainz'
-import { testAccount } from './testAccount'
-import { loadExamples } from './examples'
-import { describe, formatCredits } from './library'
+import { parseResults } from './musicbrainz'
+import { testAccount } from '../session/testAccount'
+import { loadExamples } from '../library/examples'
 import nude from './nude.test.json'
 import pixies from './pixies.test.json'
 
-const id = 'f74b48a6-5a60-4b5a-864d-3ecb7e983c31'
-const title = 'Weird Fishes/Arpeggi'
-const radiohead = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
-const track = {
-  id,
-  title,
-  'artist-credit': [{ name: 'Radiohead', artist: { id: radiohead } }],
-  length: 318000,
-  'first-release-date': '2007-10-10',
-  releases: [
-    {
-      title: 'Hits',
-      'release-group': { 'primary-type': 'Album', 'secondary-types': ['Compilation'] },
-    },
-    {
-      title: 'In Rainbows (edition)',
-      'release-group': { title: 'In Rainbows', 'primary-type': 'Album' },
-    },
-    { title: 'In Rainbows' },
-    { title: 'Hits' },
-  ],
-}
+import { id, title, radiohead, track, live } from './recordingFixtures'
+
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
-})
-
-test('invalid results are skipped and credited names retain join phrases', () => {
-  const result = parseResults({
-    recordings: [
-      null,
-      { id, title: '  ' },
-      { id: 'invalid', title },
-      { id, title, 'artist-credit': [{ name: 'A', joinphrase: ' feat. ' }, { name: 'B' }] },
-    ],
-  })
-  expect(result.skipped).toBe(3)
-  const { artistCredits } = result.matches[0].value
-  expect(artistCredits).toEqual([{ name: 'A', joinPhrase: ' feat. ' }, { name: 'B' }])
-  expect(formatCredits(artistCredits)).toBe('A feat. B')
-})
-
-test('keeps credited spellings, ignores malformed artist IDs and ranks individual collaborators', () => {
-  const { matches } = parseResults({
-    recordings: [
-      track,
-      {
-        ...track,
-        id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
-        'artist-credit': [
-          { name: 'A', artist: { name: 'Another name', id: radiohead.toUpperCase() } },
-          { name: 'B', artist: { id: 'bad' } },
-        ],
-      },
-    ],
-  })
-  const credits = matches[1].value.artistCredits
-  expect(credits).toEqual([
-    { name: 'A', catalogueIds: ['musicbrainz.org:' + radiohead] },
-    { name: 'B' },
-  ])
-  expect(formatCredits(credits)).toBe('A, B')
-  expect(rankRecordings(matches, title, 'B')[0]).toBe(matches[1])
-})
-
-test('shows an official appearance ahead of a bootleg without losing the other title', () => {
-  const { matches } = parseResults({
-    recordings: [
-      {
-        ...track,
-        releases: [
-          { title: 'Unofficial anthology', status: 'Bootleg' },
-          { title: 'In Rainbows', status: 'Official' },
-        ],
-      },
-    ],
-  })
-  expect(matches[0].value.release).toEqual({ title: 'In Rainbows' })
-  expect(matches[0].options.map((option) => option.context.title)).toEqual([
-    'In Rainbows',
-    'Unofficial anthology',
-  ])
-})
-
-test('the selector groups editions by release group ID and keeps distinct namesakes apart', () => {
-  const album = '6e335887-60ba-38f0-95af-fae7774336bf'
-  const single = '00000000-0000-0000-0000-000000000002'
-  const edition = {
-    title: 'Edition',
-    id: '00000000-0000-0000-0000-000000000001',
-    'release-group': { title: 'Same', id: album },
-  }
-  const [match] = parseResults({
-    recordings: [
-      {
-        ...track,
-        releases: [
-          edition,
-          { ...edition, id: 'another' },
-          { ...edition, 'release-group': { title: 'Same', id: single } },
-          { ...edition, 'release-group': { id: 'bad' } },
-        ],
-      },
-    ],
-  }).matches
-  expect(match.options.map((option) => option.context)).toEqual([
-    { title: 'Same', catalogueIds: ['musicbrainz.org:' + album] },
-    { title: 'Same', catalogueIds: ['musicbrainz.org:' + single] },
-    { title: 'Edition' },
-  ])
-  expect(match.options[0].label).not.toBe(match.options[1].label)
-})
-
-test('unknown or invalid optional metadata is omitted', () => {
-  for (const length of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1, '100']) {
-    const [match] = parseResults({
-      recordings: [{ id, title, length, disambiguation: '  ', releases: [{ title: ' ' }] }],
-    }).matches
-    expect(match.value.durationMs).toBeUndefined()
-    expect(match.value.version).toBeUndefined()
-    expect(match.value.release).toBeUndefined()
-  }
 })
 
 function enter() {
@@ -175,34 +57,6 @@ test('only submit searches, then preview locally with no write or lookup', async
   expect(request.mock.calls[0][0]).toBe(
     '/api/recordings?title=Weird+Fishes%2FArpeggi&artist=Radiohead',
   )
-})
-
-test('preserves track order and keeps release labels distinct from version notes', () => {
-  const liveId = 'c01875b4-0928-41e8-9002-a6dba4f4fe2e'
-  const { matches } = parseResults({
-    recordings: [
-      {
-        id: liveId,
-        title,
-        disambiguation: 'live, London',
-        releases: [
-          null,
-          {
-            title: 'From the Basement',
-            'release-group': { 'secondary-types': ['Live'], 'primary-type': 'Album' },
-          },
-        ],
-      },
-      track,
-      { id: 'adb125df-a4dc-446b-987c-9dedd8306363', title, releases: [track.releases[0]] },
-    ],
-  })
-  expect(matches.map((m) => m.id)).toEqual([liveId, id, 'adb125df-a4dc-446b-987c-9dedd8306363'])
-  expect(matches[0].value.version).toBe('live, London')
-  expect(matches[0].options[0].label).toBe('From the Basement · Live · Album')
-  expect(matches[0].year).toBeUndefined()
-  expect(matches[2].options[0].label).toBe('Hits · Compilation · Album')
-  expect(matches[2].value.version).toBeUndefined()
 })
 
 test('a remix description is saved even without a known release or duration', async () => {
@@ -257,16 +111,6 @@ test('compares all Nude matches locally without changing the selected track', as
   expect(request).toHaveBeenCalledTimes(1)
 })
 
-test('a missing question mark does not promote the Pixies live track over Surfer Rosa', () => {
-  const { matches } = parseResults(pixies)
-  for (const title of ['Where is my mind', 'Where Is My Mind?']) {
-    const [first] = rankRecordings(matches, title, 'Pixies')
-    expect(first.value.release?.title).toBe('Surfer Rosa')
-    expect(first.value.title).toBe('Where Is My Mind?')
-  }
-  expect(rankRecordings(matches, 'Where Is My Mind? (live)', 'Pixies')[0]).toBe(matches[2])
-})
-
 test('changing order keeps a preview beyond the first ten visible and a new search resets the list', async () => {
   const request = vi.fn(async () =>
     Response.json({ recordings: [...nude.recordings, ...pixies.recordings] }),
@@ -283,25 +127,8 @@ test('changing order keeps a preview beyond the first ten visible and a new sear
   expect(request).toHaveBeenCalledTimes(1)
   fireEvent.click(submit)
   await screen.findByText('Showing 10 of 19 matches.')
+  expect(screen.getByLabelText('Order')).toHaveProperty('value', 'original')
   expect(document.querySelector('pre')).toBeNull()
-})
-
-test('exact title and credit take priority, then score breaks ties in catalogue order', () => {
-  const { matches } = parseResults(nude)
-  const base = matches[1]
-  const other = { ...base, value: { ...base.value, artistCredits: [{ name: 'Other' }] } }
-  const lower = { ...base, score: 98 }
-  const equal = matches[4]
-  const input = [other, lower, base, equal, matches[10]]
-  expect(rankRecordings(input, ' nude ', 'radioHEAD')).toEqual([
-    base,
-    equal,
-    lower,
-    other,
-    matches[10],
-  ])
-  expect(rankRecordings(input, 'Nude', '')[0]).toBe(other)
-  expect(rankRecordings(input, 'Nude (Voodoo Friends remix)', '')[0]).toBe(matches[10])
 })
 
 test('counts down on the button and waits for a manual retry', async () => {
@@ -347,24 +174,10 @@ const queenMatch = {
   id: parseCatalogueId(queen.value.catalogueIds![0]).id,
   title: 'Bohemian Rhapsody',
 }
-const live = {
-  ...track,
-  id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
-  length: 340000,
-  disambiguation: 'Live session',
-  releases: [{ title: 'From the Basement' }],
-}
-
-test('studio and live matches share artist identity and remain distinguishable offline', () => {
-  const [studio, performance] = parseResults({ recordings: [track, live] }).matches
-  expect(describe(studio.value).details).toBe('In Rainbows · 5:18')
-  expect(describe(performance.value).details).toBe('Live session · From the Basement · 5:40')
-  expect(studio.value.artistCredits).toEqual(performance.value.artistCredits)
-  expect(studio.value.catalogueIds).not.toEqual(performance.value.catalogueIds)
-})
 
 function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true) {
   const requests: string[] = []
+  const responses = pages.values()
   vi.stubGlobal('fetch', async (url: URL | string, options: RequestInit) => {
     requests.push((options.method ?? 'GET') + ' ' + url)
     if (typeof url === 'string' && url.startsWith('/api/recordings?'))
@@ -380,7 +193,7 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
           },
         ],
       })
-    const page = await pages.shift()
+    const page = await responses.next().value
     return Response.json(page)
   })
   const view = render(<TrackSearch did={did} canCreate={canCreate} />)
@@ -524,5 +337,43 @@ test('failed pages and skipped records block preparation until a complete read',
 test('identity-only sessions see membership without preparation controls', async () => {
   signedSearch([queenMatch, track], [{ records: [saved] }], false)
   await screen.findByText('✓ In library')
+  expect(screen.queryByText('Prepare save')).toBeNull()
+})
+
+test('hiding a preview during a recheck prevents a late draft', async () => {
+  let finish!: (page: unknown) => void
+  const delayedPage = new Promise((resolve) => {
+    finish = resolve
+  })
+  const empty = { records: [] }
+  const { requests } = signedSearch([track], [empty, delayedPage, empty])
+  fireEvent.click(await screen.findByText('Prepare save'))
+  await waitFor(() => expect(requests).toHaveLength(5))
+  fireEvent.click(screen.getByText('Hide preview'))
+  await screen.findByText('Prepare save')
+  await act(async () => {
+    finish(empty)
+  })
+  expect(screen.queryByText('Discard preparation')).toBeNull()
+  screen.getByText('Preview save')
+})
+
+test('a blank submission clears the preview without another lookup', async () => {
+  const request = vi.fn(async () => Response.json({ recordings: [track] }))
+  vi.stubGlobal('fetch', request)
+  const submit = enter()
+  fireEvent.click(submit)
+  fireEvent.click(await screen.findByText('Preview save'))
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: '   ' } })
+  fireEvent.click(submit)
+  screen.getByText('Enter a track title.')
+  expect(screen.queryByText('Hide preview')).toBeNull()
+  expect(request).toHaveBeenCalledTimes(1)
+})
+
+test('a partial read shows known matches but cannot establish absence for another track', async () => {
+  signedSearch([queenMatch, track], [{ records: [saved, {}] }])
+  await screen.findByText(/Some tracks/)
+  screen.getByText('✓ In library')
   expect(screen.queryByText('Prepare save')).toBeNull()
 })

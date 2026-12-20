@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { loadExamples } from './examples'
+import { loadExamples } from './library/examples'
 import { App } from './App'
 import './style.css'
 

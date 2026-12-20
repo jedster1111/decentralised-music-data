@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { loadExamples } from './examples'
+import { loadExamples } from '../library/examples'
 import { resolveIdentity } from './identity'
 import { loadRepository } from './repository'
 
@@ -118,4 +118,12 @@ test('an empty library is distinct from a failed page or repeated cursor', async
   expect(await load()).toEqual({ saves: [], warnings: [] })
   await expect(load()).rejects.toThrow('503')
   await expect(load()).rejects.toThrow('cursor')
+})
+
+test('a repeated address on a later page keeps the first valid save', async () => {
+  const artist = records.find((record) => record.value.$type.endsWith('.artist'))!
+  respond({ records: [artist], cursor: 'more' }, { records: [{ ...artist, cid: 'later' }] })
+  const { saves, warnings } = await loadRepository({ did, pds }, signal, 'artist')
+  expect(saves.map((save) => save.source?.cid)).toEqual([artist.cid])
+  expect(warnings).toEqual(['Repeated address ' + artist.uri])
 })

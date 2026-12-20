@@ -1,6 +1,6 @@
 import { readSave } from './library'
 
-const files = import.meta.glob<unknown>('../examples/library/*/*.json', {
+const files = import.meta.glob<unknown>('../../examples/library/*/*.json', {
   eager: true,
   import: 'default',
 })

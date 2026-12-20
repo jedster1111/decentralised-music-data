@@ -10,3 +10,14 @@ Check the current code and examples against those notes. The archive contains ea
 - Treat the library draft and examples as hypotheses to test. If the experiment exposes a problem, show the concrete case and discuss the implications before changing the shared record format.
 - Between workstreams, run `npm run check` and briefly review module responsibilities, duplicated logic, input validation and test gaps. Flag concrete maintenance problems for Jed before taking on a wider refactor.
 - When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Record significant decisions with their reasons. Keep suggestions out of the decision log.
+
+## Code quality
+
+Follow the [readability guidelines](README.md#keep-changes-readable).
+
+- Write functions that communicate intent at a consistent level of abstraction. A reader should understand what a function does without needing to inspect every implementation detail.
+- Prefer immutable transformations and pure functions. Use mutation deliberately where it makes the logic easier to follow.
+- Keep related behaviour together. Separate domain logic from UI, network requests and other side effects where practical.
+- Use complexity measurements to identify opportunities for improvement. Don't extract arbitrary helpers just to satisfy a metric.
+- Prefer simple, concrete implementations over speculative abstractions.
+- When refactoring, preserve observable behaviour and add regression tests where existing coverage is insufficient.
