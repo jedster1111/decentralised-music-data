@@ -7,6 +7,7 @@ import { describe, search } from './display'
 import { collections, type ManagedCollection, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+const collectionKinds = Object.keys(collections) as ManagedCollection[]
 const labels = { artist: 'Artist', release: 'Release', track: 'Track' }
 
 const messages = {
@@ -129,36 +130,15 @@ function LibraryContents({ data, library }: { data: LibraryResult; library: Libr
           <pre>{warnings.join('\n')}</pre>
         </details>
       )}
-      {Object.entries(collections).map(([name, schema]) => {
-        const kind = name as ManagedCollection
-        const { removeSave } = library.actionsFor(kind)
-        async function remove(save: Save) {
-          const result = await removeSave?.(save)
-          if (!result) return
-          setMessage(
-            result.outcome === 'verified'
-              ? labels[kind] + ' removed from your public library.'
-              : messages[result.outcome],
-          )
-        }
-        const group = results.filter((save) => save.value.$type === schema.$type)
-        return (
-          group.length > 0 && (
-            <section key={name} className={name}>
-              <h2>
-                {labels[kind]}s <span>{group.length}</span>
-              </h2>
-              {group.map((save) => (
-                <Entry
-                  onRemove={removeSave && save.source ? () => remove(save) : undefined}
-                  key={save.key + (save.source?.cid ?? '')}
-                  save={save}
-                />
-              ))}
-            </section>
-          )
-        )
-      })}
+      {collectionKinds.map((kind) => (
+        <CollectionSection
+          key={kind}
+          kind={kind}
+          results={results}
+          library={library}
+          onMessage={setMessage}
+        />
+      ))}
       {!saves.length && (
         <p>
           {warnings.length
@@ -170,5 +150,46 @@ function LibraryContents({ data, library }: { data: LibraryResult; library: Libr
 
       {results.length > 0 && <footer>Open a save to inspect its record.</footer>}
     </>
+  )
+}
+
+function CollectionSection({
+  kind,
+  results,
+  library,
+  onMessage,
+}: {
+  kind: ManagedCollection
+  results: Save[]
+  library: Library
+  onMessage: (message: string) => void
+}) {
+  const saves = results.filter((save) => save.value.$type === collections[kind].$type)
+  if (!saves.length) return null
+
+  const { removeSave } = library.actionsFor(kind)
+  async function remove(save: Save) {
+    const result = await removeSave?.(save)
+    if (!result) return
+    onMessage(
+      result.outcome === 'verified'
+        ? labels[kind] + ' removed from your public library.'
+        : messages[result.outcome],
+    )
+  }
+
+  return (
+    <section className={kind}>
+      <h2>
+        {labels[kind]}s <span>{saves.length}</span>
+      </h2>
+      {saves.map((save) => (
+        <Entry
+          key={save.key + (save.source?.cid ?? '')}
+          save={save}
+          onRemove={removeSave && save.source ? () => remove(save) : undefined}
+        />
+      ))}
+    </section>
   )
 }
