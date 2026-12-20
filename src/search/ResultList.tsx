@@ -28,11 +28,14 @@ function ResultStatus({ results, shown }: { results: SearchResults; shown: numbe
 // Pagination and the preview belong to one search. Order survives a new submission.
 export function ResultList({
   did,
-  canCreate,
+  onTracksRead,
+  createTrack,
+  setPublishing,
   results,
   order,
   setOrder,
 }: SearchAccount & {
+  setPublishing: (busy: boolean) => void
   results: SearchResults
   order: Order
   setOrder: (order: Order) => void
@@ -76,9 +79,11 @@ export function ResultList({
       )}
       {visible.length > 0 && (
         <TrackRows
-          key={did ? did + String(!!canCreate) : 'anonymous'}
+          key={did ? did + String(!!createTrack) : 'anonymous'}
           did={did}
-          canCreate={canCreate}
+          onTracksRead={onTracksRead}
+          createTrack={createTrack}
+          setPublishing={setPublishing}
           visible={visible}
           selected={selected}
           setSelected={setSelected}

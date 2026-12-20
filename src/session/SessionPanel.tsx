@@ -17,7 +17,7 @@ export function SessionPanel({
         <strong>@{testAccount.handle}</strong>
         {session.did && <small>{session.did}</small>}
         {!session.did && (
-          <small>Requests permission to create track saves. This test publishes nothing.</small>
+          <small>Requests permission to create track saves. Signing in publishes nothing.</small>
         )}
         {session.scope && (
           <>

@@ -2,6 +2,7 @@
 import { parseCatalogueId } from '../library/catalogue'
 import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
+import type { PreparedTrack } from './publishTrack'
 import { TrackSearch } from './TrackSearch'
 import { parseResults } from './musicbrainz'
 import { testAccount } from '../session/testAccount'
@@ -196,11 +197,12 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
     const page = await responses.next().value
     return Response.json(page)
   })
-  const view = render(<TrackSearch did={did} canCreate={canCreate} />)
+  const createTrack = vi.fn(async (_draft: PreparedTrack) => Response.json({}))
+  const view = render(<TrackSearch did={did} createTrack={canCreate ? createTrack : undefined} />)
   fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
-  return { requests, ...view }
+  return { requests, createTrack, ...view }
 }
 
 test('checks all pages once for all matches and shows existing addresses without preparing duplicates', async () => {
@@ -214,7 +216,7 @@ test('checks all pages once for all matches and shows existing addresses without
     [{ records: [], cursor: 'more' }, { records: [saved, second] }],
   )
   await screen.findByText('✓ In library')
-  expect(screen.getAllByText('Prepare save')).toHaveLength(1)
+  expect(screen.getAllByText('Add to library')).toHaveLength(1)
   fireEvent.click(screen.getAllByText('Preview save')[1])
   screen.getByText(/Date unknown/)
   screen.getByText(/Existing save · 2026/)
@@ -228,59 +230,51 @@ test('checks all pages once for all matches and shows existing addresses without
   )
 })
 
-test('prepares the studio track separately from a live version, preserving the draft across reordering', async () => {
+test('adds the studio recording separately and preserves an uncertain save across reordering', async () => {
   const page = {
-    records: [
-      {
-        ...saved,
-        value: {
-          ...parseResults({ recordings: [live] }).matches[0].value,
-        },
-      },
-    ],
+    records: [{ ...saved, value: parseResults({ recordings: [live] }).matches[0].value }],
   }
-  const { requests, rerender } = signedSearch([live, track], [page, page, page])
-  fireEvent.click(await screen.findByText('Prepare save'))
-  const region = await screen.findByRole('region', { name: 'Prepared track save' })
-  const json = JSON.parse(region.querySelector('pre')!.textContent!)
-  expect(json).toEqual({
+  const { requests, createTrack, rerender } = signedSearch(
+    [live, track],
+    [page, page, page, page, page],
+  )
+  fireEvent.click(await screen.findByText('Add to library'))
+  await screen.findByText('Retry public save')
+  const draft = createTrack.mock.calls[0][0]
+  expect(draft.value).toEqual({
     ...parseResults({ recordings: [track] }).matches[0].value,
     savedAt: expect.any(String),
   })
-  expect(new Date(json.savedAt).toISOString()).toBe(json.savedAt)
-  const uri = screen.getByText(/^at:\/\//).textContent
-  expect(uri).toContain('at://' + did + '/' + queen.value.$type + '/')
+  expect(new Date(draft.value.savedAt!).toISOString()).toBe(draft.value.savedAt)
+  expect(draft.uri).toBe('at://' + did + '/' + queen.value.$type + '/' + draft.rkey)
   fireEvent.change(screen.getByLabelText('Order'), { target: { value: 'original' } })
-  expect(screen.getByText(/^at:\/\//).textContent).toBe(uri)
-  expect(requests).toHaveLength(5)
-  expect(requests.every((request) => request.startsWith('GET '))).toBe(true)
-  fireEvent.click(screen.getByText('Discard preparation'))
-  fireEvent.click(screen.getByText('Prepare save'))
-  expect((await screen.findByText(/^at:\/\//)).textContent).not.toBe(uri)
+  fireEvent.click(screen.getByText('Retry public save'))
+  await screen.findByText('Retry public save')
+  expect(createTrack.mock.calls[1][0]).toEqual(draft)
+  expect(requests.filter((url) => url.includes('/api/recordings'))).toHaveLength(1)
   rerender(<TrackSearch />)
-  expect(screen.queryByText(/^at:\/\//)).toBeNull()
-  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Retry public save')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
 })
 
-test('preparation captures the chosen release and freezes it until discard', async () => {
+test.each([
+  ['1', { title: 'Hits' }],
+  ['-1', undefined],
+])('adds the selected release option %s without requiring a preview', async (choice, release) => {
   const page = { records: [] }
-  const { requests } = signedSearch([track], [page, page, page])
-  const prepare = await screen.findByText('Prepare save')
+  const { createTrack } = signedSearch([track], [page, page, page])
+  const add = await screen.findByText('Add to library')
   const picker = screen.getByRole('combobox', { name: 'Release' }) as HTMLSelectElement
-  fireEvent.change(picker, { target: { value: '1' } })
-  fireEvent.click(prepare)
-  const prepared = await screen.findByRole('region', { name: 'Prepared track save' })
-  expect(JSON.parse(prepared.querySelector('pre')!.textContent!).release).toEqual({ title: 'Hits' })
+  fireEvent.change(picker, { target: { value: choice } })
+  fireEvent.click(add)
   expect(picker.disabled).toBe(true)
-  fireEvent.click(screen.getByText('Discard preparation'))
-  fireEvent.change(picker, { target: { value: '-1' } })
-  fireEvent.click(screen.getByText('Prepare save'))
-  const next = await screen.findByRole('region', { name: 'Prepared track save' })
-  expect(JSON.parse(next.querySelector('pre')!.textContent!).release).toBeUndefined()
-  expect(requests).toHaveLength(7)
+  await screen.findByText('Retry public save')
+  expect(createTrack.mock.calls[0][0].value).toMatchObject({ title })
+  const value = createTrack.mock.calls[0][0].value
+  expect('release' in value ? value.release : undefined).toEqual(release)
 })
 
-test('a saved track on another release still shows its original release and blocks preparation', async () => {
+test('a saved track on another release still shows its original release and blocks adding', async () => {
   const existing = {
     ...saved,
     value: {
@@ -292,7 +286,7 @@ test('a saved track on another release still shows its original release and bloc
   await screen.findByText('✓ In library')
   fireEvent.click(screen.getByText('Preview save'))
   screen.getByText('Saved release · Other album')
-  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
 })
 
 test('only a matching track ID in the same catalogue counts towards membership', async () => {
@@ -309,53 +303,48 @@ test('only a matching track ID in the same catalogue counts towards membership',
     value: { ...saved.value, catalogueIds: ['catalogue.example:x:y', 'musicbrainz.org:' + id] },
   }
   signedSearch([track], [{ records: [foreign] }, { records: [matched] }])
-  fireEvent.click(await screen.findByText('Prepare save'))
+  fireEvent.click(await screen.findByText('Add to library'))
   await screen.findByText('✓ In library')
-  expect(screen.queryByText('Discard preparation')).toBeNull()
 })
 
-test('rechecks membership when preparing and recognises a save by another app', async () => {
+test('rechecks membership before adding and recognises a save by another app', async () => {
   signedSearch([queenMatch], [{ records: [] }, { records: [saved] }])
-  fireEvent.click(await screen.findByText('Prepare save'))
+  fireEvent.click(await screen.findByText('Add to library'))
   await screen.findByText('✓ In library')
+  fireEvent.click(screen.getByText('Preview save'))
   screen.getByText(/Date unknown/)
-  expect(screen.queryByText('Prepare save')).toBeNull()
-  expect(screen.queryByText('Discard preparation')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
 })
 
-test('failed pages and skipped records block preparation until a complete read', async () => {
+test('failed pages and skipped records block adding until a complete read', async () => {
   signedSearch([track], [{ records: [], cursor: 'next' }, {}, { records: [{}] }, { records: [] }])
   await screen.findByText(/Couldn’t check/)
-  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
   fireEvent.click(screen.getByText('Retry check'))
   await screen.findByText(/Some tracks/)
-  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
   fireEvent.click(screen.getByText('Retry check'))
-  await screen.findByText('Prepare save')
+  await screen.findByText('Add to library')
 })
 
-test('identity-only sessions see membership without preparation controls', async () => {
+test('identity-only sessions see membership without add controls', async () => {
   signedSearch([queenMatch, track], [{ records: [saved] }], false)
   await screen.findByText('✓ In library')
-  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
 })
 
-test('hiding a preview during a recheck prevents a late draft', async () => {
+test('signing out during a pending duplicate check cancels the write', async () => {
   let finish!: (page: unknown) => void
-  const delayedPage = new Promise((resolve) => {
+  const delayed = new Promise((resolve) => {
     finish = resolve
   })
-  const empty = { records: [] }
-  const { requests } = signedSearch([track], [empty, delayedPage, empty])
-  fireEvent.click(await screen.findByText('Prepare save'))
+  const { requests, createTrack, rerender } = signedSearch([track], [{ records: [] }, delayed])
+  fireEvent.click(await screen.findByText('Add to library'))
   await waitFor(() => expect(requests).toHaveLength(5))
-  fireEvent.click(screen.getByText('Hide preview'))
-  await screen.findByText('Prepare save')
-  await act(async () => {
-    finish(empty)
-  })
-  expect(screen.queryByText('Discard preparation')).toBeNull()
-  screen.getByText('Preview save')
+  rerender(<TrackSearch />)
+  await act(async () => finish({ records: [] }))
+  expect(createTrack).not.toHaveBeenCalled()
+  expect(screen.queryByText('Add to library')).toBeNull()
 })
 
 test('a blank submission clears the preview without another lookup', async () => {
@@ -375,5 +364,5 @@ test('a partial read shows known matches but cannot establish absence for anothe
   signedSearch([queenMatch, track], [{ records: [saved, {}] }])
   await screen.findByText(/Some tracks/)
   screen.getByText('✓ In library')
-  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
 })

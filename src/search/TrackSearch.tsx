@@ -1,9 +1,15 @@
+import type { Save } from '../library/library'
+import type { CreateTrack } from './publishTrack'
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings, type SearchResults } from './searchRecordings'
 import { ResultList, type Order } from './ResultList'
 import { useCooldown } from './useCooldown'
 
-export type SearchAccount = { did?: string; canCreate?: boolean }
+export type SearchAccount = {
+  did?: string
+  onTracksRead?: (did: string, saves: Save[]) => void
+  createTrack?: CreateTrack
+}
 
 function searchLabel(busy: boolean, seconds: number) {
   if (busy) return 'Searching…'
@@ -19,6 +25,7 @@ type SearchState =
 export function TrackSearch(account: SearchAccount) {
   const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
+  const [publishing, setPublishing] = useState(false)
   const busy = search.status === 'searching'
   const { seconds, startCooldown } = useCooldown()
   const pending = useRef<AbortController | null>(null)
@@ -26,7 +33,7 @@ export function TrackSearch(account: SearchAccount) {
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending.current || seconds) return
+    if (publishing || pending.current || seconds) return
     const fields = new FormData(event.currentTarget)
     const title = String(fields.get('title')).trim()
     if (!title) return setSearch({ status: 'failed', message: 'Enter a track title.' })
@@ -66,16 +73,26 @@ export function TrackSearch(account: SearchAccount) {
             Artist (optional)
             <input name="artist" maxLength={200} disabled={busy} />
           </label>
-          <button disabled={busy || seconds > 0}>{searchLabel(busy, seconds)}</button>
+          <button disabled={publishing || busy || seconds > 0}>{searchLabel(busy, seconds)}</button>
         </form>
         <small>
           Search covers tracks on official releases, including live albums. Only submitted searches
           go to MusicBrainz. Previewing a record publishes nothing.
         </small>
 
+        {account.createTrack && search.status === 'ready' && (
+          <p>Adding a track makes it and its save date public on your test account.</p>
+        )}
+
         {search.status === 'failed' && search.message && <p role="alert">{search.message}</p>}
         {search.status === 'ready' && (
-          <ResultList {...account} results={search.results} order={order} setOrder={setOrder} />
+          <ResultList
+            setPublishing={setPublishing}
+            {...account}
+            results={search.results}
+            order={order}
+            setOrder={setOrder}
+          />
         )}
       </div>
     </details>

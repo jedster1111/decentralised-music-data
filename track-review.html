@@ -6,7 +6,7 @@
   <p>
     Choose a release, then compare the labels a library can display from the saves alone. These
     local examples use a sample version label for the live performance. Signed-in membership checks
-    use the public track collection.
+    use the public track collection. This page only previews tracks.
   </p>
   <section id="review"></section>
 </main>
@@ -15,7 +15,6 @@
   import { createRoot } from 'react-dom/client'
   import { TrackRows } from './src/search/TrackRows'
   import { useSession } from './src/session/useSession'
-  import { trackScope } from './src/session/oauth'
   import { parseResults } from './src/search/musicbrainz'
   import nude from './src/search/nude.test.json'
   import './src/style.css'
@@ -57,19 +56,15 @@
     ],
   })
   function Review() {
-    const { did, scope, busy } = useSession()
+    const { did, busy } = useSession()
     const [selected, setSelected] = useState('')
     const [offline, setOffline] = useState(false)
     if (busy) return h('p', null, 'Checking session…')
-    const canCreate = scope?.split(' ').includes(trackScope)
     return h(
       'div',
       null,
       did && h('p', null, 'Signed in as ' + did),
       !did && h('a', { href: '/' }, 'Sign in from the library'),
-      did &&
-        !canCreate &&
-        h('a', { href: '/' }, 'Return to the library to request track creation permission'),
       h(
         'p',
         null,
@@ -85,7 +80,6 @@
         key: did,
         visible: matches,
         did,
-        canCreate,
         selected,
         setSelected,
       }),

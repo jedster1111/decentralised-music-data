@@ -52,9 +52,9 @@ npm run dev
 
 Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a save to see its collection, record key and JSON. Choose **Local examples** to return to the [four example saves](examples/library/) at any time.
 
-To inspect the public test account, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
+To inspect the public test account, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. Public lookup needs no sign-in and makes no writes.
 
-The public test account and local examples now contain one artist, one release and two tracks. Both use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
+The public test account contains one artist, one release and three tracks. It includes Radiohead’s *Nude* alongside the four local examples. Both use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
 
 ## Preview a track
 
@@ -66,13 +66,15 @@ Only the Vite development server provides search. Restart it if it was already r
 
 Tracks and releases store [ordered artist credits](docs/library.md#artist-credits). Search uses artist IDs supplied in the MusicBrainz response without extra artist requests. To compare the two Radiohead versions without a live search, open the [local review page](http://127.0.0.1:5173/track-review.html) and choose **Compare offline labels**. Try changing *Nude* from the album to the single. The comparison uses only the proposed saved fields, including duration, version and the selected release. The live performance uses an illustrative version label. Signed-in membership checks still use the public repository.
 
-## Prepare a track save
+## Add a track to your library
 
 [Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
 
-For Radiohead’s *Weird Fishes/Arpeggi*, check the *In Rainbows* result against [the intended track](https://musicbrainz.org/recording/f74b48a6-5a60-4b5a-864d-3ecb7e983c31). With track creation permission, choose **Prepare save** to check again and inspect the proposed AT URI, date and JSON. An incomplete check blocks preparation until a successful retry. The selected release stays fixed while the preparation is open. Discard it to change the selection.
+Choose a release or **No release**, then click **Add to library** once. **This publishes the track and save date publicly without another confirmation.** Anyone can retain them. **Preview save** is optional and makes no writes. The separate sample review page only offers previews.
 
-Nothing is published. The draft stays in memory while you change result order. Discarding it, hiding the preview, selecting another track, starting another search, signing out or reloading clears it.
+The app rechecks the test account for the recording, skips existing saves and stops on incomplete reads. It sends the record to the account’s PDS and verifies the exact address and contents through a public read. No further MusicBrainz request is needed. If you’re viewing the signed-in account, its track list updates automatically. Otherwise choose **View my library** to see the result.
+
+If confirmation fails, **Retry public save** checks the address first and reuses the key and date if another request is needed. A different record at that address stops the retry. Starting a new search, signing out or reloading clears pending retry details. Check the public library before trying again. Another client can still save the recording between the last check and creation.
 
 ## Check a change
 
@@ -111,6 +113,6 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
 
-The permission test requests `atproto` and `repo:uk.co.jedthompson.music.library.track?action=create`. This allows creating records across the track collection. The browser displays the granted scopes and publishes nothing. If your session has only `atproto` or the previous `recording` grant, sign out and sign in again to request the new scope.
+The permission test requests `atproto` and `repo:uk.co.jedthompson.music.library.track?action=create`. This allows creating records across the track collection. Signing in displays the granted scopes and publishes nothing. If your session has only `atproto` or the previous `recording` grant, sign out and sign in again to request the new scope.
 
 Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.

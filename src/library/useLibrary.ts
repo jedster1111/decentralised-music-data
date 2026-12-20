@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { resolveIdentity, type Identity } from '../reader/identity'
-import type { Save } from './library'
+import { collections, type Save } from './library'
 import { loadRepository } from '../reader/repository'
 
 export type LibraryData = { saves: Save[]; identity?: Identity; warnings: string[] }
@@ -36,5 +36,15 @@ export function useLibrary(examples: LibraryData) {
     }
   }
 
-  return { state, load, showExamples }
+  function updateTracks(did: string, tracks: Save[]) {
+    setState((current) => {
+      if (current.status !== 'ready' || current.data.identity?.did !== did) return current
+      const other = current.data.saves.filter(
+        (save) => save.value.$type !== collections.track.$type,
+      )
+      return { ...current, data: { ...current.data, saves: [...other, ...tracks] } }
+    })
+  }
+
+  return { state, load, showExamples, updateTracks }
 }

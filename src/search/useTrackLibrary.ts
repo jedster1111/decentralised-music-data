@@ -1,60 +1,33 @@
-import { TID } from '@atproto/common-web'
-import { useEffect, useState } from 'react'
-import { resolveIdentity } from '../reader/identity'
-import { readSave, type Track } from '../library/library'
-import { loadRepository } from '../reader/repository'
-import { indexTracks, membershipFor, type TrackIndex } from './trackMembership'
-
-type Candidate = { id: string; value: Track }
-type CheckedLibrary =
-  | { status: 'incomplete'; index: TrackIndex }
-  | { status: 'complete'; index: TrackIndex; prepared?: PreparedTrack }
+import { useEffect, useState, useRef } from 'react'
+import type { Track } from '../library/library'
+import { prepareTrack, publishTrack, readTracks, type PreparedTrack } from './publishTrack'
+import { membershipFor, type TrackIndex } from './trackMembership'
+import type { SearchAccount } from './TrackSearch'
 
 type LibraryState =
-  | { status: 'signedOut' }
-  | { status: 'checking'; candidate?: Candidate }
-  | { status: 'failed' }
-  | CheckedLibrary
+  | { status: 'signedOut' | 'checking' | 'failed' }
+  | { status: 'complete' | 'incomplete'; index: TrackIndex }
 
-async function checkTracks(
-  did: string,
-  signal: AbortSignal,
-  candidate?: Candidate,
-): Promise<CheckedLibrary> {
-  const identity = await resolveIdentity(did, signal)
-  signal.throwIfAborted()
-  const { saves, warnings } = await loadRepository(identity, signal, 'track')
-  signal.throwIfAborted()
-  const index = indexTracks(saves)
-  const library: CheckedLibrary = warnings.length
-    ? { status: 'incomplete', index }
-    : { status: 'complete', index }
-  if (!candidate || !membershipFor(library, candidate.id).confirmedAbsent) return library
-  return { status: 'complete', index, prepared: prepareSave(did, candidate) }
-}
-
-function prepareSave(did: string, candidate: Candidate) {
-  const rkey = TID.nextStr()
-  const { key, value } = readSave('track', rkey, {
-    ...candidate.value,
-    savedAt: new Date().toISOString(),
-  })
-  return { id: candidate.id, did, rkey, uri: 'at://' + did + '/' + key, value }
-}
-
-export type PreparedTrack = ReturnType<typeof prepareSave>
+export type SaveState = 'saving' | 'blocked' | 'uncertain' | 'conflict' | 'verified' | 'existing'
+type Attempt = { draft: PreparedTrack; status: SaveState }
 
 // TrackRows is keyed by account and mounted for one search. All rows share this check.
-export function useTrackLibrary(did?: string) {
+export function useTrackLibrary(
+  { did, createTrack, onTracksRead }: SearchAccount,
+  setPublishing: (busy: boolean) => void = () => {},
+) {
   const [state, setState] = useState<LibraryState>(
     did ? { status: 'checking' } : { status: 'signedOut' },
   )
+  const [attempts, setAttempts] = useState<Record<string, Attempt | undefined>>({})
+  const pending = useRef<AbortController | null>(null)
+  useEffect(() => () => pending.current?.abort(), [])
 
   useEffect(() => {
     if (!did || state.status !== 'checking') return
     const controller = new AbortController()
     const { signal } = controller
-    void checkTracks(did, signal, state.candidate).then(
+    void readTracks(did, signal).then(
       (result) => {
         if (!signal.aborted) setState(result)
       },
@@ -63,27 +36,51 @@ export function useTrackLibrary(did?: string) {
       },
     )
     return () => controller.abort()
-  }, [did, state])
+  }, [did, state.status])
 
-  function refresh(candidate?: Candidate) {
-    setState({ status: 'checking', candidate })
+  function showLibrary(library: Awaited<ReturnType<typeof readTracks>>, account: string) {
+    setState(library)
+    onTracksRead?.(account, library.saves)
   }
 
-  function discard() {
-    if (state.status === 'complete' && state.prepared)
-      setState({ status: 'complete', index: state.index })
-    // Cancelling a pending preparation still requires a fresh membership check.
-    if (state.status === 'checking' && state.candidate) refresh()
+  async function add(id: string, value: Track) {
+    if (!did || !createTrack || pending.current || !statusFor(id).canAdd) return
+    const previous = attempts[id]
+    const retry = previous?.status === 'uncertain'
+    const draft = retry ? previous.draft : prepareTrack(did, id, value)
+    const controller = new AbortController()
+    pending.current = controller
+    setPublishing(true)
+    function report(status: SaveState) {
+      setAttempts({ ...attempts, [id]: { draft, status } })
+    }
+    report('saving')
+    try {
+      const result = await publishTrack(draft, createTrack, controller.signal)
+      if (controller.signal.aborted) return
+      report(result.outcome)
+      if (result.library) showLibrary(result.library, did)
+    } catch {
+      report(retry ? 'uncertain' : 'blocked')
+    } finally {
+      pending.current = null
+      setPublishing(false)
+    }
   }
 
   function statusFor(id: string) {
-    if (!('index' in state)) return { existing: undefined, prepared: undefined, canPrepare: false }
+    const attempt = attempts[id]
+    if (!('index' in state)) return { existing: undefined, canAdd: false, attempt }
     const { existing, confirmedAbsent } = membershipFor(state, id)
-    const draft = state.status === 'complete' ? state.prepared : undefined
-    const prepared = draft?.id === id ? draft : undefined
-    const canPrepare = confirmedAbsent && !prepared
-    return { existing, prepared, canPrepare }
+    const canAdd = !!createTrack && confirmedAbsent && attempt?.status !== 'conflict'
+    return { existing, canAdd, attempt }
   }
 
-  return { status: state.status, refresh, discard, statusFor }
+  return {
+    status: state.status,
+    refresh: () => setState({ status: 'checking' }),
+    saving: Object.values(attempts).some((attempt) => attempt?.status === 'saving'),
+    statusFor,
+    add,
+  }
 }

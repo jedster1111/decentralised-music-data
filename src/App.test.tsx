@@ -3,6 +3,8 @@ import { parseCatalogueId } from './library/catalogue'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { testAccount } from './session/testAccount'
+import { parseResults } from './search/musicbrainz'
+import { track } from './search/recordingFixtures'
 import { App } from './App'
 import { loadExamples } from './library/examples'
 import { loadRepository } from './reader/repository'
@@ -102,7 +104,7 @@ test('a successful retry clears the previous error', async () => {
 
 const createScope = 'repo:uk.co.jedthompson.music.library.track?action=create'
 
-test('the old recording grant does not enable track preparation', async () => {
+test('the old recording grant does not enable track saves', async () => {
   const scope = 'atproto repo:uk.co.jedthompson.music.library.recording?action=create'
   oauth.init.mockResolvedValueOnce({
     session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }) },
@@ -114,7 +116,7 @@ test('the old recording grant does not enable track preparation', async () => {
   screen.getByText('Sign out and sign in again to request track creation.')
 })
 
-test('preparation checks the signed-in DID even while browsing an empty foreign library', async () => {
+test('membership checks the signed-in DID even while browsing an empty foreign library', async () => {
   oauth.init.mockResolvedValueOnce({
     session: { sub: testAccount.did, getTokenInfo: async () => ({ scope: createScope }) },
   })
@@ -139,7 +141,7 @@ test('preparation checks the signed-in DID even while browsing an empty foreign 
   expect(read.mock.calls[1][0].did).toBe(testAccount.did)
   expect(read.mock.calls[1][2]).toBe('track')
   screen.getByRole('heading', { name: 'listener.test' })
-  expect(screen.queryByText('Prepare save')).toBeNull()
+  expect(screen.queryByText('Add to library')).toBeNull()
 })
 
 test('requests identification and track creation only', async () => {
@@ -203,3 +205,129 @@ test('a failed session restore still allows public lookup', async () => {
   await lookup('listener.test')
   screen.getByRole('heading', { name: 'listener.test' })
 })
+
+const empty = { saves: [], warnings: [] }
+
+async function findRadiohead() {
+  const fetchHandler = vi.fn()
+  oauth.init.mockResolvedValueOnce({
+    session: {
+      sub: testAccount.did,
+      getTokenInfo: async () => ({ scope: createScope }),
+      fetchHandler,
+    },
+  })
+  vi.stubGlobal('fetch', async () => Response.json({ recordings: [track] }))
+  read.mockResolvedValueOnce(empty)
+  render(<App examples={examples} />)
+  await screen.findByText('Create-only track scope granted.')
+  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: track.title } })
+  fireEvent.click(screen.getByText('Search MusicBrainz'))
+  const publish = await screen.findByText('Add to library')
+  expect(fetchHandler).not.toHaveBeenCalled()
+  function savedTrack() {
+    const { collection, rkey, record: value } = JSON.parse(fetchHandler.mock.calls[0][1].body)
+    const key = collection + '/' + rkey
+    return { key, value, source: { uri: 'at://' + testAccount.did + '/' + key, cid: 'confirmed' } }
+  }
+  return { fetchHandler, savedTrack, publish }
+}
+
+test('posts the selected track once and verifies it publicly even after a lost response', async () => {
+  const { fetchHandler, savedTrack, publish } = await findRadiohead()
+  read
+    .mockResolvedValueOnce(empty)
+    .mockImplementationOnce(async () => ({ saves: [savedTrack()], warnings: [] }))
+  fetchHandler.mockRejectedValueOnce(new Error('timeout'))
+  fireEvent.click(publish)
+  fireEvent.click(publish)
+  await screen.findByText('Public save verified.')
+  const save = savedTrack()
+  expect(save.value).toEqual({
+    ...parseResults({ recordings: [track] }).matches[0].value,
+    savedAt: expect.any(String),
+  })
+  expect(save.key).toMatch(/^uk\.co\.jedthompson\.music\.library\.track\/[a-z2-7]{13}$/)
+  fireEvent.click(screen.getByText('Preview save'))
+  screen.getByText('CID · confirmed')
+  screen.getByText('✓ In library')
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+  const [path, options] = fetchHandler.mock.calls[0]
+  expect(path).toBe('/xrpc/com.atproto.repo.createRecord')
+  expect(options.method).toBe('POST')
+  expect(JSON.parse(options.body)).toEqual({
+    repo: testAccount.did,
+    collection: save.value.$type,
+    rkey: save.key.split('/')[1],
+    record: save.value,
+  })
+})
+
+test('incomplete checks and a new match before adding both prevent a write', async () => {
+  const { fetchHandler, publish } = await findRadiohead()
+  const other = { key: 'different', value: parseResults({ recordings: [track] }).matches[0].value }
+  read
+    .mockResolvedValueOnce({ ...empty, warnings: ['invalid'] })
+    .mockResolvedValueOnce({ saves: [other], warnings: [] })
+  fireEvent.click(publish)
+  await screen.findByText(/No write sent/)
+  fireEvent.click(publish)
+  await screen.findByText(/Already saved/)
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
+
+test('an unverified save retries with the same key and date and detects a conflicting record', async () => {
+  const { fetchHandler, savedTrack, publish } = await findRadiohead()
+
+  read
+    .mockResolvedValueOnce(empty)
+    .mockResolvedValueOnce(empty)
+    .mockResolvedValueOnce(empty)
+    .mockImplementationOnce(async () => {
+      const save = savedTrack()
+      return { saves: [{ ...save, value: { ...save.value, title: 'Changed' } }], warnings: [] }
+    })
+  fetchHandler.mockResolvedValue(Response.json({}))
+  fireEvent.click(publish)
+  fireEvent.click(await screen.findByText('Retry public save'))
+  await screen.findByText(/different record/)
+  expect(fetchHandler.mock.calls[1][1].body).toBe(fetchHandler.mock.calls[0][1].body)
+  expect(screen.queryByText('Retry public save')).toBeNull()
+})
+
+test('a delayed public save is recognised before retrying the request', async () => {
+  const { fetchHandler, savedTrack, publish } = await findRadiohead()
+  read
+    .mockResolvedValueOnce(empty)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockImplementationOnce(async () => ({ saves: [savedTrack()], warnings: [] }))
+  fetchHandler.mockResolvedValue(Response.json({}))
+  fireEvent.click(publish)
+  fireEvent.click(await screen.findByText('Retry public save'))
+  await screen.findByText('Public save verified.')
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+})
+
+test.each([testAccount.did, 'listener.test'])(
+  'updates only the signed-in library while viewing %s',
+  async (account) => {
+    const { fetchHandler, savedTrack, publish } = await findRadiohead()
+    read.mockResolvedValueOnce(examples)
+    await lookup(account)
+    fireEvent.click(screen.getByText('Preview save'))
+    expect(fetchHandler).not.toHaveBeenCalled()
+    const tracks = examples.saves.filter((save) => save.value.$type.endsWith('.track'))
+    read
+      .mockResolvedValueOnce({ saves: tracks, warnings: [] })
+      .mockImplementationOnce(async () => ({ saves: [savedTrack(), ...tracks], warnings: [] }))
+    fetchHandler.mockResolvedValueOnce(Response.json({}))
+    fireEvent.click(publish)
+    await screen.findByText('Public save verified.')
+    screen.getByRole('heading', { name: account === testAccount.did ? 'Tracks 3' : 'Tracks 2' })
+    screen.getByRole('heading', { name: 'Releases 1' })
+    screen.getByRole('heading', { name: 'Artists 1' })
+    expect(fetchHandler).toHaveBeenCalledTimes(1)
+  },
+)

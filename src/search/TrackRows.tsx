@@ -2,24 +2,27 @@ import { useState } from 'react'
 import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
 import type { RecordingMatch } from './musicbrainz'
-import { PreparedSave, SavePreview } from './SavePreview'
-import { useTrackLibrary } from './useTrackLibrary'
+import { SavePreview } from './SavePreview'
+import { useTrackLibrary, type SaveState } from './useTrackLibrary'
 import type { SearchAccount } from './TrackSearch'
 
 export function TrackRows({
   did,
-  canCreate,
+  createTrack,
+  onTracksRead,
+  setPublishing,
   visible,
   selected,
   setSelected,
   offline = false,
 }: SearchAccount & {
+  setPublishing?: (busy: boolean) => void
   visible: RecordingMatch[]
   selected: string
   setSelected: (id: string) => void
   offline?: boolean
 }) {
-  const library = useTrackLibrary(did)
+  const library = useTrackLibrary({ did, createTrack, onTracksRead }, setPublishing)
   const { status, refresh } = library
   const [choices, setChoices] = useState<Record<string, number>>({})
   return (
@@ -30,7 +33,7 @@ export function TrackRows({
           {status === 'incomplete'
             ? 'Some tracks could not be checked.'
             : 'Couldn’t check your tracks.'}{' '}
-          Preparation paused.{' '}
+          Saving paused.{' '}
           <button type="button" onClick={() => refresh()}>
             Retry check
           </button>
@@ -44,7 +47,6 @@ export function TrackRows({
           library={library}
           choice={choices[match.id] ?? 0}
           onChoice={(choice) => setChoices({ ...choices, [match.id]: choice })}
-          canCreate={canCreate}
           offline={offline}
           selected={selected === match.id}
           setSelected={setSelected}
@@ -73,13 +75,11 @@ function TrackRow({
   library,
   choice,
   onChoice,
-  canCreate,
   offline,
   selected,
   setSelected,
 }: ReleaseSelection & {
   library: TrackLibrary
-  canCreate?: boolean
   offline: boolean
   selected: boolean
   setSelected: (id: string) => void
@@ -92,49 +92,60 @@ function TrackRow({
         <LibraryLabel value={value} />
       </article>
     )
-  const { statusFor, refresh, discard } = library
-  const { existing, prepared, canPrepare } = statusFor(id)
+  const { existing, canAdd, attempt } = library.statusFor(id)
+  const status = attempt?.status
   return (
     <article>
       <TrackDetails
         match={match}
         choice={choice}
         onChoice={onChoice}
-        locked={!!prepared || library.status === 'checking'}
+        locked={status === 'saving' || status === 'uncertain'}
       />
+      {existing && <strong className="membership">✓ In library</strong>}
+      {canAdd && (
+        <button type="button" disabled={library.saving} onClick={() => void library.add(id, value)}>
+          {addLabel(status)}
+        </button>
+      )}
       <button
         type="button"
         aria-expanded={selected}
-        onClick={() => {
-          discard()
-          setSelected(selected ? '' : id)
-        }}
+        onClick={() => setSelected(selected ? '' : id)}
       >
         {selected ? 'Hide preview' : 'Preview save'}
       </button>
-      {existing ? (
-        <strong className="membership">✓ In library</strong>
-      ) : (
-        canCreate &&
-        canPrepare && (
-          <button
-            type="button"
-            onClick={() => {
-              setSelected(id)
-              refresh({ id, value })
-            }}
-          >
-            Prepare save
-          </button>
-        )
-      )}
       <a href={'https://musicbrainz.org/recording/' + id} target="_blank" rel="noreferrer">
         MusicBrainz ↗
       </a>
 
-      {prepared && <PreparedSave prepared={prepared} discard={discard} />}
-      {selected && !prepared && <SavePreview existing={existing} value={value} />}
+      {attempt && <SaveStatus status={attempt.status} uri={attempt.draft.uri} />}
+      {selected && <SavePreview existing={existing} value={value} />}
     </article>
+  )
+}
+
+function addLabel(status?: SaveState) {
+  if (status === 'saving') return 'Adding…'
+  if (status === 'uncertain') return 'Retry public save'
+  return 'Add to library'
+}
+
+function SaveStatus({ status, uri }: { status: SaveState; uri: string }) {
+  if (status === 'saving') return null
+  if (status === 'verified') return <small role="status">Public save verified.</small>
+  if (status === 'existing')
+    return <small role="status">Already saved. Kept the original date and address.</small>
+  if (status === 'blocked')
+    return <p role="alert">Couldn’t check your tracks. No write sent. Try again.</p>
+  return (
+    <p role="alert">
+      {status === 'conflict'
+        ? 'A different record occupies this address. Nothing was overwritten.'
+        : 'Save unconfirmed. Retry to check this address and reuse the same key and date.'}
+      <br />
+      {uri}
+    </p>
   )
 }
 

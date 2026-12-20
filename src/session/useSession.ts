@@ -1,10 +1,16 @@
+import type { CreateTrack } from '../search/publishTrack'
+import { collections } from '../library/library'
 import { useEffect, useState } from 'react'
-import { createClient, requestedScope } from './oauth'
+import { createClient, requestedScope, trackScope } from './oauth'
 import { testAccount } from './testAccount'
 
 export function useSession() {
   const [client, setClient] = useState<Awaited<ReturnType<typeof createClient>>>()
-  const [account, setAccount] = useState<{ did: string; scope?: string }>()
+  const [account, setAccount] = useState<{
+    did: string
+    scope?: string
+    createTrack?: CreateTrack
+  }>()
   const did = account?.did
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -30,7 +36,10 @@ export function useSession() {
       setAccount({ did: sub })
       try {
         const { scope } = await result.session.getTokenInfo()
-        if (active) setAccount((current) => current && { ...current, scope })
+        const createTrack = scope.split(' ').includes(trackScope)
+          ? trackWriter(result.session)
+          : undefined
+        if (active) setAccount((current) => current && { ...current, scope, createTrack })
       } catch {
         if (active) setError('Couldn’t check granted permissions.')
       }
@@ -67,5 +76,32 @@ export function useSession() {
     }
   }
 
-  return { did, scope: account?.scope, busy, error, toggleSession, available: !!client }
+  return {
+    did,
+    createTrack: account?.createTrack,
+    scope: account?.scope,
+    busy,
+    error,
+    toggleSession,
+    available: !!client,
+  }
+}
+
+type Client = Awaited<ReturnType<typeof createClient>>
+type Session = NonNullable<Awaited<ReturnType<Client['init']>>>['session']
+
+function trackWriter(session: Session): CreateTrack {
+  return async (draft, signal) =>
+    session.fetchHandler('/xrpc/com.atproto.repo.createRecord', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        repo: session.sub,
+        collection: collections.track.$type,
+        rkey: draft.rkey,
+        record: draft.value,
+      }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      redirect: 'error',
+    })
 }

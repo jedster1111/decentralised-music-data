@@ -5,12 +5,11 @@ import { useLibrary, type LibraryData } from './library/useLibrary'
 import { SessionPanel } from './session/SessionPanel'
 import { useSession } from './session/useSession'
 import { testAccount } from './session/testAccount'
-import { trackScope } from './session/oauth'
 
 export function App({ examples }: { examples: LibraryData }) {
-  const { state, load, showExamples } = useLibrary(examples)
+  const { state, load, showExamples, updateTracks } = useLibrary(examples)
   const session = useSession()
-  const canCreate = session.scope?.split(' ').includes(trackScope)
+  const canCreate = !!session.createTrack
 
   return (
     <main>
@@ -22,7 +21,11 @@ export function App({ examples }: { examples: LibraryData }) {
       {session.error && <p role="alert">{session.error}</p>}
       <LibraryLookup onLoad={load} onShowExamples={showExamples} />
       {import.meta.env.DEV && (
-        <TrackSearch did={session.did} canCreate={canCreate && !session.busy} />
+        <TrackSearch
+          createTrack={session.busy ? undefined : session.createTrack}
+          did={session.did}
+          onTracksRead={updateTracks}
+        />
       )}
       {state.status === 'error' && <p role="alert">{state.message}</p>}
       {state.status === 'loading' && <p role="status">Loading public library…</p>}
