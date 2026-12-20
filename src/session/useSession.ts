@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { createClient, requestedScope } from './oauth'
-import type { TrackWriters } from '../library/TrackWriter'
-import { trackWriters } from './trackWriters'
+import type { LibraryWriters } from '../library/LibraryWriter'
+import { libraryWriters } from './libraryWriters'
 import { testAccount } from './testAccount'
 
 export function useSession() {
   const [client, setClient] = useState<Awaited<ReturnType<typeof createClient>>>()
-  const [account, setAccount] = useState<TrackWriters & { did: string; scope?: string }>()
+  const [account, setAccount] = useState<LibraryWriters & { did: string; scope?: string }>()
   const did = account?.did
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -32,7 +32,7 @@ export function useSession() {
       setAccount({ did: sub })
       try {
         const { scope } = await result.session.getTokenInfo()
-        const writers = trackWriters(result.session, scope)
+        const writers = libraryWriters(result.session, scope)
         if (active) setAccount((current) => current && { ...current, scope, ...writers })
       } catch {
         if (active) setError('Couldn’t check granted permissions.')
@@ -72,9 +72,9 @@ export function useSession() {
 
   return {
     did,
-    createTrack: account?.createTrack,
+    track: account?.track,
     updateTrack: account?.updateTrack,
-    deleteTrack: account?.deleteTrack,
+    release: account?.release,
     scope: account?.scope,
     busy,
     error,

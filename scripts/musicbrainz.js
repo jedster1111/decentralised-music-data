@@ -38,8 +38,8 @@ export function createSearch(request = fetch) {
     return { status: 503, body: { error, cooldownSeconds: Math.ceil(pause / 1000) } }
   }
 
-  async function lookup(query, key) {
-    const url = new URL('https://musicbrainz.org/ws/2/recording')
+  async function lookup(query, key, entity) {
+    const url = new URL('https://musicbrainz.org/ws/2/' + entity)
     url.search = new URLSearchParams({ query, fmt: 'json', limit: '100' })
     try {
       const response = await request(url, {
@@ -49,7 +49,7 @@ export function createSearch(request = fetch) {
       })
       if (!response.ok) return failed(await upstreamError(response), retryDelay(response))
       const body = await response.json()
-      if (!Array.isArray(body?.recordings)) throw new Error('Invalid search response')
+      if (!Array.isArray(body?.[entity + 's'])) throw new Error('Invalid search response')
       if (cache.size >= 32) cache.delete(cache.keys().next().value)
       cache.set(key, { body, expires: Date.now() + 30 * 60000 })
       failureSeconds = 5
@@ -67,7 +67,7 @@ export function createSearch(request = fetch) {
     }
   }
 
-  return async (title, artist) => {
+  return async (title, artist, kind = 'track') => {
     title = normalize(title)
     artist = normalize(artist)
     if (!title || title.length > 200 || artist.length > 200)
@@ -75,11 +75,7 @@ export function createSearch(request = fetch) {
         status: 400,
         body: { error: 'Enter a title and use at most 200 characters per field.' },
       }
-    const query =
-      'recording:' +
-      phrase(title) +
-      (artist ? ' AND artist:' + phrase(artist) : '') +
-      ' AND status:official'
+    const { entity, query } = buildQuery(title, artist, kind)
     const key = query.toLowerCase()
     const hit = cache.get(key)
     if (hit && hit.expires > Date.now()) return { status: 200, body: hit.body }
@@ -96,11 +92,23 @@ export function createSearch(request = fetch) {
         status: 429,
         body: { error: 'The last search started a cooldown.', cooldownSeconds: seconds },
       }
-    active = { key, promise: lookup(query, key) }
+    active = { key, promise: lookup(query, key, entity) }
     try {
       return await active.promise
     } finally {
       active = undefined
     }
   }
+}
+
+function buildQuery(title, artist, kind) {
+  const entity = kind === 'release' ? 'release-group' : 'recording'
+  const field = kind === 'release' ? 'releasegroup' : 'recording'
+  const query =
+    field +
+    ':' +
+    phrase(title) +
+    (artist ? ' AND artist:' + phrase(artist) : '') +
+    ' AND status:official'
+  return { entity, query }
 }

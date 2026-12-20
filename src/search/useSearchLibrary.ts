@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
-import type { Save, Track } from '../library/library'
-import { atDraftAddress, prepareTrack, type PreparedTrack } from '../library/publishTrack'
-import { membershipFor } from '../library/trackMembership'
-import type { ListenerLibrary } from '../library/useListenerLibrary'
+import type { Music, Save, Track } from '../library/library'
+import { atDraftAddress, prepareSave, type PreparedSave } from '../library/publishSave'
+import { membershipFor } from '../library/membership'
+import type { ListenerCollection } from '../library/useListenerLibrary'
 
 export type SaveState = 'saving' | 'blocked' | 'uncertain' | 'conflict' | 'verified' | 'existing'
-type Attempt = { draft: PreparedTrack; status: SaveState; revision?: number }
+type Attempt = { draft: PreparedSave; status: SaveState; revision?: number }
 type EditState = { id: string; status: Exclude<SaveState, 'existing'>; revision?: number }
 
 type Attempts = Record<string, Attempt | undefined>
 
 function reconcileAttempts(
   attempts: Attempts,
-  { tracks, revision }: Pick<ListenerLibrary, 'tracks' | 'revision'>,
+  { items, revision }: Pick<ListenerCollection, 'items' | 'revision'>,
 ) {
   const current: Attempts = {}
   for (const [id, attempt] of Object.entries(attempts)) {
@@ -22,8 +22,8 @@ function reconcileAttempts(
       continue
     }
     // A later read may find a delayed save. Retire its retry key only for an exact match.
-    if (attempt.status === 'uncertain' && tracks) {
-      const found = atDraftAddress(tracks.saves, attempt.draft)
+    if (attempt.status === 'uncertain' && items) {
+      const found = atDraftAddress(items.saves, attempt.draft)
       if (found === 'verified') continue
       if (found === 'conflict') {
         current[id] = { ...attempt, status: 'conflict' }
@@ -36,27 +36,28 @@ function reconcileAttempts(
 }
 
 // Keep feedback and retry details local to one search. Membership belongs to the listener.
-export function useTrackLibrary({
+export function useSearchLibrary({
+  kind,
   did,
-  tracks,
+  items,
   revision,
   status,
-  refreshTracks,
+  refreshItems,
   writing,
-  addTrack,
+  addSave,
   changeRelease,
-}: ListenerLibrary) {
+}: ListenerCollection) {
   const [attempts, setAttempts] = useState<Attempts>({})
   const [edit, setEdit] = useState<EditState>()
   useEffect(() => {
-    void refreshTracks()
-  }, [refreshTracks])
+    void refreshItems()
+  }, [refreshItems])
 
-  const [previous, setPrevious] = useState(tracks)
-  if (tracks !== previous) {
-    setPrevious(tracks)
+  const [previous, setPrevious] = useState(items)
+  if (items !== previous) {
+    setPrevious(items)
     if (edit && edit.revision !== revision) setEdit(undefined)
-    setAttempts(reconcileAttempts(attempts, { tracks, revision }))
+    setAttempts(reconcileAttempts(attempts, { items, revision }))
   }
 
   const canEdit = !!changeRelease && status === 'complete'
@@ -68,33 +69,34 @@ export function useTrackLibrary({
     if (result) setEdit({ id, status: result.outcome, revision: result.revision })
   }
 
-  async function add(id: string, value: Track) {
-    if (!did || !addTrack || !statusFor(id).canAdd) return
+  async function add(id: string, value: Music) {
+    if (!did || !addSave || !statusFor(id).canAdd) return
     const previous = attempts[id]
     const retry = previous?.status === 'uncertain'
-    const draft = retry ? previous.draft : prepareTrack(did, id, value)
+    const draft = retry ? previous.draft : prepareSave(kind, did, id, value)
     function report(status: SaveState, revision?: number) {
       setAttempts((current) => ({ ...current, [id]: { draft, status, revision } }))
     }
     report('saving')
     setEdit(undefined)
-    const result = await addTrack(draft)
+    const result = await addSave(draft)
     if (result)
       report(retry && result.outcome === 'blocked' ? 'uncertain' : result.outcome, result.revision)
   }
 
   function statusFor(id: string) {
     const attempt = attempts[id]
-    if (!tracks || status === 'failed' || status === 'checking')
+    if (!items || status === 'failed' || status === 'checking')
       return { existing: undefined, canAdd: false, attempt }
-    const { existing, confirmedAbsent } = membershipFor(tracks, id)
-    const canAdd = !!addTrack && confirmedAbsent && attempt?.status !== 'conflict'
+    const { existing, confirmedAbsent } = membershipFor(items, id)
+    const canAdd = !!addSave && confirmedAbsent && attempt?.status !== 'conflict'
     return { existing, canAdd, attempt }
   }
 
   return {
+    kind,
     status,
-    refresh: refreshTracks,
+    refresh: refreshItems,
     saving: !!writing,
     canEdit,
     changeRelease: editRelease,

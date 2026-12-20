@@ -1,6 +1,6 @@
 import { isObject } from '../http'
 import { musicBrainzCatalogueId, musicBrainzId } from '../library/catalogue'
-import { collections, type ArtistCredit, type Track } from '../library/library'
+import { collections, type ArtistCredit, type Track, type Release } from '../library/library'
 import { summarizeReleases, type Edition, type ReleaseSummary } from './releases'
 
 export type RecordingMatch = ReleaseSummary & {
@@ -11,7 +11,20 @@ export type RecordingMatch = ReleaseSummary & {
   alternateVersion: boolean
 }
 
-export type ParsedResults = { matches: RecordingMatch[]; total: number; skipped: number }
+export type ReleaseMatch = {
+  id: string
+  value: Release
+  year?: string
+  label: string
+  note: string
+  score: number
+}
+export type Match = RecordingMatch | ReleaseMatch
+export type ParsedResults<T extends Match = Match> = {
+  matches: T[]
+  total: number
+  skipped: number
+}
 
 export function text(value: unknown) {
   return typeof value === 'string' ? value.trim() : ''
@@ -72,7 +85,7 @@ export function isPositiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }
 
-function recordingScore(score: unknown) {
+function matchScore(score: unknown) {
   return typeof score === 'number' && score >= 0 && score <= 100 ? score : 0
 }
 
@@ -90,50 +103,73 @@ function trackMetadata(durationMs: unknown, version: string) {
   }
 }
 
-function parseRecording(raw: unknown): RecordingMatch | undefined {
+function parseMusic(raw: unknown) {
   if (!isObject(raw)) return
   const id = musicBrainzId(raw.id)
   const title = text(raw.title)
-  if (!title || !id) return
-  const releases = summarizeReleases(parseEditions(raw.releases))
-  const note = text(raw.disambiguation)
-  const value = previewTrack(raw, id, title, note, releases)
-  if (!value) return
+  if (!id || !title) return
+  const artistCredits = credits(raw['artist-credit'])
+  const fields = {
+    title,
+    catalogueIds: [musicBrainzCatalogueId(id)],
+    ...(artistCredits && { artistCredits }),
+  }
   const year = text(raw['first-release-date']).match(/^\d{4}\b/)?.[0]
-  const score = recordingScore(raw.score)
-  const alternateVersion =
-    raw.video === true || releases.alternateOnly || hasAlternateVersionLabel(title, note)
-  return { id, value, year, score, alternateVersion, ...releases }
+  return {
+    raw,
+    fields,
+    note: text(raw.disambiguation),
+    match: { id, year, score: matchScore(raw.score) },
+  }
 }
 
-function previewTrack(
-  raw: Record<string, unknown>,
-  id: string,
-  title: string,
-  note: string,
-  releases: ReleaseSummary,
-) {
-  const artistCredits = credits(raw['artist-credit'])
+function parseRecording(input: unknown): RecordingMatch | undefined {
+  const music = parseMusic(input)
+  if (!music) return
+  const { raw, fields, note, match } = music
+  const releases = summarizeReleases(parseEditions(raw.releases))
   const release = releases.options[0]?.context
-  return collections.track.$ifMatches({
+  const value = collections.track.$ifMatches({
     $type: collections.track.$type,
-    title,
+    ...fields,
     ...trackMetadata(raw.length, note),
     ...(release && { release }),
-    ...(artistCredits && { artistCredits }),
-    catalogueIds: [musicBrainzCatalogueId(id)],
   })
+  if (!value) return
+  const alternateVersion =
+    raw.video === true || releases.alternateOnly || hasAlternateVersionLabel(fields.title, note)
+  return { ...match, value, alternateVersion, ...releases }
 }
 
-export function parseResults(data: unknown): ParsedResults {
-  if (!isObject(data) || !Array.isArray(data.recordings))
-    throw new Error('Invalid MusicBrainz results.')
-  const matches = data.recordings.map(parseRecording).filter((item) => item !== undefined)
+function parseGroup(input: unknown): ReleaseMatch | undefined {
+  const music = parseMusic(input)
+  if (!music) return
+  const { raw, fields, note, match } = music
+  const value = collections.release.$ifMatches({ $type: collections.release.$type, ...fields })
+  if (!value) return
+  return { ...match, value, label: classifyRelease(raw).label, note }
+}
+
+function parsePage<T extends Match>(
+  data: unknown,
+  field: string,
+  parse: (raw: unknown) => T | undefined,
+): ParsedResults<T> {
+  if (!isObject(data)) throw new Error('Invalid MusicBrainz results.')
+  const rows = data[field]
+  if (!Array.isArray(rows)) throw new Error('Invalid MusicBrainz results.')
+  const matches = rows.map(parse).filter((item): item is T => item !== undefined)
   const total =
-    typeof data.count === 'number' &&
-    Number.isSafeInteger(data.count) &&
-    data.count >= data.recordings.length
+    typeof data.count === 'number' && Number.isSafeInteger(data.count) && data.count >= rows.length
       ? data.count
-      : data.recordings.length
-  return { matches, total, skipped: data.recordings.length - matches.length }
+      : rows.length
+  return { matches, total, skipped: rows.length - matches.length }
+}
+
+export function parseResults(data: unknown) {
+  return parsePage(data, 'recordings', parseRecording)
+}
+
+export function parseReleaseGroups(data: unknown) {
+  return parsePage(data, 'release-groups', parseGroup)
 }

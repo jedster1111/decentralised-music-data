@@ -1,6 +1,7 @@
+import type { ManagedCollection } from '../library/library'
 import type { ListenerLibrary } from '../library/useListenerLibrary'
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { searchRecordings, type SearchResults } from './searchRecordings'
+import { searchCatalogue, type SearchResults } from './searchCatalogue'
 import { ResultList, type Order } from './ResultList'
 import { useCooldown } from './useCooldown'
 
@@ -15,7 +16,9 @@ type SearchState =
   | { status: 'failed'; message: string }
   | { status: 'ready'; results: SearchResults }
 
-export function TrackSearch({ library }: { library: ListenerLibrary }) {
+export function CatalogueSearch({ library: listener }: { library: ListenerLibrary }) {
+  const [kind, setKind] = useState<ManagedCollection>('track')
+  const library = listener[kind]
   const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
   const publishing = !!library.writing
@@ -29,12 +32,13 @@ export function TrackSearch({ library }: { library: ListenerLibrary }) {
     if (publishing || pending.current || seconds) return
     const fields = new FormData(event.currentTarget)
     const title = String(fields.get('title')).trim()
-    if (!title) return setSearch({ status: 'failed', message: 'Enter a track title.' })
+    if (!title) return setSearch({ status: 'failed', message: 'Enter a ' + kind + ' title.' })
     const controller = new AbortController()
     pending.current = controller
     setSearch({ status: 'searching' })
     try {
-      const response = await searchRecordings(
+      const response = await searchCatalogue(
+        kind,
         title,
         String(fields.get('artist')).trim(),
         controller.signal,
@@ -54,10 +58,24 @@ export function TrackSearch({ library }: { library: ListenerLibrary }) {
   return (
     <details className="catalogue">
       <summary>
-        <strong className="title">Find a track</strong> <small>MusicBrainz</small>
+        <strong className="title">Find a track or release</strong> <small>MusicBrainz</small>
       </summary>
       <div>
         <form onSubmit={submit}>
+          <label>
+            Find
+            <select
+              value={kind}
+              disabled={busy || publishing}
+              onChange={(event) => {
+                setKind(event.target.value === 'release' ? 'release' : 'track')
+                setSearch({ status: 'idle' })
+              }}
+            >
+              <option value="track">Track</option>
+              <option value="release">Release</option>
+            </select>
+          </label>
           <label>
             Title
             <input name="title" required maxLength={200} disabled={busy} />
@@ -69,12 +87,14 @@ export function TrackSearch({ library }: { library: ListenerLibrary }) {
           <button disabled={publishing || busy || seconds > 0}>{searchLabel(busy, seconds)}</button>
         </form>
         <small>
-          Search covers tracks on official releases, including live albums. Only submitted searches
-          go to MusicBrainz. Previewing a record publishes nothing.
+          {kind === 'track'
+            ? 'Search covers tracks on official releases, including live albums.'
+            : 'Search covers albums, EPs and singles with an official release. Saving a release leaves its tracks and artists unchanged.'}{' '}
+          Only submitted searches go to MusicBrainz. Previewing a record publishes nothing.
         </small>
 
-        {library.addTrack && search.status === 'ready' && (
-          <p>Adding a track makes it and its save date public on your test account.</p>
+        {library.addSave && search.status === 'ready' && (
+          <p>Adding a {kind} makes it and its save date public on your test account.</p>
         )}
         {library.changeRelease && search.status === 'ready' && (
           <p>

@@ -1,13 +1,14 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { LibraryReaderContext } from '../LibraryReaderContext'
-import type { TrackResult } from './LibraryReader'
-import type { TrackWriters } from './TrackWriter'
-import { useTrackWrites } from './useTrackWrites'
-import { withTrackIndex, type TrackRead } from './trackMembership'
+import { collections, type ManagedCollection } from './library'
+import type { LibraryData, CollectionResult } from './LibraryReader'
+import type { LibraryWriters } from './LibraryWriter'
+import { useLibraryWrites } from './useLibraryWrites'
+import { withIndex, type CollectionRead } from './membership'
 
-type Snapshot = { did: string; tracks: TrackRead; revision: number }
+type Snapshot = { kind: ManagedCollection; did: string; items: CollectionRead; revision: number }
 
-export function useListenerLibrary(did?: string, writers: TrackWriters = {}) {
+function useCollection(kind: ManagedCollection, did?: string) {
   const reader = useContext(LibraryReaderContext)
   const [snapshot, setSnapshot] = useState<Snapshot>()
   const [checking, setChecking] = useState<'checking' | 'failed'>()
@@ -17,50 +18,75 @@ export function useListenerLibrary(did?: string, writers: TrackWriters = {}) {
   useEffect(() => () => refresh.current?.abort(), [did])
 
   const accept = useCallback(
-    (result: TrackResult) => {
+    (result: CollectionResult) => {
       if (!did) return revision.current
       revision.current++
       refresh.current?.abort()
       setChecking(undefined)
-      setSnapshot({ did, tracks: withTrackIndex(result), revision: revision.current })
+      setSnapshot({ kind, did, items: withIndex(kind, result), revision: revision.current })
       return revision.current
     },
-    [did],
+    [did, kind],
   )
 
-  const refreshTracks = useCallback(async () => {
+  const refreshItems = useCallback(async () => {
     if (!did) return
     refresh.current?.abort()
     const controller = new AbortController()
     refresh.current = controller
     setChecking('checking')
     try {
-      const result = await reader.loadTracks(did, controller.signal)
+      const result = await reader.loadCollection(did, kind, controller.signal)
       if (!controller.signal.aborted) accept(result)
     } catch {
       if (!controller.signal.aborted) setChecking('failed')
     }
-  }, [did, reader, accept])
+  }, [did, reader, accept, kind])
 
-  // A full lookup also reads tracks. Don't let it undo a more recent refresh or write.
+  // A full lookup reads each collection. Don't let it undo a more recent refresh or write.
   function beginLookup() {
     const started = revision.current
-    return (result: TrackResult) => {
-      if (started === revision.current) accept(result)
+    return ({ saves, warnings }: LibraryData) => {
+      if (started !== revision.current) return
+      accept({
+        saves: saves.filter((save) => save.value.$type === collections[kind].$type),
+        status: warnings.length ? 'incomplete' : 'complete',
+      })
     }
   }
 
-  const writes = useTrackWrites(did ? writers : {}, accept)
-  const tracks = snapshot?.did === did ? snapshot?.tracks : undefined
+  const items = snapshot?.did === did ? snapshot?.items : undefined
   const listener = {
+    kind,
     did,
-    tracks,
+    items,
     revision: snapshot?.revision,
-    refreshTracks,
-    status: did ? (checking ?? tracks?.status ?? 'checking') : 'signedOut',
-    ...writes,
+    refreshItems,
+    status: did ? (checking ?? items?.status ?? 'checking') : 'signedOut',
   }
-  return { listener, snapshot, beginLookup }
+  return { listener, snapshot, beginLookup, accept }
 }
 
+export function useListenerLibrary(did?: string, writers: LibraryWriters = {}) {
+  const track = useCollection('track', did)
+  const release = useCollection('release', did)
+  const writes = useLibraryWrites(did ? writers : {})
+  function beginLookup() {
+    const receiveTracks = track.beginLookup()
+    const receiveReleases = release.beginLookup()
+    return (data: LibraryData) => {
+      receiveTracks(data)
+      receiveReleases(data)
+    }
+  }
+  return {
+    listener: {
+      track: { ...track.listener, ...writes('track', track.accept) },
+      release: { ...release.listener, ...writes('release', release.accept) },
+    },
+    snapshots: [track.snapshot, release.snapshot],
+    beginLookup,
+  }
+}
 export type ListenerLibrary = ReturnType<typeof useListenerLibrary>['listener']
+export type ListenerCollection = ListenerLibrary[ManagedCollection]

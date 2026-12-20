@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { collections, readSave, type Save } from './library'
 import { id } from '../search/recordingFixtures'
-import { indexTracks, membershipFor } from './trackMembership'
+import { indexSaves, membershipFor } from './membership'
 
 const recording = 'musicbrainz.org:' + id
 
@@ -14,7 +14,7 @@ function savedTrack(key: string, catalogueIds: string[]) {
 }
 
 function lookup(saves: Save[], status: 'complete' | 'incomplete' = 'complete') {
-  return membershipFor({ status, index: indexTracks(saves) }, id)
+  return membershipFor({ status, index: indexSaves('track', saves) }, id)
 }
 
 test('keeps both saves for a recording in repository order', () => {

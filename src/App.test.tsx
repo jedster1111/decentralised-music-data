@@ -140,7 +140,7 @@ test('membership checks the signed-in DID even while browsing an empty foreign l
   render(<App examples={examples} />)
   await screen.findByText('Track creation granted.')
   await lookup('listener.test')
-  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.click(screen.getByText('Find a track or release'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Bohemian Rhapsody' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('✓ In library')
@@ -161,7 +161,7 @@ test('requests identification and track creation, update and deletion only', asy
     scope:
       'atproto ' +
       createScope +
-      ' repo:uk.co.jedthompson.music.library.track?action=update repo:uk.co.jedthompson.music.library.track?action=delete',
+      ' repo:uk.co.jedthompson.music.library.track?action=update repo:uk.co.jedthompson.music.library.track?action=delete repo:uk.co.jedthompson.music.library.release?action=create repo:uk.co.jedthompson.music.library.release?action=delete',
   })
   screen.getByText('North Pier')
 })
@@ -234,7 +234,7 @@ async function findRadiohead(reader: LibraryReader = pdsLibraryReader, scope = c
     </LibraryReaderContext>,
   )
   await screen.findByText('Track creation granted.')
-  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.click(screen.getByText('Find a track or release'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: track.title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   const publish = await screen.findByText('Add to library')
@@ -251,13 +251,17 @@ test('a custom reader supplies browsing and search while publishing still checks
   const identity = { did: 'did:web:listener.test', handle: 'listener.test' }
   const reader = {
     loadLibrary: vi.fn(async () => ({ ...empty, identity })),
-    loadTracks: vi.fn(async () => ({ saves: [], status: 'complete' as const })),
+    loadCollection: vi.fn(async () => ({ saves: [], status: 'complete' as const })),
   }
   const { publish, savedTrack } = await findRadiohead(reader)
   await lookup(identity.handle)
   screen.getByRole('heading', { name: identity.handle })
   expect(reader.loadLibrary).toHaveBeenCalledWith(identity.handle, expect.any(AbortSignal))
-  expect(reader.loadTracks).toHaveBeenCalledWith(testAccount.did, expect.any(AbortSignal))
+  expect(reader.loadCollection).toHaveBeenCalledWith(
+    testAccount.did,
+    'track',
+    expect.any(AbortSignal),
+  )
   expect(read).not.toHaveBeenCalled()
 
   read
@@ -265,7 +269,7 @@ test('a custom reader supplies browsing and search while publishing still checks
     .mockImplementationOnce(async () => ({ saves: [savedTrack()], warnings: [] }))
   fireEvent.click(publish)
   await screen.findByText('Public save verified.')
-  expect(reader.loadTracks).toHaveBeenCalledTimes(1)
+  expect(reader.loadCollection).toHaveBeenCalledTimes(1)
   expect(read).toHaveBeenCalledTimes(2)
 })
 
@@ -395,7 +399,7 @@ async function selectNudeSingle(scope = requestedScope) {
   read.mockResolvedValue(saved)
   render(<App examples={examples} />)
   await screen.findByText('Track creation granted.')
-  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.click(screen.getByText('Find a track or release'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('✓ In library')
@@ -696,7 +700,7 @@ test('a new search refreshes the tracks in my open library', async () => {
   await viewSavedTracks()
   vi.stubGlobal('fetch', async () => Response.json({ recordings: [recording] }))
   read.mockResolvedValueOnce(empty)
-  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.click(screen.getByText('Find a track or release'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('Add to library')
@@ -754,7 +758,7 @@ test('an incomplete track refresh does not imply an empty library or enable addi
   await viewSavedTracks()
   vi.stubGlobal('fetch', async () => Response.json({ recordings: [recording] }))
   read.mockResolvedValueOnce({ saves: [], warnings: ['Invalid track'] })
-  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.click(screen.getByText('Find a track or release'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('Retry check')
@@ -778,4 +782,128 @@ test('an unrelated track at a pending address blocks another add on library refr
   expect(screen.queryByText('Add to library')).toBeNull()
   expect(screen.queryByText('Retry public save')).toBeNull()
   expect(fetchHandler).toHaveBeenCalledTimes(1)
+})
+
+const group = {
+  id: parseCatalogueId(original.release.catalogueIds[0]).id,
+  title: 'In Rainbows',
+  'primary-type': 'Album',
+  'first-release-date': '2007-10-10',
+  'artist-credit': [{ name: 'Radiohead', artist: { id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711' } }],
+  releases: [{ id: '0383dadf-2a4e-4d10-a46a-e9e041da8eb3' }],
+}
+const releaseType = 'uk.co.jedthompson.music.library.release'
+const releaseExample = examples.saves.find((save) => save.value.$type === releaseType)!
+const savedRelease = {
+  ...releaseExample,
+  source: { uri: 'at://' + testAccount.did + '/' + releaseExample.key, cid: 'album' },
+}
+
+async function findRelease(scope = requestedScope, existing = false) {
+  const request = vi.fn(async (_url: string) =>
+    Response.json({ 'release-groups': [group, { ...group, id: 'bad' }] }),
+  )
+  vi.stubGlobal('fetch', request)
+  const fetchHandler = await viewSavedTracks([album], scope)
+  read.mockResolvedValue({ saves: existing ? [savedRelease] : [], warnings: [] })
+  fireEvent.click(screen.getByText('Find a track or release'))
+  fireEvent.change(screen.getByRole('combobox', { name: 'Find' }), { target: { value: 'release' } })
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: group.title } })
+  fireEvent.click(screen.getByText('Search MusicBrainz'))
+  fireEvent.click(await screen.findByText('Preview save'))
+  expect(request.mock.calls[0][0]).toBe('/api/release-groups?title=In+Rainbows&artist=')
+  expect(read.mock.calls.at(-1)?.[2]).toBe('release')
+  expect(fetchHandler).not.toHaveBeenCalled()
+  return fetchHandler
+}
+
+test('saves a release group independently and removes just that save, keeping Nude', async () => {
+  const write = await findRelease()
+  screen.getByText(/Skipped 1 invalid/)
+  screen.getByText('Album · 2007')
+  const preview = JSON.parse(document.querySelector('article pre')!.textContent!)
+  expect(preview).toEqual({ ...releaseExample.value, savedAt: undefined })
+  read.mockResolvedValueOnce(empty).mockImplementationOnce(async () => {
+    const { rkey, record } = JSON.parse(write.mock.calls[0][1].body)
+    const save = readSave('release', rkey, record)
+    return {
+      saves: [
+        { ...save, source: { uri: 'at://' + testAccount.did + '/' + save.key, cid: 'created' } },
+      ],
+      warnings: [],
+    }
+  })
+  write.mockResolvedValue(Response.json({}))
+  fireEvent.click(screen.getByText('Add to library'))
+  await screen.findByText('Public save verified.')
+  screen.getByText('✓ In library')
+  screen.getByRole('heading', { name: 'Releases 1' })
+  const [path, options] = write.mock.calls[0]
+  const create = JSON.parse(options.body)
+  expect(path).toBe('/xrpc/com.atproto.repo.createRecord')
+  expect(create).toEqual({
+    collection: releaseType,
+    repo: testAccount.did,
+    rkey: expect.any(String),
+    record: { ...preview, savedAt: expect.any(String) },
+  })
+  const key = releaseType + '/' + create.rkey
+  read.mockResolvedValueOnce({
+    saves: [
+      {
+        key,
+        value: create.record,
+        source: { uri: 'at://' + testAccount.did + '/' + key, cid: 'created' },
+      },
+    ],
+    warnings: [],
+  })
+  fireEvent.click(askToRemove())
+  await screen.findByText(/Release removed/)
+  expect(write).toHaveBeenCalledTimes(2)
+  expect(write.mock.calls[1][0]).toBe('/xrpc/com.atproto.repo.deleteRecord')
+  expect(JSON.parse(write.mock.calls[1][1].body)).toEqual({
+    collection: releaseType,
+    repo: testAccount.did,
+    rkey: create.rkey,
+    swapRecord: 'created',
+  })
+  expect(read.mock.calls.slice(1).every((call) => call[2] === 'release')).toBe(true)
+  expect(screen.queryByText('✓ In library')).toBeNull()
+  screen.getByText('Add to library')
+  screen.getByRole('heading', { name: 'Tracks 1' })
+  expect(document.querySelector('section.track pre')!.textContent).toContain(group.id)
+})
+
+test('track permissions cannot add or remove releases but membership is visible', async () => {
+  const write = await findRelease(createScope + ' repo:' + original.$type + '?action=delete', true)
+  await screen.findByText('✓ In library')
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(document.querySelector('section.release button')).toBeNull()
+  expect(document.querySelector('section.track button')).toBeTruthy()
+  expect(write).not.toHaveBeenCalled()
+})
+
+test('a release saved elsewhere during search prevents a duplicate', async () => {
+  const write = await findRelease()
+  read.mockResolvedValueOnce({ saves: [savedRelease], warnings: [] })
+  fireEvent.click(screen.getByText('Add to library'))
+  await screen.findByText(/Already saved/)
+  expect(write).not.toHaveBeenCalled()
+  screen.getByText(savedRelease.source.uri)
+})
+
+test('a track creation grant alone cannot add an absent release', async () => {
+  const write = await findRelease(createScope)
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(write).not.toHaveBeenCalled()
+})
+
+test('an incomplete release recheck blocks creation and leaves the track visible', async () => {
+  const write = await findRelease()
+  read.mockResolvedValueOnce({ saves: [], warnings: ['Unreadable release'] })
+  fireEvent.click(screen.getByText('Add to library'))
+  await screen.findByText(/Couldn’t check your releases/)
+  expect(write).not.toHaveBeenCalled()
+  screen.getByRole('heading', { name: 'Tracks 1' })
 })

@@ -8,9 +8,9 @@ import { collections, type Save } from './library'
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const labels = { artist: 'Artists', release: 'Releases', track: 'Tracks' }
 
-type Removal = { onRemove?: (save: Save) => void }
+type Removal = { removalFor: (save: Save) => (() => void) | undefined }
 
-function Entry({ save, onRemove }: { save: Save } & Removal) {
+function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const { value, key } = save
   return (
@@ -34,7 +34,7 @@ function Entry({ save, onRemove }: { save: Save } & Removal) {
             .join(', ') ?? ('references' in value ? 'Earlier format' : 'Unmatched')}
         </span>
       </summary>
-      {onRemove && save.source && value.$type === collections.track.$type && (
+      {onRemove && value.$type !== collections.artist.$type && (
         <div className="removal">
           {confirming && (
             <span>
@@ -44,7 +44,7 @@ function Entry({ save, onRemove }: { save: Save } & Removal) {
           <button
             type="button"
             onClick={() => {
-              if (confirming) onRemove(save)
+              if (confirming) onRemove()
               setConfirming(!confirming)
             }}
           >
@@ -90,9 +90,9 @@ export function LibraryView({
   saves,
   identity,
   warnings,
-  incompleteTracks,
-  onRemove,
-}: LibraryData & Removal & { incompleteTracks?: boolean }) {
+  incomplete,
+  removalFor,
+}: LibraryData & Removal & { incomplete?: string }) {
   const [query, setQuery] = useState('')
   const results = search(saves, query)
   return (
@@ -107,8 +107,8 @@ export function LibraryView({
           onChange={(event) => setQuery(event.target.value)}
         />
       </header>
-      {incompleteTracks && (
-        <p role="status">Some tracks could not be loaded. The library may be incomplete.</p>
+      {incomplete && (
+        <p role="status">Some {incomplete} could not be loaded. The library may be incomplete.</p>
       )}
       {warnings.length > 0 && (
         <details role="status">
@@ -125,7 +125,11 @@ export function LibraryView({
                 {labels[name as keyof typeof labels]} <span>{group.length}</span>
               </h2>
               {group.map((save) => (
-                <Entry onRemove={onRemove} key={save.key + (save.source?.cid ?? '')} save={save} />
+                <Entry
+                  onRemove={removalFor(save)}
+                  key={save.key + (save.source?.cid ?? '')}
+                  save={save}
+                />
               ))}
             </section>
           )
@@ -133,7 +137,7 @@ export function LibraryView({
       })}
       {!saves.length && (
         <p>
-          {warnings.length || incompleteTracks
+          {warnings.length || incomplete
             ? 'No readable saves.'
             : 'No saved artists, releases or tracks in these collections.'}
         </p>

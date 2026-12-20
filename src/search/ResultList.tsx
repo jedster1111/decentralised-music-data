@@ -1,7 +1,7 @@
-import type { ListenerLibrary } from '../library/useListenerLibrary'
+import type { ListenerCollection } from '../library/useListenerLibrary'
 import { useState } from 'react'
-import type { SearchResults } from './searchRecordings'
-import { TrackRows } from './TrackRows'
+import type { SearchResults } from './searchCatalogue'
+import { ResultRows } from './ResultRows'
 
 export type Order = 'suggested' | 'original'
 
@@ -11,11 +11,19 @@ function orderedMatches(results: SearchResults, order: Order) {
   return order === 'suggested' ? results.suggested : results.matches
 }
 
-function ResultStatus({ results, shown }: { results: SearchResults; shown: number }) {
+function ResultStatus({
+  results,
+  shown,
+  noun,
+}: {
+  noun: string
+  results: SearchResults
+  shown: number
+}) {
   const { matches, skipped, total } = results
   const retrieved = matches.length + skipped
   const count = total > shown ? shown + ' of ' + total : shown
-  const emptyMessage = skipped ? 'No readable tracks.' : 'No tracks found.'
+  const emptyMessage = skipped ? 'No readable ' + noun + '.' : 'No ' + noun + ' found.'
   return (
     <p role="status">
       {matches.length ? 'Showing ' + count + (total === 1 ? ' match.' : ' matches.') : emptyMessage}
@@ -32,12 +40,12 @@ export function ResultList({
   order,
   setOrder,
 }: {
-  library: ListenerLibrary
+  library: ListenerCollection
   results: SearchResults
   order: Order
   setOrder: (order: Order) => void
 }) {
-  const { did, addTrack } = library
+  const { did, addSave } = library
   const [selected, setSelected] = useState('')
   const [limit, setLimit] = useState(pageSize)
   const matches = orderedMatches(results, order)
@@ -53,7 +61,7 @@ export function ResultList({
   return (
     <>
       <div className="result-order">
-        <ResultStatus results={results} shown={visible.length} />
+        <ResultStatus noun={library.kind + 's'} results={results} shown={visible.length} />
         {results.matches.length > 1 && (
           <label>
             Order
@@ -71,13 +79,14 @@ export function ResultList({
       </div>
       {order === 'suggested' && results.matches.length > 1 && (
         <small className="ranking-note">
-          Favours exact matches and tracks on official albums and singles. Live versions, remixes
-          and videos usually appear lower.
+          {library.kind === 'track'
+            ? 'Favours exact matches and tracks on official albums and singles. Live versions, remixes and videos usually appear lower.'
+            : 'Favours exact title and artist matches.'}
         </small>
       )}
       {visible.length > 0 && (
-        <TrackRows
-          key={did ? did + String(!!addTrack) : 'anonymous'}
+        <ResultRows
+          key={did ? did + String(!!addSave) : 'anonymous'}
           library={library}
           visible={visible}
           selected={selected}

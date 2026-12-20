@@ -1,5 +1,5 @@
 import { formatCredits } from '../library/display'
-import type { RecordingMatch } from './musicbrainz'
+import type { Match } from './musicbrainz'
 
 const normalize = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
 
@@ -9,7 +9,7 @@ function titleKey(title: string) {
   return words || normalize(title)
 }
 
-export function rankRecordings(matches: readonly RecordingMatch[], title: string, artist: string) {
+export function rankMatches<T extends Match>(matches: readonly T[], title: string, artist: string) {
   const wantedTitle = titleKey(title)
   const wantedArtist = normalize(artist)
   // Stable ties keep the catalogue order. Only rank the submitted search, never edits in progress.
@@ -26,9 +26,13 @@ export function rankRecordings(matches: readonly RecordingMatch[], title: string
       (a, b) =>
         Number(b.title) - Number(a.title) ||
         Number(b.artist) - Number(a.artist) ||
-        Number(a.match.alternateVersion) - Number(b.match.alternateVersion) ||
-        b.match.appearances - a.match.appearances ||
+        compareVersions(a.match, b.match) ||
         b.match.score - a.match.score,
     )
     .map((item) => item.match)
+}
+
+function compareVersions(a: Match, b: Match) {
+  if (!('alternateVersion' in a && 'alternateVersion' in b)) return 0
+  return Number(a.alternateVersion) - Number(b.alternateVersion) || b.appearances - a.appearances
 }

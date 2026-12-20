@@ -1,5 +1,5 @@
 import { useRemoval } from './library/useRemoval'
-import { TrackSearch } from './search/TrackSearch'
+import { CatalogueSearch } from './search/CatalogueSearch'
 import { LibraryLookup } from './library/LibraryLookup'
 import { LibraryView } from './library/LibraryView'
 import { useLibrary } from './library/useLibrary'
@@ -23,14 +23,14 @@ export function App({ examples }: { examples: LibraryData }) {
       <SessionPanel session={session} onViewLibrary={() => void load(testAccount.did)} />
       {session.error && <p role="alert">{session.error}</p>}
       <LibraryLookup onLoad={load} onShowExamples={showExamples} />
-      {import.meta.env.DEV && <TrackSearch library={listener} />}
+      {import.meta.env.DEV && <CatalogueSearch library={listener} />}
       {removal.message && <p role="status">{removal.message}</p>}
       {state.status === 'error' && <p role="alert">{state.message}</p>}
       {state.status === 'loading' && <p role="status">Loading public library…</p>}
       {state.status === 'ready' && (
         <LibraryView
-          incompleteTracks={state.incompleteTracks}
-          onRemove={removal.onRemove}
+          incomplete={state.incomplete}
+          removalFor={removal.removalFor}
           key={viewedDid}
           {...state.data}
         />

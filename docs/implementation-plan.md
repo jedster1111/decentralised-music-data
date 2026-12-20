@@ -4,17 +4,21 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
+**Releases implemented locally.** [Try the release flow](../README.md#find-and-save-a-release) with *In Rainbows*. Search, preview, membership, creation and confirmed removal use the release group ID. The test account already has this release. Use its preview to inspect membership and agree on a new test item before any live write. Artist management remains open.
+
+**Checked offline.** `npm run check` passed all 115 tests and the production build. The separate track review page built too. A simulated account with *Nude* linked to *In Rainbows* could add and remove the album while keeping the track and its association. Tests also covered an intervening save, track-only permissions, incomplete reads, invalid group results and the shared search cooldown. Two live release searches returned HTTP 503. Live results, broader sign-in grants and public release writes remain unverified.
+
+**Shared listener library.** [useListenerLibrary](../src/library/useListenerLibrary.ts) keeps separate track and release snapshots. Each collection can refresh independently of the other. [useLibraryWrites](../src/library/useLibraryWrites.ts) allows one change at a time across both. A full library read still reports warnings across all collections. Any warning pauses additions until a successful check of the relevant collection.
+
 **Next milestone · A hosted personal library.** Can Jed use the app day to day to manage tracks, releases and artists? Work through one collection at a time, with small maintenance passes between steps.
 
-1. **Releases.** Find a release, save it, recognise an existing save and remove it. Try saving *In Rainbows* independently of its tracks and check that removing the release leaves those tracks intact.
+1. **Releases.** Verify live search and permissions when MusicBrainz is available.
 2. **Artists.** Repeat the flow for an artist. Check that a credit on a saved track or release doesn't count as an explicit artist save.
 3. **Maintenance.** Compare the three implementations. Consolidate shared behaviour where the examples show the same rules apply.
 4. **Library UX.** Make finding, browsing and managing music the main flow. Keep record inspection available on demand.
 5. **Simple hosting.** Test sign-in, catalogue search and library management from a deployed URL. Search currently depends on the Vite development server and sign-in uses a loopback redirect.
 
 **Deferred.** A listener who saved the wrong song can remove it and save the intended one. Revisit identifying an existing unmatched save when manual entry or imports give us a concrete case. Leave recording replacement, custom save dates and the independent reader for later.
-
-**Shared listener library experiment.** [useListenerLibrary](../src/library/useListenerLibrary.ts) owns the signed-in listener’s tracks. Loading your library, searching and verifying writes all update the same in-memory collection. [useLibrary](../src/library/useLibrary.ts) keeps other public views independent. [useTrackWrites](../src/library/useTrackWrites.ts) allows one change at a time. Search retains release selections and uncertain drafts. The model currently covers tracks only.
 
 **Checked offline.** All 108 tests and the production build passed via `npm run check`. The separate review page also built. Simulations covered refreshing in both directions, signing out with your library open, a slow lookup after a verified save, an edit during removal, incomplete reads and an occupied retry address. A full lookup reports warnings across all collections, so any warning pauses new track saves until a successful track check. Live sign-in and writes were not exercised in this pass.
 
@@ -40,7 +44,7 @@ Can a listener close the app that saved their music and see the same library in 
 
 **Manual refactor checks.** Searching local examples for Queen returned only *Bohemian Rhapsody*. Loading by handle cleared the filter and showed the earlier Radiohead artist. The review page distinguished the studio and live performances. Choosing the *Nude* single then no release preserved the recording ID and 255386 ms. MusicBrainz returned HTTP 503 for *Weird Fishes/Arpeggi* and *Nude*. The cooldown and manual retry worked. Live results, sign-in and signed-in preparation remain unverified in this pass.
 
-**Library and membership refactor.** [LibraryLookup](../src/library/LibraryLookup.tsx) handles the account form. [Display helpers](../src/library/display.ts) supply the same text for labels and library search. Ranking still uses the shared credit formatter. The preparation button and recheck now share [one membership rule](../src/library/trackMembership.ts). Five new tests cover distinct saves, repeated IDs, partial reads, nested IDs and catalogue boundaries. All 70 offline tests and the production build passed via `npm run check`. The review page built separately. Live search, sign-in and preparation were not exercised.
+**Library and membership refactor.** [LibraryLookup](../src/library/LibraryLookup.tsx) handles the account form. [Display helpers](../src/library/display.ts) supply the same text for labels and library search. Ranking still uses the shared credit formatter. The preparation button and recheck now share [one membership rule](../src/library/membership.ts). Five new tests cover distinct saves, repeated IDs, partial reads, nested IDs and catalogue boundaries. All 70 offline tests and the production build passed via `npm run check`. The review page built separately. Live search, sign-in and preparation were not exercised.
 
 **Component split.** The session panel, shared library label, search result list, save previews and cooldown hook now live in their own feature files. Search order still survives a new submission. Pagination and preview selection reset with the list. Both rounds of `npm run check` passed all 65 offline tests and the build. The review page built separately. Live search, sign-in and preparation were not exercised.
 

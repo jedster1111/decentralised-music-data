@@ -1,9 +1,20 @@
-import { collections } from '../library/library'
+import { collections, type ManagedCollection } from '../library/library'
 
-export const trackScope = 'repo:' + collections.track.$type + '?action=create'
+export function scopesFor(kind: ManagedCollection) {
+  const prefix = 'repo:' + collections[kind].$type + '?action='
+  return { create: prefix + 'create', remove: prefix + 'delete' }
+}
 export const updateScope = 'repo:' + collections.track.$type + '?action=update'
-export const deleteScope = 'repo:' + collections.track.$type + '?action=delete'
-export const requestedScope = ['atproto', trackScope, updateScope, deleteScope].join(' ')
+const track = scopesFor('track')
+const release = scopesFor('release')
+export const requestedScope = [
+  'atproto',
+  track.create,
+  updateScope,
+  track.remove,
+  release.create,
+  release.remove,
+].join(' ')
 
 export async function createClient(onSessionDeleted: (did: string) => void) {
   const { BrowserOAuthClient } = await import('@atproto/oauth-client-browser')

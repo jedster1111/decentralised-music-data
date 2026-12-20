@@ -16,29 +16,11 @@ export function SessionPanel({
         {session.did && <small>{session.did}</small>}
         {!session.did && (
           <small>
-            Requests permission to create, update and delete track saves. Signing in publishes
-            nothing.
+            Requests permission to add and remove tracks and releases, and edit tracks. Signing in
+            publishes nothing.
           </small>
         )}
-        {session.scope && (
-          <>
-            <small>
-              {session.createTrack ? 'Track creation granted.' : 'Track creation missing.'}
-            </small>
-            {!session.createTrack && (
-              <small>Sign out and sign in again to request track creation.</small>
-            )}
-            {!session.updateTrack && (
-              <small>Sign out and sign in again to request track editing.</small>
-            )}
-            {!session.deleteTrack && (
-              <small>Sign out and sign in again to request track removal.</small>
-            )}
-            <small>
-              Granted scopes <code>{session.scope}</code>
-            </small>
-          </>
-        )}
+        {session.scope && <Grants session={session} />}
       </div>
       {session.did && (
         <button type="button" onClick={onViewLibrary}>
@@ -49,5 +31,23 @@ export function SessionPanel({
         {session.did ? 'Sign out' : 'Sign in with test account'}
       </button>
     </section>
+  )
+}
+
+function Grants({ session }: { session: ReturnType<typeof useSession> }) {
+  const { track = {}, release = {} } = session
+  return (
+    <>
+      <small>{track.create ? 'Track creation granted.' : 'Track creation missing.'}</small>
+      {!track.create && <small>Sign out and sign in again to request track creation.</small>}
+      {!session.updateTrack && <small>Sign out and sign in again to request track editing.</small>}
+      {!track.remove && <small>Sign out and sign in again to request track removal.</small>}
+      {(!release.create || !release.remove) && (
+        <small>Sign out and sign in again to request release creation and removal.</small>
+      )}
+      <small>
+        Granted scopes <code>{session.scope}</code>
+      </small>
+    </>
   )
 }

@@ -107,3 +107,25 @@ test('only upstream failures increase the delay and an upstream success resets i
   expect((await search('another')).body.cooldownSeconds).toBe(5)
   expect(request).toHaveBeenCalledTimes(9)
 })
+
+test('release groups and recordings use separate cache entries and one cooldown', async () => {
+  vi.useFakeTimers()
+  const request = vi.fn(async (url) =>
+    Response.json(
+      url.pathname.endsWith('release-group') ? { 'release-groups': [] } : { recordings: [] },
+    ),
+  )
+  const search = createSearch(request)
+  const releases = () => search('Nude', 'Radiohead', 'release')
+  expect((await releases()).status).toBe(200)
+  const url = request.mock.calls[0][0]
+  expect(url.pathname).toBe('/ws/2/release-group')
+  expect(url.searchParams.get('query')).toBe(
+    'releasegroup:"Nude" AND artist:"Radiohead" AND status:official',
+  )
+  expect((await search('Nude', 'Radiohead')).status).toBe(429)
+  vi.advanceTimersByTime(2000)
+  expect((await search('Nude', 'Radiohead')).body.recordings).toEqual([])
+  expect((await releases()).body['release-groups']).toEqual([])
+  expect(request).toHaveBeenCalledTimes(2)
+})

@@ -56,9 +56,19 @@ To inspect the public test account, enter `music-data-test.bsky.social` or `did:
 
 The public test account contains one artist, one release and three tracks. It includes Radiohead’s *Nude* alongside the four local examples. Both use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
 
+## Find and save a release
+
+Run `npm run dev`, open **Find a track or release** and set **Find** to **Release**. Try `In Rainbows` by `Radiohead`. Search looks for [MusicBrainz release groups](https://musicbrainz.org/doc/MusicBrainz_API/Search#Release_Group) with an official edition. Suggested order favours exact titles and artist credits. **Preview save** shows the group ID, title and credits. The year, release type and disambiguation help distinguish results and stay out of the record.
+
+Sign in again if your session only has track permissions. A matching release save shows **✓ In library** even when you’re browsing someone else’s library. *In Rainbows* is already in the original test library. You can check its address in the preview without changing it. A track associated with the album doesn’t count as a release save.
+
+For an unsaved release, **Add to library publishes the release and date immediately**. The app checks for duplicates and verifies the public record. If the result is uncertain, use **Retry public save** before switching search type or starting another search. Both actions clear retry details.
+
+In **View my library**, expand a release and choose **Remove from library**. **Confirm removal** deletes only that public release save. Anyone may retain earlier copies. Adding or removing a release leaves tracks, their release associations and artists untouched.
+
 ## Preview a track
 
-Run `npm run dev` and open **Find a track**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview save**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
+Run `npm run dev` and open **Find a track or release**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview save**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
 
 Search requests up to 100 tracks that appear on an official release. The browser ranks the whole response and shows ten matches at a time. **Show more** reveals the next ten locally. Title comparisons ignore punctuation while preserving the original title in the preview. **Suggested** favours exact title and artist matches, then tracks without live, remix, DJ mix or video markers. It compares the number of distinct official album and single releases in the response, excluding compilations, live releases, remixes and DJ mixes. MusicBrainz score breaks remaining ties. Switch **Order** to **MusicBrainz** to compare the original results without making another request. Use **Release** to choose one appearance, including unofficial releases, or **No release** to omit the association. The picker starts on a suggested release. Changing the selection updates the preview locally and keeps the recording ID unchanged.
 
@@ -78,7 +88,7 @@ If confirmation fails, **Retry public save** checks the address first and reuses
 
 ## Change a saved track’s release
 
-Sign in with track update permission. In **Find a track**, search for `Nude` by `Radiohead`. On the result marked **✓ In library**, compare the saved release with the **Release** picker. Choose the *Nude* single, or **No release** to clear just the association. **Preview save** is optional and shows the address and CID. Previewing and selecting publish nothing.
+Sign in with track update permission. In **Find a track or release**, search for `Nude` by `Radiohead`. On the result marked **✓ In library**, compare the saved release with the **Release** picker. Choose the *Nude* single, or **No release** to clear just the association. **Preview save** is optional and shows the address and CID. Previewing and selecting publish nothing.
 
 **The change button publishes immediately.** If several saves match, use the button beneath the address you want to edit. Only that track’s release changes. The app keeps its key, recording IDs, save date and other fields. It leaves separate release saves alone. It blocks replacement if the old release has unfamiliar fields or references to another catalogue.
 
@@ -129,6 +139,6 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
 
-The app requests `atproto` and separate `create`, `update` and `delete` permissions for `uk.co.jedthompson.music.library.track`. These permissions cover the whole track collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing and removal.
+The app requests `atproto` and separate `create`, `update` and `delete` permissions for `uk.co.jedthompson.music.library.track`. It also requests `create` and `delete` for `uk.co.jedthompson.music.library.release`. Each permission covers its whole collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing and removal.
 
 Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.

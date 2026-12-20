@@ -14,7 +14,7 @@
   import { createElement as h, useState } from 'react'
   import { createRoot } from 'react-dom/client'
   import { useListenerLibrary } from './src/library/useListenerLibrary'
-  import { TrackRows } from './src/search/TrackRows'
+  import { ResultRows } from './src/search/ResultRows'
   import { useSession } from './src/session/useSession'
   import { parseResults } from './src/search/musicbrainz'
   import nude from './src/search/nude.test.json'
@@ -77,11 +77,11 @@
         ),
       ),
       offline && h('h2', null, 'Library labels from the proposed saves'),
-      h(TrackRows, {
+      h(ResultRows, {
         offline,
         key: did,
         visible: matches,
-        library: listener,
+        library: listener.track,
         selected,
         setSelected,
       }),

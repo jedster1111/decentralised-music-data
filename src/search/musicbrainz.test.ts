@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { parseResults } from './musicbrainz'
-import { rankRecordings } from './ranking'
+import { parseResults, parseReleaseGroups } from './musicbrainz'
+import { rankMatches } from './ranking'
 import { describe, formatCredits } from '../library/display'
 import nude from './nude.test.json'
 import pixies from './pixies.test.json'
@@ -41,7 +41,7 @@ test('keeps credited spellings, ignores malformed artist IDs and ranks individua
     { name: 'B' },
   ])
   expect(formatCredits(credits)).toBe('A, B')
-  expect(rankRecordings(matches, title, 'B')[0]).toBe(matches[1])
+  expect(rankMatches(matches, title, 'B')[0]).toBe(matches[1])
 })
 
 test('shows an official appearance ahead of a bootleg without losing the other title', () => {
@@ -134,11 +134,11 @@ test('preserves track order and keeps release labels distinct from version notes
 test('a missing question mark does not promote the Pixies live track over Surfer Rosa', () => {
   const { matches } = parseResults(pixies)
   for (const title of ['Where is my mind', 'Where Is My Mind?']) {
-    const [first] = rankRecordings(matches, title, 'Pixies')
+    const [first] = rankMatches(matches, title, 'Pixies')
     expect(first.value.release?.title).toBe('Surfer Rosa')
     expect(first.value.title).toBe('Where Is My Mind?')
   }
-  expect(rankRecordings(matches, 'Where Is My Mind? (live)', 'Pixies')[0]).toBe(matches[2])
+  expect(rankMatches(matches, 'Where Is My Mind? (live)', 'Pixies')[0]).toBe(matches[2])
 })
 
 test('exact title and credit take priority, then score breaks ties in catalogue order', () => {
@@ -148,15 +148,15 @@ test('exact title and credit take priority, then score breaks ties in catalogue 
   const lower = { ...base, score: 98 }
   const equal = matches[4]
   const input = [other, lower, base, equal, matches[10]]
-  expect(rankRecordings(input, ' nude ', 'radioHEAD')).toEqual([
+  expect(rankMatches(input, ' nude ', 'radioHEAD')).toEqual([
     base,
     equal,
     lower,
     other,
     matches[10],
   ])
-  expect(rankRecordings(input, 'Nude', '')[0]).toBe(other)
-  expect(rankRecordings(input, 'Nude (Voodoo Friends remix)', '')[0]).toBe(matches[10])
+  expect(rankMatches(input, 'Nude', '')[0]).toBe(other)
+  expect(rankMatches(input, 'Nude (Voodoo Friends remix)', '')[0]).toBe(matches[10])
 })
 
 test('studio and live matches share artist identity and remain distinguishable offline', () => {
@@ -185,4 +185,32 @@ test('counts distinct official editions for ranking but offers one choice per gr
   const [match] = parseResults({ recordings: [{ ...track, releases }] }).matches
   expect(match.appearances).toBe(2)
   expect(match.options).toHaveLength(1)
+})
+
+test('ranks groups by title and credit, keeping editions and search details out of the save', () => {
+  const group = {
+    id,
+    title,
+    'artist-credit': [{ name: 'A', joinphrase: ' & ' }, { name: 'B' }],
+    disambiguation: 'original',
+    releases: [{ id: live.id }],
+  }
+  const { matches, skipped } = parseReleaseGroups({
+    'release-groups': [
+      { ...group, id: live.id, title: 'Different', score: 100 },
+      group,
+      { ...group, id: null },
+      { ...group, title: ' ' },
+    ],
+  })
+  expect(skipped).toBe(2)
+  const [first] = rankMatches(matches, title, 'B')
+  expect(first.id).toBe(id)
+  expect(first.value).toEqual({
+    $type: 'uk.co.jedthompson.music.library.release',
+    title,
+    catalogueIds: ['musicbrainz.org:' + id],
+    artistCredits: [{ name: 'A', joinPhrase: ' & ' }, { name: 'B' }],
+  })
+  expect(() => parseReleaseGroups({ releases: [group] })).toThrow('Invalid MusicBrainz')
 })

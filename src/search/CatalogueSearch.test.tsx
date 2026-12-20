@@ -2,8 +2,8 @@
 import { parseCatalogueId } from '../library/catalogue'
 import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { CreateTrack } from '../library/TrackWriter'
-import { TrackSearch } from './TrackSearch'
+import type { CreateSave } from '../library/LibraryWriter'
+import { CatalogueSearch } from './CatalogueSearch'
 import { useListenerLibrary } from '../library/useListenerLibrary'
 import { parseResults } from './musicbrainz'
 import { testAccount } from '../session/testAccount'
@@ -13,9 +13,9 @@ import pixies from './pixies.test.json'
 
 import { id, title, radiohead, track, live } from './recordingFixtures'
 
-function SearchPage({ did, createTrack }: { did?: string; createTrack?: CreateTrack }) {
-  const { listener } = useListenerLibrary(did, { createTrack })
-  return <TrackSearch library={listener} />
+function SearchPage({ did, createTrack }: { did?: string; createTrack?: CreateSave }) {
+  const { listener } = useListenerLibrary(did, { track: { create: createTrack } })
+  return <CatalogueSearch library={listener} />
 }
 
 afterEach(() => {
@@ -26,7 +26,7 @@ afterEach(() => {
 
 function enter() {
   render(<SearchPage />)
-  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.click(screen.getByText('Find a track or release'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: 'Radiohead' } })
   return screen.getByText('Search MusicBrainz')
@@ -77,8 +77,8 @@ test('a remix description is saved even without a known release or duration', as
   const value = JSON.parse(document.querySelector('pre')!.textContent!)
   expect(value.version).toBe('club remix')
   expect(value.durationMs).toBeUndefined()
-  expect(value.release).toBeUndefined()
-  expect(screen.queryByText('Release')).toBeNull()
+  expect(value).not.toHaveProperty('release')
+  expect(screen.queryByRole('combobox', { name: 'Release' })).toBeNull()
 })
 
 test('compares all Nude matches locally without changing the selected track', async () => {
@@ -203,9 +203,9 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
     const page = await responses.next().value
     return Response.json(page)
   })
-  const createTrack = vi.fn<CreateTrack>().mockResolvedValue(undefined)
+  const createTrack = vi.fn<CreateSave>().mockResolvedValue(undefined)
   const view = render(<SearchPage did={did} createTrack={canCreate ? createTrack : undefined} />)
-  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.click(screen.getByText('Find a track or release'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   return { requests, createTrack, ...view }
@@ -278,7 +278,7 @@ test.each([
   await screen.findByText('Retry public save')
   expect(createTrack.mock.calls[0][0].value).toMatchObject({ title })
   const value = createTrack.mock.calls[0][0].value
-  expect(value.release).toEqual(release)
+  expect('release' in value ? value.release : undefined).toEqual(release)
 })
 
 test('a saved track on another release still shows its original release and blocks adding', async () => {

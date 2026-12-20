@@ -1,36 +1,36 @@
-import type { ListenerLibrary } from '../library/useListenerLibrary'
+import type { ListenerCollection } from '../library/useListenerLibrary'
 import { useState } from 'react'
-import type { Track } from '../library/library'
+import { collections, type Track } from '../library/library'
 import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
-import type { RecordingMatch } from './musicbrainz'
+import type { Match, RecordingMatch } from './musicbrainz'
 import { SavePreview } from './SavePreview'
-import { useTrackLibrary, type SaveState } from './useTrackLibrary'
+import { useSearchLibrary, type SaveState } from './useSearchLibrary'
 
-export function TrackRows({
+export function ResultRows({
   library: options,
   visible,
   selected,
   setSelected,
   offline = false,
 }: {
-  library: ListenerLibrary
-  visible: RecordingMatch[]
+  library: ListenerCollection
+  visible: Match[]
   selected: string
   setSelected: (id: string) => void
   offline?: boolean
 }) {
-  const library = useTrackLibrary(options)
-  const { status, refresh } = library
+  const library = useSearchLibrary(options)
+  const { status, refresh, kind } = library
   const [choices, setChoices] = useState<Record<string, number>>({})
   return (
     <>
-      {status === 'checking' && <p role="status">Checking your tracks…</p>}
+      {status === 'checking' && <p role="status">Checking your {kind}s…</p>}
       {(status === 'failed' || status === 'incomplete') && (
         <p role="alert">
           {status === 'incomplete'
-            ? 'Some tracks could not be checked.'
-            : 'Couldn’t check your tracks.'}{' '}
+            ? 'Some ' + kind + 's could not be checked.'
+            : 'Couldn’t check your ' + kind + 's.'}{' '}
           Saving paused.{' '}
           <button type="button" onClick={() => refresh()}>
             Retry check
@@ -39,7 +39,7 @@ export function TrackRows({
       )}
 
       {visible.map((match) => (
-        <TrackRow
+        <ResultRow
           key={match.id}
           match={match}
           library={library}
@@ -66,9 +66,9 @@ type ReleaseSelection = {
   choice: number
   onChoice: (choice: number) => void
 }
-type TrackLibrary = ReturnType<typeof useTrackLibrary>
+type SearchLibrary = ReturnType<typeof useSearchLibrary>
 
-function TrackRow({
+function ResultRow({
   match,
   library,
   choice,
@@ -76,14 +76,15 @@ function TrackRow({
   offline,
   selected,
   setSelected,
-}: ReleaseSelection & {
-  library: TrackLibrary
+}: Omit<ReleaseSelection, 'match'> & {
+  match: Match
+  library: SearchLibrary
   offline: boolean
   selected: boolean
   setSelected: (id: string) => void
 }) {
   const { id } = match
-  const value = withRelease(match, choice)
+  const value = 'options' in match ? withRelease(match, choice) : match.value
   if (offline)
     return (
       <article>
@@ -94,12 +95,21 @@ function TrackRow({
   const status = attempt?.status
   return (
     <article>
-      <TrackDetails
-        match={match}
-        choice={choice}
-        onChoice={onChoice}
-        locked={library.saving || status === 'uncertain'}
-      />
+      {'options' in match ? (
+        <TrackDetails
+          match={match}
+          choice={choice}
+          onChoice={onChoice}
+          locked={library.saving || status === 'uncertain'}
+        />
+      ) : (
+        <div className="match">
+          <LibraryLabel value={match.value} />
+          <div className="facts">
+            {[match.label, match.year, match.note].filter(Boolean).join(' · ')}
+          </div>
+        </div>
+      )}
       {existing && <strong className="membership">✓ In library</strong>}
       {canAdd && (
         <button type="button" disabled={library.saving} onClick={() => void library.add(id, value)}>
@@ -113,7 +123,16 @@ function TrackRow({
       >
         {selected ? 'Hide preview' : 'Preview save'}
       </button>
-      <a href={'https://musicbrainz.org/recording/' + id} target="_blank" rel="noreferrer">
+      <a
+        href={
+          'https://musicbrainz.org/' +
+          (library.kind === 'track' ? 'recording' : 'release-group') +
+          '/' +
+          id
+        }
+        target="_blank"
+        rel="noreferrer"
+      >
         MusicBrainz ↗
       </a>
 
@@ -124,7 +143,7 @@ function TrackRow({
         value={value}
         saving={library.saving}
         onEdit={
-          library.canEdit
+          library.canEdit && value.$type === collections.track.$type
             ? (save) => void library.changeRelease(id, save, value.release)
             : undefined
         }
@@ -133,7 +152,7 @@ function TrackRow({
   )
 }
 
-function WriteStatus({ library, id }: { library: TrackLibrary; id: string }) {
+function WriteStatus({ library, id }: { library: SearchLibrary; id: string }) {
   if (library.edit?.id === id) {
     const status = library.edit.status
     if (status === 'saving') return <small role="status">Updating release…</small>
@@ -149,7 +168,9 @@ function WriteStatus({ library, id }: { library: TrackLibrary; id: string }) {
     return <p role="alert">Couldn’t check this save. No edit sent.</p>
   }
   const { attempt } = library.statusFor(id)
-  return attempt && <SaveStatus status={attempt.status} uri={attempt.draft.uri} />
+  return (
+    attempt && <SaveStatus kind={library.kind} status={attempt.status} uri={attempt.draft.uri} />
+  )
 }
 
 function addLabel(status?: SaveState) {
@@ -158,13 +179,13 @@ function addLabel(status?: SaveState) {
   return 'Add to library'
 }
 
-function SaveStatus({ status, uri }: { status: SaveState; uri: string }) {
+function SaveStatus({ status, uri, kind }: { kind: string; status: SaveState; uri: string }) {
   if (status === 'saving') return null
   if (status === 'verified') return <small role="status">Public save verified.</small>
   if (status === 'existing')
     return <small role="status">Already saved. Kept the original date and address.</small>
   if (status === 'blocked')
-    return <p role="alert">Couldn’t check your tracks. No write sent. Try again.</p>
+    return <p role="alert">Couldn’t check your {kind}s. No write sent. Try again.</p>
   return (
     <p role="alert">
       {status === 'conflict'

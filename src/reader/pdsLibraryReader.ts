@@ -10,10 +10,10 @@ export const pdsLibraryReader: LibraryReader = {
     return { ...result, identity }
   },
 
-  async loadTracks(did, signal) {
+  async loadCollection(did, kind, signal) {
     const identity = await resolveIdentity(did, signal)
     signal.throwIfAborted()
-    const { saves, warnings } = await loadRepository(identity, signal, 'track')
+    const { saves, warnings } = await loadRepository(identity, signal, kind)
     signal.throwIfAborted()
     return { saves, status: warnings.length ? 'incomplete' : 'complete' }
   },

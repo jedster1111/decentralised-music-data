@@ -1,25 +1,29 @@
+import type { ManagedCollection } from '../library/library'
 import { isObject } from '../http'
 import {
   parseResults,
+  parseReleaseGroups,
   text,
   isPositiveInteger,
   type ParsedResults,
-  type RecordingMatch,
+  type Match,
 } from './musicbrainz'
-import { rankRecordings } from './ranking'
+import { rankMatches } from './ranking'
 
-export type SearchResults = ParsedResults & { suggested: RecordingMatch[] }
+export type SearchResults = ParsedResults & { suggested: Match[] }
 
 type SearchResponse =
   { cooldown: number; results: SearchResults } | { cooldown: number; error: string }
 
-export async function searchRecordings(
+export async function searchCatalogue(
+  kind: ManagedCollection,
   title: string,
   artist: string,
   signal: AbortSignal,
 ): Promise<SearchResponse> {
-  const response = await fetch('/api/recordings?' + new URLSearchParams({ title, artist }), {
-    headers: { 'X-Recording-Search': '1' },
+  const path = kind === 'track' ? '/api/recordings?' : '/api/release-groups?'
+  const response = await fetch(path + new URLSearchParams({ title, artist }), {
+    headers: { 'X-Catalogue-Search': '1' },
     credentials: 'omit',
     redirect: 'error',
     signal,
@@ -29,9 +33,9 @@ export async function searchRecordings(
   const cooldown = isPositiveInteger(seconds) ? seconds : 0
   if (!response.ok)
     return { cooldown, error: (isObject(data) && text(data.error)) || 'Search failed.' }
-  const results = parseResults(data)
+  const results: ParsedResults = kind === 'track' ? parseResults(data) : parseReleaseGroups(data)
   return {
     cooldown,
-    results: { ...results, suggested: rankRecordings(results.matches, title, artist) },
+    results: { ...results, suggested: rankMatches(results.matches, title, artist) },
   }
 }
