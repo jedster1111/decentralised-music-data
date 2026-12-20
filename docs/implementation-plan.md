@@ -4,7 +4,15 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Direction to discuss next.** Jed is leaning towards release and artist management, then a UX pass and simple hosting. Try one collection end to end before generalising the track code. Review duplication as it emerges. Search currently depends on the Vite development server and sign-in uses a loopback redirect. A wrong song can already be removed and the intended song saved. Defer recording replacement, custom save dates, matching unmatched tracks and the independent reader for now.
+**Next milestone · A hosted personal library.** Can Jed use the app day to day to manage tracks, releases and artists? Work through one collection at a time, with small maintenance passes between steps.
+
+1. **Releases.** Find a release, save it, recognise an existing save and remove it. Try saving *In Rainbows* independently of its tracks and check that removing the release leaves those tracks intact.
+2. **Artists.** Repeat the flow for an artist. Check that a credit on a saved track or release doesn't count as an explicit artist save.
+3. **Maintenance.** Compare the three implementations. Consolidate shared behaviour where the examples show the same rules apply.
+4. **Library UX.** Make finding, browsing and managing music the main flow. Keep record inspection available on demand.
+5. **Simple hosting.** Test sign-in, catalogue search and library management from a deployed URL. Search currently depends on the Vite development server and sign-in uses a loopback redirect.
+
+**Deferred.** A listener who saved the wrong song can remove it and save the intended one. Revisit identifying an existing unmatched save when manual entry or imports give us a concrete case. Leave recording replacement, custom save dates and the independent reader for later.
 
 **Track removal.** [Remove a saved track](../README.md#remove-a-saved-track) from its expanded library entry with inline confirmation. All 102 offline tests and the production build passed via `npm run check`. Simulations covered cancellation, unmatched tracks, duplicate saves, open search results, missing permission, incomplete reads, stale and concurrent changes, a lost response and a fresh key after removing a delayed save.
 
