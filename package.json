@@ -32,6 +32,8 @@
     "seed": "npm run generate && vite build --ssr scripts/seed.js --outDir node_modules/.music-seed && node node_modules/.music-seed/seed.js",
     "generate": "lex build --out src/generated --override",
     "dev": "npm run generate && vite --host 127.0.0.1 --port 5173 --strictPort",
+    "dev:live": "npm run dev -- --mode live",
+    "dev:record": "npm run dev -- --mode record",
     "test": "npm run generate && vitest run",
     "build": "npm run generate && tsc && vite build",
     "format": "prettier --write src scripts vite.config.js eslint.config.js index.html",

@@ -30,6 +30,8 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Keep MusicBrainz traffic low during 3B.** Search only on explicit submission of a title and optional artist. A restricted Vite endpoint identifies the project to [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting) and shares cached results and in-flight requests across tabs. It allows one upstream request at a time and waits two seconds after success. It never queues or automatically retries searches. Previews use the returned data locally.
 
+**Use local MusicBrainz samples by default during development.** Repeated HTTP 503s blocked browser testing. Search bundled and recorded responses by partial title or artist at the Vite boundary so we can vary queries while exercising the browser's parsing and ranking. Keep live search and response capture explicit. The listener's repository stays live.
+
 **Back off after consecutive failures.** A fixed minute made transient failures frustrating. Wait 5, 10, 20, 40 and then 60 seconds, honouring longer Retry-After values. Only a successful upstream response resets the sequence. The button counts down until a manual retry is possible.
 
 **Try official releases for 3B search.** The intended Radiohead recording appeared 22nd among equally scored matches. Request up to 25 recordings with at least one official release in one search to reduce bootleg-only matches while retaining MusicBrainz ordering. This filter applies only to discovery. The library can still represent any recording.

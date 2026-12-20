@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.musicbrainz/
 src/generated/
 .music-seed-keys.json
 .music-seed-keys.json.*.tmp

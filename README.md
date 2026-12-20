@@ -56,6 +56,22 @@ To inspect the public test account, enter `music-data-test.bsky.social` or `did:
 
 The public test account contains one artist, one release and three tracks. It includes Radiohead’s *Nude* alongside the four local examples. Both use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
 
+## Choose a MusicBrainz search mode
+
+Stop the current server before switching modes. Open **Find a track or release** to see the active source.
+
+| Command | Search behaviour |
+| --- | --- |
+| `npm run dev` | Search the bundled samples and locally recorded results. Even an empty result makes no MusicBrainz request. |
+| `npm run dev:live` | Search MusicBrainz with a title and optional artist. |
+| `npm run dev:record` | Run the same live search and keep successful responses in the Git-ignored `.musicbrainz/` folder. |
+
+Try `Nud` as a track title, `Radiohead` with the title blank, or `Under Pressure` by `Bowie` as either a track or release. Local search ignores case, spacing and punctuation in words. With the artist field blank, the title field also matches artists. The [starter catalogue](scripts/starterCatalogue.js) mixes saved search results with hand-built examples using real IDs. Some metadata is incomplete. Local order and scores cannot reproduce a new live query.
+
+To expand the catalogue, use record mode to search for a track or release, then restart with `npm run dev`. Each query replaces its previous response. Local search combines pages by MusicBrainz ID within each type. Record tracks and releases separately. Removing the folder resets the catalogue to the bundled samples on restart.
+
+**Only catalogue search runs locally.** Account lookups, sign-in, membership checks and public writes still use the network. Check the preview before publishing sample data.
+
 ## Find and save a release
 
 Run `npm run dev`, open **Find a track or release** and set **Find** to **Release**. Try `In Rainbows` by `Radiohead`. Search looks for [MusicBrainz release groups](https://musicbrainz.org/doc/MusicBrainz_API/Search#Release_Group) with an official edition. Suggested order favours exact titles and artist credits. **Preview save** shows the group ID, title and credits. The year, release type and disambiguation help distinguish results and stay out of the record.
@@ -72,7 +88,7 @@ Run `npm run dev` and open **Find a track or release**. Enter `Weird Fishes/Arpe
 
 Search requests up to 100 tracks that appear on an official release. The browser ranks the whole response and shows ten matches at a time. **Show more** reveals the next ten locally. Title comparisons ignore punctuation while preserving the original title in the preview. **Suggested** favours exact title and artist matches, then tracks without live, remix, DJ mix or video markers. It compares the number of distinct official album and single releases in the response, excluding compilations, live releases, remixes and DJ mixes. MusicBrainz score breaks remaining ties. Switch **Order** to **MusicBrainz** to compare the original results without making another request. Use **Release** to choose one appearance, including unofficial releases, or **No release** to omit the association. The picker starts on a suggested release. Changing the selection updates the preview locally and keeps the recording ID unchanged.
 
-Only the Vite development server provides search. Restart it if it was already running when the configuration was added. Each submission sends the title and optional artist to the local server. It makes one MusicBrainz request on a cache miss. It keeps up to 32 result sets in memory for 30 minutes, including empty searches. Tabs using that server share the cache and cooldown. Restarting clears both. Run one server at a time because separate processes cannot coordinate requests.
+Only the Vite development server provides search. In live and record modes it makes one MusicBrainz request on a cache miss. It keeps up to 32 result sets in memory for 30 minutes, including empty searches. Tabs using that server share the cache and cooldown. Restarting clears both. Run one server at a time because separate processes cannot coordinate requests.
 
 Tracks and releases store [ordered artist credits](docs/library.md#artist-credits). Search uses artist IDs supplied in the MusicBrainz response without extra artist requests. To compare the two Radiohead versions without a live search, open the [local review page](http://127.0.0.1:5173/track-review.html) and choose **Compare offline labels**. Try changing *Nude* from the album to the single. The comparison uses only the proposed saved fields, including duration, version and the selected release. The live performance uses an illustrative version label. Signed-in membership checks still use the public repository.
 

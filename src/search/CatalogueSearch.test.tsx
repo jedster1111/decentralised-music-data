@@ -354,6 +354,17 @@ test('signing out during a pending duplicate check cancels the write', async () 
   expect(screen.queryByText('Add to library')).toBeNull()
 })
 
+test('local search accepts just an artist', async () => {
+  const request = vi.fn(async () => Response.json({ recordings: [track] }))
+  vi.stubGlobal('fetch', request)
+  const submit = enter()
+  screen.getByText('Local MusicBrainz samples')
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: '' } })
+  fireEvent.click(submit)
+  await screen.findByText('Preview save')
+  expect(request).toHaveBeenCalledWith('/api/recordings?title=&artist=Radiohead', expect.anything())
+})
+
 test('a blank submission clears the preview without another lookup', async () => {
   const request = vi.fn(async () => Response.json({ recordings: [track] }))
   vi.stubGlobal('fetch', request)
@@ -361,8 +372,9 @@ test('a blank submission clears the preview without another lookup', async () =>
   fireEvent.click(submit)
   fireEvent.click(await screen.findByText('Preview save'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: '   ' } })
+  fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: '' } })
   fireEvent.click(submit)
-  screen.getByText('Enter a track title.')
+  screen.getByText('Enter a title or artist.')
   expect(screen.queryByText('Hide preview')).toBeNull()
   expect(request).toHaveBeenCalledTimes(1)
 })

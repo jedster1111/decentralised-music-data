@@ -25,7 +25,7 @@ async function upstreamError(response) {
 }
 
 // Shared by every tab on this dev server. Never queue searches or retry upstream.
-export function createSearch(request = fetch) {
+export function createSearch(request = fetch, record) {
   const cache = new Map()
   let active
   let nextAllowed = 0
@@ -50,11 +50,25 @@ export function createSearch(request = fetch) {
       if (!response.ok) return failed(await upstreamError(response), retryDelay(response))
       const body = await response.json()
       if (!Array.isArray(body?.[entity + 's'])) throw new Error('Invalid search response')
-      if (cache.size >= 32) cache.delete(cache.keys().next().value)
-      cache.set(key, { body, expires: Date.now() + 30 * 60000 })
       failureSeconds = 5
       const cooldownSeconds = 2
       nextAllowed = Date.now() + cooldownSeconds * 1000
+      if (record) {
+        try {
+          await record(key, body)
+        } catch (error) {
+          console.error('Could not save MusicBrainz results', error)
+          return {
+            status: 500,
+            body: {
+              error: 'Could not save local search results. Check the server log.',
+              cooldownSeconds,
+            },
+          }
+        }
+      }
+      if (cache.size >= 32) cache.delete(cache.keys().next().value)
+      cache.set(key, { body, expires: Date.now() + 30 * 60000 })
       return { status: 200, body: { ...body, cooldownSeconds } }
     } catch (error) {
       const reason =
@@ -67,14 +81,7 @@ export function createSearch(request = fetch) {
     }
   }
 
-  return async (title, artist, kind = 'track') => {
-    title = normalize(title)
-    artist = normalize(artist)
-    if (!title || title.length > 200 || artist.length > 200)
-      return {
-        status: 400,
-        body: { error: 'Enter a title and use at most 200 characters per field.' },
-      }
+  return validatedSearch(async (title, artist, kind) => {
     const { entity, query } = buildQuery(title, artist, kind)
     const key = query.toLowerCase()
     const hit = cache.get(key)
@@ -98,6 +105,19 @@ export function createSearch(request = fetch) {
     } finally {
       active = undefined
     }
+  })
+}
+
+export function validatedSearch(search, allowArtistOnly = false) {
+  return async (title, artist, kind = 'track') => {
+    title = normalize(title)
+    artist = normalize(artist)
+    if ((!title && !(allowArtistOnly && artist)) || title.length > 200 || artist.length > 200)
+      return {
+        status: 400,
+        body: { error: 'Enter a title and use at most 200 characters per field.' },
+      }
+    return search(title, artist, kind)
   }
 }
 

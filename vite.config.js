@@ -1,11 +1,13 @@
-import { createSearch } from './scripts/musicbrainz.js'
+import { catalogueSearch } from './scripts/localCatalogue.js'
 
 export default {
+  server: { watch: { ignored: ['**/.musicbrainz/**'] } },
   plugins: [
     {
       name: 'local-catalogue-search',
-      configureServer(server) {
-        const search = createSearch()
+      async configureServer(server) {
+        if (server.config.mode === 'test') return
+        const search = await catalogueSearch(server.config.mode)
         for (const [path, kind] of [
           ['/api/recordings', 'track'],
           ['/api/release-groups', 'release'],

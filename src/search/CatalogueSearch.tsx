@@ -5,6 +5,36 @@ import { searchCatalogue, type SearchResults } from './searchCatalogue'
 import { ResultList, type Order } from './ResultList'
 import { useCooldown } from './useCooldown'
 
+const mode = import.meta.env.MODE
+const local = import.meta.env.DEV && mode !== 'live' && mode !== 'record'
+const source = local
+  ? 'Local MusicBrainz samples'
+  : mode === 'record'
+    ? 'MusicBrainz · recording responses'
+    : 'MusicBrainz'
+
+function artistOnlyAllowed(artist: string) {
+  return local && !!artist
+}
+
+function SearchHelp({ kind }: { kind: ManagedCollection }) {
+  return (
+    <small>
+      {local ? (
+        'Search local samples by title or artist. Try Radiohead or Queen. Signed-in library changes are still public.'
+      ) : (
+        <>
+          {kind === 'track'
+            ? 'Search covers tracks on official releases, including live albums.'
+            : 'Search covers albums, EPs and singles with an official release. Saving a release leaves its tracks and artists unchanged.'}{' '}
+          Only submitted searches go to MusicBrainz. Previewing a record publishes nothing.
+          {mode === 'record' && ' Successful responses are saved on this computer.'}
+        </>
+      )}
+    </small>
+  )
+}
+
 function searchLabel(busy: boolean, seconds: number) {
   if (busy) return 'Searching…'
   return seconds ? 'Search in ' + seconds + 's' : 'Search MusicBrainz'
@@ -32,17 +62,17 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
     if (publishing || pending.current || seconds) return
     const fields = new FormData(event.currentTarget)
     const title = String(fields.get('title')).trim()
-    if (!title) return setSearch({ status: 'failed', message: 'Enter a ' + kind + ' title.' })
+    const artist = String(fields.get('artist')).trim()
+    if (!title && !artistOnlyAllowed(artist))
+      return setSearch({
+        status: 'failed',
+        message: local ? 'Enter a title or artist.' : 'Enter a ' + kind + ' title.',
+      })
     const controller = new AbortController()
     pending.current = controller
     setSearch({ status: 'searching' })
     try {
-      const response = await searchCatalogue(
-        kind,
-        title,
-        String(fields.get('artist')).trim(),
-        controller.signal,
-      )
+      const response = await searchCatalogue(kind, title, artist, controller.signal)
       if (controller.signal.aborted) return
       startCooldown(response.cooldown)
       if ('error' in response) setSearch({ status: 'failed', message: response.error })
@@ -58,7 +88,7 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
   return (
     <details className="catalogue">
       <summary>
-        <strong className="title">Find a track or release</strong> <small>MusicBrainz</small>
+        <strong className="title">Find a track or release</strong> <small>{source}</small>
       </summary>
       <div>
         <form onSubmit={submit}>
@@ -78,7 +108,7 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
           </label>
           <label>
             Title
-            <input name="title" required maxLength={200} disabled={busy} />
+            <input name="title" required={!local} maxLength={200} disabled={busy} />
           </label>
           <label>
             Artist (optional)
@@ -86,12 +116,7 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
           </label>
           <button disabled={publishing || busy || seconds > 0}>{searchLabel(busy, seconds)}</button>
         </form>
-        <small>
-          {kind === 'track'
-            ? 'Search covers tracks on official releases, including live albums.'
-            : 'Search covers albums, EPs and singles with an official release. Saving a release leaves its tracks and artists unchanged.'}{' '}
-          Only submitted searches go to MusicBrainz. Previewing a record publishes nothing.
-        </small>
+        <SearchHelp kind={kind} />
 
         {library.addSave && search.status === 'ready' && (
           <p>Adding a {kind} makes it and its save date public on your test account.</p>
