@@ -4,6 +4,10 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
+**Dependency review (20 December 2026).** A clean `npm ci` and `npm run check` passed on Windows with Node 26.15.1 and npm 12.2.3, including generation, 126 tests and the production build. The scoped minimatch 11.0.19 override cleared all four moderate findings. The affected copy came through Lexicon generation and was absent from the browser build. Neither dependency appeared in the catalogue search handler.
+
+All 20 remaining high findings trace to the [Zod advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) affecting Zod 3.25.76 in the browser OAuth bundle. In an isolated install with Zod 4.6.6, loopback client metadata parsed, but passing the validation error for empty authorization server metadata to `OAuthResolverError.from` threw a TypeError reading `cause.errors[0]`. Zod 3 reported the missing issuer. [AT Protocol PR #6145](https://github.com/bluesky-social/atproto/pull/6145) addresses this incompatibility. Retest sign-in when a release includes it. Live OAuth and the updated GitHub workflow remain untested.
+
 **One in-memory library.** [useSession](../src/session/useSession.ts) supplies an account with a DID, OAuth scope and authenticated fetch. [useLibrary](../src/library/useLibrary.ts) loads the saves once for browsing and search. **Refresh library** picks up changes from other apps. A failed refresh leaves the previous data visible and pauses changes until retry. Skipped records prevent adding and editing until a complete refresh.
 
 **Checked offline.** `npm run check` passed 124 tests and the production build. Simulated sessions covered unavailable permissions, search without another repository read, failed refresh and retry, and preventing overlapping refreshes and writes. Duplicate checks, edits, removal, delayed writes and preservation of unrelated saves passed. Live sign-in and public changes were not attempted.

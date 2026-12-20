@@ -2,6 +2,14 @@
   "name": "music-library",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
+  "overrides": {
+    "@ts-morph/common": {
+      "minimatch": "^11.0.19"
+    }
+  },
   "dependencies": {
     "@atproto/lex": "^0.8.4",
     "@atproto/oauth-client-browser": "^0.6.1",

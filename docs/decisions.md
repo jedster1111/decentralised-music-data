@@ -2,6 +2,12 @@
 
 These notes capture what we agreed and why. Decisions can change. When we revisit one, leave a short note explaining what changed our minds. Open questions and candidate technologies belong in the [prototype plan](implementation-plan.md).
 
+## Dependency maintenance
+
+**Use Node 26 LTS and npm 12 locally and in CI.** Node 26 has a longer support window than Node 24 and passed the existing checks. Follow patch updates on the LTS line. Check npm packages and GitHub Actions weekly with Dependabot.
+
+**Override minimatch only for `@ts-morph/common`.** The Lexicon generator still pulled in an affected version. Generation and the full checks passed with minimatch 11. Keep the current AT Protocol packages because forcing Zod 4 broke OAuth error handling. npm's proposed downgrade of `@atproto/lex` would also leave the browser OAuth dependency on Zod 3.
+
 ## Initial scope
 
 **Focus on one listener managing their library.** Each save belongs to one listener. Two listeners can save the same artist independently and share a catalogue identifier. Keeping that distinction visible in the public records lets others build analysis tools without requiring us to run a network-wide index.

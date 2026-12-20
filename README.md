@@ -16,7 +16,8 @@ See the [library draft](docs/library.md) for how saves work, with [example recor
 
 The app only accepts the dedicated Bluesky test account `music-data-test.bsky.social`. **Saves and edits are public immediately.** Anyone can retain copies, including save dates, after deletion.
 
-Use Node.js 24.x (24.11 or later) and npm from the repository root.
+Use the latest Node.js 26 LTS release and npm 12 from the repository root.
+If Node ships with npm 11, run `npm install --global npm@12` first.
 
 ```sh
 npm ci
