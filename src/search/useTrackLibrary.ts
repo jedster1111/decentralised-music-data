@@ -1,6 +1,8 @@
 import { useContext, useEffect, useState, useRef } from 'react'
 import { LibraryReaderContext } from '../LibraryReaderContext'
-import type { Track } from '../library/library'
+import type { Save, Track } from '../library/library'
+import { editTrack } from './editTrack'
+import { testAccount } from '../session/testAccount'
 import { prepareTrack, publishTrack, type PreparedTrack } from './publishTrack'
 import { membershipFor, withTrackIndex, type TrackRead } from './trackMembership'
 import type { SearchAccount } from './TrackSearch'
@@ -9,10 +11,11 @@ type LibraryState = { status: 'signedOut' | 'checking' | 'failed' } | TrackRead
 
 export type SaveState = 'saving' | 'blocked' | 'uncertain' | 'conflict' | 'verified' | 'existing'
 type Attempt = { draft: PreparedTrack; status: SaveState }
+type EditState = { id: string; status: Exclude<SaveState, 'existing'> }
 
 // TrackRows is keyed by account and mounted for one search. All rows share this check.
 export function useTrackLibrary(
-  { did, createTrack, onTracksRead }: SearchAccount,
+  { did, createTrack, updateTrack, onTracksRead }: SearchAccount,
   setPublishing: (busy: boolean) => void = () => {},
 ) {
   const reader = useContext(LibraryReaderContext)
@@ -20,6 +23,7 @@ export function useTrackLibrary(
     did ? { status: 'checking' } : { status: 'signedOut' },
   )
   const [attempts, setAttempts] = useState<Record<string, Attempt | undefined>>({})
+  const [edit, setEdit] = useState<EditState>()
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
 
@@ -43,29 +47,56 @@ export function useTrackLibrary(
     onTracksRead?.(account, library.saves)
   }
 
-  async function add(id: string, value: Track) {
-    if (!did || !createTrack || pending.current || !statusFor(id).canAdd) return
-    const previous = attempts[id]
-    const retry = previous?.status === 'uncertain'
-    const draft = retry ? previous.draft : prepareTrack(did, id, value)
+  async function runWrite(write: (signal: AbortSignal) => Promise<void>) {
+    if (pending.current) return
     const controller = new AbortController()
     pending.current = controller
     setPublishing(true)
-    function report(status: SaveState) {
-      setAttempts({ ...attempts, [id]: { draft, status } })
-    }
-    report('saving')
     try {
-      const result = await publishTrack(draft, createTrack, controller.signal)
-      if (controller.signal.aborted) return
-      report(result.outcome)
-      if (result.library) showLibrary(result.library, did)
-    } catch {
-      report(retry ? 'uncertain' : 'blocked')
+      await write(controller.signal)
     } finally {
       pending.current = null
       setPublishing(false)
     }
+  }
+
+  const canEdit = did === testAccount.did && !!updateTrack && state.status === 'complete'
+
+  async function changeRelease(id: string, save: Save, release: Track['release']) {
+    if (!canEdit || !updateTrack || !statusFor(id).existing?.includes(save)) return
+    await runWrite(async (signal) => {
+      setEdit({ id, status: 'saving' })
+      try {
+        const result = await editTrack(save, release, updateTrack, signal)
+        if (signal.aborted) return
+        setEdit({ id, status: result.outcome })
+        if (result.library) showLibrary(result.library, testAccount.did)
+      } catch {
+        setEdit({ id, status: 'blocked' })
+      }
+    })
+  }
+
+  async function add(id: string, value: Track) {
+    if (!did || !createTrack || !statusFor(id).canAdd) return
+    const previous = attempts[id]
+    const retry = previous?.status === 'uncertain'
+    const draft = retry ? previous.draft : prepareTrack(did, id, value)
+    function report(status: SaveState) {
+      setAttempts({ ...attempts, [id]: { draft, status } })
+    }
+    await runWrite(async (signal) => {
+      report('saving')
+      setEdit(undefined)
+      try {
+        const result = await publishTrack(draft, createTrack, signal)
+        if (signal.aborted) return
+        report(result.outcome)
+        if (result.library) showLibrary(result.library, did)
+      } catch {
+        report(retry ? 'uncertain' : 'blocked')
+      }
+    })
   }
 
   function statusFor(id: string) {
@@ -79,7 +110,12 @@ export function useTrackLibrary(
   return {
     status: state.status,
     refresh: () => setState({ status: 'checking' }),
-    saving: Object.values(attempts).some((attempt) => attempt?.status === 'saving'),
+    saving:
+      edit?.status === 'saving' ||
+      Object.values(attempts).some((attempt) => attempt?.status === 'saving'),
+    canEdit,
+    changeRelease,
+    edit,
     statusFor,
     add,
   }

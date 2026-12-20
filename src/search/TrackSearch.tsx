@@ -1,5 +1,6 @@
 import type { Save } from '../library/library'
 import type { CreateTrack } from './publishTrack'
+import type { UpdateTrack } from './editTrack'
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings, type SearchResults } from './searchRecordings'
 import { ResultList, type Order } from './ResultList'
@@ -9,6 +10,7 @@ export type SearchAccount = {
   did?: string
   onTracksRead?: (did: string, saves: Save[]) => void
   createTrack?: CreateTrack
+  updateTrack?: UpdateTrack
 }
 
 function searchLabel(busy: boolean, seconds: number) {
@@ -82,6 +84,9 @@ export function TrackSearch(account: SearchAccount) {
 
         {account.createTrack && search.status === 'ready' && (
           <p>Adding a track makes it and its save date public on your test account.</p>
+        )}
+        {account.updateTrack && search.status === 'ready' && (
+          <p>To change a saved track’s release, open Preview save on a result marked In library.</p>
         )}
 
         {search.status === 'failed' && search.message && <p role="alert">{search.message}</p>}

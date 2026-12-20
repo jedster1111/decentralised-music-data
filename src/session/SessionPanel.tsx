@@ -3,11 +3,9 @@ import type { useSession } from './useSession'
 
 export function SessionPanel({
   session,
-  canCreate,
   onViewLibrary,
 }: {
   session: ReturnType<typeof useSession>
-  canCreate?: boolean
   onViewLibrary: () => void
 }) {
   return (
@@ -17,14 +15,21 @@ export function SessionPanel({
         <strong>@{testAccount.handle}</strong>
         {session.did && <small>{session.did}</small>}
         {!session.did && (
-          <small>Requests permission to create track saves. Signing in publishes nothing.</small>
+          <small>
+            Requests permission to create and update track saves. Signing in publishes nothing.
+          </small>
         )}
         {session.scope && (
           <>
             <small>
-              {canCreate ? 'Create-only track scope granted.' : 'Create-only track scope missing.'}
+              {session.createTrack ? 'Track creation granted.' : 'Track creation missing.'}
             </small>
-            {!canCreate && <small>Sign out and sign in again to request track creation.</small>}
+            {!session.createTrack && (
+              <small>Sign out and sign in again to request track creation.</small>
+            )}
+            {!session.updateTrack && (
+              <small>Sign out and sign in again to request track editing.</small>
+            )}
             <small>
               Granted scopes <code>{session.scope}</code>
             </small>

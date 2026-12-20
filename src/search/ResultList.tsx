@@ -30,6 +30,7 @@ export function ResultList({
   did,
   onTracksRead,
   createTrack,
+  updateTrack,
   setPublishing,
   results,
   order,
@@ -83,6 +84,7 @@ export function ResultList({
           did={did}
           onTracksRead={onTracksRead}
           createTrack={createTrack}
+          updateTrack={updateTrack}
           setPublishing={setPublishing}
           visible={visible}
           selected={selected}

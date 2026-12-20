@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Track } from '../library/library'
 import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
 import type { RecordingMatch } from './musicbrainz'
@@ -9,6 +10,7 @@ import type { SearchAccount } from './TrackSearch'
 export function TrackRows({
   did,
   createTrack,
+  updateTrack,
   onTracksRead,
   setPublishing,
   visible,
@@ -22,7 +24,7 @@ export function TrackRows({
   setSelected: (id: string) => void
   offline?: boolean
 }) {
-  const library = useTrackLibrary({ did, createTrack, onTracksRead }, setPublishing)
+  const library = useTrackLibrary({ did, createTrack, updateTrack, onTracksRead }, setPublishing)
   const { status, refresh } = library
   const [choices, setChoices] = useState<Record<string, number>>({})
   return (
@@ -56,7 +58,7 @@ export function TrackRows({
   )
 }
 
-function withRelease(match: RecordingMatch, choice: number) {
+function withRelease(match: RecordingMatch, choice: number): Track {
   const { release, ...track } = match.value
   if (choice < 0) return track
   const selected = match.options[choice]?.context ?? release
@@ -100,7 +102,7 @@ function TrackRow({
         match={match}
         choice={choice}
         onChoice={onChoice}
-        locked={status === 'saving' || status === 'uncertain'}
+        locked={library.saving || status === 'uncertain'}
       />
       {existing && <strong className="membership">✓ In library</strong>}
       {canAdd && (
@@ -119,10 +121,40 @@ function TrackRow({
         MusicBrainz ↗
       </a>
 
-      {attempt && <SaveStatus status={attempt.status} uri={attempt.draft.uri} />}
-      {selected && <SavePreview existing={existing} value={value} />}
+      <WriteStatus library={library} id={id} />
+      {selected && (
+        <SavePreview
+          existing={existing}
+          value={value}
+          saving={library.saving}
+          onEdit={
+            library.canEdit
+              ? (save) => void library.changeRelease(id, save, value.release)
+              : undefined
+          }
+        />
+      )}
     </article>
   )
+}
+
+function WriteStatus({ library, id }: { library: TrackLibrary; id: string }) {
+  if (library.edit?.id === id) {
+    const status = library.edit.status
+    if (status === 'saving') return <small role="status">Updating release…</small>
+    if (status === 'verified') return <small role="status">Public release change verified.</small>
+    if (status === 'conflict')
+      return (
+        <p role="alert">
+          This save changed or disappeared. Review the refreshed results before trying again.
+        </p>
+      )
+    if (status === 'uncertain')
+      return <p role="alert">Edit unconfirmed. Check your public library before trying again.</p>
+    return <p role="alert">Couldn’t check this save. No edit sent.</p>
+  }
+  const { attempt } = library.statusFor(id)
+  return attempt && <SaveStatus status={attempt.status} uri={attempt.draft.uri} />
 }
 
 function addLabel(status?: SaveState) {

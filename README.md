@@ -76,6 +76,14 @@ The app rechecks the test account for the recording, skips existing saves and st
 
 If confirmation fails, **Retry public save** checks the address first and reuses the key and date if another request is needed. A different record at that address stops the retry. Starting a new search, signing out or reloading clears pending retry details. Check the public library before trying again. Another client can still save the recording between the last check and creation.
 
+## Change a saved track’s release
+
+Sign in with track update permission. In **Find a track**, search for `Nude` by `Radiohead`. Open **Preview save** on the result marked **✓ In library**. Check the saved release, address and CID. Choose the *Nude* single in **Release**, or **No release** to clear just the association. Previewing and selecting publish nothing.
+
+**The change button publishes immediately.** Use the button beneath the address you want to edit. Only that track’s release changes. The app keeps its key, recording IDs, save date and other fields. It leaves separate release saves alone. It blocks replacement if the old release has unfamiliar fields or references to another catalogue.
+
+The app rechecks the public record and sends its observed CID with the update. If another client changed the save, review the refreshed result. If verification is uncertain, check **View my library** before trying again.
+
 ## Check a change
 
 Run `npm run check` for the same checks as GitHub Actions on pushes and pull requests. It generates the Lexicon types and validators once, checks formatting, runs ESLint and TypeScript, runs the offline tests and builds the browser. No account or credentials are needed.
@@ -113,6 +121,6 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
 
-The permission test requests `atproto` and `repo:uk.co.jedthompson.music.library.track?action=create`. This allows creating records across the track collection. Signing in displays the granted scopes and publishes nothing. If your session has only `atproto` or the previous `recording` grant, sign out and sign in again to request the new scope.
+The app requests `atproto`, `repo:uk.co.jedthompson.music.library.track?action=create` and `repo:uk.co.jedthompson.music.library.track?action=update`. These permissions cover the whole track collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing.
 
 Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.

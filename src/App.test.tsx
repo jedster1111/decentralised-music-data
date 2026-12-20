@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { parseCatalogueId } from './library/catalogue'
+import nude from './search/nude.test.json'
+import { readSave } from './library/library'
+import { requestedScope } from './session/oauth'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { testAccount } from './session/testAccount'
@@ -113,7 +116,7 @@ test('the old recording grant does not enable track saves', async () => {
     session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }) },
   })
   render(<App examples={examples} />)
-  await screen.findByText('Create-only track scope missing.')
+  await screen.findByText('Track creation missing.')
   screen.getByRole('heading', { name: 'Releases 1' })
   screen.getByRole('heading', { name: 'Tracks 2' })
   screen.getByText('Sign out and sign in again to request track creation.')
@@ -135,7 +138,7 @@ test('membership checks the signed-in DID even while browsing an empty foreign l
   )
   read.mockResolvedValueOnce({ saves: [], warnings: [] }).mockResolvedValueOnce(examples)
   render(<App examples={examples} />)
-  await screen.findByText('Create-only track scope granted.')
+  await screen.findByText('Track creation granted.')
   await lookup('listener.test')
   fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Bohemian Rhapsody' } })
@@ -147,7 +150,7 @@ test('membership checks the signed-in DID even while browsing an empty foreign l
   expect(screen.queryByText('Add to library')).toBeNull()
 })
 
-test('requests identification and track creation only', async () => {
+test('requests identification and track creation and update only', async () => {
   oauth.signInRedirect.mockRejectedValueOnce(new Error('cancelled'))
   await act(async () => {
     render(<App examples={examples} />)
@@ -155,7 +158,7 @@ test('requests identification and track creation only', async () => {
   fireEvent.click(screen.getByText('Sign in with test account'))
   await screen.findByRole('alert')
   expect(oauth.signInRedirect).toHaveBeenCalledWith(testAccount.handle, {
-    scope: 'atproto ' + createScope,
+    scope: 'atproto ' + createScope + ' repo:uk.co.jedthompson.music.library.track?action=update',
   })
   screen.getByText('North Pier')
 })
@@ -166,7 +169,7 @@ test('restoring and ending a session leaves public browsing independent', async 
   })
   read.mockResolvedValue(examples)
   render(<App examples={examples} />)
-  await screen.findByText('Create-only track scope missing.')
+  await screen.findByText('Track creation missing.')
   expect(read).not.toHaveBeenCalled()
   await act(async () => {
     fireEvent.click(screen.getByText('View my library'))
@@ -188,7 +191,7 @@ test('shows the actual scopes returned by the provider after sign-in', async () 
     state: null,
   })
   render(<App examples={examples} />)
-  await screen.findByText('Create-only track scope granted.')
+  await screen.findByText('Track creation granted.')
   screen.getByText(scope)
 })
 
@@ -227,7 +230,7 @@ async function findRadiohead(reader: LibraryReader = pdsLibraryReader) {
       <App examples={examples} />
     </LibraryReaderContext>,
   )
-  await screen.findByText('Create-only track scope granted.')
+  await screen.findByText('Track creation granted.')
   fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: track.title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
@@ -358,5 +361,151 @@ test.each([testAccount.did, 'listener.test'])(
     screen.getByRole('heading', { name: 'Releases 1' })
     screen.getByRole('heading', { name: 'Artists 1' })
     expect(fetchHandler).toHaveBeenCalledTimes(1)
+  },
+)
+
+const recording = nude.recordings.find((item) => item.length === 255386)!
+const rkey = '3n54hdyhr4s2k'
+const original = {
+  ...parseResults({ recordings: [recording] }).matches[0].value,
+  savedAt: '2026-12-20T16:35:23.431Z',
+  extra: { listener: 'keep me' },
+  catalogueIds: ['musicbrainz.org:' + recording.id, 'catalogue.example:track:42'],
+  release: {
+    title: 'In Rainbows',
+    catalogueIds: ['musicbrainz.org:6e335887-60ba-38f0-95af-fae7774336bf'],
+  },
+}
+function stored(value: unknown, cid: string, key = rkey) {
+  const save = readSave('track', key, value)
+  return { ...save, source: { uri: 'at://' + testAccount.did + '/' + save.key, cid } }
+}
+const album = stored(original, 'initial')
+const saved = { saves: [album], warnings: [] }
+
+async function previewNude(scope = requestedScope) {
+  const fetchHandler = vi.fn()
+  oauth.init.mockResolvedValueOnce({
+    session: { sub: testAccount.did, getTokenInfo: async () => ({ scope }), fetchHandler },
+  })
+  vi.stubGlobal('fetch', async () => Response.json({ recordings: [recording] }))
+  read.mockResolvedValue(saved)
+  render(<App examples={examples} />)
+  await screen.findByText('Track creation granted.')
+  fireEvent.click(screen.getByText('Find a track'))
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Nude' } })
+  fireEvent.click(screen.getByText('Search MusicBrainz'))
+  await screen.findByText('✓ In library')
+  fireEvent.click(screen.getByText('Preview save'))
+  fireEvent.change(screen.getByLabelText('Release'), { target: { value: '1' } })
+  expect(fetchHandler).not.toHaveBeenCalled()
+  return fetchHandler
+}
+
+const editButton = 'Change public release to Nude'
+
+test('updates only the saved release and verifies the new CID even after a timeout', async () => {
+  const fetchHandler = await previewNude()
+  fireEvent.click(screen.getByText('View my library'))
+  await screen.findByRole('heading', { name: 'Tracks 1' })
+  const single = { ...original, release: { title: 'Nude' } }
+  read
+    .mockResolvedValueOnce(saved)
+    .mockResolvedValueOnce({ saves: [stored(single, 'updated')], warnings: [] })
+  fetchHandler.mockRejectedValueOnce(new Error('timeout'))
+  const button = screen.getByText(editButton)
+  fireEvent.click(button)
+  fireEvent.click(button)
+  await screen.findByText('Public release change verified.')
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+  const [path, options] = fetchHandler.mock.calls[0]
+  expect(path).toBe('/xrpc/com.atproto.repo.putRecord')
+  expect(JSON.parse(options.body)).toEqual({
+    repo: testAccount.did,
+    collection: original.$type,
+    rkey,
+    swapRecord: 'initial',
+    record: single,
+  })
+  screen.getByText('Saved release · Nude')
+  screen.getByText('✓ In library')
+  expect(screen.queryByText(editButton)).toBeNull()
+  screen.getByText(/CID updated/, { selector: 'pre' })
+})
+
+test('create-only sessions cannot edit a track', async () => {
+  await previewNude(createScope)
+  expect(screen.queryByText(editButton)).toBeNull()
+  screen.getByText(/request track editing/)
+})
+
+test('refreshes a stale preview without sending the edit', async () => {
+  const fetchHandler = await previewNude()
+  read.mockResolvedValueOnce({
+    saves: [stored({ ...original, release: { title: 'Other' } }, 'new')],
+    warnings: [],
+  })
+  fireEvent.click(screen.getByText(editButton))
+  await screen.findByText(/This save changed/)
+  screen.getByText('Saved release · Other')
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
+
+test('a concurrent edit after the preflight is shown without retrying', async () => {
+  const fetchHandler = await previewNude()
+  fetchHandler.mockResolvedValueOnce(Response.json({ error: 'InvalidSwap' }, { status: 400 }))
+  read
+    .mockResolvedValueOnce(saved)
+    .mockResolvedValueOnce({ saves: [stored({ ...original, title: 'New' }, 'race')], warnings: [] })
+  fireEvent.click(screen.getByText(editButton))
+  await screen.findByText(/This save changed/)
+  screen.getByText('CID · race')
+  expect(fetchHandler).toHaveBeenCalledTimes(1)
+})
+
+test('an incomplete recheck blocks an edit', async () => {
+  const fetchHandler = await previewNude()
+  read.mockResolvedValueOnce({ ...saved, warnings: ['invalid'] })
+  fireEvent.click(screen.getByText(editButton))
+  await screen.findByText(/No edit sent/)
+  expect(fetchHandler).not.toHaveBeenCalled()
+})
+
+test('clearing the release omits that field and reports unconfirmed readback', async () => {
+  const fetchHandler = await previewNude()
+  fetchHandler.mockResolvedValueOnce(Response.json({}))
+  fireEvent.change(screen.getByLabelText('Release'), { target: { value: '-1' } })
+  fireEvent.click(screen.getByText('Remove release from public track'))
+  await screen.findByText(/Edit unconfirmed/)
+  expect(JSON.parse(fetchHandler.mock.calls[0][1].body).record).not.toHaveProperty('release')
+})
+
+test('edits the selected address when two saves match the recording', async () => {
+  const other = stored(original, 'second', '3jzfcijpj2z2d')
+  const both = { saves: [album, other], warnings: [] }
+  read.mockResolvedValueOnce(both)
+  const fetchHandler = await previewNude()
+  read.mockResolvedValueOnce(both).mockResolvedValueOnce({
+    saves: [album, stored({ ...original, release: { title: 'Nude' } }, 'updated', '3jzfcijpj2z2d')],
+    warnings: [],
+  })
+  fetchHandler.mockResolvedValueOnce(Response.json({}))
+  fireEvent.click(screen.getAllByText(editButton)[1])
+  await screen.findByText('Public release change verified.')
+  expect(JSON.parse(fetchHandler.mock.calls[0][1].body)).toMatchObject({
+    rkey: '3jzfcijpj2z2d',
+    swapRecord: 'second',
+  })
+  screen.getByText('Saved release · In Rainbows')
+})
+
+test.each([{ note: 'keep' }, { catalogueIds: ['other.example:album'] }])(
+  'protects additional release data %j',
+  async (extra) => {
+    const value = { ...original, release: { ...original.release, ...extra } }
+    read.mockResolvedValueOnce({ saves: [stored(value, 'extended')], warnings: [] })
+    await previewNude()
+    screen.getByText(/extra data/)
+    expect(screen.queryByText(editButton)).toBeNull()
   },
 )

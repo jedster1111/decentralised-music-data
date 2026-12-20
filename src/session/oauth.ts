@@ -1,7 +1,8 @@
 import { collections } from '../library/library'
 
 export const trackScope = 'repo:' + collections.track.$type + '?action=create'
-export const requestedScope = 'atproto ' + trackScope
+export const updateScope = 'repo:' + collections.track.$type + '?action=update'
+export const requestedScope = ['atproto', trackScope, updateScope].join(' ')
 
 export async function createClient(onSessionDeleted: (did: string) => void) {
   const { BrowserOAuthClient } = await import('@atproto/oauth-client-browser')

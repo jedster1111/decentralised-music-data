@@ -22,7 +22,7 @@ export function prepareTrack(did: string, id: string, track: Track): PreparedTra
 }
 
 // A browsing index may lag behind writes. Check the repository directly on both sides of creation.
-async function readTracks(did: string, signal: AbortSignal) {
+export async function readTracks(did: string, signal: AbortSignal) {
   return withTrackIndex(await pdsLibraryReader.loadTracks(did, signal))
 }
 

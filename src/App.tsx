@@ -10,20 +10,16 @@ import { testAccount } from './session/testAccount'
 export function App({ examples }: { examples: LibraryData }) {
   const { state, load, showExamples, updateTracks } = useLibrary(examples)
   const session = useSession()
-  const canCreate = !!session.createTrack
 
   return (
     <main>
-      <SessionPanel
-        session={session}
-        canCreate={canCreate}
-        onViewLibrary={() => void load(testAccount.did)}
-      />
+      <SessionPanel session={session} onViewLibrary={() => void load(testAccount.did)} />
       {session.error && <p role="alert">{session.error}</p>}
       <LibraryLookup onLoad={load} onShowExamples={showExamples} />
       {import.meta.env.DEV && (
         <TrackSearch
           createTrack={session.busy ? undefined : session.createTrack}
+          updateTrack={session.busy ? undefined : session.updateTrack}
           did={session.did}
           onTracksRead={updateTracks}
         />

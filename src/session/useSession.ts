@@ -1,7 +1,8 @@
 import type { CreateTrack } from '../search/publishTrack'
 import { collections } from '../library/library'
 import { useEffect, useState } from 'react'
-import { createClient, requestedScope, trackScope } from './oauth'
+import { createClient, requestedScope, trackScope, updateScope } from './oauth'
+import type { UpdateTrack } from '../search/editTrack'
 import { testAccount } from './testAccount'
 
 export function useSession() {
@@ -10,6 +11,7 @@ export function useSession() {
     did: string
     scope?: string
     createTrack?: CreateTrack
+    updateTrack?: UpdateTrack
   }>()
   const did = account?.did
   const [busy, setBusy] = useState(true)
@@ -36,10 +38,8 @@ export function useSession() {
       setAccount({ did: sub })
       try {
         const { scope } = await result.session.getTokenInfo()
-        const createTrack = scope.split(' ').includes(trackScope)
-          ? trackWriter(result.session)
-          : undefined
-        if (active) setAccount((current) => current && { ...current, scope, createTrack })
+        const writers = trackWriters(result.session, scope)
+        if (active) setAccount((current) => current && { ...current, scope, ...writers })
       } catch {
         if (active) setError('Couldn’t check granted permissions.')
       }
@@ -79,6 +79,7 @@ export function useSession() {
   return {
     did,
     createTrack: account?.createTrack,
+    updateTrack: account?.updateTrack,
     scope: account?.scope,
     busy,
     error,
@@ -90,9 +91,23 @@ export function useSession() {
 type Client = Awaited<ReturnType<typeof createClient>>
 type Session = NonNullable<Awaited<ReturnType<Client['init']>>>['session']
 
-function trackWriter(session: Session): CreateTrack {
-  return async (draft, signal) =>
-    session.fetchHandler('/xrpc/com.atproto.repo.createRecord', {
+function trackWriters(session: Session, scope: string) {
+  const grants = scope.split(' ')
+  const createTrack: CreateTrack = (draft, signal) => write('createRecord', draft, signal)
+  const updateTrack: UpdateTrack = (edit, signal) => write('putRecord', edit, signal, edit.cid)
+
+  return {
+    createTrack: grants.includes(trackScope) ? createTrack : undefined,
+    updateTrack: grants.includes(updateScope) ? updateTrack : undefined,
+  }
+
+  async function write(
+    method: 'createRecord' | 'putRecord',
+    draft: { rkey: string; value: unknown },
+    signal: AbortSignal,
+    swapRecord?: string,
+  ) {
+    return session.fetchHandler(`/xrpc/com.atproto.repo.${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -100,8 +115,10 @@ function trackWriter(session: Session): CreateTrack {
         collection: collections.track.$type,
         rkey: draft.rkey,
         record: draft.value,
+        swapRecord,
       }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
       redirect: 'error',
     })
+  }
 }
