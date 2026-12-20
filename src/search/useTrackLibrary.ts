@@ -6,7 +6,16 @@ import { editTrack } from './editTrack'
 import { testAccount } from '../session/testAccount'
 import { prepareTrack, publishTrack, type PreparedTrack } from './publishTrack'
 import { membershipFor, withTrackIndex, type TrackRead } from './trackMembership'
-import type { SearchAccount } from './TrackSearch'
+import type { TrackWriters } from '../library/TrackWriter'
+import type { RemovalResult } from '../library/useRemoval'
+
+export type TrackLibraryOptions = Pick<TrackWriters, 'createTrack' | 'updateTrack'> & {
+  did?: string
+  afterRemoval?: RemovalResult
+  removing?: boolean
+  onPublishingChange?: (busy: boolean) => void
+  onTracksRead?: (did: string, saves: Save[]) => void
+}
 
 type LibraryState = { status: 'signedOut' | 'checking' | 'failed' } | TrackRead
 
@@ -15,10 +24,15 @@ type Attempt = { draft: PreparedTrack; status: SaveState }
 type EditState = { id: string; status: Exclude<SaveState, 'existing'> }
 
 // TrackRows is keyed by account and mounted for one search. All rows share this check.
-export function useTrackLibrary(
-  { did, createTrack, updateTrack, onTracksRead, afterRemoval, removing }: SearchAccount,
-  setPublishing: (busy: boolean) => void = () => {},
-) {
+export function useTrackLibrary({
+  did,
+  createTrack,
+  updateTrack,
+  onTracksRead,
+  afterRemoval,
+  removing,
+  onPublishingChange,
+}: TrackLibraryOptions) {
   const reader = useContext(LibraryReaderContext)
   const [state, setState] = useState<LibraryState>(
     did ? { status: 'checking' } : { status: 'signedOut' },
@@ -70,12 +84,12 @@ export function useTrackLibrary(
     if (pending.current) return
     const controller = new AbortController()
     pending.current = controller
-    setPublishing(true)
+    onPublishingChange?.(true)
     try {
       await write(controller.signal)
     } finally {
       pending.current = null
-      setPublishing(false)
+      onPublishingChange?.(false)
     }
   }
 

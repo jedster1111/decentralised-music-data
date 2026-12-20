@@ -1,7 +1,6 @@
 import type { Save } from './library'
-import { checkTrack, readAfterWrite, type TrackTarget } from './trackWrites'
-
-export type DeleteTrack = (target: TrackTarget, signal: AbortSignal) => Promise<Response>
+import { checkTrack, readAfterWrite } from './trackWrites'
+import type { DeleteTrack } from './TrackWriter'
 
 export async function removeTrack(save: Save, remove: DeleteTrack, signal: AbortSignal) {
   const check = await checkTrack(save, signal)

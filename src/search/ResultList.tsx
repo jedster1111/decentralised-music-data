@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { SearchResults } from './searchRecordings'
 import { TrackRows } from './TrackRows'
-import type { SearchAccount } from './TrackSearch'
+import type { TrackLibraryOptions } from './useTrackLibrary'
 
 export type Order = 'suggested' | 'original'
 
@@ -27,22 +27,17 @@ function ResultStatus({ results, shown }: { results: SearchResults; shown: numbe
 
 // Pagination and the preview belong to one search. Order survives a new submission.
 export function ResultList({
-  did,
-  onTracksRead,
-  afterRemoval,
-  removing,
-  createTrack,
-  updateTrack,
-  setPublishing,
+  library,
   results,
   order,
   setOrder,
-}: SearchAccount & {
-  setPublishing: (busy: boolean) => void
+}: {
+  library: TrackLibraryOptions
   results: SearchResults
   order: Order
   setOrder: (order: Order) => void
 }) {
+  const { did, createTrack } = library
   const [selected, setSelected] = useState('')
   const [limit, setLimit] = useState(pageSize)
   const matches = orderedMatches(results, order)
@@ -83,13 +78,7 @@ export function ResultList({
       {visible.length > 0 && (
         <TrackRows
           key={did ? did + String(!!createTrack) : 'anonymous'}
-          did={did}
-          onTracksRead={onTracksRead}
-          afterRemoval={afterRemoval}
-          removing={removing}
-          createTrack={createTrack}
-          updateTrack={updateTrack}
-          setPublishing={setPublishing}
+          library={library}
           visible={visible}
           selected={selected}
           setSelected={setSelected}

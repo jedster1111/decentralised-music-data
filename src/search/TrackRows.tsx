@@ -4,32 +4,22 @@ import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
 import type { RecordingMatch } from './musicbrainz'
 import { SavePreview } from './SavePreview'
-import { useTrackLibrary, type SaveState } from './useTrackLibrary'
-import type { SearchAccount } from './TrackSearch'
+import { useTrackLibrary, type SaveState, type TrackLibraryOptions } from './useTrackLibrary'
 
 export function TrackRows({
-  did,
-  createTrack,
-  updateTrack,
-  onTracksRead,
-  afterRemoval,
-  removing,
-  setPublishing,
+  library: options,
   visible,
   selected,
   setSelected,
   offline = false,
-}: SearchAccount & {
-  setPublishing?: (busy: boolean) => void
+}: {
+  library: TrackLibraryOptions
   visible: RecordingMatch[]
   selected: string
   setSelected: (id: string) => void
   offline?: boolean
 }) {
-  const library = useTrackLibrary(
-    { did, createTrack, updateTrack, onTracksRead, afterRemoval, removing },
-    setPublishing,
-  )
+  const library = useTrackLibrary(options)
   const { status, refresh } = library
   const [choices, setChoices] = useState<Record<string, number>>({})
   return (

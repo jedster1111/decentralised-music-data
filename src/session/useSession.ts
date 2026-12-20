@@ -1,20 +1,12 @@
-import type { DeleteTrack } from '../library/removeTrack'
-import type { CreateTrack } from '../search/publishTrack'
-import { collections } from '../library/library'
 import { useEffect, useState } from 'react'
-import { createClient, requestedScope, trackScope, updateScope, deleteScope } from './oauth'
-import type { UpdateTrack } from '../search/editTrack'
+import { createClient, requestedScope } from './oauth'
+import type { TrackWriters } from '../library/TrackWriter'
+import { trackWriters } from './trackWriters'
 import { testAccount } from './testAccount'
 
 export function useSession() {
   const [client, setClient] = useState<Awaited<ReturnType<typeof createClient>>>()
-  const [account, setAccount] = useState<{
-    did: string
-    scope?: string
-    createTrack?: CreateTrack
-    updateTrack?: UpdateTrack
-    deleteTrack?: DeleteTrack
-  }>()
+  const [account, setAccount] = useState<TrackWriters & { did: string; scope?: string }>()
   const did = account?.did
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -88,43 +80,5 @@ export function useSession() {
     error,
     toggleSession,
     available: !!client,
-  }
-}
-
-type Client = Awaited<ReturnType<typeof createClient>>
-type Session = NonNullable<Awaited<ReturnType<Client['init']>>>['session']
-
-function trackWriters(session: Session, scope: string) {
-  const grants = scope.split(' ')
-  const createTrack: CreateTrack = (draft, signal) => write('createRecord', draft, signal)
-  const deleteTrack: DeleteTrack = (target, signal) =>
-    write('deleteRecord', target, signal, target.cid)
-  const updateTrack: UpdateTrack = (edit, signal) => write('putRecord', edit, signal, edit.cid)
-
-  return {
-    createTrack: grants.includes(trackScope) ? createTrack : undefined,
-    deleteTrack: grants.includes(deleteScope) ? deleteTrack : undefined,
-    updateTrack: grants.includes(updateScope) ? updateTrack : undefined,
-  }
-
-  async function write(
-    method: 'createRecord' | 'putRecord' | 'deleteRecord',
-    draft: { rkey: string; value?: unknown },
-    signal: AbortSignal,
-    swapRecord?: string,
-  ) {
-    return session.fetchHandler(`/xrpc/com.atproto.repo.${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        repo: session.sub,
-        collection: collections.track.$type,
-        rkey: draft.rkey,
-        record: draft.value,
-        swapRecord,
-      }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-      redirect: 'error',
-    })
   }
 }

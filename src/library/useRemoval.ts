@@ -1,15 +1,16 @@
-import type { useLibrary } from './useLibrary'
+import type { DeleteTrack } from './TrackWriter'
 import { useEffect, useRef, useState } from 'react'
 import { testAccount } from '../session/testAccount'
 import type { Save } from './library'
 import type { TrackResult } from './LibraryReader'
-import { removeTrack, type DeleteTrack } from './removeTrack'
+import { removeTrack } from './removeTrack'
 
 export type RemovalResult = TrackResult & { removedUri?: string }
 
 export function useRemoval(
   remove: DeleteTrack | undefined,
-  { state, updateTracks }: ReturnType<typeof useLibrary>,
+  viewedDid: string | undefined,
+  updateTracks: (did: string, tracks: Save[]) => void,
 ) {
   const [publishing, setPublishing] = useState(false)
   const [message, setMessage] = useState('')
@@ -43,7 +44,7 @@ export function useRemoval(
     }
   }
 
-  const ownLibrary = state.status === 'ready' && state.data.identity?.did === testAccount.did
+  const ownLibrary = viewedDid === testAccount.did
   const available = ownLibrary && remove && !publishing
   if (!available && message) setMessage('')
   return {

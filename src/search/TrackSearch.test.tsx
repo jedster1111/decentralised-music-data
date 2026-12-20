@@ -2,7 +2,7 @@
 import { parseCatalogueId } from '../library/catalogue'
 import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { PreparedTrack } from './publishTrack'
+import type { CreateTrack } from '../library/TrackWriter'
 import { TrackSearch } from './TrackSearch'
 import { parseResults } from './musicbrainz'
 import { testAccount } from '../session/testAccount'
@@ -197,7 +197,7 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
     const page = await responses.next().value
     return Response.json(page)
   })
-  const createTrack = vi.fn(async (_draft: PreparedTrack) => Response.json({}))
+  const createTrack = vi.fn<CreateTrack>().mockResolvedValue(undefined)
   const view = render(<TrackSearch did={did} createTrack={canCreate ? createTrack : undefined} />)
   fireEvent.click(screen.getByText('Find a track'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
@@ -246,7 +246,8 @@ test('adds the studio recording separately and preserves an uncertain save acros
     savedAt: expect.any(String),
   })
   expect(new Date(draft.value.savedAt!).toISOString()).toBe(draft.value.savedAt)
-  expect(draft.uri).toBe('at://' + did + '/' + queen.value.$type + '/' + draft.rkey)
+  expect(draft).toEqual({ rkey: expect.any(String), value: draft.value })
+  screen.getByText('at://' + did + '/' + queen.value.$type + '/' + draft.rkey, { exact: false })
   fireEvent.change(screen.getByLabelText('Order'), { target: { value: 'original' } })
   fireEvent.click(screen.getByText('Retry public save'))
   await screen.findByText('Retry public save')
@@ -271,7 +272,7 @@ test.each([
   await screen.findByText('Retry public save')
   expect(createTrack.mock.calls[0][0].value).toMatchObject({ title })
   const value = createTrack.mock.calls[0][0].value
-  expect('release' in value ? value.release : undefined).toEqual(release)
+  expect(value.release).toEqual(release)
 })
 
 test('a saved track on another release still shows its original release and blocks adding', async () => {

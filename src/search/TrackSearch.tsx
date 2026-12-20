@@ -1,21 +1,8 @@
-import type { RemovalResult } from '../library/useRemoval'
-import type { Save } from '../library/library'
-import type { CreateTrack } from './publishTrack'
-import type { UpdateTrack } from './editTrack'
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings, type SearchResults } from './searchRecordings'
 import { ResultList, type Order } from './ResultList'
 import { useCooldown } from './useCooldown'
-
-export type SearchAccount = {
-  did?: string
-  afterRemoval?: RemovalResult
-  removing?: boolean
-  onPublishingChange?: (busy: boolean) => void
-  onTracksRead?: (did: string, saves: Save[]) => void
-  createTrack?: CreateTrack
-  updateTrack?: UpdateTrack
-}
+import type { TrackLibraryOptions } from './useTrackLibrary'
 
 function searchLabel(busy: boolean, seconds: number) {
   if (busy) return 'Searching…'
@@ -28,7 +15,7 @@ type SearchState =
   | { status: 'failed'; message: string }
   | { status: 'ready'; results: SearchResults }
 
-export function TrackSearch(account: SearchAccount) {
+export function TrackSearch(library: TrackLibraryOptions) {
   const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
   const [publishing, setPublishing] = useState(false)
@@ -86,10 +73,10 @@ export function TrackSearch(account: SearchAccount) {
           go to MusicBrainz. Previewing a record publishes nothing.
         </small>
 
-        {account.createTrack && search.status === 'ready' && (
-          <p>Adding a track makes it and its save date public on your test account.</p>
+        {library.createTrack && search.status === 'ready' && (
+          <p>Adding a track makes it and its save date public on your test library.</p>
         )}
-        {account.updateTrack && search.status === 'ready' && (
+        {library.updateTrack && search.status === 'ready' && (
           <p>
             Choose a different release to see the public change button. Only the track’s release
             changes.
@@ -99,11 +86,13 @@ export function TrackSearch(account: SearchAccount) {
         {search.status === 'failed' && search.message && <p role="alert">{search.message}</p>}
         {search.status === 'ready' && (
           <ResultList
-            setPublishing={(busy) => {
-              setPublishing(busy)
-              account.onPublishingChange?.(busy)
+            library={{
+              ...library,
+              onPublishingChange(busy) {
+                setPublishing(busy)
+                library.onPublishingChange?.(busy)
+              },
             }}
-            {...account}
             results={search.results}
             order={order}
             setOrder={setOrder}
