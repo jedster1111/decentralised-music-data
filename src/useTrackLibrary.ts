@@ -1,4 +1,5 @@
 import { TID } from '@atproto/common-web'
+import { musicBrainzCatalogueId } from './catalogue'
 import { useEffect, useState } from 'react'
 import { resolveIdentity } from './identity'
 import { collections, readSave, type Save } from './library'
@@ -15,8 +16,7 @@ async function checkTracks(did: string, signal: AbortSignal, candidate?: Match) 
   const index = new Map<string, Save[]>()
   for (const save of saves) {
     if (save.value.$type !== collections.track.$type) continue
-    for (const { catalogue, id } of save.value.references ?? []) {
-      if (catalogue !== 'musicbrainz.org') continue
+    for (const id of save.value.catalogueIds ?? []) {
       const entries = index.get(id) ?? []
       if (!entries.includes(save)) entries.push(save)
       index.set(id, entries)
@@ -24,7 +24,7 @@ async function checkTracks(did: string, signal: AbortSignal, candidate?: Match) 
   }
   const incomplete = warnings.length > 0
   let prepared
-  if (candidate && !incomplete && !index.has(candidate.id)) {
+  if (candidate && !incomplete && !index.has(musicBrainzCatalogueId(candidate.id))) {
     const rkey = TID.nextStr()
     const { key, value } = readSave('track', rkey, {
       ...candidate.value,

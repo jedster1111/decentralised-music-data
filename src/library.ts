@@ -1,4 +1,5 @@
 import { artist, release, track, type defs } from './generated/uk/co/jedthompson/music/library'
+import { parseCatalogueId } from './catalogue'
 
 export const collections = { artist, release, track }
 export type ArtistCredit = defs.ArtistCredit
@@ -10,8 +11,13 @@ export function readSave(collection: string, rkey: string, raw: unknown): Save {
   if (!schema) throw new Error('Unknown collection ' + collection)
   schema.main.keySchema.parse(rkey)
   const value = schema.$parse(raw)
-  if (value.$type !== artist.$type && value.artistCredits?.some(({ name }) => !name.trim()))
-    throw new Error('Missing credited name')
+  value.catalogueIds?.forEach(parseCatalogueId)
+  if (value.$type !== artist.$type) {
+    for (const credit of value.artistCredits ?? []) {
+      if (!credit.name.trim()) throw new Error('Missing credited name')
+      credit.catalogueIds?.forEach(parseCatalogueId)
+    }
+  }
   return { key: value.$type + '/' + rkey, value }
 }
 

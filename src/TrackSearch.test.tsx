@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { parseCatalogueId } from './catalogue'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { TrackSearch } from './TrackSearch'
@@ -68,7 +69,7 @@ test('keeps credited spellings, ignores malformed artist IDs and ranks individua
   })
   const credits = matches[1].value.artistCredits
   expect(credits).toEqual([
-    { name: 'A', references: [{ catalogue: 'musicbrainz.org', id: radiohead }] },
+    { name: 'A', catalogueIds: ['musicbrainz.org:' + radiohead] },
     { name: 'B' },
   ])
   expect(formatCredits(credits)).toBe('A, B')
@@ -118,10 +119,8 @@ test('only submit searches, then preview locally with no write or lookup', async
   expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual({
     $type: 'uk.co.jedthompson.music.library.track',
     title,
-    artistCredits: [
-      { name: 'Radiohead', references: [{ catalogue: 'musicbrainz.org', id: radiohead }] },
-    ],
-    references: [{ catalogue: 'musicbrainz.org', id }],
+    artistCredits: [{ name: 'Radiohead', catalogueIds: ['musicbrainz.org:' + radiohead] }],
+    catalogueIds: ['musicbrainz.org:' + id],
   })
   fireEvent.click(screen.getByText('Hide preview'))
   expect(request).toHaveBeenCalledTimes(1)
@@ -284,9 +283,14 @@ test('counts down on the button and waits for a manual retry', async () => {
 })
 
 const { did } = testAccount
-const queen = loadExamples().find((save) => save.value.references?.[0].id.startsWith('b1a9c0e9'))!
+const queen = loadExamples().find((save) =>
+  save.value.catalogueIds?.[0].startsWith('musicbrainz.org:b1a9c0e9'),
+)!
 const saved = { uri: 'at://' + did + '/' + queen.key, cid: 'test', value: queen.value }
-const queenMatch = { id: queen.value.references![0].id, title: 'Bohemian Rhapsody' }
+const queenMatch = {
+  id: parseCatalogueId(queen.value.catalogueIds![0]).id,
+  title: 'Bohemian Rhapsody',
+}
 const live = {
   ...track,
   id: 'c01875b4-0928-41e8-9002-a6dba4f4fe2e',
@@ -300,7 +304,7 @@ test('studio and live matches share artist identity but lose their version cues 
   expect(performance.duration).toBe('5:40')
   expect(performance.lead?.title).toBe('From the Basement')
   expect(studio.value.artistCredits).toEqual(performance.value.artistCredits)
-  expect(studio.value.references).not.toEqual(performance.value.references)
+  expect(studio.value.catalogueIds).not.toEqual(performance.value.catalogueIds)
   expect(describe(studio.value)).toEqual(describe(performance.value))
 })
 
@@ -388,6 +392,25 @@ test('prepares the studio track separately from a live version, preserving the d
   rerender(<TrackSearch />)
   expect(screen.queryByText(/^at:\/\//)).toBeNull()
   expect(screen.queryByText('Prepare save')).toBeNull()
+})
+
+test('only a matching track ID in the same catalogue counts towards membership', async () => {
+  const foreign = {
+    ...saved,
+    value: {
+      ...saved.value,
+      catalogueIds: ['catalogue.example:' + id],
+      artistCredits: [{ name: 'A', catalogueIds: ['musicbrainz.org:' + id] }],
+    },
+  }
+  const matched = {
+    ...saved,
+    value: { ...saved.value, catalogueIds: ['catalogue.example:x:y', 'musicbrainz.org:' + id] },
+  }
+  signedSearch([track], [{ records: [foreign] }, { records: [matched] }])
+  fireEvent.click(await screen.findByText('Prepare save'))
+  await screen.findByText('✓ In library')
+  expect(screen.queryByText('Discard preparation')).toBeNull()
 })
 
 test('rechecks membership when preparing and recognises a save by another app', async () => {

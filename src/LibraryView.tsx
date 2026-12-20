@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { parseCatalogueId } from './catalogue'
 import type { LibraryData } from './useLibrary'
 import { collections, describe, search, type Save } from './library'
 
@@ -20,9 +21,12 @@ function Entry({ save }: { save: Save }) {
           <time dateTime={value.savedAt}>Saved {dates.format(new Date(value.savedAt))}</time>
         )}
         <span className="source">
-          {value.references
-            ?.map((ref) => (ref.catalogue === 'musicbrainz.org' ? 'MusicBrainz' : ref.catalogue))
-            .join(', ') ?? 'Unmatched'}
+          {value.catalogueIds
+            ?.map((entry) => {
+              const { domain } = parseCatalogueId(entry)
+              return domain === 'musicbrainz.org' ? 'MusicBrainz' : domain
+            })
+            .join(', ') ?? ('references' in value ? 'Earlier format' : 'Unmatched')}
         </span>
       </summary>
       <pre>

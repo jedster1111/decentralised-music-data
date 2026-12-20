@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchRecordings } from './musicbrainz'
+import { musicBrainzCatalogueId } from './catalogue'
 import { formatCredits } from './library'
 import { useTrackLibrary, type Match } from './useTrackLibrary'
 import { testAccount } from './testAccount'
@@ -174,7 +175,7 @@ export function TrackRows({
       )}
       {visible.map((match) => {
         const { id, value, duration, year, note, lead, others, appearances } = match
-        const existing = result?.index.get(id)
+        const existing = result?.index.get(musicBrainzCatalogueId(id))
         const prepared = result?.prepared?.id === id ? result.prepared : undefined
         return (
           <article key={id}>

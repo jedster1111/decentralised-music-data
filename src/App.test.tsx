@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { parseCatalogueId } from './catalogue'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { testAccount } from './testAccount'
@@ -118,11 +119,13 @@ test('preparation checks the signed-in DID even while browsing an empty foreign 
     session: { sub: testAccount.did, getTokenInfo: async () => ({ scope: createScope }) },
   })
   const track = examples.saves.find(
-    (save) => save.value.$type.endsWith('.track') && save.value.references,
+    (save) => save.value.$type.endsWith('.track') && save.value.catalogueIds,
   )!
   vi.stubGlobal('fetch', async () =>
     Response.json({
-      recordings: [{ title: 'Bohemian Rhapsody', id: track.value.references![0].id }],
+      recordings: [
+        { title: 'Bohemian Rhapsody', id: parseCatalogueId(track.value.catalogueIds![0]).id },
+      ],
     }),
   )
   read.mockResolvedValueOnce({ saves: [], warnings: [] }).mockResolvedValueOnce(examples)

@@ -54,7 +54,7 @@ Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a s
 
 To inspect the public test account, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
 
-The reader checks `artist`, `release` and `track`. The public test account still uses the older `releaseGroup` and `recording` collections for three saves, so only the Radiohead artist appears until those saves are migrated. All four local examples use the current names.
+The reader checks `artist`, `release` and `track`. The public test account still uses the older `releaseGroup` and `recording` collections for three saves, so only the Radiohead artist appears until those saves are migrated. Its **Earlier format** label indicates that it still uses `references`. Local examples use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
 
 ## Preview a track
 

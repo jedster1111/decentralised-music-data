@@ -4,9 +4,11 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
+**3B catalogue IDs.** Local records now use `catalogueIds` strings. All 55 tests and the production build passed via `npm run check`. The offline seed preview left the original keys intact. Tests cover opaque IDs with colons, invalid IDs and matching only full track IDs across catalogues. In the browser, the local studio preview showed separate Radiohead and recording IDs. The public artist still displays as **Earlier format** and will need a field change during any future public migration. No public records changed.
+
 **3B structured credits.** `npm run check` passed all 52 tests and the production build. The offline seed preview showed artist references for Radiohead and Queen, plus a name-only credit for The Tide Tables. Offline tests cover collaboration and featured credits, missing and malformed IDs, more than one catalogue per artist, individual artist ranking and joining text. The earlier sample searches lacked nested artist IDs. Live multi-artist import remains unverified.
 
-**Recognition experiment.** [Compare offline labels](../track-review.html) uses local catalogue examples and the library formatter. The two Radiohead performances have different recording IDs but identical titles, names and artist references. The release titles and durations disappear from the library labels. Discuss which version cues to retain before adding more fields.
+**Recognition experiment.** [Compare offline labels](../track-review.html) uses local catalogue examples and the library formatter. The two Radiohead performances have different recording IDs but identical titles, names and artist references. The release titles and durations disappear from the library labels. Jed favours optional duration, version and the release chosen by the listener. These fields remain unimplemented. Search currently suggests a release automatically. The stored fixtures lack release group IDs.
 
 **Checked after the rename.** `npm run check` passed all 47 tests and the production build. The offline `npm run seed` preview preserved the existing keys file and warned about provisional keys. In the browser, local examples showed one artist, one release and two tracks. **View my library** showed only the artist. The restored session displayed the old recording grant and correctly reported missing track permission. A new track grant and the public migration remain untested.
 

@@ -1,13 +1,9 @@
 import { isObject } from './http'
+import { musicBrainzCatalogueId, musicBrainzId } from './catalogue'
 import { collections, formatCredits, type ArtistCredit } from './library'
 
 function text(value: unknown) {
   return typeof value === 'string' ? value.trim() : ''
-}
-
-function musicBrainzId(input: unknown) {
-  const id = text(input).toLowerCase()
-  return /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id) ? id : undefined
 }
 
 function credits(parts: unknown) {
@@ -19,7 +15,7 @@ function credits(parts: unknown) {
     result.push({
       name: text(part.name),
       ...(typeof part.joinphrase === 'string' && { joinPhrase: part.joinphrase }),
-      ...(id && { references: [{ catalogue: 'musicbrainz.org', id }] }),
+      ...(id && { catalogueIds: [musicBrainzCatalogueId(id)] }),
     })
   }
   return result
@@ -73,7 +69,7 @@ function candidate(raw: unknown) {
     $type: collections.track.$type,
     title,
     ...(artistCredits && { artistCredits }),
-    references: [{ catalogue: 'musicbrainz.org', id }],
+    catalogueIds: [musicBrainzCatalogueId(id)],
   })
   if (!value) return
   const seconds = typeof raw.length === 'number' ? Math.round(raw.length / 1000) : 0

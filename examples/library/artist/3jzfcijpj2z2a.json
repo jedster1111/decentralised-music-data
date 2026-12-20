@@ -1,10 +1,5 @@
 {
   "$type": "uk.co.jedthompson.music.library.artist",
   "name": "Radiohead",
-  "references": [
-    {
-      "catalogue": "musicbrainz.org",
-      "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711"
-    }
-  ]
+  "catalogueIds": ["musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711"]
 }

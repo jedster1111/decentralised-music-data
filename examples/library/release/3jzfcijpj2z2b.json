@@ -4,16 +4,9 @@
   "artistCredits": [
     {
       "name": "Radiohead",
-      "references": [
-        { "catalogue": "musicbrainz.org", "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711" }
-      ]
+      "catalogueIds": ["musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711"]
     }
   ],
-  "references": [
-    {
-      "catalogue": "musicbrainz.org",
-      "id": "6e335887-60ba-38f0-95af-fae7774336bf"
-    }
-  ],
+  "catalogueIds": ["musicbrainz.org:6e335887-60ba-38f0-95af-fae7774336bf"],
   "savedAt": "2026-02-01T09:00:00Z"
 }
