@@ -1,3 +1,4 @@
+import { entities } from '../src/search/entities.ts'
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -40,20 +41,25 @@ function indexRows(pages, field) {
   for (const page of pages) {
     if (!Array.isArray(page[field])) continue
     for (const row of page[field]) {
-      if (typeof row?.id !== 'string' || typeof row.title !== 'string') continue
-      rows.set(row.id, { row, title: searchable(row.title), artist: searchable(artistNames(row)) })
+      if (typeof row?.id !== 'string') continue
+      const title = field === 'artists' ? '' : row.title
+      const artist = field === 'artists' ? row.name : artistNames(row)
+      if (typeof title !== 'string' || typeof artist !== 'string') continue
+      rows.set(row.id, { row, title: searchable(title), artist: searchable(artist) })
     }
   }
   return [...rows.values()]
 }
 
 function localSearch(pages) {
-  const catalogue = {
-    recordings: indexRows(pages, 'recordings'),
-    'release-groups': indexRows(pages, 'release-groups'),
-  }
+  const catalogue = Object.fromEntries(
+    Object.values(entities).map((entity) => {
+      const field = entity + 's'
+      return [field, indexRows(pages, field)]
+    }),
+  )
   return validatedSearch((title, artist, kind) => {
-    const field = kind === 'release' ? 'release-groups' : 'recordings'
+    const field = entities[kind] + 's'
     const term = searchable(title)
     const credit = searchable(artist)
     const matches = catalogue[field].filter(

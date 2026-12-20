@@ -4,10 +4,10 @@ import { parseCatalogueId } from './catalogue'
 export const collections = { artist, release, track }
 export type ArtistCredit = defs.ArtistCredit
 export type Track = track.Main
-export type ManagedCollection = 'track' | 'release'
+export type ManagedCollection = keyof typeof collections
 export type Release = release.Main
-export type Music = Track | Release
-type RecordValue = artist.Main | Music
+export type Artist = artist.Main
+export type RecordValue = Artist | Track | Release
 export type Save = { key: string; value: RecordValue; source?: { uri: string; cid: string } }
 
 export function readSave(collection: string, rkey: string, raw: unknown): Save {

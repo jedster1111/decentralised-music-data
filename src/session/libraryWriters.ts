@@ -1,5 +1,5 @@
 import type { OAuthSession } from '@atproto/oauth-client-browser'
-import { collections, type Music, type ManagedCollection } from '../library/library'
+import { collections, type RecordValue, type ManagedCollection } from '../library/library'
 import type { CollectionWriters, LibraryWriters } from '../library/LibraryWriter'
 import { scopesFor, updateScope } from './oauth'
 
@@ -11,6 +11,7 @@ export function libraryWriters(
   const writers: LibraryWriters = {
     track: forCollection('track'),
     release: forCollection('release'),
+    artist: forCollection('artist'),
   }
   if (grants.includes(updateScope))
     writers.updateTrack = ({ rkey, value, cid }, signal) =>
@@ -32,7 +33,7 @@ export function libraryWriters(
   async function write(
     kind: ManagedCollection,
     method: 'createRecord' | 'putRecord' | 'deleteRecord',
-    fields: { rkey: string; record?: Music; swapRecord?: string },
+    fields: { rkey: string; record?: RecordValue; swapRecord?: string },
     signal: AbortSignal,
   ) {
     await session.fetchHandler(`/xrpc/com.atproto.repo.${method}`, {

@@ -129,3 +129,14 @@ test('release groups and recordings use separate cache entries and one cooldown'
   expect((await releases()).body['release-groups']).toEqual([])
   expect(request).toHaveBeenCalledTimes(2)
 })
+
+test('searches artists by name without a release filter and shares the cooldown', async () => {
+  const request = vi.fn(async () => Response.json({ artists: [] }))
+  const search = createSearch(request)
+  expect((await search('', '  ', 'artist')).status).toBe(400)
+  expect((await search('', ' Queen ', 'artist')).status).toBe(200)
+  const url = request.mock.calls[0][0]
+  expect(url.pathname).toBe('/ws/2/artist')
+  expect(url.searchParams.get('query')).toBe('artist:"Queen"')
+  expect((await search('Nude')).status).toBe(429)
+})

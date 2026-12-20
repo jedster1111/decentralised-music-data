@@ -8,12 +8,21 @@ import { removeSave } from './removeSave'
 
 type Operation = 'add' | 'edit' | 'remove'
 
-export function useLibraryWrites({ track, release, updateTrack }: LibraryWriters) {
+export function useLibraryWrites(writers: LibraryWriters) {
+  const { track, release, artist, updateTrack } = writers
   const pending = useRef<AbortController | null>(null)
   const [writing, setWriting] = useState<Operation>()
   useEffect(
     () => () => pending.current?.abort(),
-    [track?.create, track?.remove, release?.create, release?.remove, updateTrack],
+    [
+      track?.create,
+      track?.remove,
+      release?.create,
+      release?.remove,
+      artist?.create,
+      artist?.remove,
+      updateTrack,
+    ],
   )
 
   async function run<Outcome extends string>(
@@ -41,7 +50,7 @@ export function useLibraryWrites({ track, release, updateTrack }: LibraryWriters
     kind: ManagedCollection,
     accept: (result: CollectionResult) => number,
   ) {
-    const { create, remove } = (kind === 'track' ? track : release) ?? {}
+    const { create, remove } = writers[kind] ?? {}
     return {
       writing,
       addSave:

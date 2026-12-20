@@ -16,8 +16,8 @@ export function SessionPanel({
         {session.did && <small>{session.did}</small>}
         {!session.did && (
           <small>
-            Requests permission to add and remove tracks and releases, and edit tracks. Signing in
-            publishes nothing.
+            Requests permission to add and remove tracks, releases and artists, and edit tracks.
+            Signing in publishes nothing.
           </small>
         )}
         {session.scope && <Grants session={session} />}
@@ -35,7 +35,7 @@ export function SessionPanel({
 }
 
 function Grants({ session }: { session: ReturnType<typeof useSession> }) {
-  const { track = {}, release = {} } = session
+  const { track = {}, release = {}, artist = {} } = session
   return (
     <>
       <small>{track.create ? 'Track creation granted.' : 'Track creation missing.'}</small>
@@ -44,6 +44,9 @@ function Grants({ session }: { session: ReturnType<typeof useSession> }) {
       {!track.remove && <small>Sign out and sign in again to request track removal.</small>}
       {(!release.create || !release.remove) && (
         <small>Sign out and sign in again to request release creation and removal.</small>
+      )}
+      {(!artist.create || !artist.remove) && (
+        <small>Sign out and sign in again to request artist creation and removal.</small>
       )}
       <small>
         Granted scopes <code>{session.scope}</code>

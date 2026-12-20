@@ -1,4 +1,4 @@
-import { collections, type Music, type Save, type Track } from '../library/library'
+import { collections, type RecordValue, type Save, type Track } from '../library/library'
 import { releaseChange } from '../library/editTrack'
 
 type EditControls = { saving: boolean; onEdit?: (save: Save) => void }
@@ -26,7 +26,7 @@ export function SavePreview({
   value,
   expanded,
   ...controls
-}: EditControls & { existing?: Save[]; value: Music; expanded: boolean }) {
+}: EditControls & { existing?: Save[]; value: RecordValue; expanded: boolean }) {
   if (!expanded && !controls.onEdit) return null
   const showAddress = expanded || (existing?.length ?? 0) > 1
   return (

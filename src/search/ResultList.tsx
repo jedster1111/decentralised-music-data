@@ -5,6 +5,12 @@ import { ResultRows } from './ResultRows'
 
 export type Order = 'suggested' | 'original'
 
+const rankingNotes = {
+  artist: 'Favours exact artist names.',
+  track:
+    'Favours exact matches and tracks on official albums and singles. Live versions, remixes and videos usually appear lower.',
+  release: 'Favours exact title and artist matches.',
+}
 const pageSize = 10
 
 function orderedMatches(results: SearchResults, order: Order) {
@@ -78,11 +84,7 @@ export function ResultList({
         )}
       </div>
       {order === 'suggested' && results.matches.length > 1 && (
-        <small className="ranking-note">
-          {library.kind === 'track'
-            ? 'Favours exact matches and tracks on official albums and singles. Live versions, remixes and videos usually appear lower.'
-            : 'Favours exact title and artist matches.'}
-        </small>
+        <small className="ranking-note">{rankingNotes[library.kind]}</small>
       )}
       {visible.length > 0 && (
         <ResultRows

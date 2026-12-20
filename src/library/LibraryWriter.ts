@@ -1,6 +1,6 @@
-import type { ManagedCollection, Music, Track } from './library'
+import type { ManagedCollection, RecordValue, Track } from './library'
 
-export type NewSave = { rkey: string; value: Music }
+export type NewSave = { rkey: string; value: RecordValue }
 type SaveTarget = { rkey: string; cid: string }
 
 // Sending a request does not confirm a change. The caller verifies it by public readback.

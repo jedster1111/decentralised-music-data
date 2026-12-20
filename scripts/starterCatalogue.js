@@ -1,6 +1,6 @@
 import nude from '../src/search/nude.test.json' with { type: 'json' }
 import pixies from '../src/search/pixies.test.json' with { type: 'json' }
-import { track, live } from '../src/search/recordingFixtures.ts'
+import { track, live, radiohead } from '../src/search/recordingFixtures.ts'
 
 const queen = { name: 'Queen', artist: { id: '0383dadf-2a4e-4d10-a46a-e9e041da8eb3' } }
 const rainbows = {
@@ -21,6 +21,10 @@ const appearance = (group) => ({ status: 'Official', title: group.title, 'releas
 
 // The review fixture includes illustrative labels. Keep them out of publishable search results.
 export const starterCatalogue = {
+  artists: [
+    { id: radiohead, name: 'Radiohead', type: 'Group' },
+    { id: queen.artist.id, name: queen.name, type: 'Group' },
+  ],
   recordings: [
     ...nude.recordings.map((row) => ({
       ...row,

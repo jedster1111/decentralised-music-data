@@ -1,3 +1,4 @@
+import { collections, type RecordValue } from '../library/library'
 import { formatCredits } from '../library/display'
 import type { Match } from './musicbrainz'
 
@@ -9,6 +10,15 @@ function titleKey(title: string) {
   return words || normalize(title)
 }
 
+function matchesArtist(value: RecordValue, wanted: string) {
+  if (!wanted) return true
+  if (value.$type === collections.artist.$type) return normalize(value.name) === wanted
+  return (
+    normalize(formatCredits(value.artistCredits) ?? '') === wanted ||
+    !!value.artistCredits?.some(({ name }) => normalize(name) === wanted)
+  )
+}
+
 export function rankMatches<T extends Match>(matches: readonly T[], title: string, artist: string) {
   const wantedTitle = titleKey(title)
   const wantedArtist = normalize(artist)
@@ -16,11 +26,10 @@ export function rankMatches<T extends Match>(matches: readonly T[], title: strin
   return matches
     .map((match) => ({
       match,
-      title: titleKey(match.value.title) === wantedTitle,
-      artist:
-        !wantedArtist ||
-        normalize(formatCredits(match.value.artistCredits) ?? '') === wantedArtist ||
-        !!match.value.artistCredits?.some(({ name }) => normalize(name) === wantedArtist),
+      title:
+        match.value.$type !== collections.artist.$type &&
+        titleKey(match.value.title) === wantedTitle,
+      artist: matchesArtist(match.value, wantedArtist),
     }))
     .sort(
       (a, b) =>

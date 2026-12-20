@@ -1,6 +1,12 @@
 import { TID } from '@atproto/common-web'
 import { lexEquals } from '@atproto/lex'
-import { collections, readSave, type Music, type ManagedCollection, type Save } from './library'
+import {
+  collections,
+  readSave,
+  type RecordValue,
+  type ManagedCollection,
+  type Save,
+} from './library'
 import type { CreateSave, NewSave } from './LibraryWriter'
 import { loadForWrite, readAfterWrite } from './writeChecks'
 import { testAccount } from '../session/testAccount'
@@ -16,11 +22,10 @@ export function prepareSave(
   kind: ManagedCollection,
   did: string,
   id: string,
-  music: Music,
+  item: RecordValue,
 ): PreparedSave {
   const rkey = TID.nextStr()
-  const { key, value } = readSave(kind, rkey, { ...music, savedAt: new Date().toISOString() })
-  if (value.$type === collections.artist.$type) throw new Error('Expected a release or track')
+  const { key, value } = readSave(kind, rkey, { ...item, savedAt: new Date().toISOString() })
   return { id, did, rkey, uri: 'at://' + did + '/' + key, value }
 }
 

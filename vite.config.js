@@ -1,3 +1,4 @@
+import { entities } from './src/search/entities.ts'
 import { catalogueSearch } from './scripts/localCatalogue.js'
 
 export default {
@@ -8,10 +9,8 @@ export default {
       async configureServer(server) {
         if (server.config.mode === 'test') return
         const search = await catalogueSearch(server.config.mode)
-        for (const [path, kind] of [
-          ['/api/recordings', 'track'],
-          ['/api/release-groups', 'release'],
-        ]) {
+        for (const [kind, entity] of Object.entries(entities)) {
+          const path = '/api/' + entity + 's'
           server.middlewares.use(path, async (req, res) => {
             // Only accept explicit requests from the local app, never cross-site embeds.
             if (

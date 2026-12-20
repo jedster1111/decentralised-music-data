@@ -70,21 +70,25 @@ function useCollection(kind: ManagedCollection, did?: string) {
 export function useListenerLibrary(did?: string, writers: LibraryWriters = {}) {
   const track = useCollection('track', did)
   const release = useCollection('release', did)
+  const artist = useCollection('artist', did)
+  const all = [track, release, artist]
   const writes = useLibraryWrites(did ? writers : {})
+
   function beginLookup() {
-    const receiveTracks = track.beginLookup()
-    const receiveReleases = release.beginLookup()
-    return (data: LibraryData) => {
-      receiveTracks(data)
-      receiveReleases(data)
-    }
+    const receivers = all.map((collection) => collection.beginLookup())
+    return (data: LibraryData) => receivers.forEach((receive) => receive(data))
+  }
+
+  function managed({ listener, accept }: ReturnType<typeof useCollection>) {
+    return { ...listener, ...writes(listener.kind, accept) }
   }
   return {
     listener: {
-      track: { ...track.listener, ...writes('track', track.accept) },
-      release: { ...release.listener, ...writes('release', release.accept) },
+      track: managed(track),
+      release: managed(release),
+      artist: managed(artist),
     },
-    snapshots: [track.snapshot, release.snapshot],
+    snapshots: all.map((collection) => collection.snapshot),
     beginLookup,
   }
 }

@@ -75,6 +75,7 @@ export function useSession() {
     track: account?.track,
     updateTrack: account?.updateTrack,
     release: account?.release,
+    artist: account?.artist,
     scope: account?.scope,
     busy,
     error,

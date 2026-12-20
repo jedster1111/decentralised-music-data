@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { collections, type Track } from '../library/library'
 import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
+import { entities } from './entities'
 import type { Match, RecordingMatch } from './musicbrainz'
 import { SavePreview } from './SavePreview'
 import { useSearchLibrary, type SaveState } from './useSearchLibrary'
@@ -124,12 +125,7 @@ function ResultRow({
         {selected ? 'Hide preview' : 'Preview save'}
       </button>
       <a
-        href={
-          'https://musicbrainz.org/' +
-          (library.kind === 'track' ? 'recording' : 'release-group') +
-          '/' +
-          id
-        }
+        href={'https://musicbrainz.org/' + entities[library.kind] + '/' + id}
         target="_blank"
         rel="noreferrer"
       >

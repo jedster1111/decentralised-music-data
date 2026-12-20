@@ -1,7 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { LibraryReaderContext } from '../LibraryReaderContext'
 import type { LibraryData } from './LibraryReader'
-import { collections } from './library'
 import type { LibraryWriters } from './LibraryWriter'
 import { useListenerLibrary } from './useListenerLibrary'
 
@@ -10,7 +9,7 @@ type LibraryState =
   | { status: 'ready'; data: LibraryData; incomplete?: string }
   | { status: 'error'; message: string }
 
-type View = LibraryState | { status: 'listener'; data: LibraryData }
+type View = LibraryState | { status: 'listener'; data: Omit<LibraryData, 'saves'> }
 
 // Keep the public view visible after sign-out, including any verified changes.
 function viewedLibrary(
@@ -26,7 +25,7 @@ function viewedLibrary(
     .filter((snapshot) => snapshot.items.status === 'incomplete')
     .map((snapshot) => snapshot.kind + 's')
     .join(' and ')
-  const saves = [...data.saves, ...current.flatMap((snapshot) => snapshot.items.saves)]
+  const saves = current.flatMap((snapshot) => snapshot.items.saves)
   return {
     status: 'ready',
     data: { ...data, saves },
@@ -59,10 +58,7 @@ export function useLibrary(examples: LibraryData, did?: string, writers: Library
         receiveLookup(data)
         setView({
           status: 'listener',
-          data: {
-            ...data,
-            saves: data.saves.filter((save) => save.value.$type === collections.artist.$type),
-          },
+          data: { identity: data.identity, warnings: data.warnings },
         })
       } else {
         setView({ status: 'ready', data })

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Music, Save, Track } from '../library/library'
+import type { RecordValue, Save, Track } from '../library/library'
 import { atDraftAddress, prepareSave, type PreparedSave } from '../library/publishSave'
 import { membershipFor } from '../library/membership'
 import type { ListenerCollection } from '../library/useListenerLibrary'
@@ -69,7 +69,7 @@ export function useSearchLibrary({
     if (result) setEdit({ id, status: result.outcome, revision: result.revision })
   }
 
-  async function add(id: string, value: Music) {
+  async function add(id: string, value: RecordValue) {
     if (!did || !addSave || !statusFor(id).canAdd) return
     const previous = attempts[id]
     const retry = previous?.status === 'uncertain'

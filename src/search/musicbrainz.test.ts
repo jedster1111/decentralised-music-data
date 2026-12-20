@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseResults, parseReleaseGroups } from './musicbrainz'
+import { parseArtists, parseResults, parseReleaseGroups } from './musicbrainz'
 import { rankMatches } from './ranking'
 import { describe, formatCredits } from '../library/display'
 import nude from './nude.test.json'
@@ -213,4 +213,19 @@ test('ranks groups by title and credit, keeping editions and search details out 
     artistCredits: [{ name: 'A', joinPhrase: ' & ' }, { name: 'B' }],
   })
   expect(() => parseReleaseGroups({ releases: [group] })).toThrow('Invalid MusicBrainz')
+})
+
+test('suggests exact artist names first and keeps distinct artists with the same name', () => {
+  const { matches } = parseArtists({
+    artists: [
+      { id, name: 'The Trio Quartet', score: 100 },
+      { id: radiohead, name: 'Trio', score: 50, disambiguation: 'First group' },
+      { id: live.id, name: 'Trio', score: 75, disambiguation: 'Second group' },
+    ],
+  })
+  expect(rankMatches(matches, '', 'trio').map((match) => match.id)).toEqual([
+    live.id,
+    radiohead,
+    id,
+  ])
 })

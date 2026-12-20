@@ -6,6 +6,7 @@ export function scopesFor(kind: ManagedCollection) {
 }
 export const updateScope = 'repo:' + collections.track.$type + '?action=update'
 const track = scopesFor('track')
+const artist = scopesFor('artist')
 const release = scopesFor('release')
 export const requestedScope = [
   'atproto',
@@ -14,6 +15,8 @@ export const requestedScope = [
   track.remove,
   release.create,
   release.remove,
+  artist.create,
+  artist.remove,
 ].join(' ')
 
 export async function createClient(onSessionDeleted: (did: string) => void) {

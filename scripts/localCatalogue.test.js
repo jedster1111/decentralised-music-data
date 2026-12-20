@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { catalogueSearch } from './localCatalogue.js'
-import { parseResults, parseReleaseGroups } from '../src/search/musicbrainz.ts'
+import { parseArtists, parseResults, parseReleaseGroups } from '../src/search/musicbrainz.ts'
 
 let directory
 beforeEach(async () => {
@@ -31,6 +31,9 @@ test('local searches use readable samples without a cooldown or live fallback', 
     'David Bowie',
   ])
   expect((await search('rain', '', 'release')).body.count).toBe(1)
+  const artists = parseArtists((await search('', 'que', 'artist')).body)
+  expect(artists.matches.map((match) => match.value.name)).toEqual(['Queen'])
+  expect((await search('Queen', '', 'artist')).status).toBe(400)
   expect(request).not.toHaveBeenCalled()
 })
 

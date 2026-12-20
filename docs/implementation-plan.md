@@ -4,20 +4,24 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
-**Local catalogue search.** [Choose a search mode](../README.md#choose-a-musicbrainz-search-mode). The default searches 23 recordings and two release groups plus captured pages. Use `npm run dev:live` for live verification. Library reads and public writes still use the PDS.
+**Artists implemented locally.** [Try artist search](../README.md#find-and-save-an-artist) with Queen and Radiohead. Artists use the same membership checks, duplicate prevention, retry and confirmed removal as releases. Existing sessions may need fresh grants. Agree on a test item with Jed before any public change.
+
+**Checked locally.** `npm run check` passed 123 tests and the production build. Loopback requests found Queen and Radiohead by partial name and rejected a missing name and missing search headers. Simulated tests covered the upstream query, malformed results, same-name artists, older grants and adding and removing Radiohead while preserving both track and release credits. Live MusicBrainz artist results, sign-in grants and public artist writes remain unverified.
+
+**Local catalogue search.** [Choose a search mode](../README.md#choose-a-musicbrainz-search-mode). The default searches 23 recordings, two release groups and two artists plus captured pages. Use `npm run dev:live` for live verification. Library reads and public writes still use the PDS.
 
 **Checked locally.** `npm run check` passed 119 tests and the production build. A loopback Vite check covered partial track and release queries, artist-only search, rejection of missing request headers and title requirements in both network modes. Simulated responses exercised capture, reload, deduplication and failed searches. Live capture, live results and public changes were not attempted.
 
-**Releases implemented locally.** [Try the release flow](../README.md#find-and-save-a-release) with *In Rainbows*. Search, preview, membership, creation and confirmed removal use the release group ID. The test account already has this release. Use its preview to inspect membership and agree on a new test item before any live write. Artist management remains open.
+**Releases implemented locally.** [Try the release flow](../README.md#find-and-save-a-release) with *In Rainbows*. Search, preview, membership, creation and confirmed removal use the release group ID. The test account already has this release. Use its preview to inspect membership and agree on a new test item before any live write.
 
 **Checked offline.** `npm run check` passed all 115 tests and the production build. The separate track review page built too. A simulated account with *Nude* linked to *In Rainbows* could add and remove the album while keeping the track and its association. Tests also covered an intervening save, track-only permissions, incomplete reads, invalid group results and the shared search cooldown. Two live release searches returned HTTP 503. Live results, broader sign-in grants and public release writes remain unverified.
 
-**Shared listener library.** [useListenerLibrary](../src/library/useListenerLibrary.ts) keeps separate track and release snapshots. Each collection can refresh independently of the other. [useLibraryWrites](../src/library/useLibraryWrites.ts) allows one change at a time across both. A full library read still reports warnings across all collections. Any warning pauses additions until a successful check of the relevant collection.
+**Shared listener library.** [useListenerLibrary](../src/library/useListenerLibrary.ts) keeps separate snapshots for all three collections. Each collection can refresh independently of the other. [useLibraryWrites](../src/library/useLibraryWrites.ts) allows one change at a time across all three. A full library read still reports warnings across all collections. Any warning pauses additions until a successful check of the relevant collection.
 
 **Next milestone · A hosted personal library.** Can Jed use the app day to day to manage tracks, releases and artists? Work through one collection at a time, with small maintenance passes between steps.
 
 1. **Releases.** Verify live search and permissions when MusicBrainz is available.
-2. **Artists.** Repeat the flow for an artist. Check that a credit on a saved track or release doesn't count as an explicit artist save.
+2. **Artists.** Verify live results and artist permissions.
 3. **Maintenance.** Compare the three implementations. Consolidate shared behaviour where the examples show the same rules apply.
 4. **Library UX.** Make finding, browsing and managing music the main flow. Keep record inspection available on demand.
 5. **Simple hosting.** Test sign-in, catalogue search and library management from a deployed URL. Search currently depends on the Vite development server and sign-in uses a loopback redirect.

@@ -13,25 +13,53 @@ const source = local
     ? 'MusicBrainz · recording responses'
     : 'MusicBrainz'
 
-function artistOnlyAllowed(artist: string) {
-  return local && !!artist
+const hints = {
+  artist:
+    'Search for an artist or group by name. Credits on tracks and releases don’t count as artist saves.',
+  track: 'Search covers tracks on official releases, including live albums.',
+  release:
+    'Search covers albums, EPs and singles with an official release. Saving a release leaves its tracks and artists unchanged.',
+}
+
+function missingQuery(kind: ManagedCollection, title: string, artist: string) {
+  if (kind === 'artist') return artist ? '' : 'Enter an artist name.'
+  if (title || (local && artist)) return ''
+  return local ? 'Enter a title or artist.' : 'Enter a ' + kind + ' title.'
 }
 
 function SearchHelp({ kind }: { kind: ManagedCollection }) {
   return (
     <small>
       {local ? (
-        'Search local samples by title or artist. Try Radiohead or Queen. Signed-in library changes are still public.'
+        <>
+          {kind === 'artist' ? hints.artist : 'Search local samples by title or artist.'} Try
+          Radiohead or Queen. Signed-in library changes are still public.
+        </>
       ) : (
         <>
-          {kind === 'track'
-            ? 'Search covers tracks on official releases, including live albums.'
-            : 'Search covers albums, EPs and singles with an official release. Saving a release leaves its tracks and artists unchanged.'}{' '}
-          Only submitted searches go to MusicBrainz. Previewing a record publishes nothing.
+          {hints[kind]} Only submitted searches go to MusicBrainz. Previewing a record publishes
+          nothing.
           {mode === 'record' && ' Successful responses are saved on this computer.'}
         </>
       )}
     </small>
+  )
+}
+
+function SearchFields({ kind, busy }: { kind: ManagedCollection; busy: boolean }) {
+  return (
+    <>
+      {kind !== 'artist' && (
+        <label>
+          Title
+          <input name="title" required={!local} maxLength={200} disabled={busy} />
+        </label>
+      )}
+      <label>
+        {kind === 'artist' ? 'Artist name' : 'Artist (optional)'}
+        <input name="artist" required={kind === 'artist'} maxLength={200} disabled={busy} />
+      </label>
+    </>
   )
 }
 
@@ -61,13 +89,10 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
     event.preventDefault()
     if (publishing || pending.current || seconds) return
     const fields = new FormData(event.currentTarget)
-    const title = String(fields.get('title')).trim()
+    const title = String(fields.get('title') ?? '').trim()
     const artist = String(fields.get('artist')).trim()
-    if (!title && !artistOnlyAllowed(artist))
-      return setSearch({
-        status: 'failed',
-        message: local ? 'Enter a title or artist.' : 'Enter a ' + kind + ' title.',
-      })
+    const message = missingQuery(kind, title, artist)
+    if (message) return setSearch({ status: 'failed', message })
     const controller = new AbortController()
     pending.current = controller
     setSearch({ status: 'searching' })
@@ -88,7 +113,7 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
   return (
     <details className="catalogue">
       <summary>
-        <strong className="title">Find a track or release</strong> <small>{source}</small>
+        <strong className="title">Find a track, release or artist</strong> <small>{source}</small>
       </summary>
       <div>
         <form onSubmit={submit}>
@@ -98,28 +123,25 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
               value={kind}
               disabled={busy || publishing}
               onChange={(event) => {
-                setKind(event.target.value === 'release' ? 'release' : 'track')
+                setKind(event.target.value as ManagedCollection)
                 setSearch({ status: 'idle' })
               }}
             >
               <option value="track">Track</option>
               <option value="release">Release</option>
+              <option value="artist">Artist</option>
             </select>
           </label>
-          <label>
-            Title
-            <input name="title" required={!local} maxLength={200} disabled={busy} />
-          </label>
-          <label>
-            Artist (optional)
-            <input name="artist" maxLength={200} disabled={busy} />
-          </label>
+          <SearchFields kind={kind} busy={busy} />
           <button disabled={publishing || busy || seconds > 0}>{searchLabel(busy, seconds)}</button>
         </form>
         <SearchHelp kind={kind} />
 
         {library.addSave && search.status === 'ready' && (
-          <p>Adding a {kind} makes it and its save date public on your test account.</p>
+          <p>
+            Adding {kind === 'artist' ? 'an artist' : 'a ' + kind} makes it and its save date public
+            on your test account.
+          </p>
         )}
         {library.changeRelease && search.status === 'ready' && (
           <p>

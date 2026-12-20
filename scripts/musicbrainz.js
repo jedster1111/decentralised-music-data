@@ -1,3 +1,4 @@
+import { entities } from '../src/search/entities.ts'
 const userAgent =
   'DecentralisedMusicData/0.1 (https://github.com/jedster1111/decentralised-music-data)'
 const normalize = (text) => (text ?? '').trim().replace(/\s+/g, ' ')
@@ -112,6 +113,11 @@ export function validatedSearch(search, allowArtistOnly = false) {
   return async (title, artist, kind = 'track') => {
     title = normalize(title)
     artist = normalize(artist)
+    if (kind === 'artist') {
+      if (!artist || artist.length > 200 || title)
+        return { status: 400, body: { error: 'Enter an artist name of up to 200 characters.' } }
+      return search(title, artist, kind)
+    }
     if ((!title && !(allowArtistOnly && artist)) || title.length > 200 || artist.length > 200)
       return {
         status: 400,
@@ -122,7 +128,8 @@ export function validatedSearch(search, allowArtistOnly = false) {
 }
 
 function buildQuery(title, artist, kind) {
-  const entity = kind === 'release' ? 'release-group' : 'recording'
+  const entity = entities[kind]
+  if (kind === 'artist') return { entity, query: 'artist:' + phrase(artist) }
   const field = kind === 'release' ? 'releasegroup' : 'recording'
   const query =
     field +

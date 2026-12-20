@@ -10,15 +10,16 @@ export function useRemoval(listener: ListenerLibrary, viewedDid?: string) {
 
   function removalFor(save: Save) {
     if (!available || writing || !save.source) return
-    const type = save.value.$type
-    if (type === collections.artist.$type) return
-    const kind = type === collections.track.$type ? 'track' : 'release'
-    const remove = listener[kind].removeSave
+    const collection = Object.values(listener).find(
+      ({ kind }) => collections[kind].$type === save.value.$type,
+    )
+    const remove = collection?.removeSave
     if (!remove) return
     return async () => {
       const result = await remove(save)
       if (!result) return
-      const label = kind === 'track' ? 'Track' : 'Release'
+      const { kind } = collection
+      const label = kind[0].toUpperCase() + kind.slice(1)
       setMessage(
         result.outcome === 'verified'
           ? label + ' removed from your public library.'

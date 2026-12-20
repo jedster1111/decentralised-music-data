@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { parseCatalogueId } from './catalogue'
 import type { LibraryData } from './LibraryReader'
 import { LibraryLabel } from './LibraryLabel'
-import { search } from './display'
+import { describe, search } from './display'
 import { collections, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
@@ -34,11 +34,11 @@ function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
             .join(', ') ?? ('references' in value ? 'Earlier format' : 'Unmatched')}
         </span>
       </summary>
-      {onRemove && value.$type !== collections.artist.$type && (
+      {onRemove && (
         <div className="removal">
           {confirming && (
             <span>
-              Delete this public save of <strong>{value.title}</strong>?
+              Delete this public save of <strong>{describe(value).title}</strong>?
             </span>
           )}
           <button

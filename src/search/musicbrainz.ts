@@ -1,6 +1,12 @@
 import { isObject } from '../http'
 import { musicBrainzCatalogueId, musicBrainzId } from '../library/catalogue'
-import { collections, type ArtistCredit, type Track, type Release } from '../library/library'
+import {
+  collections,
+  type Artist,
+  type ArtistCredit,
+  type Track,
+  type Release,
+} from '../library/library'
 import { summarizeReleases, type Edition, type ReleaseSummary } from './releases'
 
 export type RecordingMatch = ReleaseSummary & {
@@ -11,15 +17,17 @@ export type RecordingMatch = ReleaseSummary & {
   alternateVersion: boolean
 }
 
-export type ReleaseMatch = {
+type CatalogueMatch<T extends Artist | Release> = {
   id: string
-  value: Release
+  value: T
   year?: string
   label: string
   note: string
   score: number
 }
-export type Match = RecordingMatch | ReleaseMatch
+export type ReleaseMatch = CatalogueMatch<Release>
+type ArtistMatch = CatalogueMatch<Artist>
+export type Match = RecordingMatch | ReleaseMatch | ArtistMatch
 export type ParsedResults<T extends Match = Match> = {
   matches: T[]
   total: number
@@ -150,6 +158,22 @@ function parseGroup(input: unknown): ReleaseMatch | undefined {
   return { ...match, value, label: classifyRelease(raw).label, note }
 }
 
+function parseArtist(raw: unknown): ArtistMatch | undefined {
+  if (!isObject(raw)) return
+  const id = musicBrainzId(raw.id)
+  const name = text(raw.name)
+  if (!id || !name) return
+  const value = collections.artist.$ifMatches({
+    $type: collections.artist.$type,
+    name,
+    catalogueIds: [musicBrainzCatalogueId(id)],
+  })
+  if (!value) return
+  const area = isObject(raw.area) ? text(raw.area.name) : ''
+  const label = [text(raw.type), area || text(raw.country)].filter(Boolean).join(' · ')
+  return { id, value, label, note: text(raw.disambiguation), score: matchScore(raw.score) }
+}
+
 function parsePage<T extends Match>(
   data: unknown,
   field: string,
@@ -172,4 +196,8 @@ export function parseResults(data: unknown) {
 
 export function parseReleaseGroups(data: unknown) {
   return parsePage(data, 'release-groups', parseGroup)
+}
+
+export function parseArtists(data: unknown) {
+  return parsePage(data, 'artists', parseArtist)
 }

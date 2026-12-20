@@ -58,23 +58,31 @@ The public test account contains one artist, one release and three tracks. It in
 
 ## Choose a MusicBrainz search mode
 
-Stop the current server before switching modes. Open **Find a track or release** to see the active source.
+Stop the current server before switching modes. Open **Find a track, release or artist** to see the active source.
 
 | Command | Search behaviour |
 | --- | --- |
 | `npm run dev` | Search the bundled samples and locally recorded results. Even an empty result makes no MusicBrainz request. |
-| `npm run dev:live` | Search MusicBrainz with a title and optional artist. |
+| `npm run dev:live` | Search MusicBrainz by artist name or by title and optional artist. |
 | `npm run dev:record` | Run the same live search and keep successful responses in the Git-ignored `.musicbrainz/` folder. |
 
 Try `Nud` as a track title, `Radiohead` with the title blank, or `Under Pressure` by `Bowie` as either a track or release. Local search ignores case, spacing and punctuation in words. With the artist field blank, the title field also matches artists. The [starter catalogue](scripts/starterCatalogue.js) mixes saved search results with hand-built examples using real IDs. Some metadata is incomplete. Local order and scores cannot reproduce a new live query.
 
-To expand the catalogue, use record mode to search for a track or release, then restart with `npm run dev`. Each query replaces its previous response. Local search combines pages by MusicBrainz ID within each type. Record tracks and releases separately. Removing the folder resets the catalogue to the bundled samples on restart.
+To expand the catalogue, use record mode to search for a track, release or artist, then restart with `npm run dev`. Each query replaces its previous response. Local search combines pages by MusicBrainz ID within each type. Record tracks, releases and artists separately. Removing the folder resets the catalogue to the bundled samples on restart.
 
 **Only catalogue search runs locally.** Account lookups, sign-in, membership checks and public writes still use the network. Check the preview before publishing sample data.
 
+## Find and save an artist
+
+Run `npm run dev`, open **Find a track, release or artist** and set **Find** to **Artist**. Search for **Queen** or **Radiohead**. Suggested order favours exact names. Type, area and disambiguation help tell matches apart when available. **Preview save** shows the artist name and MusicBrainz ID without publishing anything.
+
+Only a separate artist save counts towards **✓ In library**. The original test library credits Queen on *Bohemian Rhapsody* and saves Radiohead explicitly. Sign out and back in if your session lacks artist permissions.
+
+**Add to library immediately publishes the artist and save date.** In **View my library**, expand the artist, choose **Remove from library** and then **Confirm removal** to delete that save. Tracks, releases and their credits stay intact.
+
 ## Find and save a release
 
-Run `npm run dev`, open **Find a track or release** and set **Find** to **Release**. Try `In Rainbows` by `Radiohead`. Search looks for [MusicBrainz release groups](https://musicbrainz.org/doc/MusicBrainz_API/Search#Release_Group) with an official edition. Suggested order favours exact titles and artist credits. **Preview save** shows the group ID, title and credits. The year, release type and disambiguation help distinguish results and stay out of the record.
+Run `npm run dev`, open **Find a track, release or artist** and set **Find** to **Release**. Try `In Rainbows` by `Radiohead`. Search looks for [MusicBrainz release groups](https://musicbrainz.org/doc/MusicBrainz_API/Search#Release_Group) with an official edition. Suggested order favours exact titles and artist credits. **Preview save** shows the group ID, title and credits. The year, release type and disambiguation help distinguish results and stay out of the record.
 
 Sign in again if your session only has track permissions. A matching release save shows **✓ In library** even when you’re browsing someone else’s library. *In Rainbows* is already in the original test library. You can check its address in the preview without changing it. A track associated with the album doesn’t count as a release save.
 
@@ -84,7 +92,7 @@ In **View my library**, expand a release and choose **Remove from library**. **C
 
 ## Preview a track
 
-Run `npm run dev` and open **Find a track or release**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview save**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
+Run `npm run dev` and open **Find a track, release or artist**. Enter `Weird Fishes/Arpeggi` and `Radiohead`, then choose **Search MusicBrainz**. Look for *In Rainbows* (2007, 5:18) and choose **Preview save**. You can compare other matches without another search. No sign-in is needed and nothing is saved.
 
 Search requests up to 100 tracks that appear on an official release. The browser ranks the whole response and shows ten matches at a time. **Show more** reveals the next ten locally. Title comparisons ignore punctuation while preserving the original title in the preview. **Suggested** favours exact title and artist matches, then tracks without live, remix, DJ mix or video markers. It compares the number of distinct official album and single releases in the response, excluding compilations, live releases, remixes and DJ mixes. MusicBrainz score breaks remaining ties. Switch **Order** to **MusicBrainz** to compare the original results without making another request. Use **Release** to choose one appearance, including unofficial releases, or **No release** to omit the association. The picker starts on a suggested release. Changing the selection updates the preview locally and keeps the recording ID unchanged.
 
@@ -104,7 +112,7 @@ If confirmation fails, **Retry public save** checks the address first and reuses
 
 ## Change a saved track’s release
 
-Sign in with track update permission. In **Find a track or release**, search for `Nude` by `Radiohead`. On the result marked **✓ In library**, compare the saved release with the **Release** picker. Choose the *Nude* single, or **No release** to clear just the association. **Preview save** is optional and shows the address and CID. Previewing and selecting publish nothing.
+Sign in with track update permission. In **Find a track, release or artist**, search for `Nude` by `Radiohead`. On the result marked **✓ In library**, compare the saved release with the **Release** picker. Choose the *Nude* single, or **No release** to clear just the association. **Preview save** is optional and shows the address and CID. Previewing and selecting publish nothing.
 
 **The change button publishes immediately.** If several saves match, use the button beneath the address you want to edit. Only that track’s release changes. The app keeps its key, recording IDs, save date and other fields. It leaves separate release saves alone. It blocks replacement if the old release has unfamiliar fields or references to another catalogue.
 
@@ -155,6 +163,6 @@ The script checks the expected DID and PDS, creates the four saves in one batch 
 
 Open [the local browser](http://127.0.0.1:5173/) and choose **Sign in with test account**. Use only `music-data-test.bsky.social` and enter credentials on Bluesky’s site. Use the same browser and loopback address for reloads because the SDK stores the session in that browser origin.
 
-The app requests `atproto` and separate `create`, `update` and `delete` permissions for `uk.co.jedthompson.music.library.track`. It also requests `create` and `delete` for `uk.co.jedthompson.music.library.release`. Each permission covers its whole collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing and removal.
+The app requests `atproto` and separate `create`, `update` and `delete` permissions for `uk.co.jedthompson.music.library.track`. It also requests `create` and `delete` for `uk.co.jedthompson.music.library.release` and `uk.co.jedthompson.music.library.artist`. Each permission covers its whole collection. Signing in displays the granted scopes and publishes nothing. A create-only session can still add tracks. Sign out and sign in again to request editing and removal.
 
 Check the signed-in DID against the one above. **View my library** loads that DID through the public reader. **Sign out** leaves the viewed library on screen.

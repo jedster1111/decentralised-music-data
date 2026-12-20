@@ -26,7 +26,7 @@ afterEach(() => {
 
 function enter() {
   render(<SearchPage />)
-  fireEvent.click(screen.getByText('Find a track or release'))
+  fireEvent.click(screen.getByText('Find a track, release or artist'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.change(screen.getByLabelText('Artist (optional)'), { target: { value: 'Radiohead' } })
   return screen.getByText('Search MusicBrainz')
@@ -205,7 +205,7 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
   })
   const createTrack = vi.fn<CreateSave>().mockResolvedValue(undefined)
   const view = render(<SearchPage did={did} createTrack={canCreate ? createTrack : undefined} />)
-  fireEvent.click(screen.getByText('Find a track or release'))
+  fireEvent.click(screen.getByText('Find a track, release or artist'))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: title } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   return { requests, createTrack, ...view }
