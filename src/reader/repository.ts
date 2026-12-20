@@ -2,7 +2,7 @@ import { getJson, isObject } from '../http'
 import type { Identity } from './identity'
 import { collections, readSave, type Save } from '../library/library'
 
-async function* listPages(
+export async function* listPages(
   { did, pds }: Identity,
   collection: string,
   signal: AbortSignal,

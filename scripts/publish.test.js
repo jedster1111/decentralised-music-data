@@ -1,5 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { plan, publish, target } from './publish'
+import { migrate, migratedKeys } from './migration'
+import originals from './original-saves.json'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -18,6 +20,7 @@ function simulate({ did, pds, handle } = target) {
         alsoKnownAs: ['at://' + handle],
         service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: pds }],
       })
+    if (pathname.endsWith('getLatestCommit')) return Response.json({ cid: 'before' })
     if (pathname.endsWith('listRecords')) {
       return Response.json({
         records: state.records.filter((r) => r.value.$type === searchParams.get('collection')),
@@ -32,11 +35,13 @@ function simulate({ did, pds, handle } = target) {
     expect(options.headers.Authorization).toBe('Bearer test-token')
     const batch = JSON.parse(options.body)
     state.batches.push(batch)
-    state.records = batch.writes.map(({ collection, rkey, value }) => ({
-      uri: 'at://' + did + '/' + collection + '/' + rkey,
-      cid: 'test-cid',
-      value,
-    }))
+    for (const { $type, collection, rkey, value } of batch.writes) {
+      const uri = 'at://' + did + '/' + collection + '/' + rkey
+      const exists = state.records.some((record) => record.uri === uri)
+      expect(exists).toBe(!$type.endsWith('#create'))
+      state.records = state.records.filter((record) => record.uri !== uri)
+      if (!$type.endsWith('#delete')) state.records.push({ uri, cid: 'test-cid', value })
+    }
     return Response.json({})
   })
   return state
@@ -69,4 +74,56 @@ test('a session for another DID cannot publish', async () => {
   state.session.did = 'did:web:another.test'
   await expect(publish(plan().writes, () => 'fake')).rejects.toThrow('Session')
   expect(state.batches).toHaveLength(0)
+})
+
+const oldKeys = Object.fromEntries(originals.map(({ key, rkey }) => [key, rkey]))
+
+function withOriginals() {
+  const state = simulate()
+  state.records = originals.map(({ value, rkey }) => ({
+    uri: 'at://' + target.did + '/' + value.$type + '/' + rkey,
+    cid: 'original',
+    value: structuredClone(value),
+  }))
+  return state
+}
+
+test('migration previews one guarded batch, verifies four saves and recovers with either keys file', async () => {
+  const state = withOriginals()
+  const preview = await migrate(oldKeys)
+  expect(state.batches).toHaveLength(0)
+  expect(preview.map((w) => w.$type.split('#')[1]).sort()).toEqual([
+    'create',
+    'create',
+    'create',
+    'delete',
+    'delete',
+    'delete',
+    'update',
+  ])
+  const password = vi.fn(() => 'fake')
+  const result = await migrate(oldKeys, password)
+  expect(result).toHaveLength(4)
+  expect(result.map((r) => r.uri.split('/').pop()).sort()).toEqual(Object.values(oldKeys).sort())
+  expect(result.find((r) => r.value.title === 'In Rainbows').value.savedAt).toBe(
+    '2026-02-01T09:00:00Z',
+  )
+  expect(await migrate(oldKeys, password)).toEqual(result)
+  expect(await migrate(migratedKeys, password)).toEqual(result)
+  expect(state.batches).toEqual([{ repo: target.did, swapCommit: 'before', writes: preview }])
+  expect(password).toHaveBeenCalledTimes(1)
+})
+
+test('migration refuses changed, partial and additional records or keys before login', async () => {
+  const state = withOriginals()
+  const password = vi.fn()
+  await expect(migrate({}, password)).rejects.toThrow('seed keys')
+  state.records[0].value.extra = true
+  await expect(migrate(oldKeys, password)).rejects.toThrow('Unexpected public')
+  const original = state.records.shift()
+  await expect(migrate(oldKeys, password)).rejects.toThrow('Unexpected public')
+  delete original.value.extra
+  state.records.push(original, original)
+  await expect(migrate(oldKeys, password)).rejects.toThrow('Unexpected public')
+  expect(password).not.toHaveBeenCalled()
 })

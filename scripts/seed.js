@@ -1,28 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { createInterface } from 'node:readline/promises'
-import { Writable } from 'node:stream'
+import { password } from './password'
 import { isDeepStrictEqual } from 'node:util'
 import { plan, publish, target } from './publish'
-
-async function password() {
-  if (!process.stdin.isTTY || !process.stdout.isTTY)
-    throw new Error('Run in an interactive terminal.')
-  const silent = new Writable({
-    write(chunk, encoding, done) {
-      done()
-    },
-  })
-  const prompt = createInterface({ input: process.stdin, output: silent, terminal: true })
-  try {
-    process.stdout.write('Test account app password (hidden, Enter to publish): ')
-    const value = (await prompt.question('')).trim()
-    if (!value) throw new Error('Cancelled.')
-    return value
-  } finally {
-    prompt.close()
-    console.log()
-  }
-}
 
 function readSeedKeys(path) {
   try {

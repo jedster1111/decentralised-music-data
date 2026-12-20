@@ -54,7 +54,7 @@ Open the local URL printed by Vite. Search for Queen or Radiohead, or expand a s
 
 To inspect the public test account, enter `music-data-test.bsky.social` or `did:plc:jjo5byrotxycqwottwh2tlfd` and choose **Load library**. The browser sends handles to Bluesky’s public resolver, checks the DID document and queries the account’s PDS directly. Entering a DID skips the handle lookup. The reader only checks the three draft `uk.co.jedthompson.music.library` collections, so most accounts will show an empty library. No sign-in is needed and the browser publishes nothing.
 
-The reader checks `artist`, `release` and `track`. The public test account still uses the older `releaseGroup` and `recording` collections for three saves, so only the Radiohead artist appears until those saves are migrated. Its **Earlier format** label indicates that it still uses `references`. Local examples use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
+The public test account and local examples now contain one artist, one release and two tracks. Both use [catalogue IDs](docs/library.md#catalogue-ids) such as `musicbrainz.org:a74b1b7f-71a5-4011-9441-d0b5e4122711`.
 
 ## Preview a track
 
@@ -68,7 +68,7 @@ Tracks and releases store [ordered artist credits](docs/library.md#artist-credit
 
 ## Prepare a track save
 
-[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The earlier public *Bohemian Rhapsody* save is outside the new track collection.
+[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results checks the signed-in account’s tracks, even while you browse another library. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
 
 For Radiohead’s *Weird Fishes/Arpeggi*, check the *In Rainbows* result against [the intended track](https://musicbrainz.org/recording/f74b48a6-5a60-4b5a-864d-3ecb7e983c31). With track creation permission, choose **Prepare save** to check again and inspect the proposed AT URI, date and JSON. An incomplete check blocks preparation until a successful retry. The selected release stays fixed while the preparation is open. Discard it to change the selection.
 
@@ -89,9 +89,17 @@ Use `npm run format` to apply Prettier to the app, scripts, ESLint configuration
 - Prefer `const` and leave inputs unchanged. Keep mutable state local and make its lifetime clear. A local index can be built in a loop. A cooldown can change between requests. ESLint catches variables that never need reassignment, but `const` still allows object mutation.
 - Run `npm run complexity` to see functions scoring above 10. ESLint starts at one and counts branches, including short-circuit operations and optional chains. Use the report to look for mixed responsibilities. Extract a step when its name makes the caller easier to read. The starting limit for `npm run check` is 12 per function, including tests and scripts.
 
+## Migrate the original public saves
+
+Run `npm run migrate` to check the test account and preview the batch without signing in. It compares all five collections with the [four original saves](scripts/original-saves.json) and the validated current examples. Keep `.music-seed-keys.json` in place.
+
+Only the test account operator should run `npm run migrate -- --publish`. Review the batch before entering a temporary app password at the hidden prompt. Blank Enter cancels. The batch updates Radiohead in place, creates one release and two tracks with their original keys and deletes the three old records. Their AT URIs change. Anyone may retain the public data. Revoke the app password afterwards.
+
+The batch requires the repository commit observed before inspection. If the repository changes or the outcome is unclear, rerun the preview. A completed migration reports four verified saves. Repeating the publish command then repairs the local key mapping without signing in or writing again. Unexpected or partial records stop the migration.
+
 ## Seed the dedicated test account
 
-**The public migration is pending.** Keep the existing `.music-seed-keys.json` for the original saves. The seed script refuses publication with mismatched keys or a partial set of saves. It cannot migrate the existing public library.
+**The public migration is complete.** The local seed keys now point to the four migrated saves. Use the seed script only for the original setup or to verify an exact match.
 
 Run `npm run seed` for an offline preview of the four example records and the target account. The proposed keys can change until the first publish attempt.
 

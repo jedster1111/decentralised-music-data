@@ -63,14 +63,16 @@ async function inspect(writes, signal) {
   return saves.map((save) => save.source)
 }
 
-export async function publish(writes, password) {
+export async function verifyTarget() {
   const { handle, did, pds } = target
   const signal = new AbortController().signal
   const identity = await resolveIdentity(handle, signal)
   if (identity.did !== did || identity.pds !== pds) throw new Error('Test account or PDS changed.')
-  const existing = await inspect(writes, signal)
-  if (existing.length) return existing
+  return signal
+}
 
+export async function applyBatch(writes, password, swapCommit) {
+  const { handle, did } = target
   const session = await post('server.createSession', {
     identifier: handle,
     password: await password(),
@@ -78,7 +80,15 @@ export async function publish(writes, password) {
   if (session.did !== did || session.handle !== handle || !session.accessJwt) {
     throw new Error('Session does not match the test account.')
   }
-  await post('repo.applyWrites', { repo: did, writes }, session.accessJwt)
+  await post('repo.applyWrites', { repo: did, writes, swapCommit }, session.accessJwt)
+}
+
+export async function publish(writes, password) {
+  const signal = await verifyTarget()
+  const existing = await inspect(writes, signal)
+  if (existing.length) return existing
+
+  await applyBatch(writes, password)
   const verified = await inspect(writes, signal)
   if (!verified.length)
     throw new Error('Could not verify the new saves. Keep the seed keys for retry.')

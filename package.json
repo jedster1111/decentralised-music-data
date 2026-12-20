@@ -38,6 +38,7 @@
     "format:check": "prettier --check src scripts vite.config.js eslint.config.js index.html",
     "complexity": "eslint src scripts vite.config.js eslint.config.js --rule \"complexity: [warn, 10]\"",
     "lint": "eslint src scripts vite.config.js eslint.config.js --max-warnings 0",
-    "check": "npm run generate && npm run format:check && npm run lint && tsc && vitest run && vite build"
+    "check": "npm run generate && npm run format:check && npm run lint && tsc && vitest run && vite build",
+    "migrate": "npm run generate && vite build --ssr scripts/migrate.js --outDir node_modules/.music-migrate && node node_modules/.music-migrate/migrate.js"
   }
 }

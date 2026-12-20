@@ -2,3 +2,4 @@ node_modules/
 dist/
 src/generated/
 .music-seed-keys.json
+.music-seed-keys.json.*.tmp

@@ -1,0 +1,56 @@
+[
+  {
+    "key": "uk.co.jedthompson.music.library.artist/3jzfcijpj2z2a",
+    "rkey": "3n525uouti22z",
+    "value": {
+      "$type": "uk.co.jedthompson.music.library.artist",
+      "name": "Radiohead",
+      "references": [
+        {
+          "catalogue": "musicbrainz.org",
+          "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711"
+        }
+      ]
+    }
+  },
+  {
+    "key": "uk.co.jedthompson.music.library.recording/3jzfcijpj2z2c",
+    "rkey": "3n525uouti32z",
+    "value": {
+      "$type": "uk.co.jedthompson.music.library.recording",
+      "title": "North Pier",
+      "artistCredit": "The Tide Tables"
+    }
+  },
+  {
+    "key": "uk.co.jedthompson.music.library.recording/3jzfcijpj2z2d",
+    "rkey": "3n525uouti42z",
+    "value": {
+      "$type": "uk.co.jedthompson.music.library.recording",
+      "title": "Bohemian Rhapsody",
+      "artistCredit": "Queen",
+      "references": [
+        {
+          "catalogue": "musicbrainz.org",
+          "id": "b1a9c0e9-d987-4042-ae91-78d6a3267d69"
+        }
+      ]
+    }
+  },
+  {
+    "key": "uk.co.jedthompson.music.library.releaseGroup/3jzfcijpj2z2b",
+    "rkey": "3n525uouti52z",
+    "value": {
+      "$type": "uk.co.jedthompson.music.library.releaseGroup",
+      "title": "In Rainbows",
+      "artistCredit": "Radiohead",
+      "references": [
+        {
+          "catalogue": "musicbrainz.org",
+          "id": "6e335887-60ba-38f0-95af-fae7774336bf"
+        }
+      ],
+      "savedAt": "2026-02-01T09:00:00Z"
+    }
+  }
+]
