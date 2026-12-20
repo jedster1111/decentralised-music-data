@@ -1,9 +1,8 @@
 import type { ManagedCollection } from '../library/library'
 import type { Library } from '../library/useLibrary'
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { searchCatalogue, type SearchResults } from './searchCatalogue'
+import { useState, type SubmitEvent } from 'react'
 import { ResultList, type Order } from './ResultList'
-import { useCooldown } from './useCooldown'
+import { useCatalogueSearch } from './useCatalogueSearch'
 
 const mode = import.meta.env.MODE
 const local = import.meta.env.DEV && mode !== 'live' && mode !== 'record'
@@ -19,12 +18,6 @@ const hints = {
   track: 'Search covers tracks on official releases, including live albums.',
   release:
     'Search covers albums, EPs and singles with an official release. Saving a release leaves its tracks and artists unchanged.',
-}
-
-function missingQuery(kind: ManagedCollection, title: string, artist: string) {
-  if (kind === 'artist') return artist ? '' : 'Enter an artist name.'
-  if (title || (local && artist)) return ''
-  return local ? 'Enter a title or artist.' : 'Enter a ' + kind + ' title.'
 }
 
 function SearchHelp({ kind }: { kind: ManagedCollection }) {
@@ -114,48 +107,12 @@ function SearchForm({
   )
 }
 
-type SearchState =
-  | { status: 'idle' }
-  | { status: 'searching' }
-  | { status: 'failed'; message: string }
-  | { status: 'ready'; results: SearchResults }
-
 export function CatalogueSearch({ library }: { library: Library }) {
-  const [kind, setKind] = useState<ManagedCollection>('track')
-  const { addSave, changeRelease } = library.actionsFor(kind)
-  const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
   const publishing = !!library.writing
-  const { seconds, startCooldown } = useCooldown()
-  const pending = useRef<AbortController | null>(null)
-  useEffect(() => () => pending.current?.abort(), [])
+  const { kind, changeKind, search, seconds, submit } = useCatalogueSearch({ local, publishing })
+  const { addSave, changeRelease } = library.actionsFor(kind)
 
-  function changeKind(next: ManagedCollection) {
-    setKind(next)
-    setSearch({ status: 'idle' })
-  }
-
-  async function submit(title: string, artist: string) {
-    if (publishing || pending.current || seconds) return
-    const message = missingQuery(kind, title, artist)
-    if (message) return setSearch({ status: 'failed', message })
-    const controller = new AbortController()
-    pending.current = controller
-    setSearch({ status: 'searching' })
-    try {
-      const response = await searchCatalogue(kind, title, artist, controller.signal)
-      if (controller.signal.aborted) return
-      startCooldown(response.cooldown)
-      if ('error' in response) setSearch({ status: 'failed', message: response.error })
-      else setSearch({ status: 'ready', results: response.results })
-    } catch (reason) {
-      if (controller.signal.aborted) return
-      const message = reason instanceof Error ? reason.message : 'Search failed.'
-      setSearch({ status: 'failed', message })
-    } finally {
-      pending.current = null
-    }
-  }
   return (
     <details className="catalogue">
       <summary>

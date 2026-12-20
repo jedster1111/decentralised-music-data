@@ -85,6 +85,28 @@ test('only submit searches, then preview locally with no write or lookup', async
   )
 })
 
+test('closing the search page cancels a pending catalogue request', () => {
+  const request = vi.fn((_url: string, _options: RequestInit) => new Promise<Response>(() => {}))
+  vi.stubGlobal('fetch', request)
+  fireEvent.click(enter())
+  const { signal } = request.mock.calls[0][1]
+  expect(signal?.aborted).toBe(false)
+  cleanup()
+  expect(signal?.aborted).toBe(true)
+})
+
+test('changing search type clears the preview without repeating the search', async () => {
+  const request = vi.fn(async () => Response.json({ recordings: [track] }))
+  vi.stubGlobal('fetch', request)
+  fireEvent.click(enter())
+  fireEvent.click(await screen.findByText('Preview save'))
+  fireEvent.change(screen.getByLabelText('Find'), { target: { value: 'artist' } })
+  screen.getByLabelText('Artist name')
+  expect(screen.queryByText('Catalogue preview')).toBeNull()
+  expect(screen.queryByText('Preview save')).toBeNull()
+  expect(request).toHaveBeenCalledTimes(1)
+})
+
 test('a remix description is saved even without a known release or duration', async () => {
   vi.stubGlobal('fetch', async () =>
     Response.json({ recordings: [{ id, title: 'Example', disambiguation: 'club remix' }] }),
