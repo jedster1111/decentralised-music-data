@@ -4,6 +4,10 @@ Can a listener close the app that saved their music and see the same library in 
 
 ## Handoff
 
+**One in-memory library.** [useSession](../src/session/useSession.ts) supplies an account with a DID, OAuth scope and authenticated fetch. [useLibrary](../src/library/useLibrary.ts) loads the saves once for browsing and search. **Refresh library** picks up changes from other apps. A failed refresh leaves the previous data visible and pauses changes until retry. Skipped records prevent adding and editing until a complete refresh.
+
+**Checked offline.** `npm run check` passed 124 tests and the production build. Simulated sessions covered unavailable permissions, search without another repository read, failed refresh and retry, and preventing overlapping refreshes and writes. Duplicate checks, edits, removal, delayed writes and preservation of unrelated saves passed. Live sign-in and public changes were not attempted.
+
 **One library per session.** [Sign in](../README.md#try-browser-sign-in) to load the dedicated account automatically. **Refresh library** reloads all three collections. Signing out closes the library and search together. The example viewer, account lookup and separate review page have been retired. Earlier milestone notes describe the UI at the time.
 
 **Checked offline.** `npm run check` passed all 123 tests and the production build. Simulated sessions covered automatic loading, sign-out during a read, a mismatched library DID, refresh retries and a slow read overlapping a verified save. The new flow has not been tried with live OAuth or a live repository.
@@ -20,7 +24,7 @@ Can a listener close the app that saved their music and see the same library in 
 
 **Checked offline.** `npm run check` passed all 115 tests and the production build. The separate track review page built too. A simulated account with *Nude* linked to *In Rainbows* could add and remove the album while keeping the track and its association. Tests also covered an intervening save, track-only permissions, incomplete reads, invalid group results and the shared search cooldown. Two live release searches returned HTTP 503. Live results, broader sign-in grants and public release writes remain unverified.
 
-**Shared listener library.** [useListenerLibrary](../src/library/useListenerLibrary.ts) keeps separate snapshots for all three collections. Each collection can refresh independently of the other. [useLibraryWrites](../src/library/useLibraryWrites.ts) allows one change at a time across all three. A full library read still reports warnings across all collections. Any warning pauses additions until a successful check of the relevant collection.
+**Write checks.** [useLibraryWrites](../src/library/useLibraryWrites.ts) allows one change at a time. The app checks the affected collection directly on the PDS before writing and reads it back afterwards. These reads can also reveal changes made by other apps.
 
 **Next milestone · A hosted personal library.** Can Jed use the app day to day to manage tracks, releases and artists? Work through one collection at a time, with small maintenance passes between steps.
 

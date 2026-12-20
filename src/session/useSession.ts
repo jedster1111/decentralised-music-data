@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import { createClient, requestedScope } from './oauth'
-import type { LibraryWriters } from '../library/LibraryWriter'
-import { libraryWriters } from './libraryWriters'
+import type { OAuthSession } from '@atproto/oauth-client-browser'
 import { testAccount } from './testAccount'
+
+export type Account = {
+  did: string
+  scope?: string
+  fetch: OAuthSession['fetchHandler']
+}
 
 export function useSession() {
   const [client, setClient] = useState<Awaited<ReturnType<typeof createClient>>>()
-  const [account, setAccount] = useState<LibraryWriters & { did: string; scope?: string }>()
+  const [account, setAccount] = useState<Account>()
   const did = account?.did
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -29,11 +34,10 @@ export function useSession() {
         await oauth.revoke(sub)
         return
       }
-      setAccount({ did: sub })
+      setAccount({ did: sub, fetch: (path, init) => result.session.fetchHandler(path, init) })
       try {
         const { scope } = await result.session.getTokenInfo()
-        const writers = libraryWriters(result.session, scope)
-        if (active) setAccount((current) => current && { ...current, scope, ...writers })
+        if (active) setAccount((current) => current && { ...current, scope })
       } catch {
         if (active) setError('Couldn’t check granted permissions.')
       }
@@ -71,12 +75,7 @@ export function useSession() {
   }
 
   return {
-    did,
-    track: account?.track,
-    updateTrack: account?.updateTrack,
-    release: account?.release,
-    artist: account?.artist,
-    scope: account?.scope,
+    account: busy && account ? { ...account, scope: undefined } : account,
     busy,
     error,
     toggleSession,

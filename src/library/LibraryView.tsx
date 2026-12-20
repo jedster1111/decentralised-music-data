@@ -1,14 +1,19 @@
 import { useState } from 'react'
 import { parseCatalogueId } from './catalogue'
+import type { Library } from './useLibrary'
 import type { LibraryResult } from './LibraryReader'
 import { LibraryLabel } from './LibraryLabel'
 import { describe, search } from './display'
-import { collections, type Save } from './library'
+import { collections, type ManagedCollection, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const labels = { artist: 'Artists', release: 'Releases', track: 'Tracks' }
+const labels = { artist: 'Artist', release: 'Release', track: 'Track' }
 
-type Removal = { removalFor: (save: Save) => (() => void) | undefined }
+const messages = {
+  conflict: 'This save changed or disappeared. Review the refreshed library.',
+  uncertain: 'Removal unconfirmed. Reload your public library before trying again.',
+  blocked: 'Couldn’t check this save. No removal sent.',
+}
 
 function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
   const [confirming, setConfirming] = useState(false)
@@ -84,17 +89,30 @@ function LibraryHeading({ identity }: Pick<LibraryResult, 'identity'>) {
   )
 }
 
-export function LibraryView({
-  saves,
-  identity,
-  warnings,
-  incomplete,
-  removalFor,
-}: LibraryResult & Removal & { incomplete?: string }) {
+export function LibraryView({ library }: { library: Library }) {
+  const { data, writing, refresh, loading, error } = library
+  return (
+    <>
+      <button type="button" disabled={!!writing} onClick={refresh}>
+        Refresh library
+      </button>
+      {error && <p role="alert">{error}</p>}
+      {loading && <p role="status">Loading public library…</p>}
+      {data && <LibraryContents data={data} library={library} />}
+    </>
+  )
+}
+
+function LibraryContents({ data, library }: { data: LibraryResult; library: Library }) {
+  const { saves, identity, warnings } = data
   const [query, setQuery] = useState('')
+  const [message, setMessage] = useState('')
+  if (message && library.writing) setMessage('')
+  const status = library.writing === 'remove' ? 'Removing save…' : message
   const results = search(saves, query)
   return (
     <>
+      {status && <p role="status">{status}</p>}
       <header>
         <LibraryHeading identity={identity} />
         <input
@@ -105,9 +123,6 @@ export function LibraryView({
           onChange={(event) => setQuery(event.target.value)}
         />
       </header>
-      {incomplete && (
-        <p role="status">Some {incomplete} could not be loaded. The library may be incomplete.</p>
-      )}
       {warnings.length > 0 && (
         <details role="status">
           <summary>Skipped {warnings.length} records. The library may be incomplete.</summary>
@@ -115,16 +130,27 @@ export function LibraryView({
         </details>
       )}
       {Object.entries(collections).map(([name, schema]) => {
+        const kind = name as ManagedCollection
+        const { removeSave } = library.actionsFor(kind)
+        async function remove(save: Save) {
+          const result = await removeSave?.(save)
+          if (!result) return
+          setMessage(
+            result.outcome === 'verified'
+              ? labels[kind] + ' removed from your public library.'
+              : messages[result.outcome],
+          )
+        }
         const group = results.filter((save) => save.value.$type === schema.$type)
         return (
           group.length > 0 && (
             <section key={name} className={name}>
               <h2>
-                {labels[name as keyof typeof labels]} <span>{group.length}</span>
+                {labels[kind]}s <span>{group.length}</span>
               </h2>
               {group.map((save) => (
                 <Entry
-                  onRemove={removalFor(save)}
+                  onRemove={removeSave && save.source ? () => remove(save) : undefined}
                   key={save.key + (save.source?.cid ?? '')}
                   save={save}
                 />
@@ -135,7 +161,7 @@ export function LibraryView({
       })}
       {!saves.length && (
         <p>
-          {warnings.length || incomplete
+          {warnings.length
             ? 'No readable saves.'
             : 'No saved artists, releases or tracks in these collections.'}
         </p>

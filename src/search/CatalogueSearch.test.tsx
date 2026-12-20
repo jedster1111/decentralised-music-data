@@ -2,11 +2,12 @@
 import { parseCatalogueId } from '../library/catalogue'
 import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { CreateSave } from '../library/LibraryWriter'
+import { scopesFor } from '../session/oauth'
+import type { Account } from '../session/useSession'
 import { LibraryReaderContext } from '../LibraryReaderContext'
 import { pdsLibraryReader } from '../reader/pdsLibraryReader'
 import { CatalogueSearch } from './CatalogueSearch'
-import { useListenerLibrary } from '../library/useListenerLibrary'
+import { useLibrary } from '../library/useLibrary'
 import { parseResults } from './musicbrainz'
 import { testAccount } from '../session/testAccount'
 import { loadExamples } from '../library/examples'
@@ -15,18 +16,21 @@ import pixies from './pixies.test.json'
 
 import { id, title, radiohead, track, live } from './recordingFixtures'
 
-const reader = {
+const emptyReader = {
   ...pdsLibraryReader,
   loadLibrary: async (did: string) => ({ identity: { did }, saves: [], warnings: [] }),
 }
-const emptyReader = {
-  ...reader,
-  loadCollection: async () => ({ saves: [], status: 'complete' as const }),
-}
 
-function SearchPage({ createTrack }: { createTrack?: CreateSave }) {
-  const { listener } = useListenerLibrary(testAccount.did, { track: { create: createTrack } })
-  return <CatalogueSearch library={listener} />
+const previewAccount = { did: testAccount.did, scope: 'atproto', fetch: vi.fn() }
+
+function SearchPage({ account = previewAccount }: { account?: Account }) {
+  const library = useLibrary(account)
+  return (
+    <>
+      <button onClick={library.refresh}>Refresh library</button>
+      <CatalogueSearch library={library} />
+    </>
+  )
 }
 
 afterEach(() => {
@@ -218,10 +222,22 @@ function signedSearch(recordings: unknown[], pages: unknown[], canCreate = true)
     const page = await responses.next().value
     return Response.json(page)
   })
-  const createTrack = vi.fn<CreateSave>().mockResolvedValue(undefined)
+  const createTrack = vi.fn<Account['fetch']>().mockResolvedValue(Response.json({}))
+  const account = {
+    did,
+    scope: canCreate ? scopesFor('track').create : 'atproto',
+    fetch: createTrack,
+  }
+  const reader = {
+    ...pdsLibraryReader,
+    async loadLibrary(did: string, signal: AbortSignal) {
+      const { saves, status } = await pdsLibraryReader.loadCollection(did, 'track', signal)
+      return { identity: { did }, saves, warnings: status === 'complete' ? [] : ['invalid track'] }
+    },
+  }
   const view = render(
     <LibraryReaderContext value={reader}>
-      <SearchPage createTrack={canCreate ? createTrack : undefined} />
+      <SearchPage account={account} />
     </LibraryReaderContext>,
   )
   fireEvent.click(screen.getByText('Find a track, release or artist'))
@@ -246,7 +262,7 @@ test('checks all pages once for all matches and shows existing addresses without
   screen.getByText(/Date unknown/)
   screen.getByText(/Existing save · 2026/)
   expect(requests).toHaveLength(4)
-  expect(requests[3]).toBe(
+  expect(requests.at(-1)).toBe(
     'GET https://pds.test/xrpc/com.atproto.repo.listRecords?repo=' +
       encodeURIComponent(did) +
       '&collection=' +
@@ -265,18 +281,18 @@ test('adds the studio recording separately and preserves an uncertain save acros
   )
   fireEvent.click(await screen.findByText('Add to library'))
   await screen.findByText('Retry public save')
-  const draft = createTrack.mock.calls[0][0]
-  expect(draft.value).toEqual({
+  const draft = JSON.parse(String(createTrack.mock.calls[0][1]?.body))
+  expect(draft.record).toEqual({
     ...parseResults({ recordings: [track] }).matches[0].value,
     savedAt: expect.any(String),
   })
-  expect(new Date(draft.value.savedAt!).toISOString()).toBe(draft.value.savedAt)
-  expect(draft).toEqual({ rkey: expect.any(String), value: draft.value })
+  expect(new Date(draft.record.savedAt!).toISOString()).toBe(draft.record.savedAt)
+  expect(draft.rkey).toEqual(expect.any(String))
   screen.getByText('at://' + did + '/' + queen.value.$type + '/' + draft.rkey, { exact: false })
   fireEvent.change(screen.getByLabelText('Order'), { target: { value: 'original' } })
   fireEvent.click(screen.getByText('Retry public save'))
   await screen.findByText('Retry public save')
-  expect(createTrack.mock.calls[1][0]).toEqual(draft)
+  expect(JSON.parse(String(createTrack.mock.calls[1][1]?.body))).toEqual(draft)
   expect(requests.filter((url) => url.includes('/api/recordings'))).toHaveLength(1)
   unmount()
   expect(screen.queryByText('Retry public save')).toBeNull()
@@ -295,8 +311,8 @@ test.each([
   fireEvent.click(add)
   expect(picker.disabled).toBe(true)
   await screen.findByText('Retry public save')
-  expect(createTrack.mock.calls[0][0].value).toMatchObject({ title })
-  const value = createTrack.mock.calls[0][0].value
+  const value = JSON.parse(String(createTrack.mock.calls[0][1]?.body)).record
+  expect(value).toMatchObject({ title })
   expect('release' in value ? value.release : undefined).toEqual(release)
 })
 
@@ -344,12 +360,12 @@ test('rechecks membership before adding and recognises a save by another app', a
 
 test('failed pages and skipped records block adding until a complete read', async () => {
   signedSearch([track], [{ records: [], cursor: 'next' }, {}, { records: [{}] }, { records: [] }])
-  await screen.findByText(/Couldn’t check/)
+  await screen.findByText('Preview save')
   expect(screen.queryByText('Add to library')).toBeNull()
-  fireEvent.click(screen.getByText('Retry check'))
-  await screen.findByText(/Some tracks/)
+  fireEvent.click(screen.getByText('Refresh library'))
+  await screen.findByText(/Some saves/)
   expect(screen.queryByText('Add to library')).toBeNull()
-  fireEvent.click(screen.getByText('Retry check'))
+  fireEvent.click(screen.getByText('Refresh library'))
   await screen.findByText('Add to library')
 })
 
@@ -400,7 +416,7 @@ test('a blank submission clears the preview without another lookup', async () =>
 
 test('a partial read shows known matches but cannot establish absence for another track', async () => {
   signedSearch([queenMatch, track], [{ records: [saved, {}] }])
-  await screen.findByText(/Some tracks/)
+  await screen.findByText(/Some saves/)
   screen.getByText('✓ In library')
   expect(screen.queryByText('Add to library')).toBeNull()
 })

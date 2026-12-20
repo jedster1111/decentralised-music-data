@@ -1,6 +1,6 @@
-import type { ListenerCollection } from '../library/useListenerLibrary'
+import type { Library } from '../library/useLibrary'
 import { useState } from 'react'
-import { collections, type Track } from '../library/library'
+import { collections, type ManagedCollection, type Track } from '../library/library'
 import { formatCredits, formatDuration } from '../library/display'
 import { LibraryLabel } from '../library/LibraryLabel'
 import { entities } from './entities'
@@ -9,34 +9,28 @@ import { SavePreview } from './SavePreview'
 import { useSearchLibrary, type SaveState } from './useSearchLibrary'
 
 export function ResultRows({
+  kind,
   library: options,
   visible,
   selected,
   setSelected,
 }: {
-  library: ListenerCollection
+  kind: ManagedCollection
+  library: Library
   visible: Match[]
   selected: string
   setSelected: (id: string) => void
 }) {
-  const library = useSearchLibrary(options)
-  const { status, refresh, kind } = library
+  const library = useSearchLibrary(options, kind)
+  const { incomplete } = library
   const [choices, setChoices] = useState<Record<string, number>>({})
   return (
     <>
-      {status === 'checking' && <p role="status">Checking your {kind}s…</p>}
-      {(status === 'failed' || status === 'incomplete') && (
+      {incomplete && (
         <p role="alert">
-          {status === 'incomplete'
-            ? 'Some ' + kind + 's could not be checked.'
-            : 'Couldn’t check your ' + kind + 's.'}{' '}
-          Saving paused.{' '}
-          <button type="button" onClick={() => refresh()}>
-            Retry check
-          </button>
+          Some saves could not be loaded. Refresh your library before adding or editing.
         </p>
       )}
-
       {visible.map((match) => (
         <ResultRow
           key={match.id}

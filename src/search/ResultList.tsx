@@ -1,4 +1,5 @@
-import type { ListenerCollection } from '../library/useListenerLibrary'
+import type { ManagedCollection } from '../library/library'
+import type { Library } from '../library/useLibrary'
 import { useState } from 'react'
 import type { SearchResults } from './searchCatalogue'
 import { ResultRows } from './ResultRows'
@@ -41,12 +42,14 @@ function ResultStatus({
 
 // Pagination and the preview belong to one search. Order survives a new submission.
 export function ResultList({
+  kind,
   library,
   results,
   order,
   setOrder,
 }: {
-  library: ListenerCollection
+  kind: ManagedCollection
+  library: Library
   results: SearchResults
   order: Order
   setOrder: (order: Order) => void
@@ -66,7 +69,7 @@ export function ResultList({
   return (
     <>
       <div className="result-order">
-        <ResultStatus noun={library.kind + 's'} results={results} shown={visible.length} />
+        <ResultStatus noun={kind + 's'} results={results} shown={visible.length} />
         {results.matches.length > 1 && (
           <label>
             Order
@@ -83,10 +86,11 @@ export function ResultList({
         )}
       </div>
       {order === 'suggested' && results.matches.length > 1 && (
-        <small className="ranking-note">{rankingNotes[library.kind]}</small>
+        <small className="ranking-note">{rankingNotes[kind]}</small>
       )}
       {visible.length > 0 && (
         <ResultRows
+          kind={kind}
           library={library}
           visible={visible}
           selected={selected}

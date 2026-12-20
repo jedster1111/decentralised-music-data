@@ -68,7 +68,7 @@ Try `Nud` as a track title, `Radiohead` with the title blank, or `Under Pressure
 
 To expand the catalogue, use record mode to search for a track, release or artist, then restart with `npm run dev`. Each query replaces its previous response. Local search combines pages by MusicBrainz ID within each type. Record tracks, releases and artists separately. Removing the folder resets the catalogue to the bundled samples on restart.
 
-**Only catalogue search runs locally.** Account lookups, sign-in, membership checks and public writes still use the network. Check the preview before publishing sample data.
+The default catalogue and **✓ In library** checks use local data. Sign-in, library refreshes and public writes still use the network. Check the preview before publishing sample data.
 
 ## Find and save an artist
 
@@ -100,7 +100,7 @@ Tracks and releases store [ordered artist credits](docs/library.md#artist-credit
 
 ## Add a track to your library
 
-[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Each search with readable results refreshes the corresponding collection in your library. **Refresh library** also updates membership in open search results. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
+[Sign in with the test account](#try-browser-sign-in) on port 5173 and search for a track. Search checks the library loaded at sign-in. Choose **Refresh library** to see changes made elsewhere, including in open search results. If a refresh fails, the previous library stays visible and changes pause until you retry. An exact MusicBrainz recording ID shows **✓ In library**. Choose **Preview save** to see existing addresses and dates. The migrated *Bohemian Rhapsody* track has recording ID `b1a9c0e9-d987-4042-ae91-78d6a3267d69`.
 
 Choose a release or **No release**, then click **Add to library** once. **This publishes the track and save date publicly without another confirmation.** Anyone can retain them. **Preview save** is optional and makes no writes.
 

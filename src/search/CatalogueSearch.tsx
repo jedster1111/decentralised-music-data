@@ -1,5 +1,5 @@
 import type { ManagedCollection } from '../library/library'
-import type { ListenerLibrary } from '../library/useListenerLibrary'
+import type { Library } from '../library/useLibrary'
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { searchCatalogue, type SearchResults } from './searchCatalogue'
 import { ResultList, type Order } from './ResultList'
@@ -74,9 +74,9 @@ type SearchState =
   | { status: 'failed'; message: string }
   | { status: 'ready'; results: SearchResults }
 
-export function CatalogueSearch({ library: listener }: { library: ListenerLibrary }) {
+export function CatalogueSearch({ library }: { library: Library }) {
   const [kind, setKind] = useState<ManagedCollection>('track')
-  const library = listener[kind]
+  const { addSave, changeRelease } = library.actionsFor(kind)
   const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
   const publishing = !!library.writing
@@ -137,13 +137,13 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
         </form>
         <SearchHelp kind={kind} />
 
-        {library.addSave && search.status === 'ready' && (
+        {addSave && search.status === 'ready' && (
           <p>
             Adding {kind === 'artist' ? 'an artist' : 'a ' + kind} makes it and its save date public
             on your test account.
           </p>
         )}
-        {library.changeRelease && search.status === 'ready' && (
+        {changeRelease && search.status === 'ready' && (
           <p>
             Choose a different release to see the public change button. Only the track’s release
             changes.
@@ -153,6 +153,7 @@ export function CatalogueSearch({ library: listener }: { library: ListenerLibrar
         {search.status === 'failed' && search.message && <p role="alert">{search.message}</p>}
         {search.status === 'ready' && (
           <ResultList
+            kind={kind}
             library={library}
             results={search.results}
             order={order}

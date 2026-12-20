@@ -5,6 +5,16 @@ export function scopesFor(kind: ManagedCollection) {
   return { create: prefix + 'create', remove: prefix + 'delete' }
 }
 export const updateScope = 'repo:' + collections.track.$type + '?action=update'
+export function permissionsFor(scope: string | undefined, kind: ManagedCollection) {
+  const grants = new Set(scope?.split(' '))
+  const { create, remove } = scopesFor(kind)
+  return {
+    create: grants.has(create),
+    remove: grants.has(remove),
+    update: kind === 'track' && grants.has(updateScope),
+  }
+}
+
 const track = scopesFor('track')
 const artist = scopesFor('artist')
 const release = scopesFor('release')
