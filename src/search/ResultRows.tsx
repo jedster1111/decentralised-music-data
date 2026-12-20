@@ -176,34 +176,42 @@ function SaveStatus({ status, uri, kind }: { kind: string; status: SaveState; ur
   )
 }
 
-function TrackDetails({ match, choice, onChoice, locked }: ReleaseSelection & { locked: boolean }) {
-  const { value, options, appearances, year } = match
+type TrackDetailsProps = ReleaseSelection & { locked: boolean }
+
+function ReleasePicker({ match, choice, onChoice, locked }: TrackDetailsProps) {
+  const { options, appearances } = match
+  if (!options.length) return null
+  return (
+    <div className="appearance">
+      <label>
+        Release
+        <select
+          value={choice}
+          disabled={locked}
+          onChange={(event) => onChoice(Number(event.target.value))}
+        >
+          {options.map(({ label }, index) => (
+            <option key={index} value={index}>
+              {label}
+            </option>
+          ))}
+          <option value={-1}>No release</option>
+        </select>
+      </label>
+      {appearances > 1 && <small>On {appearances} official album or single editions</small>}
+    </div>
+  )
+}
+
+function TrackDetails(props: TrackDetailsProps) {
+  const { value, year } = props.match
   const duration = formatDuration(value.durationMs)
   return (
     <div className="match">
       <div>
         <strong>{value.title}</strong> · {formatCredits(value.artistCredits) ?? 'Unknown artist'}
         {value.version && <div className="version">{value.version}</div>}
-        {options.length > 0 && (
-          <div className="appearance">
-            <label>
-              Release
-              <select
-                value={choice}
-                disabled={locked}
-                onChange={(event) => onChoice(Number(event.target.value))}
-              >
-                {options.map(({ label }, index) => (
-                  <option key={index} value={index}>
-                    {label}
-                  </option>
-                ))}
-                <option value={-1}>No release</option>
-              </select>
-            </label>
-            {appearances > 1 && <small>On {appearances} official album or single editions</small>}
-          </div>
-        )}
+        <ReleasePicker {...props} />
       </div>
       <div className="facts">
         {year && (

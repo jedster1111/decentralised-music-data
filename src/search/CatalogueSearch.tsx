@@ -68,6 +68,52 @@ function searchLabel(busy: boolean, seconds: number) {
   return seconds ? 'Search in ' + seconds + 's' : 'Search MusicBrainz'
 }
 
+function SearchForm({
+  kind,
+  busy,
+  publishing,
+  seconds,
+  onKindChange,
+  onSearch,
+}: {
+  kind: ManagedCollection
+  busy: boolean
+  publishing: boolean
+  seconds: number
+  onKindChange: (kind: ManagedCollection) => void
+  onSearch: (title: string, artist: string) => void
+}) {
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget)
+    const title = String(fields.get('title') ?? '').trim()
+    const artist = String(fields.get('artist')).trim()
+    onSearch(title, artist)
+  }
+
+  return (
+    <>
+      <form onSubmit={submit}>
+        <label>
+          Find
+          <select
+            value={kind}
+            disabled={busy || publishing}
+            onChange={(event) => onKindChange(event.target.value as ManagedCollection)}
+          >
+            <option value="track">Track</option>
+            <option value="release">Release</option>
+            <option value="artist">Artist</option>
+          </select>
+        </label>
+        <SearchFields kind={kind} busy={busy} />
+        <button disabled={publishing || busy || seconds > 0}>{searchLabel(busy, seconds)}</button>
+      </form>
+      <SearchHelp kind={kind} />
+    </>
+  )
+}
+
 type SearchState =
   | { status: 'idle' }
   | { status: 'searching' }
@@ -80,17 +126,17 @@ export function CatalogueSearch({ library }: { library: Library }) {
   const [search, setSearch] = useState<SearchState>({ status: 'idle' })
   const [order, setOrder] = useState<Order>('suggested')
   const publishing = !!library.writing
-  const busy = search.status === 'searching'
   const { seconds, startCooldown } = useCooldown()
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function changeKind(next: ManagedCollection) {
+    setKind(next)
+    setSearch({ status: 'idle' })
+  }
+
+  async function submit(title: string, artist: string) {
     if (publishing || pending.current || seconds) return
-    const fields = new FormData(event.currentTarget)
-    const title = String(fields.get('title') ?? '').trim()
-    const artist = String(fields.get('artist')).trim()
     const message = missingQuery(kind, title, artist)
     if (message) return setSearch({ status: 'failed', message })
     const controller = new AbortController()
@@ -116,26 +162,14 @@ export function CatalogueSearch({ library }: { library: Library }) {
         <strong className="title">Find a track, release or artist</strong> <small>{source}</small>
       </summary>
       <div>
-        <form onSubmit={submit}>
-          <label>
-            Find
-            <select
-              value={kind}
-              disabled={busy || publishing}
-              onChange={(event) => {
-                setKind(event.target.value as ManagedCollection)
-                setSearch({ status: 'idle' })
-              }}
-            >
-              <option value="track">Track</option>
-              <option value="release">Release</option>
-              <option value="artist">Artist</option>
-            </select>
-          </label>
-          <SearchFields kind={kind} busy={busy} />
-          <button disabled={publishing || busy || seconds > 0}>{searchLabel(busy, seconds)}</button>
-        </form>
-        <SearchHelp kind={kind} />
+        <SearchForm
+          kind={kind}
+          busy={search.status === 'searching'}
+          publishing={publishing}
+          seconds={seconds}
+          onKindChange={changeKind}
+          onSearch={submit}
+        />
 
         {addSave && search.status === 'ready' && (
           <p>

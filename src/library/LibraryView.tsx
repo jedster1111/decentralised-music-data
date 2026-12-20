@@ -16,6 +16,42 @@ const messages = {
   blocked: 'Couldn’t check this save. No removal sent.',
 }
 
+function RemovalConfirmation({
+  save,
+  confirming,
+  setConfirming,
+  onRemove,
+}: {
+  save: Save
+  confirming: boolean
+  setConfirming: (confirming: boolean) => void
+  onRemove: () => void
+}) {
+  return (
+    <div className="removal">
+      {confirming && (
+        <span>
+          Delete this public save of <strong>{describe(save.value).title}</strong>?
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          if (confirming) onRemove()
+          setConfirming(!confirming)
+        }}
+      >
+        {confirming ? 'Confirm removal' : 'Remove from library'}
+      </button>
+      {confirming && (
+        <button type="button" onClick={() => setConfirming(false)}>
+          Cancel
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const { value, key } = save
@@ -41,27 +77,12 @@ function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
         </span>
       </summary>
       {onRemove && (
-        <div className="removal">
-          {confirming && (
-            <span>
-              Delete this public save of <strong>{describe(value).title}</strong>?
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              if (confirming) onRemove()
-              setConfirming(!confirming)
-            }}
-          >
-            {confirming ? 'Confirm removal' : 'Remove from library'}
-          </button>
-          {confirming && (
-            <button type="button" onClick={() => setConfirming(false)}>
-              Cancel
-            </button>
-          )}
-        </div>
+        <RemovalConfirmation
+          save={save}
+          confirming={confirming}
+          setConfirming={setConfirming}
+          onRemove={onRemove}
+        />
       )}
       <pre>
         {save.source ? save.source.uri + '\nCID ' + save.source.cid : key}

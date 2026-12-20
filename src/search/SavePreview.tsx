@@ -21,6 +21,32 @@ function ReleaseEdit({
   )
 }
 
+function ExistingSave({
+  save,
+  next,
+  showAddress,
+  expanded,
+  ...controls
+}: EditControls & {
+  save: Save
+  next: Track['release']
+  showAddress: boolean
+  expanded: boolean
+}) {
+  const { value, source } = save
+  return (
+    <p className="source">
+      {showAddress && <>Existing save · {value.savedAt ?? 'Date unknown'}</>}
+      {value.$type === collections.track.$type && (
+        <small>Saved release · {value.release?.title ?? 'No release'}</small>
+      )}
+      {showAddress && source && <small>{source.uri}</small>}
+      {expanded && source && <small>CID · {source.cid}</small>}
+      <ReleaseEdit save={save} next={next} {...controls} />
+    </p>
+  )
+}
+
 export function SavePreview({
   existing,
   value,
@@ -29,22 +55,18 @@ export function SavePreview({
 }: EditControls & { existing?: Save[]; value: RecordValue; expanded: boolean }) {
   if (!expanded && !controls.onEdit) return null
   const showAddress = expanded || (existing?.length ?? 0) > 1
+  const nextRelease = value.$type === collections.track.$type ? value.release : undefined
   return (
     <>
       {existing?.map((save) => (
-        <p className="source" key={save.key}>
-          {showAddress && <>Existing save · {save.value.savedAt ?? 'Date unknown'}</>}
-          {save.value.$type === collections.track.$type && (
-            <small>Saved release · {save.value.release?.title ?? 'No release'}</small>
-          )}
-          {showAddress && save.source && <small>{save.source.uri}</small>}
-          {expanded && save.source && <small>CID · {save.source.cid}</small>}
-          <ReleaseEdit
-            save={save}
-            next={value.$type === collections.track.$type ? value.release : undefined}
-            {...controls}
-          />
-        </p>
+        <ExistingSave
+          key={save.key}
+          save={save}
+          next={nextRelease}
+          showAddress={showAddress}
+          expanded={expanded}
+          {...controls}
+        />
       ))}
       {expanded && (
         <>
