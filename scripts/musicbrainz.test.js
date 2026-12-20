@@ -6,9 +6,21 @@ afterEach(() => vi.useRealTimers())
 test('distinguishes a MusicBrainz busy response from our local cooldown', async () => {
   const request = vi.fn(async () => Response.json({ error: 'Server busy.' }, { status: 503 }))
   const search = createSearch(request)
-  expect((await search('one')).body.error).toContain('HTTP 503. Server busy.')
+  expect((await search('one')).body.error).toBe('MusicBrainz returned HTTP 503. Server busy.')
   expect((await search('one')).status).toBe(429)
   expect(request).toHaveBeenCalledTimes(1)
+})
+
+test.each([
+  [
+    { 'X-RateLimit-Who': 'search-shed', 'X-RateLimit-Zone': 'search' },
+    'X-RateLimit-Who: search-shed. X-RateLimit-Zone: search.',
+  ],
+  [{ 'X-RateLimit-Who': 'global' }, 'X-RateLimit-Who: global.'],
+  [{ 'X-RateLimit-Zone': 'global' }, 'X-RateLimit-Zone: global.'],
+])('reports available rate limit headers even without JSON: %j', async (headers, expected) => {
+  const search = createSearch(async () => new Response('Busy', { status: 503, headers }))
+  expect((await search('one')).body.error).toBe('MusicBrainz returned HTTP 503. ' + expected)
 })
 
 test('shares concurrent searches, caches even empty results, and never queues other searches', async () => {

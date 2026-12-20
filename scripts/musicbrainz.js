@@ -9,6 +9,21 @@ function retryDelay(response) {
   return Number.isFinite(delay) ? delay : 0
 }
 
+async function upstreamError(response) {
+  const detail = await response.json().catch(() => null)
+  const reason = typeof detail?.error === 'string' ? detail.error.slice(0, 250).trim() : ''
+  const who = response.headers.get('X-RateLimit-Who')
+  const zone = response.headers.get('X-RateLimit-Zone')
+  return [
+    'MusicBrainz returned HTTP ' + response.status + '.',
+    reason,
+    who && 'X-RateLimit-Who: ' + who.slice(0, 80) + '.',
+    zone && 'X-RateLimit-Zone: ' + zone.slice(0, 80) + '.',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
 // Shared by every tab on this dev server. Never queue searches or retry upstream.
 export function createSearch(request = fetch) {
   const cache = new Map()
@@ -32,14 +47,7 @@ export function createSearch(request = fetch) {
         redirect: 'error',
         signal: AbortSignal.timeout(12000),
       })
-      if (!response.ok) {
-        const detail = await response.json().catch(() => null)
-        const reason = typeof detail?.error === 'string' ? detail.error.slice(0, 250) : ''
-        return failed(
-          ('MusicBrainz returned HTTP ' + response.status + '. ' + reason).trim(),
-          retryDelay(response),
-        )
-      }
+      if (!response.ok) return failed(await upstreamError(response), retryDelay(response))
       const body = await response.json()
       if (!Array.isArray(body?.recordings)) throw new Error('Invalid search response')
       if (cache.size >= 32) cache.delete(cache.keys().next().value)
