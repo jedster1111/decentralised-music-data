@@ -39,6 +39,7 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 
 - [YouTube and local playback](player-experiments.md) will test whether two independent apps can offer different ways to listen to the same library. A local file player is Jed's preferred second player. Track queues, artist playback, matching, caching and mirroring remain open.
 - A listener could ask an agent to save an album and see it in either player. Agree how to authorise and verify public changes before adding any write tools.
+- [Artist-led music distribution](music-distribution.md) explores how artists could publish once, set their own terms and reach listeners across players. Could listeners pay directly and keep spending predictable?
 
 ## Deferred · A hosted personal library
 
