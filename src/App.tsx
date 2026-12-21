@@ -20,7 +20,7 @@ function MyLibrary({ account }: { account: Account }) {
   const library = useLibrary(account)
   return (
     <>
-      {import.meta.env.DEV && <CatalogueSearch library={library} />}
+      <CatalogueSearch library={library} />
       <LibraryView library={library} />
     </>
   )

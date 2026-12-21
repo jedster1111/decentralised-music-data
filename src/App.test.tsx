@@ -42,6 +42,7 @@ afterEach(() => {
   cleanup()
   read.mockReset()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
   vi.clearAllMocks()
 })
 
@@ -139,24 +140,31 @@ test('the old recording grant does not enable track saves', async () => {
   screen.getByText('Sign out and sign in again to request track creation.')
 })
 
-test('search matches the loaded library without reading it again', async () => {
+test('production search matches MusicBrainz results without reading the library again', async () => {
+  vi.stubEnv('DEV', false)
+  vi.stubEnv('PROD', true)
   restoreSession(createScope)
   const track = examples.saves.find(
     (save) => save.value.$type.endsWith('.track') && save.value.catalogueIds,
   )!
-  vi.stubGlobal('fetch', async () =>
+  const search = vi.fn<typeof fetch>().mockResolvedValueOnce(
     Response.json({
       recordings: [
         { title: 'Bohemian Rhapsody', id: parseCatalogueId(track.value.catalogueIds![0]).id },
       ],
     }),
   )
+  vi.stubGlobal('fetch', search)
   read.mockResolvedValueOnce(examples)
   render(<App />)
   fireEvent.click(await screen.findByText('Find a track, release or artist'))
+  expect(search).not.toHaveBeenCalled()
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Bohemian Rhapsody' } })
   fireEvent.click(screen.getByText('Search MusicBrainz'))
   await screen.findByText('✓ In library')
+  expect(String(search.mock.calls[0][0]).split('?')[0]).toBe(
+    'https://musicbrainz.org/ws/2/recording',
+  )
   expect(read).toHaveBeenCalledTimes(1)
   screen.getByRole('heading', { name: 'Tracks 2' })
   expect(screen.queryByText('Add to library')).toBeNull()
