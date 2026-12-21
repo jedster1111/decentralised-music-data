@@ -1,17 +1,19 @@
 # Music library prototype
 
-## Handoff · Milestone 2 ready for Jed to try
+## Handoff · Milestone 2 complete
 
-**[002 · Independent YouTube player](work-packages/002-youtube-player.md)** is on local `codex/002-youtube-player`. Jed chose conservative discovery with a pasted link fallback to avoid YouTube search quotas. The demo and merge decision are with Jed. Nothing was pushed.
+**No active work package.** Jed approved [002 · Independent YouTube player](work-packages/002-youtube-player.md) for merge into local `main`. Nothing was pushed. Agree the next question with Jed before opening a package.
 
 **Live demo.** With both earlier apps off, Side A read the same eight save addresses as the [MCP demo](work-packages/001-library-mcp.md#live-demo). *Windowlicker* played from a MusicBrainz link. YouTube rejected the suggested *Nude* video, but a pasted live performance played and the preference survived a reload. Clearing it returned to discovery. No library records changed.
 
-**What remains uncertain.** The player needs a live repository and the selected video must allow playback in this browser. Some MusicBrainz requests returned HTTP 503. A catalogue relationship alone cannot guarantee an available embed. Preferences stay in one browser. The [package notes](work-packages/002-youtube-player.md) separate live playback from offline checks.
+**What YouTube taught us.** A save identifies the recording, MusicBrainz can suggest a source and YouTube decides whether it can play here. In a [separate diagnostic retest](work-packages/002-youtube-player.md#why-videos-failed), six of eight videos returned YouTube error 150. One explicitly reported an age restriction. The other five gave no specific reason. MusicBrainz HTTP 503s were a separate, sometimes temporary obstacle to finding links.
 
-**Next chat.** After trying Side A, would Jed like to compare the same saves in a local file player or explore how a player chooses an album edition?
+**What should travel with the listener?** Jed found the failures frustrating. Remembering a working link can be essential to avoid repeating the search. A listener might also deliberately prefer a different performance. Side A stores both choices in this browser per save AT URI. Changing players loses that work. [Portable preferences](player-experiments.md#what-should-a-second-player-remember) remain an open question. The shared records are unchanged.
 
-- **Local files.** Compare a tagged studio recording of *Nude* with a preferred live video. Can two independent players offer different performances without sharing mappings?
-- **Album browsing.** Open *In Rainbows*, pick an edition and distinguish the songs on it from saved tracks. This tests how far the release group ID takes us.
+**Next chat.** Would Jed like to test playback through an existing subscription or explore how artists could make music available to independent players directly? Both directions are open. Jed is less interested in tackling missing local files and folder organisation right now.
+
+- **An existing service such as Apple Music.** Can an independent app use a listener's subscription to play the same saved recordings? Check access requirements and actual playback for those tracks before assuming availability.
+- **[Artist-led distribution](music-distribution.md).** Trace *North Pier* from an artist's published offer to playback in two apps. Who hosts the audio, how do players find it, who gets paid and how could the second app recognise an earlier purchase?
 
 **Open issues from 001.** Jed asked about repeated reads and Tap. Each `get_library(handle)` call reads all three collections from the [dedicated account](decisions.md#read-only-music-library-mcp-server). Performance on larger libraries, caching and mirroring remain open. The manager also accepts whitespace-only names and titles and impossible save dates that the server flags. See the [review findings](work-packages/001-library-mcp.md#findings). The shared format is unchanged.
 
@@ -35,7 +37,7 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 
 ## Later experiments
 
-- [YouTube and local playback](player-experiments.md) will test whether two independent apps can offer different ways to listen to the same library. A local file player is Jed's preferred second player. Track queues, artist playback, matching, caching and mirroring remain open.
+- [Player experiments](player-experiments.md) include comparing local files with YouTube, album editions, track queues and matching. The order is open.
 - A listener could ask an agent to save an album and see it in either player. Agree how to authorise and verify public changes before adding any write tools.
 - [Artist-led music distribution](music-distribution.md) explores how artists could publish once, set their own terms and reach listeners across players. Could listeners pay directly and keep spending predictable?
 

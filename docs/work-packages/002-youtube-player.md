@@ -1,6 +1,6 @@
 # 002 · Independent YouTube player
 
-**Milestone 2 · Implemented and independently reviewed.** Local branch `codex/002-youtube-player`, starting at `bcce6266561c7f7e377a1acd649955dfcfde4de6`. Leave merging to Jed.
+**Milestone 2 · Complete.** Implemented and independently reviewed on `codex/002-youtube-player`, starting at `bcce6266561c7f7e377a1acd649955dfcfde4de6`. Merged into local `main` with Jed's approval.
 
 ## Demo
 
@@ -41,6 +41,14 @@ The MCP demo exited before opening Side A. All eight AT URIs inspected in the br
 | North Pier | The save stayed visible with search and paste available despite having no recording ID. |
 
 Playback evidence came from the video and elapsed time in the in-app browser. We did not check speaker output, listen to whole tracks or prove recording equivalence. The 375-pixel layout fit the screen with a 290 × 200 embed. We did not publish a new save. An unfamiliar recording was tested offline.
+
+## Why videos failed
+
+Side A displays one message for embed errors and timeouts. A temporary local page repeated the eight video loads with the same player settings and displayed the IFrame API error codes. The two videos that played in the demo showed play controls. The other six returned [YouTube error 150](https://developers.google.com/youtube/iframe_api_reference#onError), which means embedded playback was disallowed.
+
+The second *Windowlicker* video explicitly reported an [age restriction](https://support.google.com/youtube/answer/2802167). The studio *Nude* link, all three *Under Pressure* choices and the *Bohemian Rhapsody* candidate gave no more specific explanation. These results describe this browser and these videos. They do not establish whether the same videos play on YouTube itself or how often other libraries would encounter restrictions.
+
+Jed considered this sufficient for the proof of concept. Remembering a usable alternative can save the listener repeated manual searches. We left [what should carry over to another player](../player-experiments.md#what-should-a-second-player-remember) open.
 
 ## Review and checks
 

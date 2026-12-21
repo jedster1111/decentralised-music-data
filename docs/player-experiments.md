@@ -38,13 +38,22 @@ Both players should work with the MCP server switched off. A reviewer can use it
 
 Browsing alone would make a useful first player demo. Listening history can wait.
 
+## What should a second player remember?
+
+Side A remembers a preferred YouTube video in one browser under the save's AT URI. A listener switching to another player can recover the library but would have to find those videos again. The [embed failures in package 002](work-packages/002-youtube-player.md#why-videos-failed) made two reasons for choosing a video worth distinguishing.
+
+- **Finding a working copy.** If one upload is blocked and another plays the same recording, a second YouTube player could reuse that link. Another provider might already have a playable copy.
+- **Choosing a different performance.** If the listener prefers *Nude* from *From the Basement*, should a second player look for that performance even when the saved studio recording plays?
+
+One pasted link cannot tell another app which choice the listener made. What would the listener want to share, with which players, and how should a player respond if a previously working link stops playing? No portable preference format or storage location has been agreed.
+
 ## What would prove portability?
 
 Try opening the same public library in a YouTube player and a local file player. Can both recognise what the listener saved and offer their own ways to play it without copying mappings between apps or editing the saves?
 
 - **What can the listener browse?** For *In Rainbows*, identify what comes from the save and how each app finds artwork and chooses an edition for the tracklist. Keep explicit saves distinguishable from tracks discovered on the album.
 - **Which recordings can the app find?** Compare a local file's tags with the saved recording. For YouTube, try [MusicBrainz recording links](https://musicbrainz.org/relationships/recording-url) where available and test a case with no link. A purchase link or an album page alone cannot establish which recording a player can play. Keep *North Pier* visible even if neither app can identify it.
-- **Which version does the listener want to hear?** The [catalogue sample for Nude](../src/search/nude.test.json) includes the album recording, a music video and a live performance from *From the Basement*. The local player might play the saved album recording while the YouTube player offers the live performance as a favourite. Distinguish a deliberate alternative from a mistaken match. This illustrates a possible experience without committing to a preferences feature.
+- **Which version does the listener want to hear?** The [catalogue sample for Nude](../src/search/nude.test.json) includes the album recording, a music video and a live performance from *From the Basement*. Compare another player's choice with the live performance selected in Side A.
 
 Build each player independently in this repository using the [library draft](library.md), [Lexicons](../lexicons/uk/co/jedthompson/music/library/) and [examples](../examples/library/) as the contract. Keep the manager's reader and the other player's implementation out of the build. Record where the contract left an implementer guessing.
 
