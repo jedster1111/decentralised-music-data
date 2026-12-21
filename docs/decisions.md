@@ -89,3 +89,13 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 ## After building the library manager
 
 **Try a separate read-only player before widening access to the manager.** The manager can now work with all three kinds of save. A player gives us a practical way to test whether another app can reconstruct the library and find music to play. Starting with the existing public test account lets us try this without completing hosted sign-in or publishing more records.
+
+**Include a second playback source in the portability experiment.** A YouTube player alone could hide assumptions about how a catalogue entry maps to something playable. Comparing two apps against the same library will help us see what metadata each needs and which matching decisions depend on the provider.
+
+**Keep independently buildable apps in one repository.** The manager, MCP server and players share the Lexicon definitions and can consult the same documentation and examples. Each app implements its own reader and library behaviour. This lets us test whether the public contract is sufficient while keeping the experiments easy to coordinate.
+
+**Build the read-only MCP server before the players.** A listener and a developer can use the same tool to inspect public saves without operating the manager. Building it first gives us an independent way to check each player's interpretation of the library. Public reads let us test this without granting write access.
+
+**Use one orchestrator chat per milestone.** A fresh chat at each milestone limits how much old discussion carries into the next one. Jed steers the product and agrees the scope of each assignment. The orchestrator coordinates implementation and independent review. Keeping briefs and results together in local Markdown files lets the next chat pick up the work without needing the full conversation or a separate issue tracker.
+
+**Use one local feature branch per work package.** Agents can commit on the assigned branch. This keeps the changes together for independent review and lets Jed try the result before deciding whether to merge it into `main`. Keep the work local unless Jed asks to publish it.

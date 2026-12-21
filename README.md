@@ -10,11 +10,13 @@ Can another app reconstruct a listener's library using only their public AT Prot
 
 The working prototype is a web app for managing saved artists, releases and tracks. Each save lives in the listener's repository. MusicBrainz IDs help apps identify the music in each save.
 
-Our next experiment is a separate, read-only player. We want to close the library manager, open the player with just a public handle and listen to saved music through YouTube. The player is still at the planning stage.
+Our first new client will be a [local, read-only MCP server](docs/work-packages/001-library-mcp.md). With the manager closed, an agent should be able to read the public library by handle, explain which artists were explicitly saved and show the records behind its answer.
+
+The MCP server and [two planned players](docs/player-experiments.md) will live in this repository as independently buildable apps. Only the manager exists today.
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
 
-## Run locally
+## Run the library manager locally
 
 The app only accepts the dedicated Bluesky test account `music-data-test.bsky.social`. **Saves and edits are public immediately.** Anyone can retain copies, including save dates, after deletion.
 
@@ -34,7 +36,7 @@ Use `npm run dev:record` to send searches through the local Vite server and save
 
 ## Keep changes readable
 
-- Keep tests and fixtures beside the feature they exercise. Use [library](src/library/) for saved records and changes, [reader](src/reader/) for repository reads, [session](src/session/) for sign-in and [search](src/search/) for catalogue search. Wire them together in [App.tsx](src/App.tsx).
+- Keep tests and fixtures beside the feature they exercise. In the manager, use [library](src/library/) for saved records and changes, [reader](src/reader/) for repository reads, [session](src/session/) for sign-in and [search](src/search/) for catalogue search. Wire them together in [App.tsx](src/App.tsx).
 - Give each function one job. Prefer `const`, leave inputs unchanged and keep mutable state local.
 - Use `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read.
 

@@ -2,11 +2,13 @@
 
 For prototype work, read the [README](README.md), [library draft](docs/library.md),
 [prototype plan](docs/implementation-plan.md) and [decision notes](docs/decisions.md).
-Check the current code and examples against those notes. The archive contains earlier explorations.
+Follow the plan's link to the current work package. Check the current code and examples against those notes.
+The manager history and archive describe earlier experiments.
 
 - Start from Jed's current request. The plan is a handoff between chats. A suggested next step or a future idea doesn't authorize implementation or settle a design choice.
 - Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
-- Keep implementation in the main chat unless Jed asks for subagents.
+- When Jed asks you to orchestrate a milestone, use the agreed work package to brief an implementation agent and a separate reviewer. Coordinate fixes, verify the result and bring the demo back to Jed. Outside that workflow, keep implementation in the main chat unless Jed asks for subagents.
+- For an agreed package, record the local feature branch and starting commit in its file. Agents can commit on that branch. Leave merging into `main` to Jed's decision and keep the work local.
 - Treat the library draft and examples as hypotheses to test. If the experiment exposes a problem, show the concrete case and discuss the implications before changing the shared record format.
 - Between workstreams, run `npm run check` and briefly review module responsibilities, duplicated logic, input validation and test gaps. Flag concrete maintenance problems for Jed before taking on a wider refactor.
 - When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Record significant decisions with their reasons. Keep suggestions out of the decision log.

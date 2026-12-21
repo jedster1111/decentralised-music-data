@@ -1,33 +1,43 @@
 # Music library prototype
 
-## Next experiment · Listen in a second app
+## Handoff · Milestone 1 · Read-only music library MCP server
 
-Can a listener close the library manager, open a separate player in a fresh browser, enter their public handle and play a recording they saved?
+Planning is complete. Jed chose [work package 001](work-packages/001-library-mcp.md) for the first implementation milestone. No implementation, feature branch or live MCP test yet. Start a fresh orchestrator chat for this package.
 
-Start with a read-only player for `music-data-test.bsky.social`. The player should work without signing in, running the manager or reading its local storage. Leave the public records untouched.
+**Demo.** With the manager closed, ask an agent which artists the test listener saved and which appear only in track credits. The agent should be able to show the public records behind its answer. The same tool can help a reviewer check a player's display later. See [Brittany Ellich's Agent Apps](https://brittany-ellich.offprint.app/a/3n4vg6pm7gl23-agent-apps-interoperable-apps-your-personal-agent-can-use) for the inspiration.
 
-## Suggested order
-
-1. **Browse the library.** Reconstruct the saved artists, releases and tracks from the public repository. Compare the result with the known examples. Then try adding artwork and opening *In Rainbows* to see a tracklist. Make it clear which tracks the listener explicitly saved. The library should still be browsable if a catalogue lookup fails.
-2. **Listen to a saved track.** Try a visible YouTube embed with a manually checked video for *Nude* or *Bohemian Rhapsody*. Keep the playback choice local to the player. If the video is unavailable, the save should still be there.
-3. **Try matching recordings.** Compare the studio and *From the Basement* performances of *Weird Fishes/Arpeggi* using samples. Can the player tell them apart? Can a listener correct a poor suggestion? Explore automatic matching only after trying playback with a known match.
-
-Browsing alone would make a useful first demo. A queue, shuffle, listening history and other playback sources can wait.
-
-## What would prove portability?
-
-Use the [library draft](library.md), [Lexicons](../lexicons/uk/co/jedthompson/music/library/) and [examples](../examples/library/) as the contract. An independent reader would test whether those explain enough to build another app. Reusing the manager's reader would get to playback sooner but leave that question open. Settle this choice before implementation and record which code was shared.
-
-Keep a short account of what the player learned from the saves, what it had to fetch or infer and where it guessed wrong. An album save identifies a release group across editions. Choosing a tracklist may require picking an edition. A recording ID alone doesn't tell us which YouTube video to play. Discuss concrete gaps before changing the shared format.
+**First steps.** Read the package and check the working tree. Record the local branch and starting commit before implementation. The manager currently lives at the repository root. The server should build independently against the shared Lexicons. Moving the manager, building players and adding public writes are outside this package.
 
 ## Starting point
 
 - **Local examples.** Radiohead, *In Rainbows*, Queen's *Bohemian Rhapsody* and *North Pier* by The Tide Tables. *North Pier* has no catalogue ID and should remain visible even without a playback match.
-- **Last verified public library.** A lookup by handle after the browser save found those four items plus Radiohead's *Nude* from *In Rainbows*. Check the live contents again when trying the player. No seeding or migration is needed.
-- **Existing manager.** The UI requires the test account. Earlier browser checks verified anonymous repository reads by handle and DID. The existing publisher and reader share validation code. No separate player has been built.
+- **Last verified public library.** A lookup by handle after the browser save found those four items plus Radiohead's *Nude* from *In Rainbows*. Check the live contents again during the MCP demo. No seeding or migration is needed.
+- **Existing manager.** The UI requires the test account. Earlier browser checks verified anonymous repository reads by handle and DID. The existing publisher and reader share validation code. Only the manager has been built.
 - **Latest offline check.** `npm run check` passed all 131 tests and the production build. This covered the manager. No live services were tested during this handoff.
+- **Known validation gap.** The manager accepts a track title made entirely of spaces. The draft requires a nonblank title. The manager's missing-title test doesn't cover this case. Include it in the independent reader's malformed-record checks and flag any other disagreements with the draft.
 
 See the [manager history](library-manager-history.md) for prior experiments and the [decision notes](decisions.md) for the reasons behind the current design.
+
+## Coordinating the work
+
+Use one orchestrator chat per milestone. Link each local Markdown work package here and show which one is active. Once Jed approves a package, the orchestrator coordinates implementation and independent review through subagents, follows up on fixes and brings a working demo back to Jed. Bring consequential choices back to the chat as they arise.
+
+Keep each package short enough for a fresh agent to pick up. Include what the listener should be able to do, what's out of scope, relevant files, acceptance criteria and how to verify them. Append the review findings, fixes, checks actually run, how to try the result and any remaining uncertainty to the same file.
+
+Record the package's local branch and starting commit so a reviewer can find the full change. Agents may commit to that branch. Leave the merge into `main` for Jed to decide after trying the demo.
+
+At the end of the milestone, replace the current status above with a short handoff. Include what was verified, Jed's feedback, any outstanding work and the next open question. Link to the relevant packages and [decisions](decisions.md) for detail.
+
+## Product vision
+
+Listeners should be able to switch streaming providers without rebuilding their music libraries. The listener keeps the library metadata in their own AT Protocol repository. A new service can use those saves from day one. That could make it easier for services to compete on the listening experience, recommendations and social features.
+
+This is a proof of concept. Prioritise a convincing demonstration and sound architecture over polish for everyday use. Make it clear which information comes from the listener, which comes from a catalogue and which choices belong to each application.
+
+## Later experiments
+
+- [YouTube and local playback](player-experiments.md) will test whether two independent apps can offer different ways to listen to the same library. A local file player is Jed's preferred second player. Track queues, artist playback, matching, caching and mirroring remain open.
+- A listener could ask an agent to save an album and see it in either player. Agree how to authorise and verify public changes before adding any write tools.
 
 ## Deferred · A hosted personal library
 
