@@ -99,3 +99,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Use one orchestrator chat per milestone.** A fresh chat at each milestone limits how much old discussion carries into the next one. Jed steers the product and agrees the scope of each assignment. The orchestrator coordinates implementation and independent review. Keeping briefs and results together in local Markdown files lets the next chat pick up the work without needing the full conversation or a separate issue tracker.
 
 **Use one local feature branch per work package.** Agents can commit on the assigned branch. This keeps the changes together for independent review and lets Jed try the result before deciding whether to merge it into `main`. Keep the work local unless Jed asks to publish it.
+
+## Read-only Music Library MCP server
+
+**Limit the first MCP tool to the dedicated test account.** Jed chose to keep the experiment focused on whether another app can reconstruct the library. Resolving one known public account lets us test the real lookup and record reads while limiting which network destinations the local server will contact. Supporting other listeners would require deciding how to handle unfamiliar identity and hosting services.

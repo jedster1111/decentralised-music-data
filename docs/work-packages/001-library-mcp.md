@@ -1,6 +1,6 @@
 # 001 · Ask an agent about a music library
 
-**Milestone 1 · Read-only MCP server.** Selected by Jed for the next orchestrator chat. Implementation has not started. Record the feature branch and starting commit here when work begins.
+**Milestone 1 · Read-only MCP server.** In progress on local branch `codex/001-library-mcp`, starting from `59d4319462188f61aecb4ba8d0074871e5284d66` on `main`.
 
 ## Demo
 
@@ -12,7 +12,7 @@ Then ask the same agent to show the public record addresses supporting its answe
 
 ## Scope
 
-Start with one read-only tool, `get_library(handle)`. For the first demo, use the dedicated public test account. Return structured artist, release and track saves with their AT URIs. Preserve credits, catalogue references and missing optional fields. Make incomplete reads visible to the caller.
+Start with one read-only tool, `get_library(handle)`. For this milestone, accept only the dedicated public test account `music-data-test.bsky.social`. Return structured artist, release and track saves with their AT URIs. Preserve credits, catalogue references and missing optional fields. Make incomplete reads visible to the caller.
 
 Read directly from the listener's PDS using the [library draft](../library.md), [Lexicons](../../lexicons/uk/co/jedthompson/music/library/) and [examples](../../examples/library/). Keep the server independently buildable. Use the public contract to implement the reader without importing the manager's code or generated bindings. No sign-in, write tools, catalogue searches or playback.
 
