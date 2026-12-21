@@ -1,5 +1,5 @@
-import { artist, release, track, type defs } from '../generated/uk/co/jedthompson/music/library'
-import { parseCatalogueId } from './catalogue'
+import { artist, release, track, type defs } from '../generated/uk/co/jedthompson/music/library.ts'
+import { parseCatalogueId } from './catalogue.ts'
 
 export const collections = { artist, release, track }
 export type ArtistCredit = defs.ArtistCredit

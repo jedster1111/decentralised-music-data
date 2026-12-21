@@ -30,6 +30,8 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 ## After milestone 2
 
+**Use `https://music.jedthompson.co.uk/` for hosted sign-in.** A subdomain Jed controls keeps the OAuth client ID and redirect stable if the static host changes. Generate the public metadata from the same permissions the browser requests. Keep local loopback sign-in separate so development sessions return to the local app.
+
 **Prioritise library management before a second reader.** The browser recovered the published saves without the publishing tool running or access to its local keys. The two tools share code, so interoperability with a separate implementation remains open. We expect trying real saves, duplicate handling, corrections and removal to teach us more about the draft now.
 
 **Limit browser sign-in to the test account for 3A.** Check the returned DID to keep personal accounts out of the experiment. Public reads already work anonymously, so we only request `atproto`.
