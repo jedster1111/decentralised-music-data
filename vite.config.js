@@ -3,6 +3,8 @@ import { hostedMetadata, metadataFile } from './src/session/oauth.ts'
 import { catalogueSearch } from './scripts/localCatalogue.js'
 
 export default {
+  // Each independent client generates its own bindings before running its tests.
+  test: { include: ['{src,scripts}/**/*.{test,spec}.{js,jsx,ts,tsx}'] },
   server: { watch: { ignored: ['**/.musicbrainz/**'] } },
   plugins: [
     {
