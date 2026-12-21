@@ -103,3 +103,11 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 ## Read-only Music Library MCP server
 
 **Limit the first MCP tool to the dedicated test account.** Jed chose to keep the experiment focused on whether another app can reconstruct the library. Resolving one known public account lets us test the real lookup and record reads while limiting which network destinations the local server will contact. Supporting other listeners would require deciding how to handle unfamiliar identity and hosting services.
+
+## Independent YouTube player
+
+**Discover a video when the listener chooses a track.** Jed wanted to try a new save without a developer hand-picking a video first. A [MusicBrainz recording relationship](https://musicbrainz.org/relationships/recording-url) gives us a candidate associated with that particular recording. Loading the library from saves alone keeps it useful when MusicBrainz is busy and avoids one request per save at startup.
+
+**Let the listener supply alternatives.** MusicBrainz linked to YouTube for *Nude* but had no YouTube link for *Under Pressure* when we checked. Open a prefilled search on YouTube and accept a pasted link. This avoids spending [YouTube search quota](https://developers.google.com/youtube/data/determine_quota_cost) and leaves the listener in control when a title could refer to several performances.
+
+**Remember a choice in this browser per save AT URI.** A listener might prefer the *From the Basement* performance of *Nude* in this player while keeping the studio recording in their library. This allows a different player to make its own choice. Keep the preference separate from cached catalogue results so a lookup cannot overwrite it. Local choices do not travel to another browser.

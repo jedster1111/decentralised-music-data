@@ -1,15 +1,10 @@
 # Music library prototype
 
-## Handoff · Milestone 1 complete
+## Handoff · Milestone 2 in progress
 
-**No active work package.** [001 · Read-only Music Library MCP server](work-packages/001-library-mcp.md) is complete and merged into local `main` with Jed's approval. Nothing was pushed.
+**Active package** · [002 · Independent YouTube player](work-packages/002-youtube-player.md). Jed agreed to on-demand MusicBrainz discovery and a manual YouTube link fallback. Keep the work local.
 
-**Next orchestrator chat.** Ask Jed which question the [first player experiment](player-experiments.md) should answer before opening a new package.
-
-- **Browse the library.** Can a fresh browser reconstruct the library from a handle and distinguish explicit saves from credits? Use the [MCP demo](../mcp/README.md#try-it-live) separately to compare AT URIs.
-- **Browse and play one track.** Can the listener go from a handle to hearing a saved recording? A manually checked YouTube video would test playback while leaving automatic matching for later.
-
-Either demo should work with both the manager and MCP server switched off.
+[001 · Read-only Music Library MCP server](work-packages/001-library-mcp.md) is complete and merged into local `main` with Jed's approval. Nothing was pushed.
 
 **Live demo.** On 21 December 2026 an MCP SDK client found one artist, two releases and five tracks for `music-data-test.bsky.social`. All eight saves matched independent public PDS reads. Radiohead was the only explicitly saved artist. *North Pier* remained visible without a catalogue ID. The [demo answer and AT URIs](work-packages/001-library-mcp.md#live-demo) capture that day's results. Jed's own chat client remains untested.
 
