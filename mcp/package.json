@@ -1,0 +1,33 @@
+{
+  "name": "music-library-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.x",
+    "npm": "12.x"
+  },
+  "scripts": {
+    "build": "lex-builder build --lexicons ../lexicons --out src/generated --override --lib @atproto/lex-schema && tsc",
+    "start": "node dist/index.js",
+    "test": "node --test test/*.mjs",
+    "check": "npm run build && npm test",
+    "demo": "node demo.mjs"
+  },
+  "dependencies": {
+    "@atproto/lex-schema": "^0.4.2",
+    "@atproto/syntax": "^0.8.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@atproto/lex-builder": "^0.1.26",
+    "@types/node": "^26",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "@ts-morph/common": {
+      "minimatch": "^11"
+    }
+  }
+}
