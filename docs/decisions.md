@@ -30,6 +30,8 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 ## After milestone 2
 
+**Host the demo on GitHub Pages.** The public repository qualifies for free static hosting. GitHub Actions can publish the same `dist/` that passed our checks on `main`. The custom domain keeps sign-in portable if we change hosts.
+
 **Use `https://music.jedthompson.co.uk/` for hosted sign-in.** A subdomain Jed controls keeps the OAuth client ID and redirect stable if the static host changes. Generate the public metadata from the same permissions the browser requests. Keep local loopback sign-in separate so development sessions return to the local app.
 
 **Prioritise library management before a second reader.** The browser recovered the published saves without the publishing tool running or access to its local keys. The two tools share code, so interoperability with a separate implementation remains open. We expect trying real saves, duplicate handling, corrections and removal to teach us more about the draft now.
