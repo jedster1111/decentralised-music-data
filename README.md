@@ -10,9 +10,21 @@ Can another app reconstruct a listener's library using only their public AT Prot
 
 The working prototype is a web app for managing saved artists, releases and tracks. Each save lives in the listener's repository. MusicBrainz IDs help apps identify the music in each save.
 
-A second client, the [local Music Library MCP server](mcp/README.md), reads the test account's public saves by handle. With the manager closed, an agent can distinguish saved artists from track credits and show the public records behind its answer. See the [demo and verification notes](docs/work-packages/001-library-mcp.md) and [two planned players](docs/player-experiments.md).
+Two independent clients read the test account's public saves by handle. The [local Music Library MCP server](mcp/README.md) lets an agent distinguish saved artists from track credits and show the public records behind its answer. The [YouTube player](player/README.md) looks for videos and remembers which performance you prefer in this browser. Both work with the manager closed.
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
+
+## Try the YouTube player
+
+Use Node.js 26 and npm 12. Run these commands from the repository root.
+
+```sh
+npm --prefix player ci
+npm --prefix player run check
+npm --prefix player run dev
+```
+
+Open [the player](http://127.0.0.1:5174/) with `music-data-test.bsky.social` and select *Windowlicker*. The player asks MusicBrainz for YouTube links when you select a recording. You can also supply a video link yourself. Your choice stays in this browser and leaves the public library untouched. See the [demo and verification notes](docs/work-packages/002-youtube-player.md).
 
 ## Try the read-only MCP demo
 
@@ -50,4 +62,4 @@ Use `npm run dev:record` to send searches through the local Vite server and save
 - Give each function one job. Prefer `const`, leave inputs unchanged and keep mutable state local.
 - Use `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read.
 
-Run `npm run check` for the manager's CI checks, including offline tests and a production build. Run `npm --prefix mcp run check` separately for the MCP server. Neither check needs an account.
+Run `npm run check` for the manager's CI checks, including offline tests and a production build. Run `npm --prefix mcp run check` and `npm --prefix player run check` separately for the other clients. These checks need no account.

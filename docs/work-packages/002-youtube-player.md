@@ -1,6 +1,6 @@
 # 002 · Independent YouTube player
 
-**Milestone 2 · Agreed, in progress.** Local branch `codex/002-youtube-player`, starting at `bcce6266561c7f7e377a1acd649955dfcfde4de6`. Leave merging to Jed.
+**Milestone 2 · Implemented and independently reviewed.** Local branch `codex/002-youtube-player`, starting at `bcce6266561c7f7e377a1acd649955dfcfde4de6`. Leave merging to Jed.
 
 ## Demo
 
@@ -23,7 +23,29 @@ Run offline tests and a standalone build. Exercise examples, pagination, bad rec
 
 From the repository root with Node 26 and npm 12, run `npm --prefix player ci` then `npm --prefix player run dev`. Open [the player](http://127.0.0.1:5174/) with the manager and MCP server closed. Use `music-data-test.bsky.social`. The public library can change.
 
-1. Select *Nude*. Try the video found through MusicBrainz. Paste [Radiohead's From the Basement performance](https://www.youtube.com/watch?v=b_jj9r4b5i4) as a preference. Reload, reopen the same save, then clear the preference.
-2. Select *Windowlicker*. Check which videos MusicBrainz offers. If the service is busy, try again later or paste a link.
+1. Select *Windowlicker*. Press play on the first match. Try the second and switch back. If MusicBrainz is busy, retry later or paste a link.
+2. Select *Nude*. Try the video found through MusicBrainz. Paste [Radiohead's From the Basement performance](https://www.youtube.com/watch?v=b_jj9r4b5i4), choose **Use link**, press play and choose **Prefer this video**. Reload, reopen the same save, then choose **Clear preference**.
 3. Select *Under Pressure*. Open the suggested YouTube search and paste a video link, for example [Queen and David Bowie's official video](https://www.youtube.com/watch?v=a01QQZyl-_I).
 4. Find *North Pier*. Check that it is still a saved track even without a catalogue ID. Only Radiohead should appear under saved artists if the library still matches [the previous demo](001-library-mcp.md#live-demo).
+
+## Live browser results · 21 December 2026
+
+The MCP demo exited before opening Side A. All eight AT URIs inspected in the browser matched its separate complete result, including one saved artist, two releases and five tracks. *Under Pressure* credited Queen and David Bowie separately. The manager stayed closed throughout.
+
+| Save | What happened |
+| --- | --- |
+| Windowlicker | MusicBrainz supplied two candidates. The first (`go6-MliYCAs`) played. YouTube rejected the second (`5ZT3gTu4Sjw`). Switching back worked. A later lookup returned HTTP 503 twice. Manual retry recovered both links and playback progressed from 0:00 to 0:02. |
+| Nude | YouTube reported the MusicBrainz candidate (`BbWBRnDK_AE`) unavailable. The pasted *From the Basement* performance reached 0:12. The preferred video reappeared after reload. Clearing it restarted discovery. |
+| Under Pressure | No matching YouTube relationship. **Search YouTube** opened results for “Queen & David Bowie Under Pressure”. The official video and two other pasted choices were unavailable in the embed. |
+| Bohemian Rhapsody | MusicBrainz found a candidate but YouTube reported the video unavailable. |
+| North Pier | The save stayed visible with search and paste available despite having no recording ID. |
+
+Playback evidence came from the video and elapsed time in the in-app browser. We did not check speaker output, listen to whole tracks or prove recording equivalence. The 375-pixel layout fit the screen with a 290 × 200 embed. We did not publish a new save. An unfamiliar recording was tested offline.
+
+## Review and checks
+
+- Restrict automatic matches to active streaming relationships. A YouTube URL on a different relationship could refer to a sample. Only the first top-level MusicBrainz recording ID is queried. Other catalogue IDs and credits stay separate from this choice.
+- An earlier lookup error could survive a pasted preference and reappear after clearing it even when discovery succeeded with no matches. A failing regression test reproduced this. The player now replaces the previous result on success.
+- The independent reviewer also found that selecting a lower track could leave the player offscreen. Reproduced at 1040 × 410. The player now scrolls into view when necessary. Retesting showed the selected heading and keyboard focus outline.
+- The reviewer confirmed both fixes and found no remaining blockers. A clean temporary copy containing the player, Lexicons and examples passed `npm ci --offline` and `npm run check` including the production build, 36 tests and formatting. The manager's ESLint configuration reported no player warnings at complexity 10. Root `npm run check` passed 131 tests and the build. `npm --prefix mcp run check` passed 13 tests and the build.
+- Cross-tab rate limiting remains unverified in a real browser. Discovery caches successful responses until reload. Large libraries, other accounts and other browser profiles were outside this test.

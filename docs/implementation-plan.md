@@ -1,14 +1,17 @@
 # Music library prototype
 
-## Handoff · Milestone 2 in progress
+## Handoff · Milestone 2 ready for Jed to try
 
-**Active package** · [002 · Independent YouTube player](work-packages/002-youtube-player.md). Jed agreed to on-demand MusicBrainz discovery and a manual YouTube link fallback. Keep the work local.
+**[002 · Independent YouTube player](work-packages/002-youtube-player.md)** is on local `codex/002-youtube-player`. Jed chose conservative discovery with a pasted link fallback to avoid YouTube search quotas. The demo and merge decision are with Jed. Nothing was pushed.
 
-[001 · Read-only Music Library MCP server](work-packages/001-library-mcp.md) is complete and merged into local `main` with Jed's approval. Nothing was pushed.
+**Live demo.** With both earlier apps off, Side A read the same eight save addresses as the [MCP demo](work-packages/001-library-mcp.md#live-demo). *Windowlicker* played from a MusicBrainz link. YouTube rejected the suggested *Nude* video, but a pasted live performance played and the preference survived a reload. Clearing it returned to discovery. No library records changed.
 
-**Live demo.** On 21 December 2026 an MCP SDK client found one artist, two releases and five tracks for `music-data-test.bsky.social`. All eight saves matched independent public PDS reads. Radiohead was the only explicitly saved artist. *North Pier* remained visible without a catalogue ID. The [demo answer and AT URIs](work-packages/001-library-mcp.md#live-demo) capture that day's results. Jed's own chat client remains untested.
+**What remains uncertain.** The player needs a live repository and the selected video must allow playback in this browser. Some MusicBrainz requests returned HTTP 503. A catalogue relationship alone cannot guarantee an available embed. Preferences stay in one browser. The [package notes](work-packages/002-youtube-player.md) separate live playback from offline checks.
 
-**Offline checks.** The server generates its own bindings from the shared Lexicons. It built and passed all 13 tests without the manager. The four examples, pagination, incomplete reads and malformed records are covered by `npm --prefix mcp run check`. Root `npm run check` passed the manager's 131 tests and production build.
+**Next chat.** After trying Side A, would Jed like to compare the same saves in a local file player or explore how a player chooses an album edition?
+
+- **Local files.** Compare a tagged studio recording of *Nude* with a preferred live video. Can two independent players offer different performances without sharing mappings?
+- **Album browsing.** Open *In Rainbows*, pick an edition and distinguish the songs on it from saved tracks. This tests how far the release group ID takes us.
 
 **Open issues from 001.** Jed asked about repeated reads and Tap. Each `get_library(handle)` call reads all three collections from the [dedicated account](decisions.md#read-only-music-library-mcp-server). Performance on larger libraries, caching and mirroring remain open. The manager also accepts whitespace-only names and titles and impossible save dates that the server flags. See the [review findings](work-packages/001-library-mcp.md#findings). The shared format is unchanged.
 

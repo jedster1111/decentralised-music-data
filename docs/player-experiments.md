@@ -1,6 +1,6 @@
 # Player experiments
 
-These ideas are for later discovery. See the [current milestone](implementation-plan.md) for the active work.
+The [first YouTube player](work-packages/002-youtube-player.md) combines browsing, recording discovery and listener choice. See the [handoff](implementation-plan.md) for the current status. The remaining ideas below are open experiments.
 
 ## Listen in a second app
 
@@ -26,12 +26,12 @@ Try loading the summary and building the saved tracks queue from AT Protocol rec
 
 Start the experiment with recorded responses and a small cache if needed. A cache helps repeated reads but leaves first visits exposed to the limit. Consider a [MusicBrainz mirror](https://musicbrainz.org/doc/Live_Data_Feed) if the player needs many uncached lookups to be useful. The hosting and refresh strategy is open.
 
-## Suggested order
+## Original sequence and further experiments
 
 Both players should work with the MCP server switched off. A reviewer can use it separately to compare the public saves with what the player shows.
 
 1. **Browse the library.** Reconstruct the saved artists, releases and tracks from the public repository. Compare the result with the known examples. Then try adding artwork and opening *In Rainbows* to see a tracklist. Make it clear which tracks the listener explicitly saved. The library should still be browsable if a catalogue lookup fails.
-2. **Listen to a saved track.** Try a visible YouTube embed with a manually checked video for *Nude* or *Bohemian Rhapsody*. Keep the playback choice local to the player. If the video is unavailable, the save should still be there.
+2. **Listen to a saved track.** Try *Nude* with a video discovered from the saved recording's MusicBrainz relationships. Override it with a pasted YouTube link. Keep the playback choice local to the player. If the video is unavailable, the save should still be there.
 3. **Try matching recordings.** Compare the studio and *From the Basement* performances of *Weird Fishes/Arpeggi* using samples. Can the player tell them apart? Can a listener correct a poor suggestion? Explore automatic matching only after trying playback with a known match.
 4. **Try continuous playback.** Compare the saved tracks and album queues, then decide which controls and artist behaviour are worth pursuing.
 5. **Compare with local playback.** Try the same saves with local files and compare what each player had to look up.
