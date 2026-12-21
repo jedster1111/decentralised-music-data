@@ -1,6 +1,6 @@
 # 001 · Ask an agent about a music library
 
-**Milestone 1 · Read-only MCP server.** Implemented and independently reviewed on local branch `codex/001-library-mcp`, starting from `59d4319462188f61aecb4ba8d0074871e5284d66` on `main`. Ready for Jed to try before deciding whether to merge.
+**Milestone 1 · Complete.** Implemented and independently reviewed on `codex/001-library-mcp`, starting from `59d4319462188f61aecb4ba8d0074871e5284d66`. Merged into local `main` with Jed's approval.
 
 ## Demo
 
@@ -57,3 +57,5 @@ On 21 December 2026 the [demo client](../../mcp/demo.mjs) discovered only `get_l
 - The manager's `npm run check` passed all 131 tests and its production build. The independent reviewer reran the server tests, checked the demo and evidence table, and reported no remaining findings.
 
 **Limits.** The live checks used SDK clients. Jed's own chat client setup remains untested. Public saves can change between requests. The [server limits](../../mcp/README.md#interpreting-a-result) bound requests to the test account, ten pages per collection and twenty seconds overall. If the artist read is incomplete, a missing artist save cannot establish that the artist appears only in credits.
+
+**Follow-up discussion.** Jed asked whether every tool call reloads the library. Each invocation [reads the three collections in parallel](../../mcp/src/library.ts) and [follows each cursor](../../mcp/src/repository.ts). The server keeps no library cache between calls. We discussed Tap for maintaining a mirror. The eight-save demo leaves open how long a large library would take to fetch and how much of the agent's context the result would consume.

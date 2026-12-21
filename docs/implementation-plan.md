@@ -1,14 +1,16 @@
 # Music library prototype
 
-## Handoff · Milestone 1 · Read-only music library MCP server
+## Handoff · Milestone 1 complete
 
-**Ready for Jed to try.** [Work package 001](work-packages/001-library-mcp.md) is on local branch `codex/001-library-mcp`. The [standalone server](../mcp/README.md) has one read-only tool, `get_library(handle)`. Jed [limited it to the dedicated test account](decisions.md#read-only-music-library-mcp-server). Demo feedback and the merge decision are still open.
+**No active work package.** [001 · Read-only Music Library MCP server](work-packages/001-library-mcp.md) is complete and merged into local `main` with Jed's approval. Nothing was pushed.
 
-**Live demo.** On 21 December 2026 the MCP client found one artist, two releases and five tracks. All eight saves matched independent reads from the public PDS. Radiohead was the only explicitly saved artist. Aphex Twin, Queen, David Bowie and The Tide Tables appeared in track credits. The [demo answer and AT URIs](work-packages/001-library-mcp.md#live-demo) capture that day's results. No sign-in or public writes were needed.
+**Next orchestrator chat.** Agree the next demo with Jed before opening a new package. If Jed chooses the [first player experiment](player-experiments.md), would browsing the same saves in a fresh browser be enough, or should the demo also play one known recording? A player should work with both the manager and MCP server switched off. Use the [MCP demo](../mcp/README.md#try-it-live) separately to compare the saves and their AT URIs.
+
+**Live demo.** On 21 December 2026 an MCP SDK client found one artist, two releases and five tracks for `music-data-test.bsky.social`. All eight saves matched independent public PDS reads. Radiohead was the only explicitly saved artist. *North Pier* remained visible without a catalogue ID. The [demo answer and AT URIs](work-packages/001-library-mcp.md#live-demo) capture that day's results. Jed's own chat client remains untested.
 
 **Offline checks.** The server generates its own bindings from the shared Lexicons. It built and passed all 13 tests without the manager. The four examples, pagination, incomplete reads and malformed records are covered by `npm --prefix mcp run check`. Root `npm run check` passed the manager's 131 tests and production build.
 
-**Open question.** Should the manager also flag whitespace-only artist names and titles and impossible save dates? Those records currently pass the manager's reader. The server skips them and reports an incomplete read. See the [review findings](work-packages/001-library-mcp.md#findings) before deciding what to change.
+**Open issues from 001.** Jed asked about repeated reads and Tap. Each `get_library(handle)` call reads all three collections from the [dedicated account](decisions.md#read-only-music-library-mcp-server). Performance on larger libraries, caching and mirroring remain open. The manager also accepts whitespace-only names and titles and impossible save dates that the server flags. See the [review findings](work-packages/001-library-mcp.md#findings). The shared format is unchanged.
 
 See the [manager history](library-manager-history.md) and [decision notes](decisions.md) for earlier work. [Brittany Ellich’s Agent Apps](https://brittany-ellich.offprint.app/a/3n4vg6pm7gl23-agent-apps-interoperable-apps-your-personal-agent-can-use) inspired the demo.
 
