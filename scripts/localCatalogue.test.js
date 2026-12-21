@@ -54,16 +54,13 @@ test('recorded pages survive restart, remain searchable and merge by entity ID',
     expect((await record('other')).status).toBe(429)
   }
   expect(request).toHaveBeenCalledTimes(3)
+  expect(request.mock.calls[0][1].headers['User-Agent']).toContain('github.com/jedster1111')
   const search = await catalogueSearch('development', directory)
   expect((await search('capt')).body).toEqual({ count: 1, recordings: [row] })
   expect((await search('capt', '', 'release')).body['release-groups']).toEqual([row])
 })
 
-test('live searches and unsuccessful recordings leave no files', async () => {
-  const live = await catalogueSearch('live', directory, async () =>
-    Response.json({ recordings: [] }),
-  )
-  expect((await live('Nude')).body.recordings).toEqual([])
+test('unsuccessful recordings leave no files', async () => {
   const record = await catalogueSearch(
     'record',
     directory,

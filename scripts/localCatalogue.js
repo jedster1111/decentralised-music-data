@@ -2,7 +2,7 @@ import { entities } from '../src/search/entities.ts'
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createSearch, validatedSearch } from './musicbrainz.js'
+import { createSearch, validatedSearch } from '../src/search/catalogueRequest.ts'
 import { starterCatalogue } from './starterCatalogue.js'
 
 async function saveResponse(directory, key, body) {
@@ -75,8 +75,15 @@ function localSearch(pages) {
 }
 
 export async function catalogueSearch(mode, directory = '.musicbrainz', request = fetch) {
-  if (mode === 'live') return createSearch(request)
+  const identified = (url, options) =>
+    request(url, {
+      ...options,
+      headers: {
+        'User-Agent':
+          'DecentralisedMusicData/0.1 (https://github.com/jedster1111/decentralised-music-data)',
+      },
+    })
   if (mode === 'record')
-    return createSearch(request, (key, body) => saveResponse(directory, key, body))
+    return createSearch(identified, { record: (key, body) => saveResponse(directory, key, body) })
   return localSearch([starterCatalogue, ...(await loadResponses(directory))])
 }

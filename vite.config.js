@@ -7,7 +7,7 @@ export default {
     {
       name: 'local-catalogue-search',
       async configureServer(server) {
-        if (server.config.mode === 'test') return
+        if (['test', 'live'].includes(server.config.mode)) return
         const search = await catalogueSearch(server.config.mode)
         for (const [kind, entity] of Object.entries(entities)) {
           const path = '/api/' + entity + 's'

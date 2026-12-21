@@ -2,7 +2,19 @@
 
 Can a listener close the app that saved their music and see the same library in an independently built reader, starting with just their handle or DID?
 
+## Next milestone · A hosted personal library
+
+Can someone visit a URL and manage their own public music library without local setup? Prioritise this end-to-end test before adding features or changing the shared record format.
+
+1. **Review the remaining [Zod advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) before hosting.** The browser bundles Zod 3 through AT Protocol OAuth. Oversized arrays can exhaust memory during validation. We haven't established whether an untrusted response can trigger this in our app. Check for an upstream fix and retest OAuth metadata validation and sign-in before upgrading.
+2. **Choose hosting with Jed.** Compare cost, maintenance and portability. Plan for static assets and a stable HTTPS URL for [OAuth](../src/session/oauth.ts) metadata and redirects. Check MusicBrainz identification expectations for browser clients before widening access.
+3. **Deploy with the test account first.** Aim to automate deployment after [CI checks](../.github/workflows/check.yml) pass. Verify hosted sign-in, live search and repository operations before widening access. Agree on a test item with Jed before making public changes.
+4. **Support other listeners.** Use the authenticated account’s DID throughout, including [publication](../src/library/publishSave.ts) and [write verification](../src/library/writeChecks.ts). Test switching accounts and ensure pending operations cannot affect another listener. Explain public visibility before the first save. Keep seed and migration scripts restricted to the test account.
+5. **Verify the full journey.** From the deployed URL, sign in with another account, search, save a track, close the browser, return and find it, change its release and remove it. Check live artist and release searches and permissions too. Record what was verified against the live services.
+
 ## Handoff
+
+**Direct MusicBrainz search.** Production builds and `npm run dev:live` call MusicBrainz from the browser. Vite still serves samples and recording mode. A temporary static page using the production search function returned 7 artist matches for Radiohead, 16 tracks for *Nude* and 3 releases for *In Rainbows*, each with the expected first suggestion. Four HTTP 503s across the track and release searches required manual retries. A repeated artist search used the cache during backoff. The browser could read the error body but did not report the rate-limit zone. No signed-in UI, hosted origin or repository changes were tested. `npm run check` passed with 128 tests and the production build. Cross-tab behaviour was simulated.
 
 **Dependency review (20 December 2026).** A clean `npm ci` and `npm run check` passed on Windows with Node 26.15.1 and npm 12.2.3, including generation, 126 tests and the production build. The scoped minimatch 11.0.19 override cleared all four moderate findings. The affected copy came through Lexicon generation and was absent from the browser build. Neither dependency appeared in the catalogue search handler.
 
@@ -30,13 +42,7 @@ All 20 remaining high findings trace to the [Zod advisory](https://github.com/ad
 
 **Write checks.** [useLibraryWrites](../src/library/useLibraryWrites.ts) allows one change at a time. The app checks the affected collection directly on the PDS before writing and reads it back afterwards. These reads can also reveal changes made by other apps.
 
-**Next milestone · A hosted personal library.** Can Jed use the app day to day to manage tracks, releases and artists? Work through one collection at a time, with small maintenance passes between steps.
-
-1. **Releases.** Verify live search and permissions when MusicBrainz is available.
-2. **Artists.** Verify live results and artist permissions.
-3. **Maintenance.** Compare the three implementations. Consolidate shared behaviour where the examples show the same rules apply.
-4. **Library UX.** Make finding, browsing and managing music the main flow. Keep record inspection available on demand.
-5. **Simple hosting.** Test sign-in, catalogue search and library management from a deployed URL. Search currently depends on the Vite development server and sign-in uses a loopback redirect.
+**Later review.** Compare the three collection implementations and revisit how listeners find, browse and manage music, keeping record inspection available on demand.
 
 **Deferred.** A listener who saved the wrong song can remove it and save the intended one. Revisit identifying an existing unmatched save when manual entry or imports give us a concrete case. Leave recording replacement, custom save dates and the independent reader for later.
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { createSearch } from './musicbrainz.js'
+import { createSearch } from './catalogueRequest.ts'
 
 afterEach(() => vi.useRealTimers())
 
@@ -39,7 +39,8 @@ test('shares concurrent searches, caches even empty results, and never queues ot
     'recording:"Weird Fishes\\/Arpeggi" AND artist:"Radiohead" AND status:official',
   )
   expect(url.searchParams.get('limit')).toBe('100')
-  expect(options.headers['User-Agent']).toContain('github.com/jedster1111')
+  expect(options.credentials).toBe('omit')
+  expect(options.headers).toBeUndefined()
   vi.advanceTimersByTime(1999)
   expect((await search('other')).status).toBe(429)
   expect((await search('weird fishes/arpeggi', 'radiohead')).status).toBe(200)

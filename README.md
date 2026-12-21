@@ -26,7 +26,9 @@ npm run dev
 
 Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/) and sign in through Bluesky. Signing in publishes nothing.
 
-Catalogue search uses local samples by default. Sign-in and library reads and writes always use the network. To search MusicBrainz directly, restart with `npm run dev:live`. Use `npm run dev:record` to also save responses in `.musicbrainz/` for later local searches.
+Catalogue search uses local samples by default. Sign-in and library reads and writes always use the network. To search MusicBrainz directly from the browser, restart with `npm run dev:live`. Production builds use the same direct search. If MusicBrainz is busy, wait for the countdown and try again.
+
+Use `npm run dev:record` to send searches through the local Vite server and save successful responses in `.musicbrainz/` for later local searches.
 
 ## Keep changes readable
 
