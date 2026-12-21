@@ -2,21 +2,15 @@
 
 ## Handoff · Milestone 1 · Read-only music library MCP server
 
-Planning is complete. Jed chose [work package 001](work-packages/001-library-mcp.md) for the first implementation milestone. No implementation, feature branch or live MCP test yet. Start a fresh orchestrator chat for this package.
+**Ready for Jed to try.** [Work package 001](work-packages/001-library-mcp.md) is on local branch `codex/001-library-mcp`. The [standalone server](../mcp/README.md) has one read-only tool, `get_library(handle)`. Jed [limited it to the dedicated test account](decisions.md#read-only-music-library-mcp-server). Demo feedback and the merge decision are still open.
 
-**Demo.** With the manager closed, ask an agent which artists the test listener saved and which appear only in track credits. The agent should be able to show the public records behind its answer. The same tool can help a reviewer check a player's display later. See [Brittany Ellich's Agent Apps](https://brittany-ellich.offprint.app/a/3n4vg6pm7gl23-agent-apps-interoperable-apps-your-personal-agent-can-use) for the inspiration.
+**Live demo.** On 21 December 2026 the MCP client found one artist, two releases and five tracks. All eight saves matched independent reads from the public PDS. Radiohead was the only explicitly saved artist. Aphex Twin, Queen, David Bowie and The Tide Tables appeared in track credits. The [demo answer and AT URIs](work-packages/001-library-mcp.md#live-demo) capture that day's results. No sign-in or public writes were needed.
 
-**First steps.** Read the package and check the working tree. Record the local branch and starting commit before implementation. The manager currently lives at the repository root. The server should build independently against the shared Lexicons. Moving the manager, building players and adding public writes are outside this package.
+**Offline checks.** The server generates its own bindings from the shared Lexicons. It built and passed all 13 tests without the manager. The four examples, pagination, incomplete reads and malformed records are covered by `npm --prefix mcp run check`. Root `npm run check` passed the manager's 131 tests and production build.
 
-## Starting point
+**Open question.** Should the manager also flag whitespace-only artist names and titles and impossible save dates? Those records currently pass the manager's reader. The server skips them and reports an incomplete read. See the [review findings](work-packages/001-library-mcp.md#findings) before deciding what to change.
 
-- **Local examples.** Radiohead, *In Rainbows*, Queen's *Bohemian Rhapsody* and *North Pier* by The Tide Tables. *North Pier* has no catalogue ID and should remain visible even without a playback match.
-- **Last verified public library.** A lookup by handle after the browser save found those four items plus Radiohead's *Nude* from *In Rainbows*. Check the live contents again during the MCP demo. No seeding or migration is needed.
-- **Existing manager.** The UI requires the test account. Earlier browser checks verified anonymous repository reads by handle and DID. The existing publisher and reader share validation code. Only the manager has been built.
-- **Latest offline check.** `npm run check` passed all 131 tests and the production build. This covered the manager. No live services were tested during this handoff.
-- **Known validation gap.** The manager accepts a track title made entirely of spaces. The draft requires a nonblank title. The manager's missing-title test doesn't cover this case. Include it in the independent reader's malformed-record checks and flag any other disagreements with the draft.
-
-See the [manager history](library-manager-history.md) for prior experiments and the [decision notes](decisions.md) for the reasons behind the current design.
+See the [manager history](library-manager-history.md) and [decision notes](decisions.md) for earlier work. [Brittany Ellich’s Agent Apps](https://brittany-ellich.offprint.app/a/3n4vg6pm7gl23-agent-apps-interoperable-apps-your-personal-agent-can-use) inspired the demo.
 
 ## Coordinating the work
 

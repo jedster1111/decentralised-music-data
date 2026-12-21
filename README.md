@@ -10,11 +10,21 @@ Can another app reconstruct a listener's library using only their public AT Prot
 
 The working prototype is a web app for managing saved artists, releases and tracks. Each save lives in the listener's repository. MusicBrainz IDs help apps identify the music in each save.
 
-Our first new client will be a [local, read-only MCP server](docs/work-packages/001-library-mcp.md). With the manager closed, an agent should be able to read the public library by handle, explain which artists were explicitly saved and show the records behind its answer.
-
-The MCP server and [two planned players](docs/player-experiments.md) will live in this repository as independently buildable apps. Only the manager exists today.
+A second client, the [local Music Library MCP server](mcp/README.md), reads the test account's public saves by handle. With the manager closed, an agent can distinguish saved artists from track credits and show the public records behind its answer. See the [demo and verification notes](docs/work-packages/001-library-mcp.md) and [two planned players](docs/player-experiments.md).
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
+
+## Try the read-only MCP demo
+
+Use Node.js 26 LTS and npm 12. From the repository root, run the following commands. The server builds independently from the shared Lexicons. It needs no sign-in.
+
+```sh
+npm --prefix mcp ci
+npm --prefix mcp run check
+npm --prefix mcp run demo
+```
+
+The demo client discovers `get_library` and prints the current saves and AT URIs for `music-data-test.bsky.social`. Only the last command reads the live library. See [server setup](mcp/README.md) to ask an agent about the results.
 
 ## Run the library manager locally
 
@@ -40,4 +50,4 @@ Use `npm run dev:record` to send searches through the local Vite server and save
 - Give each function one job. Prefer `const`, leave inputs unchanged and keep mutable state local.
 - Use `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read.
 
-Run `npm run check` for the same checks as CI, including offline tests and a production build. No account is needed.
+Run `npm run check` for the manager's CI checks, including offline tests and a production build. Run `npm --prefix mcp run check` separately for the MCP server. Neither check needs an account.
