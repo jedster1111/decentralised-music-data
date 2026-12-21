@@ -34,7 +34,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Use `https://music.jedthompson.co.uk/` for hosted sign-in.** A subdomain Jed controls keeps the OAuth client ID and redirect stable if the static host changes. Generate the public metadata from the same permissions the browser requests. Keep local loopback sign-in separate so development sessions return to the local app.
 
-**Prioritise library management before a second reader.** The browser recovered the published saves without the publishing tool running or access to its local keys. The two tools share code, so interoperability with a separate implementation remains open. We expect trying real saves, duplicate handling, corrections and removal to teach us more about the draft now.
+**Prioritise library management before a second reader.** The browser recovered the published saves without the publishing tool running or access to its local keys. The two tools share code, so interoperability with a separate implementation remains open. We expect trying real saves, duplicate handling, corrections and removal to teach us more about the draft now. [Revisited after building the manager](#after-building-the-library-manager).
 
 **Limit browser sign-in to the test account for 3A.** Check the returned DID to keep personal accounts out of the experiment. Public reads already work anonymously, so we only request `atproto`.
 
@@ -85,3 +85,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Show only the signed-in listener’s library.** Once all three collections could be managed, keeping a second account open made it harder to tell whose saves a search or change affected. Load the session’s DID automatically and close the library and search on sign-out. This ends anonymous browsing in the app. The repository stays public. Keep the example saves for documentation, tests and seeding, and use the main catalogue preview in place of the temporary review page.
 
 **Use one in-memory library for browsing and search.** Reading a collection on every search meant coordinating two sets of reads with writes. Now sign-in and manual refresh load all saves. Changes from elsewhere can be missing until refresh. Pause writes during a refresh and keep the direct repository checks around every change. A verified read updates the affected collection in memory. The session provides identity, permissions and authenticated requests. Library code decides which records to write.
+
+## After building the library manager
+
+**Try a separate read-only player before widening access to the manager.** The manager can now work with all three kinds of save. A player gives us a practical way to test whether another app can reconstruct the library and find music to play. Starting with the existing public test account lets us try this without completing hosted sign-in or publishing more records.

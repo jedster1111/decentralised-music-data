@@ -8,7 +8,9 @@ Imagine saving an album in a discovery app and opening a different player months
 
 Can another app reconstruct a listener's library using only their public AT Protocol repository and the [shared record definitions](lexicons/uk/co/jedthompson/music/library/)?
 
-The prototype is a local web app for managing saved artists, releases and tracks. Each save lives in the listener's repository. MusicBrainz IDs help apps identify the music in each save. Playback and listening history are outside this experiment.
+The working prototype is a web app for managing saved artists, releases and tracks. Each save lives in the listener's repository. MusicBrainz IDs help apps identify the music in each save.
+
+Our next experiment is a separate, read-only player. We want to close the library manager, open the player with just a public handle and listen to saved music through YouTube. The player is still at the planning stage.
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
 
