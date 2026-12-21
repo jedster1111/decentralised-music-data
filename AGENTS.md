@@ -8,10 +8,11 @@ The manager history and archive describe earlier experiments.
 - Start from Jed's current request. The plan is a handoff between chats. A suggested next step or a future idea doesn't authorize implementation or settle a design choice.
 - Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
 - When Jed asks you to orchestrate a milestone, use the agreed work package to brief an implementation agent and a separate reviewer. Coordinate fixes, verify the result and bring the demo back to Jed. Outside that workflow, keep implementation in the main chat unless Jed asks for subagents.
+- When delegating or handing work between agents, briefly tell Jed who owns the next step, what they are checking or changing, and what prompted the handoff.
 - For an agreed package, record the local feature branch and starting commit in its file. Agents can commit on that branch. Leave merging into `main` to Jed's decision and keep the work local.
 - Treat the library draft and examples as hypotheses to test. If the experiment exposes a problem, show the concrete case and discuss the implications before changing the shared record format.
 - Between workstreams, run `npm run check` and briefly review module responsibilities, duplicated logic, input validation and test gaps. Flag concrete maintenance problems for Jed before taking on a wider refactor.
-- When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Record significant decisions with their reasons. Keep suggestions out of the decision log.
+- When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Suggest one or two possible next demos, what each would teach us and a question for Jed to open the next chat. Record significant decisions with their reasons. Keep suggestions out of the decision log.
 
 ## Code quality
 
