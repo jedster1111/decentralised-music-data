@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <title>Low Water by The Tide Tables</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#efd8ad"/><stop offset="1" stop-color="#ffe8bd"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#81b5ac"/><stop offset="1" stop-color="#0c5561"/>
+    </linearGradient>
+    <filter id="paper"><feTurbulence baseFrequency=".48" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="bird" d="M0 0q11 0 18 8 3-12 21-13Q23 1 19 14 9 4 0 0"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h500v282H0z"/>
+  <g fill="#123f48" text-anchor="middle">
+    <text x="250" y="60" font-family="Arial,sans-serif" font-weight="bold" font-size="15" letter-spacing="6">THE TIDE TABLES</text>
+    <text x="250" y="138" font-family="Georgia,serif" font-size="80" letter-spacing="-4">Low Water</text>
+    <use href="#bird" transform="translate(93 196) rotate(-9)"/>
+    <use href="#bird" transform="translate(149 172) scale(.61)"/>
+    <use href="#bird" transform="translate(193 203) rotate(18) scale(.45)"/>
+  </g>
+  <circle cx="349" cy="244" r="81" fill="#ed653f"/>
+  <path fill="#9cb2a2" d="M0 205l53 11 43 23 24-3 38 6 49 18 30-6 40 18 223-13v32H0z"/>
+  <path fill="#477f83" d="M0 224l69 21 47 4 38 17 53 11 57 9 39-5 25-8 38 1 48-16 34-27 52-14v86H0z"/>
+  <path fill="#1e5c66" d="M500 239l-33 5-32 19-40 3-83 25 188 14zM0 253l42 6 19 14 74 14H0z"/>
+  <path fill="url(#water)" d="M0 284h500v216H0z"/>
+  <path fill="#f2d5a4" d="M234 285h201l-73 4 37 4-102 1 24-5zM297 300h99l-40 4zM315 310l61 1-24 5zM335 320l72 4-63-1zM277 332h101l-40 3zM282 352l112-2-55 5zM309 364h74l-30 3z"/>
+  <path fill="#133f48" d="M0 278h81l76 7h133v12H0zM256 278h29v9h-29zM261 247h5v38h-5zM258 246h11l-6-8z"/>
+  <path fill="#e4623e" d="M261 248h5v7h-5z"/>
+  <g fill="none" stroke="#123f48">
+    <path stroke-width="6" d="M45 294v45m21-45v39m23-39v35m37-35v30m33-30v30m42-30v27m23-27v24m30-24v21m26-21v17"/>
+    <path stroke-width="3" d="M4 291l40 40 44-40 38 31 32-31 39 24 29-24 26 22 30-22M0 264l260 12M0 272l260 8M6 264v23m32-22v24m35-22v20m25-19v19m29-17v20m31-19v19m28-18v18m20-17v16m24-15v15"/>
+  </g>
+  <path fill="#42777a" d="M0 343l150-11-75 10 125 24-168-8zM224 384l180 3-130 8zM390 361l110-25v22z"/>
+  <path fill="#10434c" d="M0 348l47 8 46 20 94 12 44 13 71 41L94 423l-94 3zM500 369l-33 14-21 4-71 31-44 39 169 11z"/>
+  <path fill="#082f39" d="M0 363l63 20 40 22 37 2 75 29 37 6 36 21 64 3 23-35 30-7 40-17 55-10v103H0z"/>
+  <path fill="#a5bcb0" d="M208 380h50l-19 4zM39 353l110 8-39-7zM319 414h44l-36 4zM388 378l92-20-33 12z"/>
+  <path fill="#123c47" d="M0 420l90-5 146 59-108-23-48 18-80-1zm414 37 30-35 56-12v47z"/>
+  <rect width="500" height="500" filter="url(#paper)" opacity=".23"/>
+</svg>

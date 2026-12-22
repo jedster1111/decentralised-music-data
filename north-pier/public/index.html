@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>North Pier · Soundings</title>
+    <link rel="icon" href="/cover.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/player.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <strong class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="13" r="10" fill="#e66240" />
+            <path
+              d="M2 19Q6 14 12 18T24 18T34 17M2 25Q6 20 12 24T24 24T34 23M2 31Q6 26 12 30T24 30T34 29"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+          </svg>
+          Soundings
+        </strong>
+        <span class="demo">Local demo</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="top">
+        <section class="player" aria-label="Your saved track">
+          <img class="cover" src="/cover.svg" alt="Low Water album cover" />
+          <div class="song">
+            <p class="eyebrow"><span class="bookmark"></span> Saved · Studio recording A</p>
+            <h1 id="title">Loading…</h1>
+            <p class="artist"><span id="artist"></span> <span id="album"></span></p>
+          </div>
+          <div class="transport">
+            <button id="play" type="button" aria-label="Play saved track" disabled></button>
+            <div class="wave">
+              <progress max="20" value="0" id="progress" aria-label="Studio playback"></progress>
+              <div class="time"><span id="time">0:00</span> <span>0:20</span></div>
+            </div>
+          </div>
+          <div class="source">
+            <p id="source" role="status"></p>
+            <button id="inspect" type="button" disabled>View records</button>
+          </div>
+        </section>
+        <aside aria-labelledby="simulation">
+          <h2 id="simulation">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h5m4 0h9M3 17h10m4 0h4" />
+              <circle cx="10" cy="7" r="2.5" />
+              <circle cx="15" cy="17" r="2.5" />
+            </svg>
+            Band simulation
+          </h2>
+          <label for="scenario"
+            >Change the band’s listing, then refresh the player to check your save.</label
+          >
+          <select id="scenario" disabled>
+            <option value="original">Original distributor</option>
+            <option value="replacement">New distributor</option>
+            <option value="withdrawn">Original withdrawn</option>
+            <option value="unreachable">Catalogue unreachable</option>
+            <option value="unsupported">Unsupported provider</option>
+            <option value="failure">Playback failure</option>
+          </select>
+          <button id="refresh" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />
+            </svg>
+            Refresh catalogue
+          </button>
+        </aside>
+      </div>
+      <section aria-labelledby="releases">
+        <div class="section-head">
+          <h2 id="releases">Releases</h2>
+          <p>20-second clips for the studio recording and remaster only</p>
+        </div>
+        <div id="shelves"></div>
+      </section>
+    </main>
+    <dialog aria-labelledby="details">
+      <form method="dialog"><button aria-label="Close records">×</button></form>
+      <h2 id="details">Your save</h2>
+      <p id="save-uri"></p>
+      <pre id="save"></pre>
+      <h2>The band’s recording</h2>
+      <p id="recording-uri"></p>
+      <pre id="recording"></pre>
+      <p>All records and distributors are fictional. The audio samples play locally.</p>
+    </dialog>
+  </body>
+</html>
