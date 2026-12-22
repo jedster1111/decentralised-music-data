@@ -63,9 +63,17 @@ Both handles resolved back to the expected DIDs and their PDSs confirmed them. T
 
 **Try all three apps.** Stop the standalone player first. With root dependencies installed, run `npm run demo:005`. The [launcher](../../scripts/apple.js) builds the manager and test publisher into memory. Restart after code changes. Each app has its own origin. Starting the servers and signing in write no music records.
 
-1. The [publisher](http://127.0.0.1:5177/) uses `thetidetables.bsky.social`. **Publish recording and release** created the [recording](../../examples/catalogue/recording/3n5byzkyd4k2i.json) and [release](../../examples/catalogue/release/3n5byzkyd4l2i.json) together. The [publisher](../../src/catalogue/publish.ts) checks both keys even if the response is lost. They are already public.
-2. In the [manager](http://127.0.0.1:5178/), sign in as `music-data-test.bsky.social`. The [catalogue reader](../../src/catalogue/artist.ts) follows the release's tracklist. **Add to library** used the manager's normal public save and readback. Expect **In library** now.
+1. The [publisher](http://127.0.0.1:5177/) uses `thetidetables.bsky.social`. **Publish Windowlicker** publishes the [recording](../../examples/catalogue/recording/3n5byzkyd4k2i.json) and [release](../../examples/catalogue/release/3n5byzkyd4l2i.json) together. The [publisher](../../src/catalogue/publish.ts) checks both keys even if the response is lost. We have already published both.
+2. In the [manager](http://127.0.0.1:5178/), sign in as `music-data-test.bsky.social`. The [catalogue reader](../../src/catalogue/artist.ts) follows the release's tracklist. **Add to library** used the manager's normal public save and readback. Expect **In library** for *Windowlicker* now.
 3. Close both tabs and open [Soundings](http://127.0.0.1:5179/) as above.
+
+## Artist profile follow-up
+
+On `codex/005-public-records` from `15cab479bf4671e430b6d46e2881f2d302bbe3b3`, Jed asked about repeated credits. The publisher now has one [music profile](../lexicons.md#where-the-credit-comes-from) with a name. The [North Pier recording](../../examples/catalogue/recording/3n5c54naqvk2l.json) and [single](../../examples/catalogue/release/3n5c54naqvl2l.json) omit credits. The publisher's profile supplies both. *Windowlicker* still explicitly credits Aphex Twin.
+
+Run `npm run demo:005`. The [publisher](http://127.0.0.1:5177/) can create or update its public artist name and publish the *North Pier* single. The profile requires its own create and update permissions. The [manager](http://127.0.0.1:5178/) reads the current name on reload. A new save copies the recording credit. The earlier *North Pier* save has no recording reference and stays separate. This test single has no streaming source.
+
+The [offline integration tests](../../scripts/apple.test.js) cover renaming, an unavailable profile, conflicting edits, independent release and recording credits, and opening a saved track in Soundings without the profile. All checks passed with 204 manager tests, 14 MCP tests, 83 Side A tests and 15 Soundings tests.
 
 ## Live verification
 

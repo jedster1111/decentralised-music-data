@@ -4,6 +4,8 @@
 
 **Complete.** [005](work-packages/005-public-records.md) is on local `codex/005-public-records`, starting at `497724b` on unmerged 004D. Both branches await Jed's merge decision.
 
+**[Artist profile follow-up](work-packages/005-public-records.md#artist-profile-follow-up).** Run `npm run demo:005` to compare *North Pier*, which uses the current artist profile, with *Windowlicker*, which explicitly credits Aphex Twin. Listener saves keep the credit shown when saved. All 316 tests passed, including the offline rename check.
+
 **Play it.** Run `npm --prefix north-pier run apple` from the root. In [Soundings](http://127.0.0.1:5179/), choose *Windowlicker* marked **Artist catalogue** and press **Play**. **View records** traces the listener's save to the publisher's Apple Music link. The [publisher and manager](work-packages/005-public-records.md#try-it-locally) are optional. The [three test records](work-packages/005-public-records.md#live-verification) are public.
 
 **What worked.** With the manager closed, Soundings read seven tracks. The signed-out Apple preview advanced five seconds. The older MusicBrainz save remained distinct. The manager recognised the new save on a repeat attempt. Side A and MCP read all seven tracks. All [four check suites](work-packages/005-public-records.md#independent-review-and-checks) passed. An independent reviewer confirmed the public records and song ID, with no browser for a second playback check.

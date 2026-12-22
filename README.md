@@ -25,7 +25,7 @@ Use the [Lexicon reference](docs/lexicons.md) to look up record types, fields an
 | [Soundings with Apple Music](#follow-a-saved-recording-to-apple-music) | The test listener's public tracks, the test publisher's catalogue and Apple's embedded player. | The publisher and manager write public records. Soundings only reads them. |
 | [Soundings with the local manager](#save-in-one-app-and-play-in-another) or [standalone](#try-the-distributor-change) | A fictional artist, simulated repositories and distributors, and locally generated audio. | Changes stay local. The standalone player starts with a fixed save. |
 
-The public test account already has a *North Pier* save with a title and credit. Only the local demos link that track to a specific recording.
+The original *North Pier* save has a title and credit. The [artist profile demo](docs/work-packages/005-public-records.md#artist-profile-follow-up) lets you save a specific recording separately. It takes the artist name from the publisher's music profile.
 
 ## Follow a saved recording to Apple Music
 

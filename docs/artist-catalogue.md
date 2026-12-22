@@ -8,6 +8,8 @@ Each independently managed artist identity uses one ATProto account. Its DID ide
 
 For illustration, the repository at `did:web:tidetables.example` contains one artist profile. The repository supplies the DID. The profile supplies the name.
 
+The [005 implementation](lexicons.md#where-the-credit-comes-from) uses that name by default. A recording or release can supply its own complete credit instead. The following examples illustrate the original design, including proposed DID links in credits.
+
 ```json
 {
   "name": "The Tide Tables"
