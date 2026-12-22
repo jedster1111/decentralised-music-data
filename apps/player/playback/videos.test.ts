@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { discover } from './discovery'
-import { videoId } from './videos'
+import { videoId } from '../../../shared/providers'
 
 const first = 'A_cd-123456'
 const second = 'Bcd_3456789'

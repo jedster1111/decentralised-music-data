@@ -6,11 +6,10 @@
     "node": "26.x"
   },
   "scripts": {
-    "apple": "node apple.js",
     "dev": "node render-audio.js && node server.js",
-    "test": "node render-audio.js && node --test catalogue.test.js journey.test.js apple.test.js",
+    "test": "node render-audio.js && node --test catalogue.test.js journey.test.js",
     "build": "node render-audio.js && node build.js",
-    "check": "npm run build && node --test catalogue.test.js journey.test.js apple.test.js",
+    "check": "npm run build && node --test catalogue.test.js journey.test.js",
     "start": "node dist/server.js"
   }
 }

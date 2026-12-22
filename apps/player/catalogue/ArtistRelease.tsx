@@ -10,7 +10,6 @@ import { useCatalogue } from '../../../shared/useCatalogue'
 export function ArtistRelease({ library }: { library: Library }) {
   const catalogue = useSearchLibrary(library, 'track')
   const { data, error, loading, refresh } = useCatalogue()
-  const singles = loading || error ? undefined : data?.singles
   return (
     <section className="track" aria-label="Artist catalogue">
       <div className="toolbar">
@@ -21,12 +20,30 @@ export function ArtistRelease({ library }: { library: Library }) {
       </div>
       {loading && <p role="status">Reading public singles…</p>}
       {error && <p role="alert">{error}</p>}
-      {!!data?.skipped && <p>Skipped {data.skipped} invalid or unsupported entries.</p>}
-      {singles?.length === 0 && <p>No readable singles.</p>}
-      {singles?.map((entry) => (
+      {!loading && !error && data && (
+        <Singles entries={data.singles} skipped={data.skipped} catalogue={catalogue} />
+      )}
+    </section>
+  )
+}
+
+function Singles({
+  entries,
+  skipped,
+  catalogue,
+}: {
+  entries: Single[]
+  skipped: number
+  catalogue: ReturnType<typeof useSearchLibrary>
+}) {
+  return (
+    <>
+      {skipped > 0 && <p>Skipped {skipped} invalid or unsupported entries.</p>}
+      {entries.length === 0 && <p>No readable singles.</p>}
+      {entries.map((entry) => (
         <SingleRow key={entry.key} entry={entry} catalogue={catalogue} />
       ))}
-    </section>
+    </>
   )
 }
 

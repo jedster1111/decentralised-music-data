@@ -1,4 +1,4 @@
-// Test data only. The three readers make their own validation and matching decisions.
+// Test data only. Player and MCP make their own validation and matching decisions.
 import unmatched from '../examples/library/track/3jzfcijpj2z2c.json' with { type: 'json' }
 import song from '../examples/catalogue/recording/3n5byzkyd4k2i.json' with { type: 'json' }
 import single from '../examples/catalogue/release/3n5byzkyd4l2i.json' with { type: 'json' }
@@ -155,8 +155,8 @@ export const cases = [
 const numeric = withIds(a, 'catalogue.123:x')
 const label = 'A beside catalogue.123:x'
 export const numericDomain = {
-  manager: scenario(label, [numeric, neighbour]),
-  mcpAndPlayer: scenario(label, [neighbour], [numeric]),
+  player: scenario(label, [numeric, neighbour]),
+  mcp: scenario(label, [neighbour], [numeric]),
 }
 
 export function repository({ kept, skipped }: Scenario, byDid = false) {

@@ -10,20 +10,20 @@ import { removeSave } from './removeSave'
 type Operation = 'add' | 'edit' | 'remove'
 
 export function useLibraryWrites(
-  account: Account,
+  account: Account | undefined,
   data: LibraryResult | undefined,
   setData: (data: LibraryResult) => void,
 ) {
   const pending = useRef<AbortController | null>(null)
   const [writing, setWriting] = useState<Operation>()
-  useEffect(() => () => pending.current?.abort(), [account.fetch, account.scope])
+  useEffect(() => () => pending.current?.abort(), [account?.fetch, account?.scope])
 
   async function run<Outcome extends string>(
     kind: ManagedCollection,
     operation: Operation,
     write: (signal: AbortSignal) => Promise<{ outcome: Outcome; library?: CollectionResult }>,
   ) {
-    if (!data || pending.current) return
+    if (!account || !data || pending.current) return
     const controller = new AbortController()
     pending.current = controller
     setWriting(operation)
@@ -45,7 +45,7 @@ export function useLibraryWrites(
   }
 
   function actionsFor(kind: ManagedCollection) {
-    const { create, update, remove } = repositoryWriter(account, kind)
+    const { create, update, remove } = account ? repositoryWriter(account, kind) : {}
     return {
       addSave:
         create &&

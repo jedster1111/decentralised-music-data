@@ -19,9 +19,11 @@ export function browserSchedule(): Schedule {
         const pending = run(timing)
         // Reserve the interval even if the tab closes before the response arrives.
         saveTiming(timing)
-        const result = await pending
-        saveTiming(timing)
-        return result
+        try {
+          return await pending
+        } finally {
+          saveTiming(timing)
+        }
       })
     })
   }
@@ -49,6 +51,7 @@ function saveTiming(timing: Timing) {
   }
 }
 
+export const scheduleMusicBrainz = browserSchedule()
 export const browserSearch = createSearch((url, options) => fetch(url, options), {
-  schedule: browserSchedule(),
+  schedule: scheduleMusicBrainz,
 })

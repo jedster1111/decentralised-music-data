@@ -127,3 +127,18 @@ test('a repeated address on a later page keeps the first valid save', async () =
   expect(saves.map((save) => save.source?.cid)).toEqual([artist.cid])
   expect(warnings).toEqual(['Repeated address ' + artist.uri])
 })
+
+test('browsing retains valid saves across failed pages and reports incomplete collections', async () => {
+  const empty = { records: [] }
+  respond(
+    new Response(null, { status: 503 }),
+    empty,
+    { records: [records[2]], cursor: 'next' },
+    new Response(null, { status: 503 }),
+  )
+  const result = await loadRepository({ did, pds }, signal, undefined, 'browse')
+  expect(result.warnings).toHaveLength(2)
+  expect(result.saves.map((save) => save.source?.uri)).toEqual([records[2].uri])
+  respond({ records: [records[2]], cursor: 'next' }, new Response(null, { status: 503 }))
+  await expect(loadRepository({ did, pds }, signal, 'track')).rejects.toThrow('503')
+})

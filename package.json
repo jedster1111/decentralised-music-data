@@ -39,7 +39,7 @@
   "scripts": {
     "demo:005": "npm run dev",
     "demo:004d": "npm run generate && node demos/north-pier/render-audio.js && node scripts/saveAndPlay.js",
-    "compare:004c": "npm test -- apps/player/reader/interoperability.test.tsx --mode interop --silent=false && npm --prefix mcp run build && node mcp/test/interoperability.mjs --demo && npm --prefix player test -- src/interoperability.test.tsx --mode interop --silent=false",
+    "compare:004c": "npm test -- apps/player/reader/interoperability.test.tsx --mode interop --silent=false && npm --prefix mcp run build && node mcp/test/interoperability.mjs --demo",
     "seed": "npm run generate && vite build --ssr scripts/seed.js --outDir node_modules/.music-seed && node node_modules/.music-seed/seed.js",
     "generate": "lex build --out shared/generated --override",
     "dev": "npm run generate && node scripts/dev.js",
@@ -47,14 +47,14 @@
     "dev:record": "npm run dev:player -- --mode record",
     "test": "npm run generate && vitest run",
     "build": "npm run generate && tsc && npm run build:apps",
-    "format": "prettier --write apps shared scripts demos/local-manager vite.config.js eslint.config.js",
-    "format:check": "prettier --check apps shared scripts demos/local-manager vite.config.js eslint.config.js",
-    "complexity": "eslint apps shared scripts demos/local-manager vite.config.js eslint.config.js --rule \"complexity: [warn, 10]\"",
-    "lint": "eslint apps shared scripts demos/local-manager vite.config.js eslint.config.js --max-warnings 0",
+    "format": "prettier --write apps shared scripts interop demos/local-manager vite.config.js eslint.config.js",
+    "format:check": "prettier --check apps shared scripts interop demos/local-manager vite.config.js eslint.config.js",
+    "complexity": "eslint apps shared scripts interop demos/local-manager vite.config.js eslint.config.js --rule \"complexity: [warn, 10]\"",
+    "lint": "eslint apps shared scripts interop demos/local-manager vite.config.js eslint.config.js --max-warnings 0",
     "check": "npm run generate && npm run format:check && npm run lint && tsc && vitest run && npm run build:apps",
     "migrate": "npm run generate && vite build --ssr scripts/migrate.js --outDir node_modules/.music-migrate && node node_modules/.music-migrate/migrate.js",
     "dev:player": "npm run generate && vite apps/player --host 127.0.0.1 --port 5174 --strictPort",
-    "dev:artist": "npm run generate && vite apps/artist --host 127.0.0.1 --port 5177 --strictPort",
+    "dev:artist": "npm run generate && vite apps/artist --host 127.0.0.1 --port 5180 --strictPort",
     "build:apps": "vite build apps/player && vite build apps/artist"
   }
 }

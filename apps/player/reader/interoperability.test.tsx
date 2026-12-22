@@ -38,7 +38,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test.each([...cases, numericDomain.manager])(
+test.each([...cases, numericDomain.player])(
   'repository and membership · $name',
   async (scenario) => {
     const repo = repository(scenario)
@@ -74,7 +74,7 @@ test.each([...cases, numericDomain.manager])(
 )
 
 function showIndex(scenario: Scenario, { saves, warnings }: LibraryResult, index: SaveIndex) {
-  if (scenario === numericDomain.manager) {
+  if (scenario === numericDomain.player) {
     console.log(
       saves.map(({ value }) => describe(value).title),
       '· warnings',

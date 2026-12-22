@@ -12,9 +12,8 @@ import {
   publishProfile,
 } from './publish'
 import { TrackForm } from './TrackForm'
-import './artist.css'
 
-export const publisherOrigin = 'http://127.0.0.1:5177'
+export const publisherOrigin = 'http://127.0.0.1:5180'
 const artist = {
   ...publisher,
   scope: artistScope,
@@ -51,7 +50,7 @@ export function App() {
     }
   }
 
-  const editor = account && !readError ? { account, locked, publish } : undefined
+  const editor = account ? { account, locked: locked || !!readError, publish } : undefined
   return (
     <main className="studio">
       <ArtistHeader session={session} name={data?.artist?.value.name} locked={locked} />

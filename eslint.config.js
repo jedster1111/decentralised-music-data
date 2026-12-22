@@ -12,7 +12,7 @@ export default [
     languageOptions: { globals: globals.nodeBuiltin },
   },
   {
-    files: ['{apps,shared,demos/local-manager}/**/*.{ts,tsx}'],
+    files: ['{apps,shared,interop,demos/local-manager}/**/*.{ts,tsx}'],
     languageOptions: {
       parser: babel,
       parserOptions: {

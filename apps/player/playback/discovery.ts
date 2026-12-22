@@ -1,4 +1,6 @@
-import { videoId } from './videos'
+import { videoId } from '../../../shared/providers'
+import { scheduleMusicBrainz } from '../search/browserSearch'
+import type { Timing } from '../search/catalogueRequest'
 
 function relationships(record: unknown, id: string) {
   if (
@@ -28,42 +30,20 @@ function matches(record: unknown, id: string) {
   return [...results]
 }
 
-const cooldownKey = 'player.musicbrainz.next'
-let next = 0
-
-function waitUntil(time: number) {
-  next = time
-  try {
-    localStorage.setItem(cooldownKey, String(time))
-  } catch {
-    /* Per-tab limit in private browsing. */
-  }
-}
-
-function nextRequest() {
-  try {
-    const shared = Number(localStorage.getItem(cooldownKey))
-    if (Number.isFinite(shared)) return Math.max(next, shared)
-  } catch {
-    /* Storage disabled. */
-  }
-  return next
-}
-
-async function request(id: string) {
-  const wait = nextRequest() - Date.now()
+async function request(id: string, timing: Timing) {
+  const wait = timing.nextAllowed - Date.now()
   if (wait > 0) throw new Error('MusicBrainz is busy. Retry in ' + Math.ceil(wait / 1000) + 's.')
-  waitUntil(Date.now() + 1100)
+  timing.nextAllowed = Date.now() + 1100
   const response = await fetch(
     'https://musicbrainz.org/ws/2/recording/' + id + '?inc=url-rels&fmt=json',
-    { credentials: 'omit', signal: AbortSignal.timeout(12000) },
+    { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(12000) },
   )
   if (!response.ok) {
     const after = response.headers.get('retry-after') ?? ''
     const seconds = Number(after)
     const until = Number.isFinite(seconds) ? Date.now() + seconds * 1000 : Date.parse(after)
     const retry = Math.max(Date.now() + 5000, until || 0)
-    waitUntil(retry)
+    timing.nextAllowed = retry
     throw new Error(
       'MusicBrainz returned ' +
         response.status +
@@ -81,12 +61,14 @@ const cache = new Map<string, Promise<string[]>>()
 export function discover(id: string) {
   const cached = cache.get(id)
   if (cached) return cached
-  const pending = navigator.locks
-    ? navigator.locks.request('player.musicbrainz', { ifAvailable: true }, (lock) => {
-        if (!lock) throw new Error('A MusicBrainz lookup is in progress. Retry shortly.')
-        return request(id)
-      })
-    : request(id)
+  const pending = scheduleMusicBrainz(async (timing) => ({
+    status: 200,
+    body: { videos: await request(id, timing) },
+  })).then(({ body }) => {
+    if (!Array.isArray(body.videos))
+      throw new Error('A MusicBrainz lookup is in progress. Retry shortly.')
+    return body.videos as string[]
+  })
   cache.set(id, pending)
   pending.catch(() => cache.delete(id))
   return pending

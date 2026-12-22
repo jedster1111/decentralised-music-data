@@ -36,6 +36,9 @@ export function readRepositorySave(collection: string, rkey: string, raw: unknow
   if (!schema) throw new Error('Unknown collection ' + collection)
   schema.main.keySchema.parse(rkey)
   const value = schema.$parse(raw)
+  const label = value.$type === artist.$type ? value.name : value.title
+  if (!label.trim()) throw new Error('Blank title or artist name')
+  if (value.savedAt) validateSaveDate(value.savedAt)
   if (value.$type === track.$type) validateTrackDetails(value)
   else value.catalogueIds?.forEach(parseCatalogueId)
   if (value.$type !== artist.$type) value.artistCredits?.forEach(validateCredit)
@@ -49,4 +52,12 @@ function validateTrackDetails(value: Track) {
   if (value.version !== undefined && !value.version.trim()) throw new Error('Blank version')
   if (value.release && !value.release.title.trim()) throw new Error('Blank release title')
   value.release?.catalogueIds?.forEach(parseCatalogueId)
+}
+
+function validateSaveDate(date: string) {
+  // Check the original calendar day independently of its timezone offset.
+  const day = date.slice(0, 10)
+  const parsed = new Date(day + 'T00:00:00Z')
+  if (!Number.isFinite(parsed.valueOf()) || !parsed.toISOString().startsWith(day + 'T'))
+    throw new Error('Invalid save date')
 }

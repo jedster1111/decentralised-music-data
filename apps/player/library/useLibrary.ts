@@ -1,16 +1,17 @@
+import { testAccount } from '../session/testAccount'
 import { useContext, useEffect, useState } from 'react'
 import { LibraryReaderContext } from '../LibraryReaderContext'
 import type { Account } from '../../../shared/useSession'
 import type { LibraryResult } from './LibraryReader'
 import { useLibraryWrites } from './useLibraryWrites'
 
-export function useLibrary(account: Account) {
+export function useLibrary(account?: Account) {
   const reader = useContext(LibraryReaderContext)
   const [data, setData] = useState<LibraryResult>()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [request, setRequest] = useState(0)
-  const { did } = account
+  const did = account?.did ?? testAccount.did
   const writes = useLibraryWrites(account, loading || error ? undefined : data, setData)
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function useLibrary(account: Account) {
     setRequest((current) => current + 1)
   }
 
-  return { did, data, loading, error, refresh, ...writes }
+  return { did, revision: request, data, loading, error, refresh, ...writes }
 }
 
 export type Library = ReturnType<typeof useLibrary>

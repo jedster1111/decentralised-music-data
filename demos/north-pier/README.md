@@ -1,10 +1,6 @@
 # Soundings · North Pier
 
-## Public library and Apple Music
-
-Run `npm run apple` from this directory with Node 26 and open [Soundings](http://127.0.0.1:5179/). No installation or sign-in is needed. The [reader](public/publicRecords.js) loads the test listener's public tracks directly from their PDS. Select a track marked **Artist catalogue** to check the test publisher's recording and load Apple's player if a supported song link is present. Open **View records** to trace the two addresses and the link. The [005 walkthrough](../../docs/work-packages/005-public-records.md#try-it-locally) covers publication and saving.
-
-## Local simulations
+For the public library, open [Player](../../README.md). This folder holds the earlier local simulations.
 
 A local player for [004B](../../docs/work-packages/004b-distributor-change.md). The band, listener and distributors are fictional. The browser makes same-origin requests to a single loopback server. No installation or account is needed.
 

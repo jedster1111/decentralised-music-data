@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import '../../shared/style.css'
+import './player.css'
 
 createRoot(document.getElementById('root')!).render(<App />)

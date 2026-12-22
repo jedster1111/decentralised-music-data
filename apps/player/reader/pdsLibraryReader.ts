@@ -6,7 +6,7 @@ export const pdsLibraryReader: LibraryReader = {
   async loadLibrary(input, signal) {
     const identity = await resolveIdentity(input, signal)
     signal.throwIfAborted()
-    const result = await loadRepository(identity, signal)
+    const result = await loadRepository(identity, signal, undefined, 'browse')
     return { ...result, identity }
   },
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createElement } from 'react'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { atprotoLoopbackClientMetadata } from '@atproto/oauth-client-browser'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ArtistRelease } from '../apps/player/catalogue/ArtistRelease'
@@ -13,12 +13,14 @@ import {
   prepareSingle,
   updateRecording,
 } from '../apps/artist/publish'
-import { publisherOrigin } from '../apps/artist/App'
+import { App as Artist, publisherOrigin } from '../apps/artist/App'
 import { useLibrary } from '../apps/player/library/useLibrary'
 import { loopbackClientId } from '../shared/oauth'
 import { clientIdFor, requestedScope } from '../apps/player/session/oauth'
-import { did, recordingUri, sameTitle, track, windowlicker } from '../interop/fixtures'
-import player from '../demos/north-pier/public/apple.html?raw'
+import { did, recordingUri, sameTitle, track, windowlicker } from './fixtures'
+import { App as Player } from '../apps/player/App'
+import { useSession } from '../shared/useSession'
+import { discover } from '../apps/player/playback/discovery'
 
 import song from '../examples/catalogue/recording/3n5byzkyd4k2i.json'
 import single from '../examples/catalogue/release/3n5byzkyd4l2i.json'
@@ -29,13 +31,24 @@ const testSingle = { key: '3n5byzkyd4l2i', song, single }
 const northPierKey = '3n5c54naqvl2l'
 const testPier = { key: northPierKey, song: pierSong, single: pierSingle }
 
-const { document, DOMParser } = globalThis
+const { document } = globalThis
+vi.mock('../shared/useSession', () => ({ useSession: vi.fn(() => ({})) }))
+vi.mock('../apps/player/playback/discovery', () => ({ discover: vi.fn(async () => []) }))
+
+function publicPlayer() {
+  render(createElement(Player))
+  fireEvent.click(screen.getByText(/Open public library/))
+}
+function details(label) {
+  return JSON.parse(screen.getByText(label).closest('details').querySelector('pre').textContent)
+}
 
 afterEach(() => {
   cleanup()
   document.body.replaceChildren()
   vi.unstubAllGlobals()
-  vi.resetModules()
+  vi.clearAllMocks()
+  useSession.mockReturnValue({})
 })
 
 function testRepositories() {
@@ -65,9 +78,10 @@ function testRepositories() {
     return result ? Response.json(result) : new Response(null, { status: 404 })
   }
 
+  let revision = 0
   function write(repo, collection, rkey, value) {
     const uri = 'at://' + repo + '/' + collection + '/' + rkey
-    records.set(uri, { uri, cid: 'test', value })
+    records.set(uri, { uri, cid: 'test' + ++revision, value })
   }
   const publish = vi.fn(async (method, options) => {
     const { repo, writes, collection, rkey, record, swapRecord } = JSON.parse(options.body)
@@ -77,6 +91,10 @@ function testRepositories() {
       write(repo, collection, rkey, record)
       return Response.json({})
     }
+    if (
+      writes.some((item) => records.has('at://' + repo + '/' + item.collection + '/' + item.rkey))
+    )
+      return new Response(null, { status: 400 })
     for (const item of writes) write(repo, item.collection, item.rkey, item.value)
     return Response.json({})
   })
@@ -94,14 +112,14 @@ function testRepositories() {
   }
 }
 
-function Manager({ account }) {
+function Catalogue({ account }) {
   return createElement(ArtistRelease, { library: useLibrary(account) })
 }
 
 const profileUri = 'at://' + publisher.did + '/uk.co.jedthompson.music.catalogue.profile/self'
 const readPier = () => readSingle(new AbortController().signal, northPierKey)
 
-test('the catalogue follows a rename while Soundings keeps the saved credit without the profile', async () => {
+test('the catalogue follows a rename while Player keeps the saved credit without the profile', async () => {
   const { artist, listener, records, reads } = testRepositories()
   const band = await publishProfile(artist, 'The Tide Tables')
   const pier = await publishSingle(artist, testPier)
@@ -110,7 +128,7 @@ test('the catalogue follows a rename while Soundings keeps the saved credit with
   expect(pier.recordingCredits).toEqual([{ name: 'The Tide Tables' }])
   expect(pier.releaseCredits).toEqual(pier.recordingCredits)
   reads.length = 0
-  render(createElement(Manager, { account: listener }))
+  render(createElement(Catalogue, { account: listener }))
   fireEvent.click(await screen.findByText('Add to library'))
   await screen.findByText('Public save verified.')
   expect(reads.filter((uri) => uri === profileUri)).toHaveLength(1)
@@ -127,7 +145,7 @@ test('the catalogue follows a rename while Soundings keeps the saved credit with
   expect(renamed.releaseCredits).toEqual(renamed.recordingCredits)
   expect(renamed.song).toEqual(pier.song)
   expect(renamed.single).toEqual(pier.single)
-  render(createElement(Manager, { account: listener }))
+  render(createElement(Catalogue, { account: listener }))
   await screen.findByText(/In library/)
   screen.getByText('The Tides')
   expect(listener.fetch).toHaveBeenCalledTimes(1)
@@ -135,14 +153,11 @@ test('the catalogue follows a rename while Soundings keeps the saved credit with
 
   records.delete(profileUri)
   reads.length = 0
-  document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
-  await import('../demos/north-pier/public/apple.js')
+  publicPlayer()
   fireEvent.click(await screen.findByRole('button', { name: /North Pier.*The Tide Tables/ }))
   await screen.findByText(/no current sources/)
   expect(reads).not.toContain(profileUri)
-  expect(JSON.parse(document.getElementById('save').textContent).value.artistCredits).toEqual([
-    { name: 'The Tide Tables' },
-  ])
+  expect(details('Listener save').value.artistCredits).toEqual([{ name: 'The Tide Tables' }])
 })
 
 test('each explicit credit overrides only its own profile default', async () => {
@@ -207,8 +222,7 @@ test('a slow earlier read cannot restore a withdrawn source on the same track', 
   const { artist, records } = testRepositories()
   await publishSingle(artist, testSingle)
   records.set(windowlicker.uri, windowlicker)
-  document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
-  await import('../demos/north-pier/public/apple.js')
+  publicPlayer()
   const entry = await screen.findByRole('button', { name: /Artist catalogue/ })
   const read = globalThis.fetch
   const delayed = Promise.withResolvers()
@@ -221,12 +235,12 @@ test('a slow earlier read cannot restore a withdrawn source on the same track', 
     }
     return read(input)
   })
-  const pending = entry.onclick()
+  fireEvent.click(entry)
   await waitFor(() => expect(first).toBe(false))
   records.get(recordingUri).value.sources = []
-  await entry.onclick()
-  delayed.resolve(old)
-  await pending
+  fireEvent.click(entry)
+  await screen.findByText(/no current sources/)
+  await act(async () => delayed.resolve(old))
   screen.getByText(/no current sources/)
   expect(document.querySelector('iframe')).toBeNull()
 })
@@ -269,7 +283,7 @@ test('a failed batch or a different public recording never verifies', async () =
   await expect(publishSingle(artist, testSingle)).rejects.toThrow('verify')
 })
 
-test('the manager saves the published recording once and a fresh player follows only its current sources', async () => {
+test('Player saves the published recording once and a fresh player follows only its current sources', async () => {
   const { artist, listener, records, reads } = testRepositories()
   await publishSingle(artist, testSingle)
   const [method, request] = artist.fetch.mock.calls[0]
@@ -281,7 +295,7 @@ test('the manager saves the published recording once and a fresh player follows 
   )
   const song = records.get(recordingUri)
   song.value.artistCredits[0].privateNote = 'not a library field'
-  render(createElement(Manager, { account: listener }))
+  render(createElement(Catalogue, { account: listener }))
   fireEvent.click(await screen.findByText('Add to library'))
   await screen.findByText('Public save verified.')
   expect(listener.fetch.mock.calls[0][0]).toBe('/xrpc/com.atproto.repo.createRecord')
@@ -291,33 +305,32 @@ test('the manager saves the published recording once and a fresh player follows 
   expect(saved.value).toEqual({ ...windowlicker.value, savedAt: expect.any(String) })
   expect(saved.uri).not.toBe(sameTitle.uri)
   cleanup()
-  render(createElement(Manager, { account: listener }))
+  render(createElement(Catalogue, { account: listener }))
   await screen.findByText(/In library/)
   expect(screen.queryByText('Add to library')).toBeNull()
   expect(listener.fetch).toHaveBeenCalledTimes(1)
   cleanup()
 
   reads.length = 0
-  document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
-  await import('../demos/north-pier/public/apple.js')
+  publicPlayer()
   const entry = await screen.findByRole('button', { name: /Artist catalogue/ })
-  expect(reads).toEqual(['at://' + did + '/' + track + '/'])
+  expect(reads).toHaveLength(3)
+  expect(reads.at(-1)).toBe('at://' + did + '/' + track + '/')
   fireEvent.click(entry)
   const open = await screen.findByText('Open in Apple Music')
   expect(open.href).toBe(song.value.sources[0].url)
   expect(document.querySelector('iframe').src).toBe(
     'https://embed.music.apple.com/gb/song/281953327',
   )
-  expect(JSON.parse(document.getElementById('save').textContent)).toEqual(saved)
-  expect(JSON.parse(document.getElementById('recording').textContent)).toEqual(song)
+  expect(details('Listener save')).toEqual(saved)
+  expect(details('Publisher recording')).toEqual(song)
   expect(reads.at(-1)).toBe(recordingUri)
-  const old = Array.from(document.querySelectorAll('#saves button')).find(
-    (button) => button.value === sameTitle.uri,
-  )
+  const old = screen.getByRole('button', { name: /^Listen to Windowlicker(?!.*Artist catalogue)/ })
   fireEvent.click(old)
-  await screen.findByText(/no recording link/)
+  await screen.findByText(/No YouTube streaming links/)
+  expect(discover).toHaveBeenCalledExactlyOnceWith(sameTitle.value.catalogueIds[0].split(':')[1])
   expect(document.querySelector('iframe')).toBeNull()
-  expect(reads).toHaveLength(2)
+  expect(reads).toHaveLength(4)
   song.value.sources = []
   fireEvent.click(entry)
   await screen.findByText(/no current sources/)
@@ -325,7 +338,7 @@ test('the manager saves the published recording once and a fresh player follows 
   fireEvent.click(entry)
   await screen.findByText(/Your save is intact/)
   expect(document.querySelector('iframe')).toBeNull()
-  expect(JSON.parse(document.getElementById('save').textContent)).toEqual(saved)
+  expect(details('Listener save')).toEqual(saved)
   records.set(recordingUri, {
     ...song,
     value: { ...song.value, sources: [{ url: 'https://music.apple.com/gb/song/123' }] },
@@ -343,7 +356,7 @@ const fields = {
 test('an arbitrary single keeps its keys on retry, appears on refresh and saves with the profile credit', async () => {
   const { artist, listener } = testRepositories()
   await publishProfile(artist, 'The Tide Tables')
-  render(createElement(Manager, { account: listener }))
+  render(createElement(Catalogue, { account: listener }))
   await screen.findByText('No readable singles.')
   const draft = prepareSingle(fields, 'First release')
   artist.fetch.mockRejectedValueOnce(new Error('offline'))
@@ -414,4 +427,80 @@ test('invalid inputs and missing artist permissions cannot change a recording', 
     ),
   ).rejects.toThrow('address')
   expect(artist.fetch).not.toHaveBeenCalled()
+})
+
+function fill(container, label, value) {
+  fireEvent.change(container.getByLabelText(label), { target: { value } })
+}
+
+test('Artist publishes and edits a single through its forms and Player saves and plays it without reloading the library', async () => {
+  const { artist, listener } = testRepositories()
+  useSession.mockReturnValue({ account: artist })
+  render(createElement(Artist))
+  await screen.findByText('No published tracks yet.')
+  fill(screen, 'Public artist name', 'First Name')
+  fireEvent.click(screen.getByText('Publish profile'))
+  fireEvent.click(await screen.findByText('Publish a new single'))
+  fill(screen, 'Track title', 'Sea Glass')
+  fill(screen, 'Streaming links', fields.links)
+  artist.fetch.mockRejectedValueOnce(new Error('timeout'))
+  fireEvent.click(screen.getByText('Publish single'))
+  fireEvent.click(await screen.findByText('Retry publication'))
+  fireEvent.click(await screen.findByText('Sea Glass'))
+  expect(artist.fetch.mock.calls[1][1].body).toBe(artist.fetch.mock.calls[2][1].body)
+  const edit = within(screen.getByText('Update recording').closest('form'))
+  fill(edit, 'Track title', 'Sea Glass (Live)')
+  fireEvent.click(edit.getByText('Update recording'))
+  await screen.findByText('Sea Glass (Live)')
+  fill(screen, 'Public artist name', 'Second Name')
+  fireEvent.click(screen.getByText('Update profile'))
+  await screen.findByText('Second Name')
+  cleanup()
+  useSession.mockReturnValue({ account: listener })
+  render(createElement(Player))
+  fireEvent.click(screen.getByText('Artist catalogue'))
+  fireEvent.click(await screen.findByText('Add to library'))
+  await screen.findByText('Public save verified.')
+  const selected = await screen.findByRole('button', { name: /Listen to Sea Glass .*Second Name/ })
+  fireEvent.click(selected)
+  expect((await screen.findByTitle('Apple Music player')).src).toBe(
+    'https://embed.music.apple.com/gb/song/123',
+  )
+  fireEvent.click(screen.getByText('YouTube'))
+  expect((await screen.findByTitle('YouTube player')).src).toContain('/embed/abcdefghijk')
+  expect(screen.queryByTitle('Apple Music player')).toBeNull()
+  expect(discover).not.toHaveBeenCalled()
+  const record = JSON.parse(listener.fetch.mock.calls[0][1].body).record
+  expect(record).not.toHaveProperty('sources')
+  expect(record.release.title).toBe('Sea Glass')
+  expect(record.title).toBe('Sea Glass (Live)')
+})
+
+test('signed-out listeners can browse singles but cannot add or remove anything', async () => {
+  const { artist, listener } = testRepositories()
+  await publishSingle(artist, testSingle)
+  publicPlayer()
+  fireEvent.click(screen.getByText('Artist catalogue'))
+  await screen.findByText(/Explicit recording credit/)
+  await screen.findByText('Tracks')
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(screen.queryByText('Remove from library')).toBeNull()
+  expect(listener.fetch).not.toHaveBeenCalled()
+})
+
+test('malformed releases, other publishers and a missing recording cannot hide a valid single', async () => {
+  const { artist, records } = testRepositories()
+  await publishSingle(artist, testSingle)
+  await publishSingle(artist, testPier)
+  records.delete(testPier.single.tracks[0])
+  const release = [...records.values()].find((entry) => entry.uri.endsWith(testSingle.key))
+  const invalid = {
+    ...release,
+    uri: release.uri.replace(testSingle.key, '3n5byzkyd4l2j'),
+    value: { ...single, tracks: [recordingUri.replace(publisher.did, did)] },
+  }
+  records.set(invalid.uri, invalid)
+  const { singles, skipped } = await loadCatalogue(new AbortController().signal)
+  expect(skipped).toBe(2)
+  expect(singles.map((entry) => entry.uri)).toEqual([recordingUri])
 })

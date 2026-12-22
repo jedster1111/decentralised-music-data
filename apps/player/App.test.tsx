@@ -561,8 +561,11 @@ async function viewSavedTracks(saves: Save[] = [album], scope = requestedScope) 
   return fetchHandler
 }
 
-function askToRemove(index = 0) {
-  const button = screen.getAllByText('Remove from library')[index]
+function askToRemove(index = 0, kind = 'track') {
+  const buttons = screen
+    .getAllByText('Remove from library')
+    .filter((button) => button.closest('section.' + kind))
+  const button = buttons[index]
   fireEvent.click(button.closest('details')!.querySelector('summary')!)
   fireEvent.click(button)
   return screen.getByRole('button', { name: 'Confirm removal' })
@@ -877,7 +880,7 @@ async function checkAddAndRemove(
     warnings: [],
   })
   read.mockResolvedValueOnce(empty)
-  fireEvent.click(askToRemove())
+  fireEvent.click(askToRemove(0, kind))
   await screen.findByText(new RegExp(label + ' removed'))
   expect(write).toHaveBeenCalledTimes(2)
   expect(write.mock.calls[1][0]).toBe('/xrpc/com.atproto.repo.deleteRecord')
@@ -898,7 +901,7 @@ test('track permissions cannot add or remove releases but membership is visible'
   await screen.findByText('✓ In library')
   expect(screen.queryByText('Add to library')).toBeNull()
   expect(document.querySelector('section.release button')).toBeNull()
-  expect(document.querySelector('section.track button')).toBeTruthy()
+  expect(document.querySelector('section.track .removal button')).toBeTruthy()
   expect(write).not.toHaveBeenCalled()
 })
 

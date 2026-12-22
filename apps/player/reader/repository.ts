@@ -15,7 +15,7 @@ function readRecord(
     typeof record.uri !== 'string' ||
     !record.uri.startsWith(prefix) ||
     typeof record.cid !== 'string' ||
-    !record.cid
+    !record.cid.trim()
   )
     return 'Invalid record address or missing CID in ' + collection
   const { uri, cid } = record
@@ -32,6 +32,7 @@ export async function loadRepository(
   identity: Identity,
   signal: AbortSignal,
   only?: keyof typeof collections,
+  mode: 'strict' | 'browse' = 'strict',
 ) {
   const saves: Save[] = []
   const warnings: string[] = []
@@ -41,15 +42,21 @@ export async function loadRepository(
     const prefix = 'at://' + identity.did + '/' + collection + '/'
 
     const seen = new Set<string>()
-    for await (const page of listPages(identity, collection, signal)) {
-      for (const record of page) {
-        const save = readRecord(record, name, collection, prefix, seen)
-        if (typeof save === 'string') warnings.push(save)
-        else {
-          saves.push(save)
-          seen.add(save.source.uri)
+    try {
+      for await (const page of listPages(identity, collection, signal)) {
+        for (const record of page) {
+          const save = readRecord(record, name, collection, prefix, seen)
+          if (typeof save === 'string') warnings.push(save)
+          else {
+            saves.push(save)
+            seen.add(save.source.uri)
+          }
         }
       }
+    } catch (error) {
+      signal.throwIfAborted()
+      if (mode === 'strict') throw error
+      warnings.push('Couldn’t finish reading ' + collection + '. Refresh to retry.')
     }
   }
   return { saves, warnings }

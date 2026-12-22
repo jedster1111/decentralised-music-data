@@ -10,8 +10,7 @@ export function SessionPanel({ session }: { session: ReturnType<typeof useSessio
         <strong>@{testAccount.handle}</strong>
         {!session.account && (
           <small>
-            Requests permission to add and remove tracks, releases and artists, and edit tracks.
-            Signing in publishes nothing.
+            Sign in to manage public tracks, releases and artists. Signing in publishes nothing.
           </small>
         )}
         {session.account?.scope && (

@@ -7,6 +7,7 @@ export function TrackForm({ editor, current }: { editor: Editor; current?: Recor
   const [retry, setRetry] = useState<Draft>()
   const { locked, publish } = editor
 
+  const disabled = locked || !!retry
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
@@ -32,17 +33,12 @@ export function TrackForm({ editor, current }: { editor: Editor; current?: Recor
     <form className="track-form" onSubmit={submit}>
       <label>
         Track title
-        <input
-          required
-          name="title"
-          disabled={locked || !!retry}
-          defaultValue={current?.song.title}
-        />
+        <input required name="title" disabled={disabled} defaultValue={current?.song.title} />
       </label>
       {!current && (
         <label>
           Release title
-          <input name="release" disabled={locked || !!retry} placeholder="Same as track title" />
+          <input name="release" disabled={disabled} placeholder="Same as track title" />
         </label>
       )}
       <label>
@@ -50,7 +46,7 @@ export function TrackForm({ editor, current }: { editor: Editor; current?: Recor
         <textarea
           name="links"
           rows={2}
-          disabled={locked || !!retry}
+          disabled={disabled}
           defaultValue={current?.song.sources.map((source) => source.url).join('\n')}
           placeholder="https://music.apple.com/gb/song/…"
         />

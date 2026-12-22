@@ -1,8 +1,10 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { discover } from './discovery'
-import { Embed } from './Embed'
-import { credits, isRecordingUri, recordingId, type Save, type Track } from './records'
-import { preference, remember, searchUrl, videoId } from './videos'
+import type { Track } from '../library/library'
+import { videoId } from '../../../shared/providers'
+import { preference, remember, searchUrl, recordingId } from './videos'
+
+type Selection = { uri: string; value: Track }
 
 function useDiscovery(id?: string) {
   const [result, setResult] = useState<{ videos?: string[]; error?: string }>({})
@@ -67,11 +69,22 @@ function Paste({ onSelect }: { onSelect: (id: string) => void }) {
 }
 
 function Choice({ id, source }: { id: string; source: string }) {
+  const [attempt, retry] = useState(0)
   return (
     <>
-      <Embed key={id} id={id} />
+      {/* Keep the provider script inside its own frame, outside the signed-in app. */}
+      <iframe
+        key={id + attempt}
+        title="YouTube player"
+        src={'https://www.youtube.com/embed/' + id + '?playsinline=1'}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
       <div className="line">
         <span>{source}</span>
+        <button className="link" onClick={() => retry(attempt + 1)}>
+          Retry video
+        </button>
         <a href={'https://www.youtube.com/watch?v=' + id} target="_blank" rel="noreferrer">
           YouTube ↗
         </a>
@@ -101,18 +114,20 @@ function MatchStatus({
     : 'Checking MusicBrainz…'
 }
 
-function useSelection({ uri, value }: Save<Track>) {
+function useSelection({ uri, value }: Selection, published: string[]) {
   const [local, setLocal] = useState(() => preference(uri))
   const [manual, setManual] = useState<string>()
   const [alternative, setAlternative] = useState<string>()
   const id = recordingId(value)
-  const discovery = useDiscovery(local.id ? undefined : id)
-  const video = manual ?? local.id ?? alternative ?? discovery.videos?.[0]
+  const discovery = useDiscovery(local.id || published.length ? undefined : id)
+  const video = manual ?? local.id ?? alternative ?? published[0] ?? discovery.videos?.[0]
   const origin = manual
     ? 'Pasted link'
     : local.id
       ? 'Preferred in this browser'
-      : 'MusicBrainz recording'
+      : published.length
+        ? 'Artist catalogue'
+        : 'MusicBrainz recording'
   function changePreference(next: string | null) {
     try {
       remember(uri, next)
@@ -160,20 +175,12 @@ function Actions({
   )
 }
 
-export function Player({ save }: { save: Save<Track> }) {
-  const { value } = save
-  const recordings = new Set(value.catalogueIds?.filter(isRecordingUri))
-  const selection = useSelection(save)
+export function YouTube({ save, published = [] }: { save: Selection; published?: string[] }) {
+  const selection = useSelection(save, published)
   const { id, discovery, video, origin, local, setManual, chooseMatch } = selection
-  const videos = discovery.videos ?? []
+  const videos = published.length ? published : (discovery.videos ?? [])
   return (
-    <section aria-label="Track player" className="player">
-      <h2>{value.title}</h2>
-      <p className="byline">
-        {credits(value.artistCredits)}
-        {value.version && ' · ' + value.version}
-        {value.release && ' · ' + value.release.title}
-      </p>
+    <section aria-label="YouTube" className="video">
       {video ? (
         <Choice id={video} source={origin} />
       ) : (
@@ -194,22 +201,12 @@ export function Player({ save }: { save: Save<Track> }) {
       {local.error && <p role="alert">{local.error}</p>}
       <div className="line">
         <strong>Choose a video</strong>
-        <a href={searchUrl(value)} target="_blank" rel="noreferrer">
+        <a href={searchUrl(save.value)} target="_blank" rel="noreferrer">
           Search YouTube ↗
         </a>
       </div>
       <Paste onSelect={setManual} />
       <small>Preferences apply only to this save in this browser.</small>
-      {recordings.size > 0 && (
-        <div className="references">
-          <small>Listener save</small>
-          <code>{save.uri}</code>
-          <small>Recording AT URI</small>
-          {[...recordings].map((uri) => (
-            <code key={uri}>{uri}</code>
-          ))}
-        </div>
-      )}
     </section>
   )
 }

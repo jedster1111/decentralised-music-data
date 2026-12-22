@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Playback } from '../playback/Playback'
+import { useState, useRef, useEffect } from 'react'
 import { isRecordingUri, parseCatalogueId } from '../../../shared/identifiers'
 import type { Library } from './useLibrary'
 import type { LibraryResult } from './LibraryReader'
@@ -7,7 +8,7 @@ import { describe, search } from './display'
 import { collections, hasTrialRecordingUri, type ManagedCollection, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
-const collectionKinds = Object.keys(collections) as ManagedCollection[]
+const collectionKinds: ManagedCollection[] = ['track', 'release', 'artist']
 const labels = { artist: 'Artist', release: 'Release', track: 'Track' }
 
 const messages = {
@@ -97,20 +98,54 @@ function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
   )
 }
 
+type Play = { selected?: string; choose: (uri: string) => void }
+
+function LibraryRow({ save, play, onRemove }: { save: Save; play: Play; onRemove?: () => void }) {
+  const { value, source } = save
+  const { credit, details } = describe(value)
+  const selected = source?.uri === play.selected
+  return (
+    <div className="library-row">
+      {source && value.$type === collections.track.$type && (
+        <button
+          className="listen"
+          aria-label={[
+            'Listen to',
+            value.title,
+            credit,
+            details,
+            value.catalogueIds?.some(isRecordingUri) ? 'Artist catalogue' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          aria-pressed={selected}
+          onClick={() => play.choose(source.uri)}
+        >
+          Listen
+        </button>
+      )}
+      <Entry save={save} onRemove={onRemove} />
+    </div>
+  )
+}
+
 function LibraryHeading({ identity }: Pick<LibraryResult, 'identity'>) {
   return (
     <div>
-      <span className="caption">Public repository</span>
+      <span className="caption">Player · Public repository</span>
       <h1>{identity.handle ?? 'My library'}</h1>
-      <small>
-        {identity.did}
-        {identity.pds && (
-          <>
-            <br />
-            {identity.pds}
-          </>
-        )}
-      </small>
+      <details className="repository">
+        <summary>Repository details</summary>
+        <small>
+          {identity.did}
+          {identity.pds && (
+            <>
+              <br />
+              {identity.pds}
+            </>
+          )}
+        </small>
+      </details>
     </div>
   )
 }
@@ -131,11 +166,11 @@ export function LibraryView({ library }: { library: Library }) {
 
 function ReadWarnings({ warnings }: Pick<LibraryResult, 'warnings'>) {
   if (!warnings.length) return null
-  const noun = warnings.length === 1 ? 'record' : 'records'
+  const noun = warnings.length === 1 ? 'record or page' : 'records or pages'
   return (
     <details role="status">
       <summary>
-        Skipped {warnings.length} {noun}. The library may be incomplete.
+        Skipped {warnings.length} {noun}. Refresh to retry.
       </summary>
       <pre>{warnings.join('\n')}</pre>
     </details>
@@ -149,6 +184,15 @@ function LibraryContents({ data, library }: { data: LibraryResult; library: Libr
   if (message && library.writing) setMessage('')
   const status = library.writing === 'remove' ? 'Removing save…' : message
   const results = search(saves, query)
+  const [selection, setSelection] = useState({ uri: '', request: 0 })
+  const selected = saves.find((save) => save.source?.uri === selection.uri)
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (selection.uri) panel.current?.focus()
+  }, [selection])
+  function choose(uri: string) {
+    setSelection((previous) => ({ uri, request: previous.request + 1 }))
+  }
   return (
     <>
       {status && <p role="status">{status}</p>}
@@ -163,25 +207,36 @@ function LibraryContents({ data, library }: { data: LibraryResult; library: Libr
         />
       </header>
       <ReadWarnings warnings={warnings} />
-      {collectionKinds.map((kind) => (
-        <CollectionSection
-          key={kind}
-          kind={kind}
-          results={results}
-          library={library}
-          onMessage={setMessage}
-        />
-      ))}
-      {!saves.length && (
-        <p>
-          {warnings.length
-            ? 'No readable saves.'
-            : 'No saved artists, releases or tracks in these collections.'}
-        </p>
-      )}
-      {saves.length > 0 && !results.length && <p>No saves match this search.</p>}
+      <div className="library-columns">
+        <div>
+          {collectionKinds.map((kind) => (
+            <CollectionSection
+              key={kind}
+              kind={kind}
+              results={results}
+              library={library}
+              onMessage={setMessage}
+              play={{ selected: selection.uri, choose }}
+            />
+          ))}
+          {!saves.length && (
+            <p>
+              {warnings.length
+                ? 'No readable saves.'
+                : 'No saved artists, releases or tracks in these collections.'}
+            </p>
+          )}
+          {saves.length > 0 && !results.length && <p>No saves match this search.</p>}
 
-      {results.length > 0 && <footer>Open a save to inspect its record.</footer>}
+          {results.length > 0 && <footer>Open a save to inspect its record.</footer>}
+        </div>
+        <aside ref={panel} id="playback" tabIndex={-1}>
+          <Playback
+            key={[selection.request, library.revision, selected?.source?.cid].join('/')}
+            selected={selected}
+          />
+        </aside>
+      </div>
     </>
   )
 }
@@ -189,11 +244,13 @@ function LibraryContents({ data, library }: { data: LibraryResult; library: Libr
 function CollectionSection({
   kind,
   results,
+  play,
   library,
   onMessage,
 }: {
   kind: ManagedCollection
   results: Save[]
+  play: Play
   library: Library
   onMessage: (message: string) => void
 }) {
@@ -217,7 +274,8 @@ function CollectionSection({
         {labels[kind]}s <span>{saves.length}</span>
       </h2>
       {saves.map((save) => (
-        <Entry
+        <LibraryRow
+          play={play}
           key={save.key + (save.source?.cid ?? '')}
           save={save}
           onRemove={removeSave && save.source ? () => remove(save) : undefined}

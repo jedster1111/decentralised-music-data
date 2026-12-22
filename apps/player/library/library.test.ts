@@ -158,3 +158,15 @@ test('unmatched tracks and unknown dates stay intact', () => {
     'In Rainbows',
   ])
 })
+
+test('the combined reader skips blank labels and impossible calendar dates', () => {
+  const key = '3jzfcijpj2z2c'
+  const track = { $type: 'uk.co.jedthompson.music.library.track', title: 'Song' }
+  expect(() => readSave('track', key, { ...track, title: ' ' })).toThrow()
+  expect(() =>
+    readSave('artist', key, { $type: 'uk.co.jedthompson.music.library.artist', name: ' ' }),
+  ).toThrow()
+  expect(() => readSave('track', key, { ...track, savedAt: '2026-02-31T01:02:03Z' })).toThrow()
+  const savedAt = '2024-02-29T23:30:00-03:00'
+  expect(readSave('track', key, { ...track, savedAt }).value.savedAt).toBe(savedAt)
+})

@@ -1,0 +1,454 @@
+.session {
+  align-items: center;
+  border-bottom: 1px solid #dfdfd6;
+  padding-bottom: 20px;
+}
+.session div {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.session details {
+  margin: 8px 0 0;
+  background: transparent;
+  border: 0;
+}
+.session summary {
+  padding: 0;
+  font-size: 14px;
+}
+.session strong {
+  display: block;
+}
+.catalogue form select {
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23202b2b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+.catalogue form select:enabled {
+  color: inherit;
+  cursor: pointer;
+}
+.catalogue form select:enabled:hover {
+  border-color: #28665c;
+}
+@media (forced-colors: active) {
+  .catalogue form select {
+    appearance: auto;
+    background-image: none;
+    padding-right: 16px;
+  }
+}
+.catalogue article {
+  border-top: 1px solid #dfdfd6;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.catalogue article button {
+  font-size: 14px;
+  padding: 6px 12px;
+  margin: 10px 16px 6px 0;
+}
+.catalogue a {
+  color: #28665c;
+  font-size: 14px;
+}
+.catalogue pre {
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+.result-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 16px 0 8px;
+}
+.result-order p {
+  margin: 0;
+}
+.catalogue .result-order label {
+  flex: none;
+}
+.result-order select,
+.appearance select {
+  margin-left: 8px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #babab1;
+  border-radius: 6px;
+  padding: 6px;
+  background: white;
+}
+.ranking-note {
+  margin-bottom: 12px;
+}
+.match {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.catalogue [role='status'] {
+  color: #596462;
+  font-size: 14px;
+}
+.match strong {
+  font-size: 18px;
+}
+.facts {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.facts span {
+  font-size: 13px;
+  color: #596462;
+}
+.facts > b {
+  min-width: 4ch;
+  text-align: right;
+}
+.version {
+  color: #94391e;
+  font-weight: 600;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.appearance {
+  margin-top: 6px;
+  color: #205f55;
+}
+.match > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.appearance label {
+  display: flex;
+  align-items: center;
+}
+.appearance select {
+  min-width: 0;
+  max-width: 28rem;
+  text-overflow: ellipsis;
+}
+.track-details {
+  color: #205f55;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 620px) {
+  .match {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+.membership {
+  color: #205f55;
+  margin-right: 16px;
+  font-size: 14px;
+}
+
+.removal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 14px;
+  overflow-wrap: anywhere;
+}
+.removal button:first-child {
+  color: #a33c21;
+  border-color: currentColor;
+}
+.removal span + button {
+  background: #a33c21;
+  border-color: #a33c21;
+  color: white;
+}
+
+.listener {
+  width: min(1160px, 92%);
+  margin: 4vh auto;
+}
+.listener .session {
+  margin-bottom: 20px;
+}
+.listener .session div {
+  flex: 1 1 340px;
+}
+.listener .catalogue {
+  margin-bottom: 10px;
+}
+.listener .catalogue .toolbar {
+  margin-bottom: 15px;
+}
+.listener > button {
+  margin: 12px 0 20px;
+}
+.listener header {
+  padding: 8px 0 18px;
+}
+.listener h1 {
+  font-size: clamp(36px, 5vw, 58px);
+}
+.listener .repository {
+  border: none;
+  background: transparent;
+  margin: 6px 0 0;
+}
+.listener .repository summary {
+  padding: 0;
+  font-size: 14px;
+  color: #596462;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 5%;
+  margin: 10vh 5%;
+}
+.welcome h1 {
+  font-size: clamp(54px, 7vw, 96px);
+  max-width: 8ch;
+}
+.welcome p {
+  max-width: 42ch;
+  margin: 24px 0;
+  font-size: 18px;
+}
+.vinyl {
+  aspect-ratio: 1;
+  width: min(100%, 410px);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      #faf9f4 1.8%,
+      #dc603b 2% 14%,
+      #f4be48 14.3% 20%,
+      #58b8a7 20.4% 27%,
+      transparent 27.4%
+    ),
+    conic-gradient(
+      from 35deg,
+      transparent,
+      #e3fff535,
+      transparent 27% 50%,
+      #e3fff535,
+      transparent 77%
+    ),
+    repeating-radial-gradient(#162625 0 2px, #384946 2px 3px);
+  box-shadow: 0 14px 25px #202b2b25;
+}
+.library-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(345px, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.library-columns > div {
+  min-width: 0;
+}
+.library-row {
+  position: relative;
+}
+.library-row:has(.listen) summary {
+  padding-right: 93px;
+}
+.library-row .listen {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.listen[aria-pressed='true'],
+#playback button[aria-pressed='true'] {
+  background: #23675c;
+  color: white;
+  border-color: #23675c;
+}
+.listener .library-row time {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.listener .library-row .disc {
+  width: 36px;
+  height: 36px;
+}
+.listener .library-row summary {
+  gap: 10px;
+  min-height: 68px;
+}
+.listener .library-row .source {
+  max-width: 132px;
+}
+#playback {
+  position: sticky;
+  top: 18px;
+  margin-top: 28px;
+  padding: 24px;
+  border-radius: 14px;
+  background: #e2ede6;
+  overflow-wrap: anywhere;
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+}
+#playback:focus {
+  outline: none;
+}
+#playback h2 {
+  font:
+    34px/1.08 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin: 8px 0;
+  display: block;
+}
+#playback p {
+  margin: 8px 0 16px;
+}
+#playback iframe {
+  display: block;
+  margin: 14px 0;
+  width: 100%;
+  height: 175px;
+  border: 0;
+  border-radius: 12px;
+  background: white;
+}
+#playback .video iframe {
+  height: auto;
+  aspect-ratio: 16/9;
+}
+#playback .vinyl {
+  width: 54%;
+  margin: 28px auto;
+}
+#playback .resting {
+  text-align: center;
+}
+#playback .actions,
+#playback .buttons,
+#playback .line,
+#playback .field,
+#playback .choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  width: 100%;
+  align-items: center;
+}
+#playback .line {
+  justify-content: space-between;
+  font-size: 14px;
+}
+#playback button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+#playback button[aria-pressed='false'],
+#playback .link {
+  color: #202b2b;
+  background: transparent;
+}
+#playback a {
+  color: #205f55;
+  font-weight: 600;
+}
+#playback details {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+#playback summary {
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+#playback pre {
+  white-space: pre-wrap;
+}
+#playback form {
+  margin: 0;
+}
+#playback input {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+@media (max-width: 960px) {
+  .library-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #playback {
+    position: static;
+    max-height: none;
+    scroll-margin: 10px;
+  }
+  .library-columns > div {
+    order: 2;
+  }
+  #playback .resting {
+    display: none;
+  }
+  #playback:has(.resting) {
+    display: none;
+  }
+  #playback .video iframe {
+    max-height: 45vh;
+  }
+}
+@media (max-width: 620px) {
+  .welcome {
+    grid-template-columns: 1fr;
+    margin: 6vh 3%;
+  }
+  .welcome .vinyl {
+    width: 62%;
+    margin: 24px auto;
+  }
+  .listener .catalogue summary {
+    grid-template-columns: 1fr auto;
+  }
+  .listener .catalogue summary > small {
+    grid-column: 1;
+  }
+  .listener .session summary,
+  .listener .repository summary,
+  #playback summary {
+    display: flex;
+  }
+  .library-row summary {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+  #playback {
+    padding: 16px;
+  }
+}
+
+.listener .catalogue > section {
+  padding: 0 18px 14px;
+}
+.listener .catalogue article h2 {
+  margin: 4px 0;
+}
+.listener .catalogue article .title {
+  font: 600 17px/1.4 system-ui;
+  color: inherit;
+}
+
+@media (max-width: 1180px) {
+  .listener .library-row time {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .listener .catalogue summary > small {
+    overflow-wrap: anywhere;
+  }
+}

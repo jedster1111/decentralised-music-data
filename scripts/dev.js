@@ -10,4 +10,4 @@ async function start(app, port) {
 }
 
 await start('player', 5174)
-await start('artist', 5177)
+await start('artist', 5180)

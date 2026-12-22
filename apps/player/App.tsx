@@ -5,6 +5,7 @@ import { useLibrary } from './library/useLibrary'
 import type { Account } from '../../shared/useSession'
 import { SessionPanel } from './session/SessionPanel'
 import { useSession } from '../../shared/useSession'
+import { publisher } from '../../shared/catalogue'
 import { ArtistRelease } from './catalogue/ArtistRelease'
 
 import { testAccount } from './session/testAccount'
@@ -14,28 +15,53 @@ const listener = { ...testAccount, scope: requestedScope, clientIdFor }
 
 export function App() {
   const session = useSession(listener)
+  const [browsing, setBrowsing] = useState(false)
   return (
-    <main>
+    <main className="listener">
       <SessionPanel session={session} />
       {session.error && <p role="alert">{session.error}</p>}
-      {session.account && <MyLibrary key={session.account.did} account={session.account} />}
+      {session.account || browsing ? (
+        <MyLibrary key={session.account?.did ?? 'public'} account={session.account} />
+      ) : (
+        <Welcome open={() => setBrowsing(true)} />
+      )}
     </main>
   )
 }
 
-function MyLibrary({ account }: { account: Account }) {
+function Welcome({ open }: { open: () => void }) {
+  return (
+    <div className="welcome">
+      <div>
+        <span className="caption">Player</span>
+        <h1>Play your library.</h1>
+        <p>
+          Explore the test listener’s saved music and listen with Apple Music or YouTube. Sign in to
+          add or edit saves.
+        </p>
+        <button onClick={open}>Open public library →</button>
+      </div>
+      <div aria-hidden="true" className="vinyl" />
+    </div>
+  )
+}
+
+function MyLibrary({ account }: { account?: Account }) {
   const library = useLibrary(account)
   const [browse, setBrowse] = useState(false)
   return (
     <>
-      <CatalogueSearch library={library} />
+      {account && <CatalogueSearch library={library} />}
       <details
         className="catalogue"
         onToggle={(event) => {
           if (event.currentTarget.open) setBrowse(true)
         }}
       >
-        <summary>Artist catalogue</summary>
+        <summary>
+          <strong className="title">Artist catalogue</strong>
+          <small>@{publisher.handle} · Singles</small>
+        </summary>
         {browse && <ArtistRelease library={library} />}
       </details>
       <LibraryView library={library} />
