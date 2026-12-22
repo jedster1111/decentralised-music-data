@@ -3,7 +3,13 @@ import { once } from 'node:events'
 import { test } from 'node:test'
 import unmatched from '../examples/library/track/3jzfcijpj2z2c.json' with { type: 'json' }
 import { createDemo } from './server.js'
-import { credit, readCatalogue, resolveSource, savedRecording } from './public/catalogue.js'
+import {
+  credit,
+  freshMediaUrl,
+  readCatalogue,
+  resolveSource,
+  savedRecording,
+} from './public/catalogue.js'
 
 const prefix = 'at://did:web:tidetables.example/example.music.recording/'
 const a = prefix + 'A'
@@ -141,6 +147,21 @@ test('retire the original URL, rediscover identical bytes, then withdraw without
   assert.ok(!studio.equals(Buffer.from(await audio.arrayBuffer())))
 })
 
+test('a new play reaches the distributor even after the same listing played successfully', async (t) => {
+  const { change, request, refresh } = await demo(t)
+  await change('replacement')
+  const clip = resolveSource((await refresh()).recording)
+  const first = freshMediaUrl(clip)
+  assert.equal((await request(first, { headers: { Range: 'bytes=0-3' } })).status, 206)
+
+  await change('failure')
+  const listed = resolveSource((await refresh()).recording)
+  assert.deepEqual(listed, clip)
+  const next = freshMediaUrl(listed)
+  assert.notEqual(next, first)
+  assert.equal((await request(next)).status, 503)
+})
+
 test('failed read, unsupported provider and failed playback stay distinct and recover', async (t) => {
   const { change, request, refresh } = await demo(t)
   await change('unreachable')
@@ -153,11 +174,11 @@ test('failed read, unsupported provider and failed playback stay distinct and re
   await change('failure')
   const failed = resolveSource((await refresh()).recording)
   assert.equal(failed.kind, 'listed')
-  assert.equal((await request(failed.path + '?play=first')).status, 503)
+  assert.equal((await request(freshMediaUrl(failed))).status, 503)
   await change('replacement')
   const clip = resolveSource((await refresh()).recording)
   assert.equal(clip.path, failed.path)
-  const audio = await request(clip.path + '?play=second', { headers: { Range: 'bytes=0-3' } })
+  const audio = await request(freshMediaUrl(clip), { headers: { Range: 'bytes=0-3' } })
   assert.equal(audio.status, 206)
   assert.equal(await audio.text(), 'RIFF')
 })

@@ -1,4 +1,4 @@
-import { credit, readCatalogue, resolveSource, savedRecording } from './catalogue.js'
+import { credit, freshMediaUrl, readCatalogue, resolveSource, savedRecording } from './catalogue.js'
 
 const byId = (id) => document.getElementById(id)
 const play = byId('play')
@@ -37,13 +37,12 @@ function bindClip(button, clip, clock, progress, notice, label) {
     const audio = document.createElement('audio')
     document.body.append(audio)
     active = { button, audio, update }
-    // A browser can reuse buffered media even with no-store. Make each new play
-    // contact the distributor. Pause and resume keep this same audio element.
-    audio.src = clip.path + '?play=' + crypto.randomUUID()
+    audio.src = freshMediaUrl(clip)
     function failed() {
       if (active?.audio !== audio) return
       stop()
-      notice.textContent = clip.name + ' is listed but couldn’t play. Press play to retry.'
+      notice.textContent =
+        clip.name + ' is listed but couldn’t play. Refresh the catalogue or press play to retry.'
     }
     for (const event of ['timeupdate', 'play', 'pause', 'ended']) {
       audio.addEventListener(event, () => {

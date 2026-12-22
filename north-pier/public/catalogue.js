@@ -24,6 +24,12 @@ function localClip(source) {
   return { kind: 'listed', name: host.name, path: host.base + source.trackId + '.wav' }
 }
 
+// Browsers can reuse buffered audio despite no-store. Contact the distributor
+// for each new play, keeping the same URL while pausing and resuming.
+export function freshMediaUrl(clip) {
+  return clip.path + '?play=' + crypto.randomUUID()
+}
+
 export function resolveSource(recording) {
   if (!Array.isArray(recording?.sources)) return { kind: 'unknown' }
   if (recording.sources.length === 0) return { kind: 'empty' }
