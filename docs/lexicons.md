@@ -41,7 +41,7 @@ Every record includes its full `$type`. A dash means the Lexicon defines no such
 | `version` | — | — | Optional | String, 1–4096 bytes, such as “Live session” |
 | `release` | — | — | Optional | One [release context](#release-context) object |
 
-The [library draft](library.md) also asks writers to use nonblank names, titles and version labels. A length check alone allows whitespace. Omit optional fields when their values are unknown. Preserve unfamiliar fields when editing an existing save.
+The [library draft](library.md) also asks writers to use nonblank names, titles and version labels. A length check alone allows whitespace. Omit optional fields when their values are unknown. Player and MCP also skip blank labels and impossible calendar dates. Preserve unfamiliar fields when editing an existing save.
 
 ## Artist credits
 
@@ -139,7 +139,7 @@ This [public save](work-packages/005-public-records.md#live-verification) follow
 
 ## Artist catalogue
 
-One artist profile lives at `at://<publisher DID>/uk.co.jedthompson.music.catalogue.profile/self`. Its required `name` is a string of 1–4096 bytes. The manager rejects whitespace-only names. Recordings and releases each use a TID key. All three records include their full `$type`.
+One artist profile lives at `at://<publisher DID>/uk.co.jedthompson.music.catalogue.profile/self`. Its required `name` is a string of 1–4096 bytes. Player and Artist reject whitespace-only names. Recordings and releases each use a TID key. All three records include their full `$type`.
 
 | Collection and `$type` | What the publisher maintains | Example |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ One artist profile lives at `at://<publisher DID>/uk.co.jedthompson.music.catalo
 
 When `artistCredits` is absent, use the artist profile in the record's own repository. The *North Pier* recording and single both omit it. A profile rename changes both credits on the next catalogue read. An explicit list replaces the entire default. An empty list is invalid. Resolve each recording and release separately so a guest on one track doesn't change the release credit.
 
-The manager copies the resolved recording credit into a new library track. An existing save keeps its original name through a rename or a profile outage. If the manager cannot resolve an omitted recording credit, it offers a retry on reload and leaves that track unsaved. An explicit recording credit works even if the release artist is unavailable.
+Player copies the resolved recording credit into a new library track. An existing save keeps its original name through a rename or a profile outage. If Player cannot resolve an omitted recording credit, the listener can refresh the catalogue and try again. An explicit recording credit works even if the release artist is unavailable.
 
 The Tide Tables published the *Windowlicker* test records with an explicit credit for Aphex Twin. An empty `sources` array means the publisher lists no source. Omitting `sources` makes the recording invalid. Each player decides which provider URLs it supports.
 
@@ -175,8 +175,12 @@ The Tide Tables published the *Windowlicker* test records with an explicit credi
 
 Use the complete `at://<publisher DID>/uk.co.jedthompson.music.catalogue.recording/<TID>` in release tracklists and library tracks. Check the DID, collection and key in addition to the Lexicon's string constraints. Reject handles, queries, fragments and extra path segments. Compare the whole address exactly. Omitting the CID lets a player find new links after the publisher updates the recording.
 
-The manager, MCP and Side A [read these addresses](../interop/fixtures.ts) alongside domain-prefixed IDs. The manager [checks for an existing save](../src/library/recordingWrites.test.ts) by exact identifier before creating a track. Editing its release preserves the recording address. MCP returns the references unchanged. Side A displays the address and uses only MusicBrainz IDs for YouTube discovery. All three skip a save containing a malformed ID, even alongside a valid one.
+Player and MCP [read these addresses](../interop/fixtures.ts) alongside domain-prefixed IDs. Player [checks for an existing save](../apps/player/library/recordingWrites.test.ts) by exact identifier before creating a track. Editing its release preserves the recording address. MCP returns the references unchanged. Both skip a save containing a malformed recording address, even alongside a valid ID. The [numeric domain case](work-packages/004c-reader-interoperability.md#what-survived) remains open. Player accepts `catalogue.123:x` and MCP rejects it.
 
-In [005](work-packages/005-public-records.md), the manager looks up two test singles. Soundings reads the test listener's tracks independently. It displays the saved credit and can follow a recording with no explicit credit without loading the profile. It can display a track without a credit, release or recognised ID. Only a recording address for that publisher can trigger a catalogue lookup. Soundings looks for a direct HTTPS song link on `music.apple.com` and uses its region and song ID in Apple's player.
+### Current app support
 
-The [004C reader trial](work-packages/004c-reader-interoperability.md#what-survived) and local demos also use `example.music.recording`. That collection remains read-only in the public manager. The [artist catalogue draft](artist-catalogue.md) discusses additional ideas such as DIDs in credits. Only the fields above are defined by these Lexicons.
+[Artist](../apps/artist/publish.ts) publishes a recording and a one-track release with fresh TIDs in one batch. Both use the profile credit. The release title defaults to the track title. Editing a recording changes its title or source list at the existing address. The release title, tracklist and explicit credits stay intact. Removing the last link sets `sources` to `[]`. The editor accepts [direct Apple Music song and YouTube video links](../shared/providers.ts) and keeps existing unfamiliar links if left in place. The Lexicon permits other URI schemes and providers.
+
+[Player](../apps/player/catalogue/ArtistRelease.tsx) lists the test publisher's one-track releases. It joins a single to the recording by exact address. It can display a library track with no credit, release or recognised ID. [Playback](../apps/player/playback/Playback.tsx) reads the saved credit and follows only a top-level recording address for the test publisher. It checks the current recording on selection, independently of the profile and release. Apple playback uses the region and song ID from a direct HTTPS song URL on `music.apple.com`. YouTube can use publisher links, a MusicBrainz recording lookup or a listener-supplied link. Browser preferences use the save's AT URI and stay outside public records.
+
+The [004C reader trial](work-packages/004c-reader-interoperability.md#what-survived) and local demos also use `example.music.recording`. That collection remains read-only in Player. The [artist catalogue draft](artist-catalogue.md) discusses additional ideas such as DIDs in credits. Only the fields above are defined by these Lexicons.

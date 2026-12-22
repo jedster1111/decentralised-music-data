@@ -4,109 +4,53 @@ You should be able to cancel your last streaming subscription and still have a m
 
 Imagine saving an album in a discovery app and opening a different player months later. The album is already in your library. The player can look for it on a streaming service or among your local files. Even if it can't find a playable copy, the album stays saved.
 
-## What we're testing
+## Run Player and Artist
 
-Can another app reconstruct a listener's library using only their public AT Protocol repository and the [shared record definitions](lexicons/uk/co/jedthompson/music/library/)?
-
-The library manager saves artists, releases and tracks in the listener's repository. A track can point to a recording on MusicBrainz or in an artist's own catalogue.
-
-Three independent clients read the test account's public saves with the manager closed. The [local Music Library MCP server](mcp/README.md) lets an agent distinguish saved artists from track credits and show the public records behind its answer. The [YouTube player](player/README.md) looks for videos and remembers which performance you prefer in this browser. [Soundings](#follow-a-saved-recording-to-apple-music) follows a recording address to the publisher's Apple Music link.
-
-Our [distribution research](docs/work-packages/003-atproto-music-distribution.md) explored what artists and listeners could recover if a service disappeared. In the [artist catalogue draft](docs/artist-catalogue.md), The Tide Tables change distributors while the album, single and listener's save keep pointing to the same recording. The [North Pier demo](#try-the-distributor-change) lets you play through that change.
-
-Use the [Lexicon reference](docs/lexicons.md) to look up record types, fields and examples. The [library draft](docs/library.md) explains how clients work with saves. The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
-
-## Which demos use real records?
-
-| App | Where the data comes from | What changes |
-| --- | --- | --- |
-| [Library manager](#run-the-library-manager-locally) | The test account's public AT Protocol repository. MusicBrainz search uses samples by default. | Saves, edits and removals are public, even with sample search results. |
-| [MCP server](#try-the-read-only-mcp-demo) and [Side A](#try-the-youtube-player) | The same public library. Side A also contacts MusicBrainz and YouTube. | Both read the library. Side A remembers video choices in this browser. |
-| [Soundings with Apple Music](#follow-a-saved-recording-to-apple-music) | The test listener's public tracks, the test publisher's catalogue and Apple's embedded player. | The publisher and manager write public records. Soundings only reads them. |
-| [Soundings with the local manager](#save-in-one-app-and-play-in-another) or [standalone](#try-the-distributor-change) | A fictional artist, simulated repositories and distributors, and locally generated audio. | Changes stay local. The standalone player starts with a fixed save. |
-
-The original *North Pier* save has a title and credit. The [artist profile demo](docs/work-packages/005-public-records.md#artist-profile-follow-up) lets you save a specific recording separately. It takes the artist name from the publisher's music profile.
-
-## Follow a saved recording to Apple Music
-
-The [three public records](docs/work-packages/005-public-records.md#live-verification) are already there. Run just the player from the repository root with Node 26 and npm 12.
-
-```sh
-npm --prefix north-pier run apple
-```
-
-Open [Soundings](http://127.0.0.1:5179/), select *Windowlicker* by Aphex Twin marked **Artist catalogue** and press **Play** in Apple's player. The preview worked signed out, without MusicKit credentials. **View records** shows the listener's save, the publisher's recording and its song link. Compare the other *Windowlicker* save, which points only to MusicBrainz.
-
-To try the publisher and manager too, use [the full 005 walkthrough](docs/work-packages/005-public-records.md#try-it-locally). Publishing and saving there make real public changes.
-
-## Save in one app and play in another
-
-With Node.js 26 and npm 12, run `npm ci` once at the repository root if dependencies aren't installed. Start both local apps with one command.
-
-```sh
-npm run demo:004d
-```
-
-In the [local manager](http://127.0.0.1:5176/), save *North Pier* from track 3 of *Low Water*. Close that tab and leave the server running. Open [Soundings](http://127.0.0.1:5176/player), choose your saved track and press play. Switch distributors, refresh the catalogue and play again. The [004D walkthrough](docs/work-packages/004d-save-and-play.md#try-it-locally) includes a catalogue outage and reset.
-
-The listener's library, artist catalogue and audio all live on this computer. No sign-in or public writes are involved. Stopping the server clears the simulated library.
-
-## Try the distributor change
-
-Use Node.js 26 and npm 12 from the repository root. This standalone player generates two short audio clips locally. It needs no install, account or other app.
-
-```sh
-npm --prefix north-pier run dev
-```
-
-Open [North Pier](http://127.0.0.1:5175/) and play the saved studio recording. Switch the band's distributor, refresh the catalogue and play the same save again. Then withdraw the original and try the anniversary remaster. The band, save and distributors are fictional. See the [004B walkthrough](docs/work-packages/004b-distributor-change.md#try-it-locally).
-
-## Try the YouTube player
-
-Use Node.js 26 and npm 12. Run these commands from the repository root.
-
-```sh
-npm --prefix player ci
-npm --prefix player run check
-npm --prefix player run dev
-```
-
-Open [the player](http://127.0.0.1:5174/) with `music-data-test.bsky.social` and select the **6:06** *Windowlicker* save. The player asks MusicBrainz for YouTube links when you select a recording. You can also supply a video link yourself. Your choice stays in this browser and leaves the public library untouched. See the [demo and verification notes](docs/work-packages/002-youtube-player.md).
-
-## Try the read-only MCP demo
-
-Use Node.js 26 LTS and npm 12. From the repository root, run the following commands. The server builds independently from the shared Lexicons. It needs no sign-in.
-
-```sh
-npm --prefix mcp ci
-npm --prefix mcp run check
-npm --prefix mcp run demo
-```
-
-The demo client discovers `get_library` and prints the current saves and AT URIs for `music-data-test.bsky.social`. Only the last command reads the live library. See [server setup](mcp/README.md) to ask an agent about the results.
-
-## Run the library manager locally
-
-The app only accepts the dedicated Bluesky test account `music-data-test.bsky.social`. **Saves and edits are public immediately.** Anyone can retain copies, including save dates, after deletion.
-
-Use the latest Node.js 26 LTS release and npm 12 from the repository root.
-If Node ships with npm 11, run `npm install --global npm@12` first.
+Use Node.js 26 LTS and npm 12 from the repository root. Install once, then start both apps.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/) and sign in through Bluesky. Signing in publishes nothing.
+| App | Test account | What you can do |
+| --- | --- | --- |
+| [Player](http://127.0.0.1:5174/) · `npm run dev:player` | `music-data-test.bsky.social` | Open the public library and listen without signing in. Sign in to add and remove tracks, releases and artists, or change a saved track’s release. |
+| [Artist](http://127.0.0.1:5180/) · `npm run dev:artist` | `thetidetables.bsky.social` | Read the artist profile and published tracks. Sign in to change the public name, publish a single, edit a recording title or update its streaming links. |
 
-Catalogue search uses local samples by default. Sign-in and library reads and writes always use the network. To search MusicBrainz directly from the browser, restart with `npm run dev:live`. Production builds use the same direct search. If MusicBrainz is busy, wait for the countdown and try again.
+The individual commands run one app at a time. Use the exact loopback addresses above for sign-in. The two apps have separate sessions and check the signed-in DID. **Saves, dates, catalogue changes and removals are public immediately.** Anyone can keep copies. Signing in publishes nothing.
 
-Use `npm run dev:record` to send searches through the local Vite server and save successful responses in `.musicbrainz/` for later local searches.
+### Listen without signing in
+
+1. In Player, choose **Open public library**. Use **Listen** beside *Windowlicker* marked **Recording AT URI**. Press Play in Apple Music. **Publisher recording** and **Listener save** show how the save leads to the current link.
+2. Choose the separate **6:06** *Windowlicker* entry. Player checks MusicBrainz for YouTube links. Try another match, search YouTube or paste a video link. **Prefer this video** remembers your choice in this browser for that save. **Clear preference** returns to the available matches.
+3. Compare the two *North Pier* saves. One has no known recording ID. The other points to an artist recording with no streaming links at the time of testing. Both stay in the library.
+
+### Publish a single and save it
+
+1. In Artist, sign in as the publisher. Open **Publish a new single**. Enter a track title and optionally a different release title. Add one direct Apple Music song or YouTube video link per line, or leave the links blank. **Publish single** creates the recording and release together and reads them back.
+2. In Player, sign in as the listener. Open **Artist catalogue** and choose **Refresh catalogue** if it was already open. **Add to library** creates a public track save. Choose **Listen** on the new row.
+3. Expand the track in Artist, edit its links and choose **Update recording**. Choose **Listen** again in Player. The same save follows the current recording. Editing its title leaves the release title and existing saves intact. Updating the profile changes default catalogue credits. Explicit credits such as Aphex Twin stay in place.
+
+### Search MusicBrainz and manage saves
+
+Open **Find a track, release or artist** while signed in. Search uses local samples by default. Try Radiohead or Queen. For direct MusicBrainz searches run `npm run dev:live`. To capture successful searches in `.musicbrainz/` for local use run `npm run dev:record`. Production searches and YouTube discovery contact MusicBrainz directly. If it's busy, wait for the cooldown and retry.
+
+Choose another release on a matching track search result to change its association. Expand any save in the library to inspect its address and record or remove it. Each artist, release and track save is independent.
+
+## How the parts fit together
+
+- [Player](apps/player/) owns library reads and writes, catalogue browsing, MusicBrainz search and playback. [Artist](apps/artist/) owns profile and catalogue writes. Both use [shared](shared/) code for public catalogue reads, identity, OAuth mechanics, provider URLs and generated Lexicon bindings.
+- The listener saves display details and a recording identifier. The publisher can change a link without changing that identifier. The [Lexicon reference](docs/lexicons.md) describes the [schemas](lexicons/) and [examples](examples/). See the [library draft](docs/library.md) and [artist catalogue draft](docs/artist-catalogue.md) for design questions.
+- The independent [Music Library MCP server](mcp/README.md) reconstructs the listener's public saves without either app. Run `npm --prefix mcp ci` once, then `npm --prefix mcp run demo`. It returns the explicit saves and their addresses without signing in.
+- [Interop tests](interop/) exercise the two apps together and compare Player with MCP. [Earlier simulations](demos/north-pier/README.md) use fictional repositories and local audio. Run `npm run demo:004d` for the [local manager](http://127.0.0.1:5176/) and [Soundings](http://127.0.0.1:5176/player). Run `npm --prefix demos/north-pier run dev` for the [standalone distributor change](http://127.0.0.1:5175/).
+- The [prototype plan](docs/implementation-plan.md), [current work package](docs/work-packages/006-player-artist.md) and [decisions](docs/decisions.md) record what we tried, what worked and what remains open.
 
 ## Keep changes readable
 
-- Keep tests and fixtures beside the feature they exercise. In the manager, use [library](src/library/) for saved records and changes, [reader](src/reader/) for repository reads, [session](src/session/) for sign-in and [search](src/search/) for catalogue search. Wire them together in [App.tsx](src/App.tsx).
+- Keep tests and fixtures beside the feature they exercise. In Player, use [library](apps/player/library/) for saves, [reader](apps/player/reader/) for repository reads, [session](apps/player/session/) for listener permissions, [search](apps/player/search/) for MusicBrainz, [catalogue](apps/player/catalogue/) for artist releases and [playback](apps/player/playback/) for listening. Wire these together in [App.tsx](apps/player/App.tsx).
+- Keep Artist's [forms](apps/artist/TrackForm.tsx) separate from [publication and verification](apps/artist/publish.ts). Put code used by both apps in [shared](shared/). Keep each app’s write permissions and operations in that app.
 - Give each function one job. Prefer `const`, leave inputs unchanged and keep mutable state local.
 - Use `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read.
 
-Run `npm run check` for the manager's CI checks, including offline tests and a production build. Run `npm --prefix mcp run check`, `npm --prefix player run check` and `npm --prefix north-pier run check` separately for the other clients. These checks need no account.
+Run `npm run check` to format-check, lint, type-check, run offline tests and build both frontends. GitHub Pages uses only `apps/player/dist/`. Artist builds to `apps/artist/dist/` and uses local sign-in. Run `npm --prefix mcp run check` and `npm --prefix demos/north-pier run check` separately. The local demo tests need loopback access. Run `npm run compare:004c` to compare the two current library readers.

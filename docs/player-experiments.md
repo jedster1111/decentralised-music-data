@@ -53,7 +53,7 @@ Try opening the same public library in a YouTube player and a local file player.
 
 - **What can the listener browse?** For *In Rainbows*, identify what comes from the save and how each app finds artwork and chooses an edition for the tracklist. Keep explicit saves distinguishable from tracks discovered on the album.
 - **Which recordings can the app find?** Compare a local file's tags with the saved recording. For YouTube, try [MusicBrainz recording links](https://musicbrainz.org/relationships/recording-url) where available and test a case with no link. A purchase link or an album page alone cannot establish which recording a player can play. Keep *North Pier* visible even if neither app can identify it.
-- **Which version does the listener want to hear?** The [catalogue sample for Nude](../src/search/nude.test.json) includes the album recording, a music video and a live performance from *From the Basement*. Compare another player's choice with the live performance selected in Side A.
+- **Which version does the listener want to hear?** The [catalogue sample for Nude](../apps/player/search/nude.test.json) includes the album recording, a music video and a live performance from *From the Basement*. Compare another player's choice with the live performance selected in Side A.
 
 Build each player independently in this repository using the [library draft](library.md), [Lexicons](../lexicons/uk/co/jedthompson/music/library/) and [examples](../examples/library/) as the contract. Keep the manager's reader and the other player's implementation out of the build. Record where the contract left an implementer guessing.
 

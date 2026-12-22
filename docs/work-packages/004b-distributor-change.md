@@ -35,13 +35,13 @@ Build a small local browser player. Give Jed a simple control to simulate the ba
 From the repository root with Node 26 and npm 12, run the following commands. No package install is needed.
 
 ```sh
-npm --prefix north-pier run check
-npm --prefix north-pier start
+npm --prefix demos/north-pier run check
+npm --prefix demos/north-pier start
 ```
 
-Open [North Pier](http://127.0.0.1:5175/). The server starts with Harbour Audio. All tabs on that server share the same simulated band. For a fresh run from source, stop the server with Ctrl+C and use `npm --prefix north-pier run dev`.
+Open [North Pier](http://127.0.0.1:5175/). The server starts with Harbour Audio. All tabs on that server share the same simulated band. For a fresh run from source, stop the server with Ctrl+C and use `npm --prefix demos/north-pier run dev`.
 
-The [audio generator](../../north-pier/render-audio.js) renders an original 20-second instrumental twice. Both distributors serve the same studio WAV. The remaster brings the bell melody forward, adds stereo echoes and brightens the percussion.
+The [audio generator](../../demos/north-pier/render-audio.js) renders an original 20-second instrumental twice. Both distributors serve the same studio WAV. The remaster brings the bell melody forward, adds stereo echoes and brightens the percussion.
 
 1. Play **North Pier**. Look for **Saved** on *Low Water* track 3 and the single's track 1. Open **View records** to compare the listener's save with the band's recording A.
 2. Under **Band simulation**, select **New distributor**. Press **Refresh catalogue**, then play the saved track. The source changes from Harbour Audio to Beacon Audio. In **View records** only A's `sources` have changed.
@@ -65,7 +65,7 @@ On the narrow screen a full page reload found Beacon after the switch. In a sepa
 
 - The draft and fixtures agreed on all 23 positions, 13 recordings, Kai's guest credit and the confirmed recording reference. The original title-and-credit example matched no positions. Malformed IDs and provider track numbers could pass through JavaScript string conversion. The reader now checks their types, skips unusable entries and checks returned recording addresses. The remaster control belongs specifically to B.
 - After a successful play, the browser reused over five seconds of buffered Beacon audio during **Playback failure**, with no request in the server log. Each [new play now makes a fresh request](../decisions.md#artist-catalogue-design). Repeating the sequence produced HTTP 503 twice, including the retry. Restoring Beacon produced 206 and advancing playback. Pause and resume kept the same request and position.
-- `npm --prefix north-pier run check` built the player and passed nine offline tests. In a clean temporary directory the demo source alone built and served the page, local assets and clips. Full and partial responses matched the generated files, both studio files were byte-identical and B differed. Across the six scenarios and a repeated switch the save and releases were unchanged.
+- `npm --prefix demos/north-pier run check` built the player and passed nine offline tests. In a clean temporary directory the demo source alone built and served the page, local assets and clips. Full and partial responses matched the generated files, both studio files were byte-identical and B differed. Across the six scenarios and a repeated switch the save and releases were unchanged.
 - Root `npm run check` passed 131 tests and the production build. Separate Prettier and ESLint checks on the demo passed, including a complexity review at 10.
 
 ### Independent review

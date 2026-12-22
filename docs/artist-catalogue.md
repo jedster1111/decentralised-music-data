@@ -224,10 +224,10 @@ For a future library experiment, we agreed to try the band's recording AT URI di
 
 The same list can include a conventional catalogue ID when it identifies exactly A. Order carries no preference. A player can recognise the artist's recording address wherever it appears and consult it for current sources. The distributor's AT URI belongs in the band's source list.
 
-**Status.** The [original readers](work-packages/004a-artist-catalogue.md#listener-reference-check) skipped this save, even alongside a valid MusicBrainz ID. [004C](work-packages/004c-reader-interoperability.md#what-survived) added read support for the example recording collection. The [Lexicon reference](lexicons.md#artist-catalogue-proposal) distinguishes that trial from the current public library format.
+**Status.** The [original readers](work-packages/004a-artist-catalogue.md#listener-reference-check) skipped this save, even alongside a valid MusicBrainz ID. [004C](work-packages/004c-reader-interoperability.md#what-survived) added read support for the example recording collection. The [Lexicon reference](lexicons.md#current-app-support) distinguishes that trial from the current public library format.
 
 ## Matching across catalogues
 
 MusicBrainz links *Where Is My Mind?* on the [original UK vinyl](https://musicbrainz.org/release/98dec9e6-ba4f-4956-92d9-f9dc204663ac) and the [2007 digital remaster](https://musicbrainz.org/release/f4b8b745-995f-4fe7-aed9-ee4ed0146e31) of *Surfer Rosa* to [one recording](https://musicbrainz.org/recording/d201070b-ff15-49ce-877b-f91032617faf). Its [guidelines](https://musicbrainz.org/doc/Style/Recording#Recordings_with_different_mastering) treat mastering differences as part of the release.
 
-If A and B shared a MusicBrainz recording ID, a save with just that ID couldn't tell a player which master the listener chose. The [library draft](library.md#catalogue-ids) expects each ID to identify the saved item at the same level of detail. The [manager's membership check](../src/library/membership.ts) would find the same save for both.
+If A and B shared a MusicBrainz recording ID, a save with just that ID couldn't tell a player which master the listener chose. The [library draft](library.md#catalogue-ids) expects each ID to identify the saved item at the same level of detail. The [manager's membership check](../apps/player/library/membership.ts) would find the same save for both.

@@ -1,28 +1,26 @@
 # Music library prototype
 
-## Handoff · 005 · Follow a saved recording to Apple Music
+## Handoff · 006 · Player and Artist
 
-**Complete.** [005](work-packages/005-public-records.md) is on local `codex/005-public-records`, starting at `497724b` on unmerged 004D. Both branches await Jed's merge decision.
+[006](work-packages/006-player-artist.md) is on local `codex/006-player-artist`, starting at `5a084ff` on unmerged 005. Jed chose to include publishing new one-track singles and finding them in Player. The merge decision stays with Jed.
 
-**[Artist profile follow-up](work-packages/005-public-records.md#artist-profile-follow-up).** The public library now has eight tracks. A temporary rename to *The Tides* changed both *North Pier* catalogue credits on reload. *Windowlicker* still credited Aphex Twin. The saved track kept *The Tide Tables* in the manager and Soundings. We restored the original profile name. Run `npm run demo:005` to try it. All 316 tests passed.
+**Try it.** Run `npm run dev` at the root. [Player](http://127.0.0.1:5174/) combines listening with library management. [Artist](http://127.0.0.1:5180/) edits the public profile, publishes singles and updates recording titles and links. Follow the [walkthrough](../README.md#publish-a-single-and-save-it) with the two test accounts. The [Lexicons](lexicons.md#current-app-support) are unchanged.
 
-**Play it.** Run `npm --prefix north-pier run apple` from the root. In [Soundings](http://127.0.0.1:5179/), choose *Windowlicker* marked **Artist catalogue** and press **Play**. **View records** traces the listener's save to the publisher's Apple Music link. The [publisher and manager](work-packages/005-public-records.md#try-it-locally) are optional. The [three test records](work-packages/005-public-records.md#live-verification) are public.
+**Checked.** Both apps read the live data signed out. Player showed eight tracks, two releases and one artist. The two *Windowlicker* saves played separately through Apple Music and YouTube. [All 266 tests and both frontend builds passed](work-packages/006-player-artist.md#verification). The tests exercised writes with simulated responses. Live sign-in and writes, narrow screens and subscriber playback remain unverified.
 
-**What worked.** With the manager closed, Soundings read seven tracks. The signed-out Apple preview advanced five seconds. The older MusicBrainz save remained distinct. The manager recognised the new save on a repeat attempt. Side A and MCP read all seven tracks. All [four check suites](work-packages/005-public-records.md#independent-review-and-checks) passed. An independent reviewer confirmed the public records and song ID, with no browser for a second playback check.
+**Possible next demos.** Publish a single, save it and change its link on the test accounts to verify the same live save follows the edit. Or revisit the save from MCP after changing the artist name to compare what a second reader sees with the current catalogue.
 
-**Scope.** Soundings follows direct Apple song links from one test publisher. Subscriber playback is untested. Source withdrawal and replacement were tested offline. The [Lexicon reference](lexicons.md#artist-catalogue) covers the new catalogue records. Jed wants [routine test record changes](decisions.md#artist-catalogue-design) to go ahead within agreed experiments.
-
-**Possible next demos.** Withdraw and restore the source on the public recording to see whether the same save recovers without listener edits. Or try the embed signed in with an Apple Music subscription to see how much of the track plays in Soundings.
-
-**Question for Jed.** Which would you like to try next, changing the publisher's link or playing a full song?
+**Question for Jed.** Which would you like to check first, following an edited link or comparing the updated catalogue with the saved credit?
 
 ## Evidence from earlier packages
+
+**[005 · Follow a saved recording to Apple Music](work-packages/005-public-records.md#live-verification).** On `codex/005-public-records`, the publisher, manager and independent Soundings player demonstrated a [public save and Apple preview](work-packages/005-public-records.md#try-it-locally). A [temporary profile rename](work-packages/005-public-records.md#artist-profile-follow-up) changed the default catalogue credits while preserving the explicit Aphex Twin credit and the listener's saved copy. The original artist name was restored.
 
 **[004D · Save from an artist's catalogue and play in another app](work-packages/004d-save-and-play.md#try-it-locally).** Complete and independently reviewed on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Run `npm run demo:004d` from the root. Save *North Pier* from *Low Water* in the [local manager](http://127.0.0.1:5176/), close the tab and open [Soundings](http://127.0.0.1:5176/player). **Reset demo** in the manager clears the simulated library.
 
 **What worked.** A [fresh player](work-packages/004d-save-and-play.md#browser-evidence) played the actual write at Harbour, then identical studio audio at Beacon after Harbour returned 410. The save and all tracklists stayed unchanged. A catalogue outage left the title, credit and album readable. Withdrawal left A saved without substituting B. [Review and checks](work-packages/004d-save-and-play.md#independent-review-and-checks) covered simultaneous saves, failed writes and independent recovery of the simulation controls.
 
-**[004C · Read the same North Pier save in three clients](work-packages/004c-reader-interoperability.md#try-it-offline).** Complete and independently reviewed on `codex/004c-reader-interoperability`. Run `npm run compare:004c` from the root. Packages 003 through 004C are merged into local `main`.
+**[004C · Read the same North Pier save in three clients](work-packages/004c-reader-interoperability.md#try-it-offline).** Complete and independently reviewed on `codex/004c-reader-interoperability`. Run `npm run compare:004c` from the root to compare the two remaining readers, Player and MCP. Packages 003 through 004C are merged into local `main`.
 
 **What worked.** The three readers agreed across 30 simulated cases. A alone keeps *North Pier* visible without an artist lookup. Add an exact MusicBrainz ID in either order and the manager recognises the save, MCP returns both IDs and Side A uses only the UUID for discovery. A and B find separate listener addresses. One MusicBrainz ID spanning both masters finds both saves. [Full checks](work-packages/004c-reader-interoperability.md#independent-review-and-checks) passed for all three clients.
 
@@ -30,7 +28,7 @@
 
 **Jed's choice.** Prioritise the [best record structure](decisions.md#artist-catalogue-design) while we control the pre-release clients. Next, connect catalogue browsing, a simulated library write and playback in an independent app. Keep the whole journey local and leave MusicBrainz out.
 
-**[004B · Play North Pier after the band changes distributors](work-packages/004b-distributor-change.md#try-it-locally).** Complete and independently reviewed on `codex/004b-distributor-change`. Run `npm --prefix north-pier run dev` and open [Soundings](http://127.0.0.1:5175/). Play *North Pier*, select **New distributor**, refresh the catalogue and play again. Then withdraw the original and try track 3 on the anniversary edition.
+**[004B · Play North Pier after the band changes distributors](work-packages/004b-distributor-change.md#try-it-locally).** Complete and independently reviewed on `codex/004b-distributor-change`. Run `npm --prefix demos/north-pier run dev` and open [Soundings](http://127.0.0.1:5175/). Play *North Pier*, select **New distributor**, refresh the catalogue and play again. Then withdraw the original and try track 3 on the anniversary edition.
 
 **What worked.** The old URL returned 410. A fresh read found the same studio audio at Beacon without changing the save or any tracklist. Withdrawal left A saved and B available by choice. A failed read left availability unknown and recovered on refresh. [Desktop and narrow browser checks](work-packages/004b-distributor-change.md#browser-checks) caught a [buffered playback issue](decisions.md#artist-catalogue-design). The fix passed a browser retest. Nine demo tests, the standalone build and root checks passed.
 
@@ -54,7 +52,7 @@
 
 **What should travel with the listener?** Jed found the failures frustrating. Remembering a working link can be essential to avoid repeating the search. A listener might also deliberately prefer a different performance. Side A stores both choices in this browser per save AT URI. Changing players loses that work. [Portable preferences](player-experiments.md#what-should-a-second-player-remember) remain an open question. The shared records are unchanged.
 
-**Open issues from 001.** Jed asked about repeated reads and Tap. Each `get_library(handle)` call reads all three collections from the [dedicated account](decisions.md#read-only-music-library-mcp-server). Performance on larger libraries, caching and mirroring remain open. The manager also accepts whitespace-only names and titles and impossible save dates that the server flags. See the [review findings](work-packages/001-library-mcp.md#findings). The shared format is unchanged.
+**Open issues from 001.** Jed asked about repeated reads and Tap. Each `get_library(handle)` call reads all three collections from the [dedicated account](decisions.md#read-only-music-library-mcp-server). Performance on larger libraries, caching and mirroring remain open. The original manager accepted whitespace-only names and titles and impossible save dates. Player now skips these records. See the [review findings](work-packages/001-library-mcp.md#findings). The shared format is unchanged.
 
 See the [manager history](library-manager-history.md) and [decision notes](decisions.md) for earlier work. [Brittany Ellich’s Agent Apps](https://brittany-ellich.offprint.app/a/3n4vg6pm7gl23-agent-apps-interoperable-apps-your-personal-agent-can-use) inspired the demo.
 
@@ -84,8 +82,8 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 
 Hosting and broader account access can proceed separately from the player. The deployment workflow, hosted OAuth metadata and production catalogue search are in place. The hosted journey remains unverified.
 
-1. **Verify GitHub Pages.** GitHub saved the custom domain and uses [GitHub Actions](../.github/workflows/check.yml) to deploy `dist/` after checks pass on `main`. Check deployment, DNS and HTTPS at `https://music.jedthompson.co.uk/`. Confirm public `/client-metadata.json` returns HTTP 200 and `application/json` without redirects.
+1. **Verify GitHub Pages.** GitHub saved the custom domain and uses [GitHub Actions](../.github/workflows/check.yml) to deploy `apps/player/dist/` after checks pass on `main`. Check deployment, DNS and HTTPS at `https://music.jedthompson.co.uk/`. Confirm public `/client-metadata.json` returns HTTP 200 and `application/json` without redirects.
 2. **Test with the dedicated account first.** Verify hosted sign-in, live search and repository operations with the test data.
 3. **Before widening access**, check MusicBrainz identification expectations and revisit the [Zod advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Forcing Zod 4 broke OAuth error handling in the December dependency review. Exposure to oversized arrays remains uncertain.
-4. **Support other listeners.** Use the authenticated account’s DID throughout, including [publication](../src/library/publishSave.ts) and [write verification](../src/library/writeChecks.ts). Test switching accounts and ensure pending operations cannot affect another listener. Explain public visibility before the first save. Keep seed and migration scripts restricted to the test account.
+4. **Support other listeners.** Use the authenticated account’s DID throughout, including [publication](../apps/player/library/publishSave.ts) and [write verification](../apps/player/library/writeChecks.ts). Test switching accounts and ensure pending operations cannot affect another listener. Explain public visibility before the first save. Keep seed and migration scripts restricted to the test account.
 5. **Verify the full journey.** From the deployed URL, sign in with another account, search, save a track, close the browser, return and find it, change its release and remove it. Check live artist and release searches and permissions too. Record what was verified against the live services.

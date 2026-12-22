@@ -63,7 +63,7 @@ The review prompted two clarifications. An unfamiliar HTTPS link alone can't pro
 
 ## Listener reference check
 
-Jed agreed that a listener can [choose an artist's recording directly](../artist-catalogue.md#how-a-listener-can-save-north-pier-directly). The existing library uses domain-prefixed catalogue IDs. The [manager](../../src/library/catalogue.ts), [MCP server](../../mcp/src/saves.ts) and [player](../../player/src/records.ts) split each ID at the first colon. In a bare AT URI they read `at` as the catalogue domain and reject it.
+Jed agreed that a listener can [choose an artist's recording directly](../artist-catalogue.md#how-a-listener-can-save-north-pier-directly). The existing library uses domain-prefixed catalogue IDs. The [manager](../../shared/identifiers.ts), [MCP server](../../mcp/src/saves.ts) and [player](006-player-artist.md#earlier-apps) split each ID at the first colon. In a bare AT URI they read `at` as the catalogue domain and reject it.
 
 We ran the three existing readers locally against simulated repository responses, varying only an in-memory copy of the [example save](../../examples/library/track/3jzfcijpj2z2c.json). In this table, `URI` stands for the full `at://did:web:tidetables.example/example.music.recording/A` string.
 
@@ -82,7 +82,7 @@ The [generated schema's string constraints](../../lexicons/uk/co/jedthompson/mus
 
 **Agreed direction for a later library experiment.** Jed chose [one list of recording identifiers](../artist-catalogue.md#one-list-of-recording-identifiers). Extend a track's top-level `catalogueIds` to accept a DID-based AT URI for an artist's recording alongside existing domain-prefixed IDs. A player could consult the artist's record first for current sources regardless of where the URI appears in the list. The distributor's AT URI in `sources` serves a different purpose. Checking the `at://` prefix alone wouldn't distinguish them.
 
-We also tried the [manager's index](../../src/library/membership.ts) in isolation with two synthetic saves, bypassing input validation for this check. Each recording URI retrieved just its own save. Giving A and B a shared MusicBrainz ID made a lookup by that ID return both. Under the [library's existing rule](../library.md#catalogue-ids), an ID that covers both masters is too broad to include as an exact match for either.
+We also tried the [manager's index](../../apps/player/library/membership.ts) in isolation with two synthetic saves, bypassing input validation for this check. Each recording URI retrieved just its own save. Giving A and B a shared MusicBrainz ID made a lookup by that ID return both. Under the [library's existing rule](../library.md#catalogue-ids), an ID that covers both masters is too broad to include as an exact match for either.
 
 **Compatibility trade-off.** Test readers before enabling writes. Check parsing, display, matching and source lookup, including when the artist's repository is offline. Unmodified readers will still skip new saves containing a bare AT URI. The manager, MCP server and player each validate IDs separately. Test the same examples in each, including a distributor URI supplied by mistake and an unrelated ATProto record. A migration remains untested.
 
