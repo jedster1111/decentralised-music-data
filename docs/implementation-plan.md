@@ -1,16 +1,20 @@
 # Music library prototype
 
-## Handoff · 004C · Read the same North Pier save in three clients
+## Handoff · 004D · Save from an artist's catalogue and play in another app
 
-**Complete and independently reviewed.** [004C](work-packages/004c-reader-interoperability.md#try-it-offline) is on local branch `codex/004c-reader-interoperability`, starting at `3925487`. Run `npm run compare:004c` from the root. Jed approved merging 003 through 004C into local `main`.
+**Ready for orchestration.** [004D · Save from an artist's catalogue and play in another app](work-packages/004d-save-and-play.md) is on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Implementation and independent review are pending.
+
+**Next chat.** Orchestrate the agreed local demo without MusicBrainz. Start with an empty library. Save *North Pier* from *Low Water* in the manager, close it and play that exact save in an independent player. Switch distributors and try a catalogue outage. Bring Jed the demo and a recommendation on what belongs in the listener's save and what the player should read from the artist.
+
+## Evidence from earlier packages
+
+**[004C · Read the same North Pier save in three clients](work-packages/004c-reader-interoperability.md#try-it-offline).** Complete and independently reviewed on `codex/004c-reader-interoperability`. Run `npm run compare:004c` from the root. Packages 003 through 004C are merged into local `main`.
 
 **What worked.** The three readers agreed across 30 simulated cases. A alone keeps *North Pier* visible without an artist lookup. Add an exact MusicBrainz ID in either order and the manager recognises the save, MCP returns both IDs and Side A uses only the UUID for discovery. A and B find separate listener addresses. One MusicBrainz ID spanning both masters finds both saves. [Full checks](work-packages/004c-reader-interoperability.md#independent-review-and-checks) passed for all three clients.
 
 **Still open.** [One list of exact IDs](work-packages/004c-reader-interoperability.md#recommendation-for-jed) remains a candidate for tracks. The readers still drop the entire save for a distributor URI beside a valid ID. In [one additional case](work-packages/004c-reader-interoperability.md#what-survived), only the manager kept A beside `catalogue.123:x`. The collection name, domain rules and handling of bad IDs need agreement. Authenticity, migration and playback were outside this offline trial.
 
 **Jed's choice.** Prioritise the [best record structure](decisions.md#artist-catalogue-design) while we control the pre-release clients. Next, connect catalogue browsing, a simulated library write and playback in an independent app. Keep the whole journey local and leave MusicBrainz out.
-
-## Evidence from earlier packages
 
 **[004B · Play North Pier after the band changes distributors](work-packages/004b-distributor-change.md#try-it-locally).** Complete and independently reviewed on `codex/004b-distributor-change`. Run `npm --prefix north-pier run dev` and open [Soundings](http://127.0.0.1:5175/). Play *North Pier*, select **New distributor**, refresh the catalogue and play again. Then withdraw the original and try track 3 on the anniversary edition.
 

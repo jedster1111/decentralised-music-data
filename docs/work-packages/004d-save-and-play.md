@@ -1,0 +1,35 @@
+# 004D · Save from an artist's catalogue and play in another app
+
+**Ready for orchestration.** Local branch `codex/004d-save-and-play` starts at `19744aef33acf8d79028a6541047ffa835c6fe0b` on local `main` after 004C. Implementation and independent review are pending.
+
+## The listener's demo
+
+The Tide Tables have published *Low Water* in their own catalogue. Their music isn't on MusicBrainz. Can I browse the album in the library manager, save *North Pier*, close the manager and play my save in an independent player? A year later the band changes distributors. Can I still hear the studio recording without searching again?
+
+Keep everything local, including publication, repository writes and audio delivery. Label the simulation clearly and make it easy to reset and repeat without editing files.
+
+| What Jed does | What should happen |
+| --- | --- |
+| Start with an empty listener library. Open the band's album in the manager. | The manager reads the ordered tracklist and follows track 3 to the studio recording A. Browsing creates no saves. |
+| Save *North Pier* from *Low Water*. Inspect the result. | The manager creates and reads back one track in the simulated listener repository. The same recording on the single counts as saved. A repeat save keeps the original address, date and album. The anniversary remaster B stays distinct. |
+| Close the manager. Open the player afresh and select the track. | The player reads the listener's library, shows the same save address and recording URI, follows A to its current sources and plays the studio clip from Harbour Audio. |
+| Switch the band to Beacon Audio, retire Harbour's copy, refresh and play again. | A fresh catalogue read finds Beacon. The same studio audio plays. Only the band's source listing and distributor availability change. The save and release tracklists stay identical. |
+| Make the band's catalogue unreachable. Reopen the player, then restore the catalogue and retry. | The saved title, credit and album remain visible. Availability is unknown until a successful retry finds Beacon again. Distinguish an outage from the band withdrawing every source. Neither case removes the save or substitutes B. |
+
+## What the experiment should establish
+
+- **What travels with the listener?** Start with the [004C trial](004c-reader-interoperability.md#try-it-offline). Take the title, ordered credits and release title from the selected recording and album. Give the track a fresh [listener record key](../library.md#what-stays-stable) and `savedAt`. Try `at://did:web:tidetables.example/example.music.recording/A` as the sole entry in its top-level `catalogueIds`. Keep provider IDs, sources and playback URLs out of the save. Create no separate artist or release save.
+- **Can the player work independently?** The simulated repository must retain the actual write across closing the manager and reloading the player. Start the player with no manager state or preselected track. Let it discover the recording from the stored save and the provider from the [artist's recording](../artist-catalogue.md#where-can-i-hear-north-pier). Keep client implementations independent. A single local server can simulate the repositories and distributors.
+- **Are the records sufficient?** Let Jed inspect the listener save, the recording it points to and the source used for playback. Report which fields each app needed, what it could display during the outage and any assumptions it had to make. [Earlier client compatibility can wait](../decisions.md#artist-catalogue-design). Bring concrete problems and proposed changes to Jed before revising the shared draft, Lexicons or examples.
+
+## Starting points and limits
+
+- In the [manager](../../src/App.tsx), isolate the local journey from sign-in and public operations. The [index](../../src/library/membership.ts) stores full IDs, while `membershipFor` assumes MusicBrainz. Match A by exact URI. Preserve the [public write protections](../../src/library/recordingWrites.test.ts). The usual manager dev mode still uses live repository requests.
+- [Soundings](../../north-pier/README.md) already has local audio, the band's [releases and sources](../../north-pier/fixtures.js) and a [player](../../north-pier/public/player.js). Reuse what helps. Its [server](../../north-pier/server.js) currently returns a fixed save from `/api/save`. That fixture cannot stand in for the listener's action in 004D.
+- A prepublished local album is enough. Leave artist publishing tools, global discovery, matching the [title-only example](../../examples/library/track/3jzfcijpj2z2c.json), other catalogue integrations, payments and migration for later. No MusicBrainz dependency, external requests, real accounts or public writes in this journey.
+
+## Verification and handoff
+
+1. Test the empty library, write and readback, duplicate prevention, exact A versus B membership, source switch, catalogue outage and recovery. Check that a failed write cannot look saved. Fail tests on unexpected external requests. Run `npm run check`, `npm --prefix north-pier run check` and checks for any other affected client.
+2. Try the journey in a browser with a fresh player session and the manager closed. Compare the actual saved record and tracklists before and after the switch. Verify the retired endpoint, fresh media requests and advancing playback time at both distributors. [004B caught buffered audio masking a failure](004b-distributor-change.md#checks-and-fixes).
+3. Brief an implementation agent and a separate reviewer. Have the reviewer inspect the diff from the starting commit and repeat the demo. Coordinate fixes and verify them. Append startup and reset instructions, evidence, review findings, limitations and a record-format recommendation here. Refresh the [handoff](../implementation-plan.md), commit locally and leave merging 004D to Jed.
