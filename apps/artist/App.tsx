@@ -1,23 +1,18 @@
-import { useEffect, useState } from 'react'
-import band from '../../examples/catalogue/profile/self.json'
-import song from '../../examples/catalogue/recording/3n5byzkyd4k2i.json'
+import { useState } from 'react'
+import { publisher, type Profile, type Recording } from '../../shared/catalogue'
 import { formatCredits } from '../../shared/credits'
 import { loopbackClientId } from '../../shared/oauth'
+import { useCatalogue } from '../../shared/useCatalogue'
 import { useSession, type Account } from '../../shared/useSession'
 import {
-  loadProfile,
-  northPierKey,
-  publisher,
-  releaseKey,
-  type Profile,
-} from '../../shared/catalogue'
-import {
   artistScope,
+  canEditRecording,
   canPublish,
   canPublishProfile,
   publishProfile,
-  publishSingle,
 } from './publish'
+import { TrackForm } from './TrackForm'
+import './artist.css'
 
 export const publisherOrigin = 'http://127.0.0.1:5177'
 const artist = {
@@ -30,161 +25,211 @@ const artist = {
 }
 
 export function App() {
-  const { account, toggleSession, busy, available, error } = useSession(artist)
-  const [profile, setProfile] = useState<Profile | null>()
+  const session = useSession(artist)
+  const { account, busy } = session
+  const catalogue = useCatalogue()
+  const { data, loading, error: readError, refresh } = catalogue
   const [working, setWorking] = useState(false)
   const [message, setMessage] = useState('')
-  const locked = busy || working
-
-  useEffect(() => {
-    const controller = new AbortController()
-    loadProfile(controller.signal)
-      .then(setProfile)
-      .catch(() => {
-        if (!controller.signal.aborted) setProfile(null)
-      })
-    return () => controller.abort()
-  }, [])
+  const locked = loading || busy || working
 
   async function publish(action: (account: Account) => Promise<string>) {
-    if (!account || locked) return
-    setWorking(true)
+    if (!account || locked || readError) return
     setMessage('')
+    setWorking(true)
     try {
       setMessage(await action(account))
-    } catch (error) {
-      setMessage(String(error))
+      refresh()
+    } catch (reason) {
+      setMessage(
+        reason instanceof Error
+          ? reason.message
+          : 'Couldn’t verify this change. Refresh your catalogue.',
+      )
     } finally {
       setWorking(false)
     }
   }
 
-  function saveName(name: string) {
-    return publish(async (account) => {
-      const saved = await publishProfile(account, name, profile ?? undefined)
-      setProfile(saved)
-      return 'Public artist profile verified. Reload the manager to see the current name.'
-    })
-  }
-
+  const editor = account && !readError ? { account, locked, publish } : undefined
   return (
-    <main>
-      <header>
-        <div>
-          <span className="caption">Test publisher · @{publisher.handle}</span>
-          <h1>{profile?.value.name ?? 'Artist catalogue'}</h1>
-        </div>
-        <button type="button" disabled={locked || !available} onClick={toggleSession}>
-          {account ? 'Sign out' : 'Sign in as publisher'}
-        </button>
-      </header>
-      {error && <p role="alert">{error}</p>}
-      <section className="catalogue">
-        <h2>Artist profile</h2>
-        <p>
-          Recordings and releases use this name unless they have their own credit. Existing listener
-          saves keep the name they saved.
+    <main className="studio">
+      <ArtistHeader session={session} name={data?.artist?.value.name} locked={locked} />
+      {working && <p role="status">Verifying your public change…</p>}
+      {message && (
+        <p className="feedback" role="status">
+          {message}
         </p>
-        {profile === undefined ? (
-          <p>Reading the public profile…</p>
-        ) : (
-          <ProfileForm
-            account={account}
-            current={profile ?? undefined}
-            locked={locked}
-            save={saveName}
-          />
-        )}
-        <Singles account={account} locked={locked} profile={profile} publish={publish} />
-        {message && <p role="status">{message}</p>}
-      </section>
-      <footer>
-        <a href="http://127.0.0.1:5174/">Open the listener’s library manager →</a>
-      </footer>
+      )}
+      <Published catalogue={catalogue} editor={editor} locked={locked} />
     </main>
   )
 }
 
-function Singles({
-  account,
+function ArtistHeader({
+  session,
+  name,
   locked,
-  profile,
-  publish,
 }: {
-  account?: Account
+  session: ReturnType<typeof useSession>
+  name?: string
   locked: boolean
-  profile?: Profile | null
-  publish: (action: (account: Account) => Promise<string>) => Promise<void>
 }) {
-  const singles = account && canPublish(account)
-  function post(key: typeof northPierKey | typeof releaseKey) {
-    return publish(async (account) => {
-      const { song } = await publishSingle(account, key)
-      return song.title + ' recording and release verified in the public catalogue.'
-    })
-  }
+  const { account, toggleSession, available, error } = session
   return (
     <>
-      <article>
-        <span className="caption">From artist profile</span>
-        <h2>North Pier</h2>
-        <p>{profile?.value.name ?? 'Profile unavailable'} · Single · No streaming link</p>
-        {singles && (
-          <button disabled={locked || !profile} onClick={() => void post(northPierKey)}>
-            Publish North Pier
-          </button>
-        )}
-      </article>
-      <article>
-        <span className="caption">Explicit credit</span>
-        <h2>{song.title}</h2>
+      <header className="masthead">
+        <div>
+          <span className="caption">Artist · @{publisher.handle}</span>
+          <h1>{name ?? 'Artist catalogue'}</h1>
+        </div>
+        <button disabled={locked || !available} onClick={toggleSession}>
+          {account ? 'Sign out' : 'Sign in as publisher'}
+        </button>
+      </header>
+      {error && <p role="alert">{error}</p>}
+
+      {account ? (
         <p>
-          {formatCredits(song.artistCredits)} · Test release ·{' '}
-          <a href={song.sources[0].url}>Apple Music</a>
+          Profile edits, recordings and links are public. Existing listener saves keep the title and
+          credit they saved.
         </p>
-        {singles && (
-          <button disabled={locked} onClick={() => void post(releaseKey)}>
-            Publish Windowlicker
-          </button>
-        )}
-      </article>
-      <small>Publishing a single creates a public recording and release.</small>
-      {account && !locked && !singles && (
-        <p role="alert">Sign out and sign in again to allow creation of recordings and releases.</p>
+      ) : (
+        <p>
+          Sign in to edit your artist name, publish a single or change a track’s streaming links.
+        </p>
       )}
     </>
   )
 }
 
-function ProfileForm({
-  account,
-  current,
+function Published({
+  catalogue,
+  editor,
   locked,
-  save,
 }: {
-  account?: Account
-  current?: Profile
+  catalogue: ReturnType<typeof useCatalogue>
+  editor?: Editor
   locked: boolean
-  save: (name: string) => Promise<void>
 }) {
-  if (!account) return current ? null : <p>No profile loaded. Sign in to publish one.</p>
-  if (!canPublishProfile(account, current))
-    return locked ? null : (
-      <p role="alert">Sign out and sign in again to allow artist profile changes.</p>
-    )
+  const { data, loading, error, refresh } = catalogue
   return (
-    <form
-      key={current?.cid}
-      onSubmit={(event) => {
-        event.preventDefault()
-        void save(String(new FormData(event.currentTarget).get('name')))
-      }}
-    >
-      <label>
-        Public artist name
-        <input required name="name" defaultValue={current?.value.name ?? band.name} />
-      </label>
-      <button disabled={locked}>{current ? 'Update profile' : 'Publish profile'}</button>
-    </form>
+    <>
+      {error && <p role="alert">{error}</p>}
+      {editor && data && <Controls editor={editor} profile={data.artist} />}
+      <div className="toolbar">
+        <h2>
+          Published tracks <span>{data?.recordings.length}</span>
+        </h2>
+        <button type="button" disabled={locked} onClick={refresh}>
+          Refresh catalogue
+        </button>
+      </div>
+      {loading && <p role="status">Reading public catalogue…</p>}
+      {!!data?.skipped && <p>Skipped {data.skipped} invalid or unsupported entries.</p>}
+      {data?.recordings.length === 0 && <p>No published tracks yet.</p>}
+      {data?.recordings.map((entry) => (
+        <Track
+          key={entry.uri + entry.cid}
+          entry={entry}
+          editor={editor}
+          artistName={data.artist?.value.name}
+          releases={data.singles
+            .filter((item) => item.uri === entry.uri)
+            .map((item) => item.single.title)}
+        />
+      ))}
+    </>
+  )
+}
+
+export type Editor = {
+  account: Account
+  locked: boolean
+  publish: (action: (account: Account) => Promise<string>) => Promise<void>
+}
+
+function Controls({ editor, profile }: { editor: Editor; profile?: Profile }) {
+  const { account, locked, publish } = editor
+  const name = canPublishProfile(account, profile)
+  const create = canPublish(account)
+  return (
+    <section className="catalogue">
+      {name && (
+        <form
+          key={profile?.cid}
+          onSubmit={(event) => {
+            event.preventDefault()
+            const value = String(new FormData(event.currentTarget).get('name'))
+            void publish(async (account) => {
+              await publishProfile(account, value, profile)
+              return 'Public artist profile verified.'
+            })
+          }}
+        >
+          <label>
+            Public artist name
+            <input name="name" required disabled={locked} defaultValue={profile?.value.name} />
+          </label>
+          <button disabled={locked}>{profile ? 'Update profile' : 'Publish profile'}</button>
+        </form>
+      )}
+      <small>
+        {profile
+          ? 'This name applies unless a track or release has its own credit.'
+          : 'No profile loaded. Refresh or publish a profile before creating singles.'}
+      </small>
+      {(!name || !create || !canEditRecording(account)) && !locked && (
+        <p role="alert">
+          Sign out and sign in again to grant missing profile or recording permissions.
+        </p>
+      )}
+      {create && profile && (
+        <details className="new-single">
+          <summary>Publish a new single</summary>
+          <TrackForm editor={editor} />
+        </details>
+      )}
+    </section>
+  )
+}
+
+function Track({
+  entry,
+  editor,
+  artistName,
+  releases,
+}: {
+  entry: Recording
+  editor?: Editor
+  artistName?: string
+  releases: string[]
+}) {
+  const { song } = entry
+  return (
+    <details className="published">
+      <summary>
+        <span className="disc" aria-hidden="true" />
+        <span className="title">
+          {song.title}
+          <small>
+            {formatCredits(song.artistCredits) ?? artistName ?? 'Profile unavailable'} ·{' '}
+            {song.artistCredits ? 'Explicit credit' : 'From artist profile'}
+          </small>
+        </span>
+        <span className="source">
+          {song.sources.length === 1 ? '1 link' : song.sources.length + ' links'}
+        </span>
+      </summary>
+      <div className="track-body">
+        {releases.length > 0 && <p>Released on {releases.join(' · ')}</p>}
+        {editor && canEditRecording(editor.account) ? (
+          <TrackForm editor={editor} current={entry} />
+        ) : (
+          song.sources.map(({ url }, index) => <p key={index}>{url}</p>)
+        )}
+        <small>{entry.uri}</small>
+      </div>
+    </details>
   )
 }

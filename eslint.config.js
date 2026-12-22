@@ -4,7 +4,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default [
-  { ignores: ['shared/generated/**', 'dist/**', 'archive/**'] },
+  { ignores: ['shared/generated/**', '**/dist/**', 'archive/**'] },
   js.configs.recommended,
   { rules: { complexity: ['error', 12], 'prefer-const': 'error' } },
   {

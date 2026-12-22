@@ -1,54 +1,44 @@
 import { trackFromSingle } from './trackFromSingle'
-import { useEffect, useState } from 'react'
 import { LibraryLabel } from '../library/LibraryLabel'
 import { formatCredits } from '../library/display'
 import type { Library } from '../library/useLibrary'
 import { useSearchLibrary } from '../search/useSearchLibrary'
 import { addLabel, WriteStatus } from '../search/ResultRows'
-import {
-  northPierKey,
-  publisher,
-  readSingle,
-  releaseKey,
-  type Single,
-} from '../../../shared/catalogue'
+import { publisher, type Single } from '../../../shared/catalogue'
+import { useCatalogue } from '../../../shared/useCatalogue'
 
 export function ArtistRelease({ library }: { library: Library }) {
   const catalogue = useSearchLibrary(library, 'track')
+  const { data, error, loading, refresh } = useCatalogue()
+  const singles = loading || error ? undefined : data?.singles
   return (
-    <section className="catalogue track" aria-label="Artist catalogue">
-      <span className="caption">Test publisher · @{publisher.handle}</span>
-      <SingleRow title="Windowlicker" rkey={releaseKey} catalogue={catalogue} />
-      <SingleRow title="North Pier" rkey={northPierKey} catalogue={catalogue} />
+    <section className="track" aria-label="Artist catalogue">
+      <div className="toolbar">
+        <span>@{publisher.handle}</span>
+        <button type="button" disabled={loading || catalogue.saving} onClick={refresh}>
+          Refresh catalogue
+        </button>
+      </div>
+      {loading && <p role="status">Reading public singles…</p>}
+      {error && <p role="alert">{error}</p>}
+      {!!data?.skipped && <p>Skipped {data.skipped} invalid or unsupported entries.</p>}
+      {singles?.length === 0 && <p>No readable singles.</p>}
+      {singles?.map((entry) => (
+        <SingleRow key={entry.key} entry={entry} catalogue={catalogue} />
+      ))}
     </section>
   )
 }
 
 function SingleRow({
-  rkey,
-  title,
+  entry,
   catalogue,
 }: {
-  rkey: string
-  title: string
+  entry: Single
   catalogue: ReturnType<typeof useSearchLibrary>
 }) {
-  const [entry, setEntry] = useState<Single | null>()
-
-  useEffect(() => {
-    const controller = new AbortController()
-    readSingle(controller.signal, rkey)
-      .then(setEntry)
-      .catch(() => {
-        if (!controller.signal.aborted) setEntry(null)
-      })
-    return () => controller.abort()
-  }, [rkey])
-
-  if (entry === undefined) return <p>Loading {title}…</p>
-  if (!entry) return <p>Couldn’t load {title}. Reload after publication.</p>
   if (!entry.recordingCredits)
-    return <p role="alert">{entry.song.title} · Artist profile unavailable. Reload to retry.</p>
+    return <p role="alert">{entry.song.title} · Artist profile unavailable. Refresh to retry.</p>
   const { id, value } = trackFromSingle(entry)
   const { existing, canAdd, attempt } = catalogue.statusFor(id)
   return (

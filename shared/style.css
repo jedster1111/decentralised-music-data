@@ -379,3 +379,30 @@ p {
   border-color: #a33c21;
   color: white;
 }
+
+* {
+  box-sizing: border-box;
+}
+.masthead h1 {
+  font-size: clamp(36px, 6vw, 56px);
+}
+.masthead .caption,
+small,
+code {
+  overflow-wrap: anywhere;
+}
+.actions,
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.toolbar button,
+.actions button {
+  font-size: 14px;
+}

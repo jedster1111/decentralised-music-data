@@ -1,0 +1,50 @@
+.studio {
+  --ink: #e97145;
+}
+.studio .catalogue {
+  margin: 30px 0;
+}
+.studio .new-single {
+  margin-top: 22px;
+}
+.studio .new-single summary {
+  color: #205f55;
+  font-weight: 650;
+  justify-content: space-between;
+}
+.studio .track-form {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.studio .track-body,
+.studio .new-single form {
+  padding: 0 18px 18px;
+  overflow-wrap: anywhere;
+}
+.studio .track-form input,
+.studio textarea {
+  display: block;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 5px;
+}
+.studio textarea {
+  padding: 12px 16px;
+  resize: vertical;
+  border-radius: 8px;
+  border: 1px solid #babab1;
+}
+.studio .feedback {
+  padding: 12px;
+  background: #fff3df;
+  position: sticky;
+  top: 10px;
+}
+.studio .toolbar {
+  margin-bottom: 14px;
+}
+.studio .toolbar h2 {
+  margin: 0;
+}
