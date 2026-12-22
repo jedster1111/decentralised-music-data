@@ -1,8 +1,8 @@
-import { entities } from '../src/search/entities.ts'
+import { entities } from '../apps/player/search/entities.ts'
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { createSearch, validatedSearch } from '../src/search/catalogueRequest.ts'
+import { createSearch, validatedSearch } from '../apps/player/search/catalogueRequest.ts'
 import { starterCatalogue } from './starterCatalogue.js'
 
 async function saveResponse(directory, key, body) {

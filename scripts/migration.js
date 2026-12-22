@@ -1,6 +1,6 @@
 import { isDeepStrictEqual as equal } from 'node:util'
-import { getJson } from '../src/http'
-import { listPages } from '../src/reader/repository'
+import { getJson } from '../shared/http'
+import { listPages } from '../shared/listPages'
 import { applyBatch, plan, target, verifyTarget } from './publish'
 import originals from './original-saves.json'
 

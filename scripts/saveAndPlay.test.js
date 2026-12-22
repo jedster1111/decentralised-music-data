@@ -2,9 +2,9 @@
 import { createElement } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { LocalManager } from '../src/local/LocalManager'
-import { readRecording, releases } from '../north-pier/fixtures'
-import player from '../north-pier/public/library.html?raw'
+import { LocalManager } from '../demos/local-manager/LocalManager'
+import { readRecording, releases } from '../demos/north-pier/fixtures'
+import player from '../demos/north-pier/public/library.html?raw'
 
 const { document, DOMParser } = globalThis
 const a = releases[0].tracks[2]
@@ -64,7 +64,7 @@ async function openManager() {
 
 async function openPlayer() {
   document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
-  await import('../north-pier/public/library.js')
+  await import('../demos/north-pier/public/library.js')
   return screen.findByRole('button', { name: /North Pier.*The Tide Tables.*Low Water/ })
 }
 

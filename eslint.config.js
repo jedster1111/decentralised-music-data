@@ -4,7 +4,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default [
-  { ignores: ['src/generated/**', 'dist/**', 'archive/**'] },
+  { ignores: ['shared/generated/**', 'dist/**', 'archive/**'] },
   js.configs.recommended,
   { rules: { complexity: ['error', 12], 'prefer-const': 'error' } },
   {
@@ -12,7 +12,7 @@ export default [
     languageOptions: { globals: globals.nodeBuiltin },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['{apps,shared,demos/local-manager}/**/*.{ts,tsx}'],
     languageOptions: {
       parser: babel,
       parserOptions: {

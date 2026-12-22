@@ -3,7 +3,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { catalogueSearch } from './localCatalogue.js'
-import { parseArtists, parseResults, parseReleaseGroups } from '../src/search/musicbrainz.ts'
+import {
+  parseArtists,
+  parseResults,
+  parseReleaseGroups,
+} from '../apps/player/search/musicbrainz.ts'
 
 let directory
 beforeEach(async () => {

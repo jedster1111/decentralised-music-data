@@ -1,10 +1,10 @@
 import { build } from 'vite'
-import { createJourney } from '../north-pier/journey.js'
+import { createJourney } from '../demos/north-pier/journey.js'
 
 // Build only the local manager, in memory. The regular app's sign-in, search
 // middleware and public write path are outside this entry point.
 const { output } = await build({
-  root: 'src/local',
+  root: 'demos/local-manager',
   configFile: false,
   build: { write: false },
 })

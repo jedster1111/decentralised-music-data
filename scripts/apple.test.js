@@ -3,14 +3,16 @@ import { createElement } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { atprotoLoopbackClientMetadata } from '@atproto/oauth-client-browser'
 import { afterEach, expect, test, vi } from 'vitest'
-import { ArtistRelease } from '../src/catalogue/ArtistRelease'
-import { northPierKey, publisher, readSingle, trackFromSingle } from '../src/catalogue/artist'
-import { artistScope, publishProfile, publishSingle } from '../src/catalogue/publish'
-import { publisherOrigin } from '../src/catalogue/Publisher'
-import { useLibrary } from '../src/library/useLibrary'
-import { clientIdFor, loopbackClientId, requestedScope } from '../src/session/oauth'
+import { ArtistRelease } from '../apps/player/catalogue/ArtistRelease'
+import { trackFromSingle } from '../apps/player/catalogue/trackFromSingle'
+import { northPierKey, publisher, readSingle } from '../shared/catalogue'
+import { artistScope, publishProfile, publishSingle } from '../apps/artist/publish'
+import { publisherOrigin } from '../apps/artist/App'
+import { useLibrary } from '../apps/player/library/useLibrary'
+import { loopbackClientId } from '../shared/oauth'
+import { clientIdFor, requestedScope } from '../apps/player/session/oauth'
 import { did, recordingUri, sameTitle, track, windowlicker } from '../interop/fixtures'
-import player from '../north-pier/public/apple.html?raw'
+import player from '../demos/north-pier/public/apple.html?raw'
 
 const { document, DOMParser } = globalThis
 
@@ -119,7 +121,7 @@ test('the catalogue follows a rename while Soundings keeps the saved credit with
   records.delete(profileUri)
   reads.length = 0
   document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
-  await import('../north-pier/public/apple.js')
+  await import('../demos/north-pier/public/apple.js')
   fireEvent.click(await screen.findByRole('button', { name: /North Pier.*The Tide Tables/ }))
   await screen.findByText(/no current sources/)
   expect(reads).not.toContain(profileUri)
@@ -191,7 +193,7 @@ test('a slow earlier read cannot restore a withdrawn source on the same track', 
   await publishSingle(artist)
   records.set(windowlicker.uri, windowlicker)
   document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
-  await import('../north-pier/public/apple.js')
+  await import('../demos/north-pier/public/apple.js')
   const entry = await screen.findByRole('button', { name: /Artist catalogue/ })
   const read = globalThis.fetch
   const delayed = Promise.withResolvers()
@@ -220,7 +222,7 @@ test('only the test publisher gets catalogue creation and profile editing permis
   expect(artist.scope).toBe(
     'atproto repo:uk.co.jedthompson.music.catalogue.recording?action=create repo:uk.co.jedthompson.music.catalogue.release?action=create repo:uk.co.jedthompson.music.catalogue.profile?action=create repo:uk.co.jedthompson.music.catalogue.profile?action=update',
   )
-  const manager = atprotoLoopbackClientMetadata(clientIdFor('http://127.0.0.1:5178'))
+  const manager = atprotoLoopbackClientMetadata(clientIdFor('http://127.0.0.1:5174'))
   expect(manager.scope).toBe(requestedScope)
   expect(manager.scope).not.toContain('music.catalogue.')
   const { listener } = testRepositories()
@@ -276,7 +278,7 @@ test('the manager saves the published recording once and a fresh player follows 
 
   reads.length = 0
   document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
-  await import('../north-pier/public/apple.js')
+  await import('../demos/north-pier/public/apple.js')
   const entry = await screen.findByRole('button', { name: /Artist catalogue/ })
   expect(reads).toEqual(['at://' + did + '/' + track + '/'])
   fireEvent.click(entry)

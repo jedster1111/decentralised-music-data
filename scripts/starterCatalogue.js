@@ -1,6 +1,6 @@
-import nude from '../src/search/nude.test.json' with { type: 'json' }
-import pixies from '../src/search/pixies.test.json' with { type: 'json' }
-import { track, live, radiohead } from '../src/search/recordingFixtures.ts'
+import nude from '../apps/player/search/nude.test.json' with { type: 'json' }
+import pixies from '../apps/player/search/pixies.test.json' with { type: 'json' }
+import { track, live, radiohead } from '../apps/player/search/recordingFixtures.ts'
 
 const queen = { name: 'Queen', artist: { id: '0383dadf-2a4e-4d10-a46a-e9e041da8eb3' } }
 const rainbows = {

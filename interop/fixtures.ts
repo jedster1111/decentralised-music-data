@@ -3,7 +3,7 @@ import unmatched from '../examples/library/track/3jzfcijpj2z2c.json' with { type
 import song from '../examples/catalogue/recording/3n5byzkyd4k2i.json' with { type: 'json' }
 import single from '../examples/catalogue/release/3n5byzkyd4l2i.json' with { type: 'json' }
 // @ts-expect-error The standalone 004B demo uses plain JavaScript.
-import { save } from '../north-pier/fixtures.js'
+import { save } from '../demos/north-pier/fixtures.js'
 
 export const did = 'did:plc:jjo5byrotxycqwottwh2tlfd'
 export const handle = 'music-data-test.bsky.social'
