@@ -12,6 +12,8 @@ The working prototype is a web app for managing saved artists, releases and trac
 
 Two independent clients read the test account's public saves by handle. The [local Music Library MCP server](mcp/README.md) lets an agent distinguish saved artists from track credits and show the public records behind its answer. The [YouTube player](player/README.md) looks for videos and remembers which performance you prefer in this browser. Both work with the manager closed.
 
+Our [third work package](docs/work-packages/003-atproto-music-distribution.md) explores the artist's side of the same problem. Can a band publish once, choose how to get paid and reach listeners across independent players? We're investigating what artists and listeners could keep if the original service disappeared.
+
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
 
 ## Try the YouTube player

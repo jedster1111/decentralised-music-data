@@ -111,3 +111,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Let the listener supply alternatives.** MusicBrainz linked to YouTube for *Nude* but had no YouTube link for *Under Pressure* when we checked. Open a prefilled search on YouTube and accept a pasted link. This avoids spending [YouTube search quota](https://developers.google.com/youtube/data/determine_quota_cost) and leaves the listener in control when a title could refer to several performances.
 
 **Remember a choice in this browser per save AT URI.** A listener might prefer the *From the Basement* performance of *Nude* in this player while keeping the studio recording in their library. This allows a different player to make its own choice. Keep the preference separate from cached catalogue results so a lookup cannot overwrite it. Local choices do not travel to another browser.
+
+## Artist-led distribution
+
+**Investigate ATProto-native distribution before building another player.** Side A recovered the library but several recordings couldn't play in the embed. Jed wants smaller artists to choose how they get paid while listeners can hear their music in the player they already use. Evaluate existing projects by what artists and listeners can retain and use independently if a service closes. An open API alone doesn't establish that control.

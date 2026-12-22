@@ -1,8 +1,21 @@
 # Music library prototype
 
-## Handoff · Milestone 2 complete
+## Handoff · Milestone 3 · ATProto-native music distribution
 
-**No active work package.** Jed approved [002 · Independent YouTube player](work-packages/002-youtube-player.md) for merge into local `main`. Nothing was pushed. Agree the next question with Jed before opening a package.
+**Research findings · 22 December 2026.** [003 · ATProto-native music distribution and interoperability](work-packages/003-atproto-music-distribution.md) is on the local feature branch for Jed to review. The [decision to investigate artist control](decisions.md#artist-led-distribution) led us to test public playback and purchase evidence separately. The applications and shared records are unchanged. Jed hasn't chosen an integration, next demo or merge.
+
+**What we verified.** [Replay *Run* from the publisher’s host](work-packages/003-public-trace.md#play-run-from-the-artists-host). Two public files played in a muted desktop player without plyr.fm delivery. For one album all 15 references matched. For another all 14 addresses resolved but every record version differed. A [public policy led to a Bazaar album](work-packages/003-purchases.md). A separate sample receipt signature verified locally. We didn't test live purchases, protected playback, host migration or a shutdown.
+
+**Possible next demos**
+
+1. **Compare album versions.** Show an exact reference, a changed reference and the unmatched *North Pier* save in a read-only player. See when listeners need to confirm a performance and whether the player can use the PDS copy directly.
+2. **Recover a fictional purchase.** With local examples, remove the storefront, issuer key and audio in turn. Show when the band can recognise a past purchase and when the listener still has something playable. Use no real buyer data.
+
+**Question for Jed.** Should we first test what a player should do when it can’t confirm the original recording, or how a band could honour a sale after its shop closes?
+
+## Evidence from earlier packages
+
+[002 · Independent YouTube player](work-packages/002-youtube-player.md) is complete and merged into local `main`.
 
 **Live demo.** With both earlier apps off, Side A read the same eight save addresses as the [MCP demo](work-packages/001-library-mcp.md#live-demo). *Windowlicker* played from a MusicBrainz link. YouTube rejected the suggested *Nude* video, but a pasted live performance played and the preference survived a reload. Clearing it returned to discovery. No library records changed.
 
@@ -10,18 +23,13 @@
 
 **What should travel with the listener?** Jed found the failures frustrating. Remembering a working link can be essential to avoid repeating the search. A listener might also deliberately prefer a different performance. Side A stores both choices in this browser per save AT URI. Changing players loses that work. [Portable preferences](player-experiments.md#what-should-a-second-player-remember) remain an open question. The shared records are unchanged.
 
-**Next chat.** Would Jed like to test playback through an existing subscription or explore how artists could make music available to independent players directly? Both directions are open. Jed is less interested in tackling missing local files and folder organisation right now.
-
-- **An existing service such as Apple Music.** Can an independent app use a listener's subscription to play the same saved recordings? Check access requirements and actual playback for those tracks before assuming availability.
-- **[Artist-led distribution](music-distribution.md).** Trace *North Pier* from an artist's published offer to playback in two apps. Who hosts the audio, how do players find it, who gets paid and how could the second app recognise an earlier purchase?
-
 **Open issues from 001.** Jed asked about repeated reads and Tap. Each `get_library(handle)` call reads all three collections from the [dedicated account](decisions.md#read-only-music-library-mcp-server). Performance on larger libraries, caching and mirroring remain open. The manager also accepts whitespace-only names and titles and impossible save dates that the server flags. See the [review findings](work-packages/001-library-mcp.md#findings). The shared format is unchanged.
 
 See the [manager history](library-manager-history.md) and [decision notes](decisions.md) for earlier work. [Brittany Ellich’s Agent Apps](https://brittany-ellich.offprint.app/a/3n4vg6pm7gl23-agent-apps-interoperable-apps-your-personal-agent-can-use) inspired the demo.
 
 ## Coordinating the work
 
-Use one orchestrator chat per milestone. Link each local Markdown work package here and show which one is active. Once Jed approves a package, the orchestrator coordinates implementation and independent review through subagents, follows up on fixes and brings a working demo back to Jed. Bring consequential choices back to the chat as they arise.
+Use one orchestrator chat per milestone. Link each local Markdown work package here and show which one is active. Once Jed approves a package, the orchestrator delegates implementation or research, arranges independent review and follows up on findings. Bring Jed the demo or research assessment and raise consequential choices as they arise.
 
 Keep each package short enough for a fresh agent to pick up. Include what the listener should be able to do, what's out of scope, relevant files, acceptance criteria and how to verify them. Append the review findings, fixes, checks actually run, how to try the result and any remaining uncertainty to the same file.
 
@@ -31,7 +39,7 @@ At the end of the milestone, replace the current status above with a short hando
 
 ## Product vision
 
-Listeners should be able to switch streaming providers without rebuilding their music libraries. The listener keeps the library metadata in their own AT Protocol repository. A new service can use those saves from day one. That could make it easier for services to compete on the listening experience, recommendations and social features.
+Artists should be able to choose how to distribute their music and get paid without losing access to listeners. Listeners should be able to switch players without rebuilding their libraries or losing access to purchases. We want to learn how AT Protocol could let independent apps compete on listening, discovery and social features while artists and listeners retain control of their data.
 
 This is a proof of concept. Prioritise a convincing demonstration and sound architecture over polish for everyday use. Make it clear which information comes from the listener, which comes from a catalogue and which choices belong to each application.
 
@@ -39,7 +47,7 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 
 - [Player experiments](player-experiments.md) include comparing local files with YouTube, album editions, track queues and matching. The order is open.
 - A listener could ask an agent to save an album and see it in either player. Agree how to authorise and verify public changes before adding any write tools.
-- [Artist-led music distribution](music-distribution.md) explores how artists could publish once, set their own terms and reach listeners across players. Could listeners pay directly and keep spending predictable?
+- An existing subscription service such as Apple Music could offer another playback comparison. Check access requirements and actual playback before assuming availability.
 
 ## Deferred · A hosted personal library
 

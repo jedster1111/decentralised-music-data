@@ -2,6 +2,8 @@
 
 Imagine The Tide Tables publish [*North Pier*](../examples/library/track/3jzfcijpj2z2c.json) in their AT Protocol repository. You discover it in a social app, listen and save it. Later, you open a different player and find it alongside Radiohead. The band only had to publish once.
 
+This fictional example guides [work package 003](work-packages/003-atproto-music-distribution.md). The band's publication, your library save and evidence of a purchase serve different purposes. If the marketplace closes, which of those can each party recover and what would a new player need to play the song?
+
 ## One release, many players
 
 For music they control, artists could publish a description of the recording, where to hear it and the terms they offer. They could host the audio themselves or choose a provider. Independent catalogues could index those records so multiple apps can search them and find playable copies.
