@@ -1,6 +1,6 @@
 # 004C · Read the same North Pier save in three clients
 
-**Complete and independently reviewed.** Local branch `codex/004c-reader-interoperability` starts at `3925487ea64d920fd17c4004129179ef2db355d9` on the unmerged 004B branch. [Run the comparison](#try-it-offline) or jump to [the results](#what-survived). The shared format and merge decision remain open.
+**Complete and independently reviewed.** Local branch `codex/004c-reader-interoperability` starts at `3925487ea64d920fd17c4004129179ef2db355d9` on the 004B branch. [Run the comparison](#try-it-offline) or jump to [the results](#what-survived). Jed approved merging 003 through 004C into local `main`. The shared format remains open.
 
 ## The listener's demo
 
@@ -94,3 +94,5 @@ We ran the original readers before editing them and replayed the [same inputs](.
 Keep one unordered list of **exact recording identifiers** as the candidate for a track's top-level `catalogueIds`. It lets all three updated clients retain an artist's recording address and still use a precise conventional ID. Leave distributor addresses with the artist. Keep the shared format and writers unchanged for now.
 
 Before publication, choose the recording collection, agree the domain grammar and decide what readers should do with a bad optional ID. I would try showing the save read-only with a warning, preserving the original and using only individually valid references. That could keep *North Pier* visible without letting a partial read prove absence. The readers today drop the whole save. Older versions do that even for a valid A. If those versions must keep working, compare the [separate-field alternative from 004A](004a-artist-catalogue.md#listener-reference-check) before committing to the list.
+
+**Jed's response.** All clients are ours and pre-release. [Backward compatibility can wait](../decisions.md#artist-catalogue-design). The next experiment should test the structure by saving from the band's catalogue and playing that save in another app, entirely locally and without MusicBrainz.

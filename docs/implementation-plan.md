@@ -2,15 +2,13 @@
 
 ## Handoff · 004C · Read the same North Pier save in three clients
 
-**Ready for Jed to try.** [004C](work-packages/004c-reader-interoperability.md#try-it-offline) is complete and independently reviewed on local branch `codex/004c-reader-interoperability`, starting at `3925487`. Run `npm run compare:004c` from the root. Jed's feedback and merge decision are pending.
+**Complete and independently reviewed.** [004C](work-packages/004c-reader-interoperability.md#try-it-offline) is on local branch `codex/004c-reader-interoperability`, starting at `3925487`. Run `npm run compare:004c` from the root. Jed approved merging 003 through 004C into local `main`.
 
 **What worked.** The three readers agreed across 30 simulated cases. A alone keeps *North Pier* visible without an artist lookup. Add an exact MusicBrainz ID in either order and the manager recognises the save, MCP returns both IDs and Side A uses only the UUID for discovery. A and B find separate listener addresses. One MusicBrainz ID spanning both masters finds both saves. [Full checks](work-packages/004c-reader-interoperability.md#independent-review-and-checks) passed for all three clients.
 
-**Recommendation.** Keep [one list of exact IDs](work-packages/004c-reader-interoperability.md#recommendation-for-jed) as the candidate for tracks. Hold the shared format and writes. The old readers drop even a valid A. Updated readers still drop the entire save for a distributor URI beside a valid ID. In [one additional case](work-packages/004c-reader-interoperability.md#what-survived), only the manager kept A beside `catalogue.123:x`. The collection name, domain rules and handling of bad IDs need agreement. Authenticity, migration and playback were outside this offline trial.
+**Still open.** [One list of exact IDs](work-packages/004c-reader-interoperability.md#recommendation-for-jed) remains a candidate for tracks. The readers still drop the entire save for a distributor URI beside a valid ID. In [one additional case](work-packages/004c-reader-interoperability.md#what-survived), only the manager kept A beside `catalogue.123:x`. The collection name, domain rules and handling of bad IDs need agreement. Authenticity, migration and playback were outside this offline trial.
 
-**Two possible demos.** Try showing *North Pier* read-only with a warning when one identifier is invalid, to see what an app can safely display and match. Or compare a separate recording field with the list in older clients, to see whether an upgrade can preserve existing saves and search membership.
-
-**Question for the next chat.** If an app trusts one recording ID but rejects another on the same save, should the listener still see the track, and what should count as a match?
+**Jed's choice.** Prioritise the [best record structure](decisions.md#artist-catalogue-design) while we control the pre-release clients. Next, connect catalogue browsing, a simulated library write and playback in an independent app. Keep the whole journey local and leave MusicBrainz out.
 
 ## Evidence from earlier packages
 
@@ -18,7 +16,7 @@
 
 **What worked.** The old URL returned 410. A fresh read found the same studio audio at Beacon without changing the save or any tracklist. Withdrawal left A saved and B available by choice. A failed read left availability unknown and recovered on refresh. [Desktop and narrow browser checks](work-packages/004b-distributor-change.md#browser-checks) caught a [buffered playback issue](decisions.md#artist-catalogue-design). The fix passed a browser retest. Nine demo tests, the standalone build and root checks passed.
 
-**Still open.** The demo uses fictional records, two local distributors and an already confirmed recording. How a listener confirms the [unmatched save](../examples/library/track/3jzfcijpj2z2c.json), live provider behaviour and migration remain untested. The 003, 004A and 004B branches remain local and unmerged into `main`.
+**Still open.** The demo uses fictional records, two local distributors and an already confirmed recording. How a listener confirms the [unmatched save](../examples/library/track/3jzfcijpj2z2c.json), live provider behaviour and migration remain untested.
 
 **[004A · Design an artist-controlled catalogue](work-packages/004a-artist-catalogue.md).** Design and independent review complete on `codex/004a-artist-catalogue`.
 

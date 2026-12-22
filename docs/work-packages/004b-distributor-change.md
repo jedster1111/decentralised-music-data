@@ -1,6 +1,6 @@
 # 004B · Play North Pier after the band changes distributors
 
-**Complete and independently reviewed.** Local branch `codex/004b-distributor-change` starts at `ccbb489006f7b1eef9d3ee3134429877143de578` on the unmerged 004A branch. [Try the demo](#try-it-locally). Merging is Jed's decision.
+**Complete and independently reviewed.** Local branch `codex/004b-distributor-change` starts at `ccbb489006f7b1eef9d3ee3134429877143de578` on the 004A branch. [Try the demo](#try-it-locally).
 
 ## The listener's demo
 

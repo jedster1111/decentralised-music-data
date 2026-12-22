@@ -1,6 +1,6 @@
 # 003 · ATProto-native music distribution and interoperability
 
-**Research reviewed · 22 December 2026.** Local branch `codex/003-atproto-music-distribution` starts at `8a9c02675fc7ddab27f4ab1b8a07fbcea2278bea`. Jed chose [artist catalogue design](004a-artist-catalogue.md) as the next step. The merge remains open.
+**Research reviewed · 22 December 2026.** Local branch `codex/003-atproto-music-distribution` starts at `8a9c02675fc7ddab27f4ab1b8a07fbcea2278bea`. Jed chose [artist catalogue design](004a-artist-catalogue.md) as the next step.
 
 ## Assessment
 

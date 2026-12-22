@@ -1,6 +1,6 @@
 # 004A · Design an artist-controlled catalogue
 
-**Design and independent review complete.** Local branch `codex/004a-artist-catalogue` starts at `d301c381d264b915ca6027cd87912e5f4bcbf2d1` on the unmerged 003 branch. Implementation and merging remain separate decisions.
+**Design and independent review complete.** Local branch `codex/004a-artist-catalogue` starts at `d301c381d264b915ca6027cd87912e5f4bcbf2d1` on the 003 branch.
 
 ## The question
 
