@@ -4,7 +4,7 @@
 
 **Complete.** [005](work-packages/005-public-records.md) is on local `codex/005-public-records`, starting at `497724b` on unmerged 004D. Both branches await Jed's merge decision.
 
-**[Artist profile follow-up](work-packages/005-public-records.md#artist-profile-follow-up).** Run `npm run demo:005` to compare *North Pier*, which uses the current artist profile, with *Windowlicker*, which explicitly credits Aphex Twin. Listener saves keep the credit shown when saved. All 316 tests passed, including the offline rename check.
+**[Artist profile follow-up](work-packages/005-public-records.md#artist-profile-follow-up).** The public library now has eight tracks. A temporary rename to *The Tides* changed both *North Pier* catalogue credits on reload. *Windowlicker* still credited Aphex Twin. The saved track kept *The Tide Tables* in the manager and Soundings. We restored the original profile name. Run `npm run demo:005` to try it. All 316 tests passed.
 
 **Play it.** Run `npm --prefix north-pier run apple` from the root. In [Soundings](http://127.0.0.1:5179/), choose *Windowlicker* marked **Artist catalogue** and press **Play**. **View records** traces the listener's save to the publisher's Apple Music link. The [publisher and manager](work-packages/005-public-records.md#try-it-locally) are optional. The [three test records](work-packages/005-public-records.md#live-verification) are public.
 
