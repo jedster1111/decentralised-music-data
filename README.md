@@ -8,11 +8,11 @@ Imagine saving an album in a discovery app and opening a different player months
 
 Can another app reconstruct a listener's library using only their public AT Protocol repository and the [shared record definitions](lexicons/uk/co/jedthompson/music/library/)?
 
-The working prototype is a web app for managing saved artists, releases and tracks. Each save lives in the listener's repository. MusicBrainz IDs help apps identify the music in each save.
+The library manager saves artists, releases and tracks in the listener's repository. A track can point to a recording on MusicBrainz or in an artist's own catalogue.
 
-Two independent clients read the test account's public saves by handle. The [local Music Library MCP server](mcp/README.md) lets an agent distinguish saved artists from track credits and show the public records behind its answer. The [YouTube player](player/README.md) looks for videos and remembers which performance you prefer in this browser. Both work with the manager closed.
+Three independent clients read the test account's public saves with the manager closed. The [local Music Library MCP server](mcp/README.md) lets an agent distinguish saved artists from track credits and show the public records behind its answer. The [YouTube player](player/README.md) looks for videos and remembers which performance you prefer in this browser. [Soundings](#follow-a-saved-recording-to-apple-music) follows a recording address to the publisher's Apple Music link.
 
-Our [distribution research](docs/work-packages/003-atproto-music-distribution.md) explored what artists and listeners could recover if a service disappeared. In the [artist catalogue draft](docs/artist-catalogue.md), The Tide Tables change distributors while the album, single and listener's save keep pointing to the same recording. The [North Pier demo](#try-the-distributor-change) lets you play through that change. The [004A review](docs/work-packages/004a-artist-catalogue.md#listener-reference-check) explains what the existing clients would need to read that save.
+Our [distribution research](docs/work-packages/003-atproto-music-distribution.md) explored what artists and listeners could recover if a service disappeared. In the [artist catalogue draft](docs/artist-catalogue.md), The Tide Tables change distributors while the album, single and listener's save keep pointing to the same recording. The [North Pier demo](#try-the-distributor-change) lets you play through that change.
 
 Use the [Lexicon reference](docs/lexicons.md) to look up record types, fields and examples. The [library draft](docs/library.md) explains how clients work with saves. The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
 
@@ -29,13 +29,15 @@ The public test account already has a *North Pier* save with a title and credit.
 
 ## Follow a saved recording to Apple Music
 
-Run `npm run demo:005` from the root with Node 26, npm 12 and the root dependencies installed. [005](docs/work-packages/005-public-records.md#try-it-locally) uses two dedicated accounts. **Publishing and saving make real public changes.**
+The [three public records](docs/work-packages/005-public-records.md#live-verification) are already there. Run just the player from the repository root with Node 26 and npm 12.
 
-1. The [test publisher](http://127.0.0.1:5177/) publishes *Windowlicker* by Aphex Twin and its one-track test release.
-2. In the [manager](http://127.0.0.1:5178/), sign in as the test listener and add the track. Close the manager.
-3. In [Soundings](http://127.0.0.1:5179/), select *Windowlicker* marked **Artist catalogue** and press play inside Apple's player. **View records** shows how Soundings found the link.
+```sh
+npm --prefix north-pier run apple
+```
 
-Once the records exist, run just the player with `npm --prefix north-pier run apple` instead. The older MusicBrainz save of the same title has no link to the test publisher.
+Open [Soundings](http://127.0.0.1:5179/), select *Windowlicker* by Aphex Twin marked **Artist catalogue** and press **Play** in Apple's player. The preview worked signed out, without MusicKit credentials. **View records** shows the listener's save, the publisher's recording and its song link. Compare the other *Windowlicker* save, which points only to MusicBrainz.
+
+To try the publisher and manager too, use [the full 005 walkthrough](docs/work-packages/005-public-records.md#try-it-locally). Publishing and saving there make real public changes.
 
 ## Save in one app and play in another
 
@@ -69,7 +71,7 @@ npm --prefix player run check
 npm --prefix player run dev
 ```
 
-Open [the player](http://127.0.0.1:5174/) with `music-data-test.bsky.social` and select *Windowlicker*. The player asks MusicBrainz for YouTube links when you select a recording. You can also supply a video link yourself. Your choice stays in this browser and leaves the public library untouched. See the [demo and verification notes](docs/work-packages/002-youtube-player.md).
+Open [the player](http://127.0.0.1:5174/) with `music-data-test.bsky.social` and select the **6:06** *Windowlicker* save. The player asks MusicBrainz for YouTube links when you select a recording. You can also supply a video link yourself. Your choice stays in this browser and leaves the public library untouched. See the [demo and verification notes](docs/work-packages/002-youtube-player.md).
 
 ## Try the read-only MCP demo
 

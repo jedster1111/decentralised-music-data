@@ -1,26 +1,24 @@
 # Music library prototype
 
-## In progress · 005 · Follow a saved recording to Apple Music
+## Handoff · 005 · Follow a saved recording to Apple Music
 
-[Work package](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. [The artist and listener](work-packages/005-public-records.md#test-accounts) have separate repositories. The listener saves the recording's AT URI. Soundings follows it to the artist's Apple Music song link and tries to play a preview.
+**Complete.** [005](work-packages/005-public-records.md) is on local `codex/005-public-records`, starting at `497724b` on unmerged 004D. Both branches await Jed's merge decision.
 
-**Jed's choice.** Publish the two catalogue records for *Windowlicker* by Aphex Twin and save that recording on the test listener. [Routine test record changes](decisions.md#artist-catalogue-design) can go ahead within the agreed experiment. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
+**Play it.** Run `npm --prefix north-pier run apple` from the root. In [Soundings](http://127.0.0.1:5179/), choose *Windowlicker* marked **Artist catalogue** and press **Play**. **View records** traces the listener's save to the publisher's Apple Music link. The [publisher and manager](work-packages/005-public-records.md#try-it-locally) are optional. The [three test records](work-packages/005-public-records.md#live-verification) are public.
 
-**Current state.** [Run the three apps](work-packages/005-public-records.md#try-it-locally) with `npm run demo:005`. The four check suites passed. Soundings read all six existing tracks. A separate local embed played a signed-out preview. [Independent review](work-packages/005-public-records.md#independent-review-and-checks) caught two issues, both fixed. Next, finish Bluesky sign-in, publish the release, save the track and verify playback from the public records with the manager closed. Jed already approved all three writes.
+**What worked.** With the manager closed, Soundings read seven tracks. The signed-out Apple preview advanced five seconds. The older MusicBrainz save remained distinct. The manager recognised the new save on a repeat attempt. Side A and MCP read all seven tracks. All [four check suites](work-packages/005-public-records.md#independent-review-and-checks) passed. An independent reviewer confirmed the public records and song ID, with no browser for a second playback check.
 
-## Handoff · 004D · Save from an artist's catalogue and play in another app
+**Scope.** Soundings follows direct Apple song links from one test publisher. Subscriber playback is untested. Source withdrawal and replacement were tested offline. The [Lexicon reference](lexicons.md#artist-catalogue) covers the new catalogue records. Jed wants [routine test record changes](decisions.md#artist-catalogue-design) to go ahead within agreed experiments.
 
-**Complete and independently reviewed.** [004D · Try it locally](work-packages/004d-save-and-play.md#try-it-locally) is on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Run `npm run demo:004d` from the root. Save *North Pier* from *Low Water* in the [local manager](http://127.0.0.1:5176/), close the tab and open [Soundings](http://127.0.0.1:5176/player). **Reset demo** in the manager clears the library. Jed's feedback and merge decision are pending.
+**Possible next demos.** Withdraw and restore the source on the public recording to see whether the same save recovers without listener edits. Or try the embed signed in with an Apple Music subscription to see how much of the track plays in Soundings.
 
-**What worked.** A [fresh player](work-packages/004d-save-and-play.md#browser-evidence) played the actual write at Harbour, then identical studio audio at Beacon after Harbour returned 410. The save and all tracklists stayed unchanged. A catalogue outage left the title, credit and album readable. Withdrawal left A saved without substituting B. [Review and checks](work-packages/004d-save-and-play.md#independent-review-and-checks) covered simultaneous saves, failed writes and independent recovery of the simulation controls.
-
-**Recommendation for Jed.** Keep [one list of exact recording IDs](work-packages/004d-save-and-play.md#recommendation-for-jed) on a track alongside the listener's display details. Read current sources from the artist. We tested one band and two local distributors without MusicBrainz. Credits and release context were always present. Shared definitions and public writes are unchanged. The recording collection, mixed invalid IDs and trust in a band's mapping remain open.
-
-**Possible next demos.** Confirm which version the [title-only save](../examples/library/track/3jzfcijpj2z2c.json) means and reopen it in another player to test whether a listener's correction travels. Or give the three readers a valid recording URI alongside a malformed ID to compare how to preserve a usable save while warning about incomplete data.
-
-**Question for Jed.** After trying 004D, would you like to adopt exact recording URIs in `catalogueIds` or test one of those cases first?
+**Question for Jed.** Which would you like to try next, changing the publisher's link or playing a full song?
 
 ## Evidence from earlier packages
+
+**[004D · Save from an artist's catalogue and play in another app](work-packages/004d-save-and-play.md#try-it-locally).** Complete and independently reviewed on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Run `npm run demo:004d` from the root. Save *North Pier* from *Low Water* in the [local manager](http://127.0.0.1:5176/), close the tab and open [Soundings](http://127.0.0.1:5176/player). **Reset demo** in the manager clears the simulated library.
+
+**What worked.** A [fresh player](work-packages/004d-save-and-play.md#browser-evidence) played the actual write at Harbour, then identical studio audio at Beacon after Harbour returned 410. The save and all tracklists stayed unchanged. A catalogue outage left the title, credit and album readable. Withdrawal left A saved without substituting B. [Review and checks](work-packages/004d-save-and-play.md#independent-review-and-checks) covered simultaneous saves, failed writes and independent recovery of the simulation controls.
 
 **[004C · Read the same North Pier save in three clients](work-packages/004c-reader-interoperability.md#try-it-offline).** Complete and independently reviewed on `codex/004c-reader-interoperability`. Run `npm run compare:004c` from the root. Packages 003 through 004C are merged into local `main`.
 

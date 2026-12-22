@@ -1,6 +1,6 @@
 # 005 · Follow a saved recording to Apple Music
 
-**In progress.** Local branch `codex/005-public-records` starts at `497724b0185d28322440f4885adc8244cbbfafa0` on 004D. Jed approved publishing the *Windowlicker* recording, test release and listener save described below.
+**Complete.** Local branch `codex/005-public-records` starts at `497724b0185d28322440f4885adc8244cbbfafa0` on 004D. [Replay the public save](#try-it-locally) or [inspect the three records](#live-verification).
 
 Can I save a song from an artist's catalogue, close the manager and hear it in another player without searching for it again?
 
@@ -30,7 +30,7 @@ This excerpt uses [*Windowlicker* by Aphex Twin](https://music.apple.com/gb/song
 }
 ```
 
-Credit Aphex Twin and label the release *Windowlicker (005 test release)*. The Tide Tables are only the test publisher. The new save would sit alongside the existing MusicBrainz save. Keep them distinct by address and leave the existing *Windowlicker* and *North Pier* tracks untouched.
+The Tide Tables published *Windowlicker (005 test release)* for this experiment. The recording and release credit Aphex Twin. The new save sits alongside the existing MusicBrainz save. The earlier *Windowlicker* and *North Pier* saves remain unchanged.
 
 ## Test accounts
 
@@ -39,11 +39,11 @@ Credit Aphex Twin and label the release *Windowlicker (005 test release)*. The T
 | Artist | `thetidetables.bsky.social` | [`did:plc:ghxhnq7kuk2yazw23k3tnoau`](https://plc.directory/did:plc:ghxhnq7kuk2yazw23k3tnoau) |
 | Listener | `music-data-test.bsky.social` | [`did:plc:jjo5byrotxycqwottwh2tlfd`](https://plc.directory/did:plc:jjo5byrotxycqwottwh2tlfd) |
 
-Both handles resolved back to the expected DIDs and their PDSs confirmed them. The artist had no collections under `uk.co.jedthompson.music`. Check the signed-in DID for each write. Keep artist and listener sessions separate.
+Both handles resolved back to the expected DIDs and their PDSs confirmed them. The artist had no music collections before this test. The publisher and manager use separate sessions and check the signed-in DID before writing.
 
 ## Before implementation
 
-- **Live reads.** The [MCP demo](../../mcp/demo.mjs) returned one artist, two releases and six tracks. The [public North Pier save](https://scalycap.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Ajjo5byrotxycqwottwh2tlfd&collection=uk.co.jedthompson.music.library.track&rkey=3n525uouti32z) contains only its type, title and credit. The existing *Windowlicker* save points to [MusicBrainz](https://musicbrainz.org/recording/6e2ca4ec-eda1-4ce4-8d65-1d9366ba8079), which supplied the Apple link above. Apple's standalone embed displayed the song and play control in signed-out Edge. Playback remains unverified.
+- **Live reads.** The [MCP demo](../../mcp/demo.mjs) returned one artist, two releases and six tracks. The [public North Pier save](https://scalycap.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Ajjo5byrotxycqwottwh2tlfd&collection=uk.co.jedthompson.music.library.track&rkey=3n525uouti32z) contains only its type, title and credit. The existing *Windowlicker* save points to [MusicBrainz](https://musicbrainz.org/recording/6e2ca4ec-eda1-4ce4-8d65-1d9366ba8079), which supplied the Apple link above. Apple's standalone embed displayed the song and play control in signed-out Edge.
 - **Local replay.** Feeding those six public tracks to [Soundings](../../north-pier/public/library.js) in jsdom displayed zero tracks. Both *North Pier* and *Bohemian Rhapsody* lack a release. The four tracks with releases displayed together. The player also assumes credits are present. Both fields are optional.
 - **Local validation.** Replacing `example.music.recording` with `uk.co.jedthompson.music.catalogue.recording` in a test save caused the manager, MCP and Side A to reject it. The [manager's write checks](../../src/library/recordingWrites.test.ts) also deliberately block the trial URI. Root `npm run check` passed 177 tests.
 
@@ -59,17 +59,31 @@ Both handles resolved back to the expected DIDs and their PDSs confirmed them. T
 
 ## Try it locally
 
-Run `npm run demo:005` at the repository root. The [launcher](../../scripts/apple.js) builds the manager and test publisher into memory. Restart after code changes. The three pages have separate origins. Starting the servers and signing in write no music records.
+**Play the existing save.** From the root run `npm --prefix north-pier run apple`. Open [Soundings](http://127.0.0.1:5179/), select *Windowlicker* marked **Artist catalogue** and press **Play** inside Apple's player. **View records** shows the path to the song. Select the earlier *Windowlicker* to see the difference. This needs no sign-in or MusicKit setup.
 
-1. In the [publisher](http://127.0.0.1:5177/), sign in as `thetidetables.bsky.social`. **Publish recording and release** creates the [recording](../../examples/catalogue/recording/3n5byzkyd4k2i.json) and [release](../../examples/catalogue/release/3n5byzkyd4l2i.json) together. The [publisher](../../src/catalogue/publish.ts) reads both back at the same keys even if the response is lost.
-2. In the [manager](http://127.0.0.1:5178/), sign in as `music-data-test.bsky.social`. The [catalogue reader](../../src/catalogue/artist.ts) reads the release and follows its tracklist. **Add to library** uses the manager's normal public save, duplicate check, readback and retry. Reload to see **In library**. Close both tabs.
-3. Open [Soundings](http://127.0.0.1:5179/) and select *Windowlicker* marked **Artist catalogue**. Press **Play** in Apple's player. Inspect **View records** and compare with the earlier *Windowlicker* save, which has only a MusicBrainz reference. Once the records exist you can stop the combined demo and run `npm --prefix north-pier run apple` to serve Soundings alone.
+**Try all three apps.** Stop the standalone player first. With root dependencies installed, run `npm run demo:005`. The [launcher](../../scripts/apple.js) builds the manager and test publisher into memory. Restart after code changes. Each app has its own origin. Starting the servers and signing in write no music records.
+
+1. The [publisher](http://127.0.0.1:5177/) uses `thetidetables.bsky.social`. **Publish recording and release** created the [recording](../../examples/catalogue/recording/3n5byzkyd4k2i.json) and [release](../../examples/catalogue/release/3n5byzkyd4l2i.json) together. The [publisher](../../src/catalogue/publish.ts) checks both keys even if the response is lost. They are already public.
+2. In the [manager](http://127.0.0.1:5178/), sign in as `music-data-test.bsky.social`. The [catalogue reader](../../src/catalogue/artist.ts) follows the release's tracklist. **Add to library** used the manager's normal public save and readback. Expect **In library** now.
+3. Close both tabs and open [Soundings](http://127.0.0.1:5179/) as above.
+
+## Live verification
+
+On 22 December 2026 we published the two catalogue records and saved the track. Both catalogue records matched the example files. The release's only track and the listener's only catalogue ID were the same recording address.
+
+- [Listener save](https://scalycap.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Ajjo5byrotxycqwottwh2tlfd&collection=uk.co.jedthompson.music.library.track&rkey=3n5bzwqyjxs2v) · `at://did:plc:jjo5byrotxycqwottwh2tlfd/uk.co.jedthompson.music.library.track/3n5bzwqyjxs2v`
+- [Recording](https://pds-e09a0bfc.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aghxhnq7kuk2yazw23k3tnoau&collection=uk.co.jedthompson.music.catalogue.recording&rkey=3n5byzkyd4k2i) · `at://did:plc:ghxhnq7kuk2yazw23k3tnoau/uk.co.jedthompson.music.catalogue.recording/3n5byzkyd4k2i`
+- [One-track release](https://pds-e09a0bfc.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aghxhnq7kuk2yazw23k3tnoau&collection=uk.co.jedthompson.music.catalogue.release&rkey=3n5byzkyd4l2i) · `at://did:plc:ghxhnq7kuk2yazw23k3tnoau/uk.co.jedthompson.music.catalogue.release/3n5byzkyd4l2i`
+
+**Manager.** Reloading kept the same address, CID and save time (`2026-12-22T21:51:19.171Z`). A second run of the manager's save logic against the public data returned the existing save. A counter in place of the create call recorded zero attempts. MCP and Side A each read one artist, two releases and seven tracks without skipping any. Only the [earlier save](https://scalycap.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Ajjo5byrotxycqwottwh2tlfd&collection=uk.co.jedthompson.music.library.track&rkey=3n56q2gqsc22n) of *Windowlicker* had a MusicBrainz ID.
+
+**Playback.** With both writing tabs closed, a fresh Soundings page loaded all seven tracks. The earlier *Windowlicker* showed no test publisher link. The new save led to the publisher's [song link](https://music.apple.com/gb/song/281953327) and [Apple embed](https://embed.music.apple.com/gb/song/281953327) with the same ID. Signed out, we pressed play and saw the timer advance from 0:00 to 0:05 of 1:30, then paused. Refreshing the library found the same source again.
+
+**Limits.** An independent reviewer repeated the live reads from Soundings, distinguished both saves and confirmed the recording, tracklist and Apple song ID. The reviewer had no browser for a second playback check. We didn't test subscriber playback or a live refusal from Apple. Apple's frame handles its own playback messages. Soundings keeps **Open in Apple Music** available.
 
 ## Independent review and checks
 
 - **Before publishing.** Both handles and DIDs matched on a fresh check. The publisher's two catalogue collections were empty. The [new Soundings reader](../../north-pier/public/publicRecords.js) and independent reviewer each recovered six tracks from the real library. Selecting *North Pier* without an album worked. Selecting the older *Windowlicker* showed no test publisher link.
-- **Apple.** In a separate local page the [embedded song](https://embed.music.apple.com/gb/song/281953327) displayed *Windowlicker* and Aphex Twin with a sign-in button. After pressing play the timer advanced from 0:00 through 0:02 to 0:05. It indicated 1:30 total, longer than the [30 seconds in Apple's guide](https://artists.apple.com/support/1117-apple-music-marketing-tools). No fixed length is assumed. Full playback is untested. Soundings leaves playback messages to Apple's frame and provides a direct link alongside it.
+- **Apple.** A separate signed-out embed also showed 1:30, longer than the [30 seconds in Apple's guide](https://artists.apple.com/support/1117-apple-music-marketing-tools). Soundings assumes no fixed preview length.
 - **Offline tests.** The three existing readers accepted the new reference before manager writes were enabled. [Integration tests](../../scripts/apple.test.js) exercised the publication batch, one-click save, reopening the manager, an independent player, an unreachable recording, withdrawal and a replacement source with mocked repository responses. Root `npm run check` passed 199 tests. The separate checks passed 14 in MCP, 83 in Side A and 15 in Soundings. The Soundings tests need loopback for the older local demos.
 - **Independent findings.** The reviewer validated the four JSON examples in the Lexicon reference and the six example files. After two clicks on the same track, a late response to the first click could restore a withdrawn source. Each selection now has its own request identity. An encoded path segment could also send the direct link to a different path from the embed. The supported song slug now excludes percent escapes. Both fixes passed regression tests and independent retests. The publisher also explains missing creation permissions.
-
-**Live work remaining.** Finish both Bluesky sign-ins. Publish, save, verify the three public addresses, check the two same-title saves separately and repeat playback in a fresh player with the manager closed. No further record approval is needed.

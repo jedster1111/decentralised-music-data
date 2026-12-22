@@ -122,7 +122,7 @@ In this save of *Nude*, the top-level ID identifies the recording. The two neste
 
 ### A track saved from a catalogue
 
-This example follows the [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json). The listener copies the display details and keeps the same recording address as the publisher's tracklist. A separate save with only a MusicBrainz ID remains distinct even when the titles match.
+This [public save](work-packages/005-public-records.md#live-verification) follows the [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json). The listener copies the display details and keeps the same recording address as the publisher's tracklist. A separate save with only a MusicBrainz ID remains distinct even when the titles match.
 
 ```json
 {
@@ -133,7 +133,7 @@ This example follows the [005 test release](../examples/catalogue/release/3n5byz
   "catalogueIds": [
     "at://did:plc:ghxhnq7kuk2yazw23k3tnoau/uk.co.jedthompson.music.catalogue.recording/3n5byzkyd4k2i"
   ],
-  "savedAt": "2026-12-22T21:35:30.000Z"
+  "savedAt": "2026-12-22T21:51:19.171Z"
 }
 ```
 
