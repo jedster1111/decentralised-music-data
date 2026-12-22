@@ -12,9 +12,19 @@ The working prototype is a web app for managing saved artists, releases and trac
 
 Two independent clients read the test account's public saves by handle. The [local Music Library MCP server](mcp/README.md) lets an agent distinguish saved artists from track credits and show the public records behind its answer. The [YouTube player](player/README.md) looks for videos and remembers which performance you prefer in this browser. Both work with the manager closed.
 
-Our [distribution research](docs/work-packages/003-atproto-music-distribution.md) explored what artists and listeners could recover if a service disappeared. In the [artist catalogue draft](docs/artist-catalogue.md), The Tide Tables change distributors while the album, single and listener's save keep pointing to the same recording. The [004A review](docs/work-packages/004a-artist-catalogue.md#listener-reference-check) explains what the existing clients would need to read that save.
+Our [distribution research](docs/work-packages/003-atproto-music-distribution.md) explored what artists and listeners could recover if a service disappeared. In the [artist catalogue draft](docs/artist-catalogue.md), The Tide Tables change distributors while the album, single and listener's save keep pointing to the same recording. The [North Pier demo](#try-the-distributor-change) lets you play through that change. The [004A review](docs/work-packages/004a-artist-catalogue.md#listener-reference-check) explains what the existing clients would need to read that save.
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
+
+## Try the distributor change
+
+Use Node.js 26 and npm 12 from the repository root. This standalone player generates two short audio clips locally. It needs no install, account or other app.
+
+```sh
+npm --prefix north-pier run dev
+```
+
+Open [North Pier](http://127.0.0.1:5175/) and play the saved studio recording. Switch the band's distributor, refresh the catalogue and play the same save again. Then withdraw the original and try the anniversary remaster. The band, save and distributors are fictional. See the [004B walkthrough](docs/work-packages/004b-distributor-change.md#try-it-locally).
 
 ## Try the YouTube player
 

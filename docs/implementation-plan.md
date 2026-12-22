@@ -2,11 +2,13 @@
 
 ## Handoff · 004B · Play North Pier after the band changes distributors
 
-**Ready for orchestration.** [004B · Play North Pier after the band changes distributors](work-packages/004b-distributor-change.md) is on `codex/004b-distributor-change`, starting at `ccbb489`. Jed chose the listener-first demo. Implementation and independent review are pending. The 003 and 004A branches remain unmerged.
+**Ready for Jed to try.** [004B](work-packages/004b-distributor-change.md#try-it-locally) is complete and independently reviewed on `codex/004b-distributor-change`, starting at `ccbb489`. Run `npm --prefix north-pier run dev` and open [Soundings](http://127.0.0.1:5175/). Play *North Pier*, select **New distributor**, refresh the catalogue and play again. Then withdraw the original and try track 3 on the anniversary edition.
 
-**What to try.** Play the same saved studio recording from two successive simulated distributors. Withdraw the original and let the listener deliberately choose the remaster. Use local audio and fictional records. Leave the existing clients and shared format alone.
+**What worked.** The old URL returned 410. A fresh read found the same studio audio at Beacon without changing the save or any tracklist. Withdrawal left A saved and B available by choice. A failed read left availability unknown and recovered on refresh. [Desktop and narrow browser checks](work-packages/004b-distributor-change.md#browser-checks) caught a [buffered playback issue](decisions.md#artist-catalogue-design). The fix passed a browser retest. Nine demo tests, the standalone build and root checks passed.
 
-**Next chat.** Orchestrate 004B from the linked package, verify playback and bring Jed the local demo.
+**Still open.** Jed chose the listener-first experiment. His feedback and merge decision are pending. The demo uses fictional records, two local distributors and an already confirmed recording. It leaves the existing readers and shared format unchanged. Live provider behaviour and migration remain untested. The 003, 004A and 004B branches remain local and unmerged into `main`.
+
+**Question for the next chat.** Would you rather try reading the same confirmed save in the three existing clients, or confirming the [unmatched save](../examples/library/track/3jzfcijpj2z2c.json) in a local player? The first would test compatibility with mixed catalogue IDs. The second would show what evidence a listener needs to distinguish the studio recording from the remaster before choosing.
 
 ## Evidence from earlier packages
 
