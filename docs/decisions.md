@@ -115,3 +115,27 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 ## Artist-led distribution
 
 **Investigate ATProto-native distribution before building another player.** Side A recovered the library but several recordings couldn't play in the embed. Jed wants smaller artists to choose how they get paid while listeners can hear their music in the player they already use. Evaluate existing projects by what artists and listeners can retain and use independently if a service closes. An open API alone doesn't establish that control.
+
+## Artist catalogue design
+
+**Let the artist declare availability in their own repository.** An artist should be able to describe a recording and point listeners to a source even if that provider never adopts ATProto. Keep audio hosting separate so the artist can change providers without having to move the catalogue.
+
+**Leave playback authorisation with the source.** A player can use a listener's account information or purchase evidence to choose where to try. Only the source can say whether it will serve the audio now. This lets providers use their own access mechanisms without requiring every player to consult the listener's PDS for permission.
+
+**Use separate recordings when releases offer different versions to hear.** The artist can make small corrections in place. If they give an anniversary edition its own master while keeping the original on the album, each master gets its own recording. A listener can then tell which version they're saving wherever it appears. We accept that [one MusicBrainz recording ID can cover both](artist-catalogue.md#matching-across-catalogues).
+
+**Treat each edition as a separate release in the artist's catalogue.** Each release lists its recordings in order and can reuse recordings from other releases. A player can reconstruct [either edition of *Low Water*](artist-catalogue.md#each-edition-has-its-own-running-order) independently. Leaving album grouping to applications keeps the artist's publishing task simple. The listener's release save still covers editions collectively.
+
+**Use one DID per independently managed artist identity.** A solo artist can use an existing account. A band has its own DID so its catalogue can stay at the same address as members change. How people manage that account is outside 004A.
+
+**Credit collaborators even if they have no ATProto account.** The publisher can give a credited name and optionally link an artist's DID, external catalogue IDs or both. This lets [The Tide Tables credit Kai](artist-catalogue.md#who-performed-on-the-crossing) without creating an account for Kai or speaking on Kai's behalf.
+
+**Keep the artist's source list on the recording for the first design.** One read gives an independent player the recording and [the sources the artist declares](artist-catalogue.md#where-can-i-hear-north-pier). Withdrawing the last source leaves the recording intact. We accept that editing the list changes the record CID even when the audio stays the same.
+
+**Use the recording's DID-based AT URI in release tracklists.** The artist can correct a title or change distributors once and [every release that refers to that recording](artist-catalogue.md#how-releases-follow-a-recording) follows the update. We deliberately leave the record CID out of the reference. The trade-off is that the tracklist alone can't verify the version published on release day.
+
+**Give clients stable references to provider items.** The artist supplies [enough information to find the same recording on each service](artist-catalogue.md#what-makes-a-useful-reference) in a later session. Clients decide which actions they support. Leaving actions and artist preferences out of the first design lets new clients make use of existing references without asking the band to update its catalogue.
+
+**Let listeners identify an artist's recording directly.** A listener should be able to [save *North Pier*](artist-catalogue.md#how-a-listener-can-save-north-pier-directly) by the band's recording AT URI even if no third-party catalogue lists it. Another player can then find the band's current sources after a distributor change.
+
+**Keep recording identifiers together in the next library experiment.** Jed agreed to try [DID-based recording AT URIs in a track's `catalogueIds`](artist-catalogue.md#one-list-of-recording-identifiers) alongside domain-prefixed IDs for the same recording. This keeps one place to match identifiers and lets players consult the artist's catalogue regardless of list order. Update and test readers before enabling writes because [current readers skip the whole save](work-packages/004a-artist-catalogue.md#listener-reference-check).

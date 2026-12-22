@@ -12,7 +12,7 @@ The working prototype is a web app for managing saved artists, releases and trac
 
 Two independent clients read the test account's public saves by handle. The [local Music Library MCP server](mcp/README.md) lets an agent distinguish saved artists from track credits and show the public records behind its answer. The [YouTube player](player/README.md) looks for videos and remembers which performance you prefer in this browser. Both work with the manager closed.
 
-Our [third work package](docs/work-packages/003-atproto-music-distribution.md) explores the artist's side of the same problem. Can a band publish once, choose how to get paid and reach listeners across independent players? We're investigating what artists and listeners could keep if the original service disappeared.
+Our [distribution research](docs/work-packages/003-atproto-music-distribution.md) explored what artists and listeners could recover if a service disappeared. In the [artist catalogue draft](docs/artist-catalogue.md), The Tide Tables change distributors while the album, single and listener's save keep pointing to the same recording. The [004A review](docs/work-packages/004a-artist-catalogue.md#listener-reference-check) explains what the existing clients would need to read that save.
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
 

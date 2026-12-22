@@ -1,19 +1,25 @@
 # Music library prototype
 
-## Handoff · Milestone 3 · ATProto-native music distribution
+## Handoff · 004A · Artist catalogue design
 
-**Research findings · 22 December 2026.** [003 · ATProto-native music distribution and interoperability](work-packages/003-atproto-music-distribution.md) is on the local feature branch for Jed to review. The [decision to investigate artist control](decisions.md#artist-led-distribution) led us to test public playback and purchase evidence separately. The applications and shared records are unchanged. Jed hasn't chosen an integration, next demo or merge.
+**Design and independent review complete.** [004A · Design an artist-controlled catalogue](work-packages/004a-artist-catalogue.md) is local on `codex/004a-artist-catalogue`, based on the unmerged 003 research. Jed hasn't selected the next package or approved implementation or a merge.
 
-**What we verified.** [Replay *Run* from the publisher’s host](work-packages/003-public-trace.md#play-run-from-the-artists-host). Two public files played in a muted desktop player without plyr.fm delivery. For one album all 15 references matched. For another all 14 addresses resolved but every record version differed. A [public policy led to a Bazaar album](work-packages/003-purchases.md). A separate sample receipt signature verified locally. We didn't test live purchases, protected playback, host migration or a shutdown.
+**The design.** In the [catalogue draft](artist-catalogue.md), the album and single share the band's recording AT URI. The Tide Tables update their source list in one place. Jed [agreed to try that same URI in the listener's `catalogueIds`](artist-catalogue.md#one-list-of-recording-identifiers) alongside conventional IDs for the same recording. The [existing save](../examples/library/track/3jzfcijpj2z2c.json) remains unmatched.
+
+**Checked locally.** An [independent reviewer](work-packages/004a-artist-catalogue.md#independent-review) reconstructed 23 track positions across three releases and followed the source changes. With simulated responses, [all three current readers](work-packages/004a-artist-catalogue.md#listener-reference-check) skipped the entire save when it included a bare AT URI, even alongside a valid MusicBrainz ID. Test readers before enabling writes. No applications, Lexicons or saves changed. Publication, live playback and migration remain untested in 004A.
 
 **Possible next demos**
 
-1. **Compare album versions.** Show an exact reference, a changed reference and the unmatched *North Pier* save in a read-only player. See when listeners need to confirm a performance and whether the player can use the PDS copy directly.
-2. **Recover a fictional purchase.** With local examples, remove the storefront, issuer key and audio in turn. Show when the band can recognise a past purchase and when the listener still has something playable. Use no real buyer data.
+1. **Read a local catalogue independently.** Give a reader the fictional *Low Water* releases and a confirmed *North Pier* reference. Change distributors, then remove all sources. Check whether it keeps the same save, distinguishes the remaster and reports why it can't play the original.
+2. **Try the library change offline.** Give the manager, MCP server and player identical examples with recording AT URIs and conventional IDs. Check that each keeps the save visible and distinguishes an artist's recording from a provider's copy.
 
-**Question for Jed.** Should we first test what a player should do when it can’t confirm the original recording, or how a band could honour a sale after its shop closes?
+**Question for Jed.** Should we first test the artist's catalogue with an independent reader or test the listener reference across the three existing clients?
 
 ## Evidence from earlier packages
+
+**[003 · ATProto-native music distribution and interoperability](work-packages/003-atproto-music-distribution.md).** Research and independent review are complete. No integration was selected. The applications and shared records are unchanged.
+
+**What we verified.** [Replay *Run* from the publisher’s host](work-packages/003-public-trace.md#play-run-from-the-artists-host). Two public files played in a muted desktop player without plyr.fm delivery. For one album all 15 references matched. For another all 14 addresses resolved but every record version differed. A [public policy led to a Bazaar album](work-packages/003-purchases.md). A separate sample receipt signature verified locally. We didn't test live purchases, protected playback, host migration or a shutdown.
 
 [002 · Independent YouTube player](work-packages/002-youtube-player.md) is complete and merged into local `main`.
 
