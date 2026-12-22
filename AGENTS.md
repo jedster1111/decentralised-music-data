@@ -1,7 +1,8 @@
 # Working with Jed
 
-For prototype work, read the [README](README.md), [library draft](docs/library.md),
-[prototype plan](docs/implementation-plan.md) and [decision notes](docs/decisions.md).
+For prototype work, read the [README](README.md), [Lexicon reference](docs/lexicons.md),
+[library draft](docs/library.md), [prototype plan](docs/implementation-plan.md)
+and [decision notes](docs/decisions.md).
 Follow the plan's link to the current work package. Check the current code and examples against those notes.
 The manager history and archive describe earlier experiments.
 
@@ -12,6 +13,7 @@ The manager history and archive describe earlier experiments.
 - For an agreed package, record the local feature branch and starting commit in its file. Keep the work local and leave merging into `main` to Jed's decision.
 - Commit your work on the package branch at natural stopping points and when wrapping up, including the final handoff. Review the staged diff and include only your own changes. Check `git status` before handing back and mention any work left uncommitted.
 - Treat the library draft and examples as hypotheses to test. If the experiment exposes a problem, show the concrete case and discuss the implications before changing the shared record format.
+- Update [docs/lexicons.md](docs/lexicons.md) alongside any change to a Lexicon, a field's meaning or documented client support. Check field names, types, required fields, limits and examples against the [JSON schemas](lexicons/). Keep proposals clearly separate from implemented records.
 - Between workstreams, run `npm run check` and briefly review module responsibilities, duplicated logic, input validation and test gaps. Flag concrete maintenance problems for Jed before taking on a wider refactor.
 - When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Suggest one or two possible next demos, what each would teach us and a question for Jed to open the next chat. Record significant decisions with their reasons. Keep suggestions out of the decision log.
 
