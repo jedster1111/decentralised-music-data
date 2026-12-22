@@ -1,6 +1,6 @@
 # 005 · Follow a saved recording to Apple Music
 
-**Draft for Jed.** Local branch `codex/005-public-records` starts at `497724b0185d28322440f4885adc8244cbbfafa0` on 004D. Planning only. Implementation and public writes await agreement.
+**In progress.** Local branch `codex/005-public-records` starts at `497724b0185d28322440f4885adc8244cbbfafa0` on 004D. Jed agreed to build the Apple embed with *Windowlicker* and review the three records before publication. No public changes approved.
 
 Can I save a song from an artist's catalogue, close the manager and hear it in another player without searching for it again?
 
@@ -20,7 +20,7 @@ Show the listener's save, the artist's recording and the Apple Music link togeth
 | Artist | `uk.co.jedthompson.music.catalogue.release` | Title, release credits and ordered recording AT URIs in `tracks`. |
 | Listener | `uk.co.jedthompson.music.library.track` | Fresh TID, `savedAt`, title, credits, release title and the recording AT URI in top-level `catalogueIds`. Keep the streaming URL with the artist. |
 
-**Example only.** This excerpt uses [*Windowlicker* by Aphex Twin](https://music.apple.com/gb/song/281953327). The player recognises the song URL and builds the embed. The artist can use the same field for another service later.
+This excerpt uses [*Windowlicker* by Aphex Twin](https://music.apple.com/gb/song/281953327). The player recognises the song URL and builds the embed. The artist can use the same field for another service later.
 
 ```json
 {
@@ -30,7 +30,7 @@ Show the listener's save, the artist's recording and the Apple Music link togeth
 }
 ```
 
-**Open choice for Jed.** Which Apple Music song should the test account reference publicly? We have no verified link for the fictional *North Pier*. If we use *Windowlicker*, label the release as a test, credit Aphex Twin and identify The Tide Tables only as the test publisher. The new save would sit alongside the existing MusicBrainz save. Keep them distinct by address and leave both existing tracks untouched.
+Credit Aphex Twin and label the release *Windowlicker (005 test release)*. The Tide Tables are only the test publisher. The new save would sit alongside the existing MusicBrainz save. Keep them distinct by address and leave the existing *Windowlicker* and *North Pier* tracks untouched.
 
 ## Test accounts
 
@@ -41,7 +41,7 @@ Show the listener's save, the artist's recording and the Apple Music link togeth
 
 Both handles resolved back to the expected DIDs and their PDSs confirmed them. The artist had no collections under `uk.co.jedthompson.music`. Before publishing, agree the exact public records with Jed and check the signed-in DID for each write. Keep artist and listener sessions separate.
 
-## What we already checked
+## Before implementation
 
 - **Live reads.** The [MCP demo](../../mcp/demo.mjs) returned one artist, two releases and six tracks. The [public North Pier save](https://scalycap.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Ajjo5byrotxycqwottwh2tlfd&collection=uk.co.jedthompson.music.library.track&rkey=3n525uouti32z) contains only its type, title and credit. The existing *Windowlicker* save points to [MusicBrainz](https://musicbrainz.org/recording/6e2ca4ec-eda1-4ce4-8d65-1d9366ba8079), which supplied the Apple link above. Apple's standalone embed displayed the song and play control in signed-out Edge. Playback remains unverified.
 - **Local replay.** Feeding those six public tracks to [Soundings](../../north-pier/public/library.js) in jsdom displayed zero tracks. Both *North Pier* and *Bohemian Rhapsody* lack a release. The four tracks with releases displayed together. The player also assumes credits are present. Both fields are optional.

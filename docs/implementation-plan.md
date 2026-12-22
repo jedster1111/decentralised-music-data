@@ -1,10 +1,10 @@
 # Music library prototype
 
-## Proposed · 005 · Follow a saved recording to Apple Music
+## In progress · 005 · Follow a saved recording to Apple Music
 
-[Draft for Jed](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. Planning only. [The artist and listener](work-packages/005-public-records.md#test-accounts) have separate repositories. The listener saves the recording's AT URI. Soundings follows it to the artist's Apple Music song link and tries to play a preview.
+[Work package](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. [The artist and listener](work-packages/005-public-records.md#test-accounts) have separate repositories. The listener saves the recording's AT URI. Soundings follows it to the artist's Apple Music song link and tries to play a preview.
 
-**Open question.** Which song should the test publisher reference? [The example](work-packages/005-public-records.md#what-each-record-carries) uses *Windowlicker* by Aphex Twin. No public changes have been agreed. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
+**Jed's choice.** Build the embed for *Windowlicker* by Aphex Twin. Review the three records with Jed before publishing. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
 
 ## Handoff · 004D · Save from an artist's catalogue and play in another app
 
