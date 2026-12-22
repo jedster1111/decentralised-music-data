@@ -131,7 +131,7 @@ function ResultRow({
   )
 }
 
-function WriteStatus({ library, id }: { library: SearchLibrary; id: string }) {
+export function WriteStatus({ library, id }: { library: SearchLibrary; id: string }) {
   if (library.edit?.id === id) {
     const status = library.edit.status
     if (status === 'saving') return <small role="status">Updating release…</small>
@@ -152,7 +152,7 @@ function WriteStatus({ library, id }: { library: SearchLibrary; id: string }) {
   )
 }
 
-function addLabel(status?: SaveState) {
+export function addLabel(status?: SaveState) {
   if (status === 'saving') return 'Adding…'
   if (status === 'uncertain') return 'Retry public save'
   return 'Add to library'

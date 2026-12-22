@@ -46,18 +46,22 @@ export const hostedMetadata = {
 
 export function clientIdFor(origin: string) {
   if (origin === hostedOrigin) return hostedMetadata.client_id
-  if (origin !== 'http://127.0.0.1:5173') throw new Error('Unsupported sign-in origin')
-  const params = new URLSearchParams({
-    redirect_uri: origin + '/',
-    scope: requestedScope,
-  })
-  return 'http://localhost?' + params
+  if (origin !== 'http://127.0.0.1:5173' && origin !== 'http://127.0.0.1:5178')
+    throw new Error('Unsupported sign-in origin')
+  return loopbackClientId(origin, requestedScope)
 }
 
-export async function createClient(onSessionDeleted: (did: string) => void) {
+export function loopbackClientId(origin: string, scope: string) {
+  return 'http://localhost?' + new URLSearchParams({ redirect_uri: origin + '/', scope })
+}
+
+export async function createClient(
+  onSessionDeleted: (did: string) => void,
+  clientId = clientIdFor(window.location.origin),
+) {
   const { BrowserOAuthClient } = await import('@atproto/oauth-client-browser')
   return BrowserOAuthClient.load({
-    clientId: clientIdFor(window.location.origin),
+    clientId,
     handleResolver: 'https://public.api.bsky.app',
     onSessionDeleted,
   })

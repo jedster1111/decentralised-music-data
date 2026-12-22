@@ -4,6 +4,7 @@ import { useLibrary } from './library/useLibrary'
 import type { Account } from './session/useSession'
 import { SessionPanel } from './session/SessionPanel'
 import { useSession } from './session/useSession'
+import { ArtistRelease } from './catalogue/ArtistRelease'
 
 export function App() {
   const session = useSession()
@@ -20,7 +21,11 @@ function MyLibrary({ account }: { account: Account }) {
   const library = useLibrary(account)
   return (
     <>
-      <CatalogueSearch library={library} />
+      {import.meta.env.MODE === 'apple' ? (
+        <ArtistRelease library={library} />
+      ) : (
+        <CatalogueSearch library={library} />
+      )}
       <LibraryView library={library} />
     </>
   )

@@ -9,7 +9,9 @@ export type Account = {
   fetch: OAuthSession['fetchHandler']
 }
 
-export function useSession() {
+const listener = { ...testAccount, scope: requestedScope }
+
+export function useSession(target: typeof listener & { clientId?: string } = listener) {
   const [client, setClient] = useState<Awaited<ReturnType<typeof createClient>>>()
   const [account, setAccount] = useState<Account>()
   const did = account?.did
@@ -21,15 +23,15 @@ export function useSession() {
     let dispose: (() => Promise<void>) | undefined
     async function start() {
       const oauth = await createClient((sub) => {
-        if (active && sub === testAccount.did) setAccount(undefined)
-      })
+        if (active && sub === target.did) setAccount(undefined)
+      }, target.clientId)
       if (!active) return oauth.dispose()
       dispose = () => oauth.dispose()
       setClient(oauth)
       const result = await oauth.init()
       if (!active || !result) return
       const sub = result.session.sub
-      if (sub !== testAccount.did) {
+      if (sub !== target.did) {
         setError('Only the dedicated test account can sign in.')
         await oauth.revoke(sub)
         return
@@ -53,7 +55,7 @@ export function useSession() {
       active = false
       void dispose?.()
     }
-  }, [])
+  }, [target])
 
   async function toggleSession() {
     const oauth = client
@@ -65,7 +67,7 @@ export function useSession() {
         await oauth.revoke(did)
         setAccount(undefined)
       } else {
-        await oauth.signInRedirect(testAccount.handle, { scope: requestedScope })
+        await oauth.signInRedirect(target.handle, { scope: target.scope })
       }
     } catch {
       setError(did ? 'Couldn’t confirm sign-out.' : 'Sign-in didn’t finish. Try again.')
