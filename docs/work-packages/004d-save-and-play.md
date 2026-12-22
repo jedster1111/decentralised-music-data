@@ -1,6 +1,6 @@
 # 004D · Save from an artist's catalogue and play in another app
 
-**Ready for orchestration.** Local branch `codex/004d-save-and-play` starts at `19744aef33acf8d79028a6541047ffa835c6fe0b` on local `main` after 004C. Implementation and independent review are pending.
+**Complete and independently reviewed.** Local branch `codex/004d-save-and-play` starts at `19744aef33acf8d79028a6541047ffa835c6fe0b` on local `main` after 004C. [Try the demo](#try-it-locally) or read the [record recommendation](#recommendation-for-jed). Jed has the merge decision.
 
 ## The listener's demo
 
@@ -58,3 +58,46 @@ Only A and B have clips. To test a credit without audio, save *The Crossing*. So
 - The [demo command](../../scripts/saveAndPlay.js) builds a [local manager](../../src/local/LocalManager.tsx) in memory. Its [repository code](../../src/local/repository.ts) follows the release's ordered references, copies the selected recording's title and ordered credits, adds the chosen release title and checks the manager's index for the complete URI. It reads the posted address and value back before showing a new save.
 - The [simulation](../../north-pier/journey.js) starts with no saves. It stores the posted records in memory across browser sessions and rejects duplicate addresses or recordings. The fixed save from 004B is unavailable here. A catalogue outage blocks the band's recording and release reads while the listener and distributors stay available.
 - [Soundings](../../north-pier/public/library.js) reads the library directly. Selecting a save triggers a lookup of its recording URI. The [player's provider adapters](../../north-pier/public/catalogue.js) map the artist's listing to a local media path. **View records** shows that path. A [new play](../../north-pier/public/playback.js) adds a unique query to request fresh audio.
+
+## Browser evidence
+
+On 22 December 2026 we ran the demo in headless Edge 159 at 1366 × 850 and 375 × 812. Each run started empty, opened a second manager tab on the single, saved A from the album and tried to save A from the stale tab. The second tab reread the library and sent no write. We closed both sessions, started Soundings in a fresh browser context and repeated that fresh start during the outage. All 300 browser requests went to the local server. The test would fail on any external request.
+
+- **Save.** Browsing all 23 positions made no saves. The successful click checked the library, posted one track and read it back. The player's inspector showed the same address and value, including the desktop run's key `3n5buwfxl622z` and `savedAt` of `2026-12-22T20:21:38.896Z`. A reset and another save generated a different key and date. A simulated HTTP 503 on the write showed an error and left the library empty.
+- **Switch.** The library and all three release lists were byte-for-byte unchanged. Only A's `sources` changed on the recording. The original media path returned 410. Harbour and Beacon served identical 1,920,044-byte WAVs. Each new play used a distinct query and returned HTTP 206. The table shows actual playback time in seconds.
+- **Outage.** Release and recording reads returned 503 while Beacon still served the clip. The player displayed the saved title, credit and album, reported unknown availability and made no media request. Restoring the catalogue found Beacon again. Withdrawal returned a readable A with `sources: []` and left playback disabled. Neither case substituted B.
+
+| Play | Path | Desktop | Narrow |
+| --- | --- | ---: | ---: |
+| Studio at Harbour | `/media/harbour/42.wav` | 0.00 → 2.01 | 0.02 → 2.02 |
+| Studio at Beacon | `/media/beacon/209.wav` | 0.01 → 2.02 | 0.01 → 2.02 |
+| Beacon after recovery | `/media/beacon/209.wav` | 0.01 → 2.03 | 0.02 → 2.03 |
+
+In a separate run we saved A from the single, B from the anniversary edition and *The Crossing*. B played from `/media/beacon/381.wav` only when selected. The player rendered Kai's guest credit correctly. Returning B's record in response to a request for A left availability unknown.
+
+## Independent review and checks
+
+The reviewer inspected the full diff from `19744ae` through `e6d577b` and repeated the demo in Edge on another port. They found no remaining blocker.
+
+- Two simultaneous manager writes, one from the album and one from the single, returned 201 and 409. Both tabs displayed the one stored record with the first release, address and date. A simulated 201 without a persisted write showed no save. A stale player hit Harbour's retired path, got 410 and stopped.
+- We reproduced a failure where a 503 from the simulation controls hid a healthy library. Soundings now loads those controls separately. With the controls unavailable, all three saves stayed visible and A played at Harbour. Refresh restored the controls. The reviewer caught a CSS rule that stacked the desktop player when the controls error was hidden and a test that replaced the whole document body. Both fixes passed retesting.
+- Root `npm run check` built the manager and passed 177 tests, including [six journey tests](../../scripts/saveAndPlay.test.js) and [public write protections](../../src/library/recordingWrites.test.ts). `npm --prefix north-pier run check` built standalone Soundings and passed 11 tests, including the [local repository and distributor tests](../../north-pier/journey.test.js). No other client changed. The manager's production build excludes the demo, and the demo build excludes OAuth and public write code.
+- Formatting and lint passed. `npm run complexity` flagged the four unchanged functions in seeding, release editing and catalogue requests. No changed function in either app exceeded 10.
+
+**Limits.** The demo trusts one fictional band's recording addresses and two known provider formats. Its local saves always have credits and a release title, both optional in the shared draft. The player assumes that narrower input. No live account, artist verification, migration, provider integration or speaker output was tested. A stable address alone cannot prove which master a real provider delivered.
+
+## Recommendation for Jed
+
+**Keep one unordered list of exact recording identifiers in a track's top-level `catalogueIds`.** In this case one entry is enough, `at://did:web:tidetables.example/example.music.recording/A`. The manager can recognise A across releases by comparing whole addresses. The player can follow that same address directly. A second field for the artist's recording would give the client another place to check for the same identity.
+
+| Who maintains it | What the demo needed | Why it belongs there |
+| --- | --- | --- |
+| Listener | A fresh TID at the listener's track address, `savedAt`, title, ordered `artistCredits`, `release.title` and the recording URI | The listener's DID, collection and key identify the save. The date and chosen album survive a repeat save. The text keeps the track recognisable during an outage. The URI distinguishes the studio version from the remaster. |
+| Artist | Ordered recording URIs on each release, title and credits on the recording, its current `sources` | The manager knows which recording track 3 means. The artist can replace one listing without rewriting either release or asking the listener to edit anything. |
+| Player and distributor | How to turn a provider and track ID into a playable request, and whether that request succeeds | The player needs neither the manager's session nor a stored playback URL. A listed source can still fail. |
+
+Keep the artist record's CID, provider IDs and media URLs out of the save. Changing a source changes that CID even when the audio is identical. The album title is display context. It creates no release save and cannot identify an exact edition. Credits create no artist saves. The player needed neither a duration nor a separate artist DID on the credit.
+
+[004C's shared-ID case](004c-reader-interoperability.md#what-survived) still matters. A conventional ID covering both masters would make B look saved too. Only include IDs known to mean exactly the chosen recording. The [title-only example](../../examples/library/track/3jzfcijpj2z2c.json) has no such evidence. Keep it unmatched.
+
+This is a recommendation for the draft. The [library rules](../library.md#catalogue-ids) still specify domain-prefixed IDs. Agree the recording collection, domain validation and handling of a bad ID alongside a good one before enabling public writes. The demo cannot tell us how to choose between two conflicting artist claims.

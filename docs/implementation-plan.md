@@ -2,9 +2,15 @@
 
 ## Handoff · 004D · Save from an artist's catalogue and play in another app
 
-**Ready for orchestration.** [004D · Save from an artist's catalogue and play in another app](work-packages/004d-save-and-play.md) is on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Implementation and independent review are pending.
+**Complete and independently reviewed.** [004D · Try it locally](work-packages/004d-save-and-play.md#try-it-locally) is on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Run `npm run demo:004d` from the root. Save *North Pier* from *Low Water* in the [local manager](http://127.0.0.1:5176/), close the tab and open [Soundings](http://127.0.0.1:5176/player). **Reset demo** in the manager clears the library. Jed's feedback and merge decision are pending.
 
-**Next chat.** Orchestrate the agreed local demo without MusicBrainz. Start with an empty library. Save *North Pier* from *Low Water* in the manager, close it and play that exact save in an independent player. Switch distributors and try a catalogue outage. Bring Jed the demo and a recommendation on what belongs in the listener's save and what the player should read from the artist.
+**What worked.** A [fresh player](work-packages/004d-save-and-play.md#browser-evidence) played the actual write at Harbour, then identical studio audio at Beacon after Harbour returned 410. The save and all tracklists stayed unchanged. A catalogue outage left the title, credit and album readable. Withdrawal left A saved without substituting B. [Review and checks](work-packages/004d-save-and-play.md#independent-review-and-checks) covered simultaneous saves, failed writes and independent recovery of the simulation controls.
+
+**Recommendation for Jed.** Keep [one list of exact recording IDs](work-packages/004d-save-and-play.md#recommendation-for-jed) on a track alongside the listener's display details. Read current sources from the artist. We tested one band and two local distributors without MusicBrainz. Credits and release context were always present. Shared definitions and public writes are unchanged. The recording collection, mixed invalid IDs and trust in a band's mapping remain open.
+
+**Possible next demos.** Confirm which version the [title-only save](../examples/library/track/3jzfcijpj2z2c.json) means and reopen it in another player to test whether a listener's correction travels. Or give the three readers a valid recording URI alongside a malformed ID to compare how to preserve a usable save while warning about incomplete data.
+
+**Question for Jed.** After trying 004D, would you like to adopt exact recording URIs in `catalogueIds` or test one of those cases first?
 
 ## Evidence from earlier packages
 
