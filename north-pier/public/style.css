@@ -461,6 +461,50 @@ pre {
   color: var(--muted);
 }
 
+.apple .wrap {
+  max-width: 54rem;
+}
+.apple #refresh {
+  width: auto;
+  padding-inline: 1rem;
+  margin-top: 0;
+}
+.apple #saves button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.apple #saves .eyebrow {
+  color: var(--green);
+  margin-top: 0.35rem;
+  font-weight: 700;
+}
+#selection {
+  border-top: 1px solid var(--line);
+  margin-block: 2rem;
+  padding-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+#selection iframe {
+  display: block;
+  border: none;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 660px;
+  height: 175px;
+  margin-block: 1.25rem;
+}
+#selection #source {
+  color: var(--muted);
+  font-weight: 400;
+  margin-block: 1rem;
+}
+#selection summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+  padding-block: 0.75rem;
+}
+
 @media (max-width: 1050px) {
   .top {
     grid-template-columns: 1fr 16rem;

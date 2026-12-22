@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Soundings · Public library</title>
+    <link rel="icon" href="/cover.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/apple.js"></script>
+  </head>
+  <body class="journey apple">
+    <header>
+      <div class="wrap">
+        <strong class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="13" r="10" fill="#e66240" />
+            <path
+              d="M2 19Q6 14 12 18T24 18T34 17M2 25Q6 20 12 24T24 24T34 23M2 31Q6 26 12 30T24 30T34 29"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+          </svg>
+          Soundings
+        </strong>
+        <span class="demo">Public records</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="section-head">
+        <h2>Saved tracks</h2>
+        <button id="refresh">Refresh library</button>
+      </div>
+      <p>@music-data-test.bsky.social</p>
+      <p class="hint" id="notice" role="status"></p>
+      <div id="saves"></div>
+      <section id="selection" hidden>
+        <p class="eyebrow"><span class="bookmark"></span> Saved track</p>
+        <h1 id="title"></h1>
+        <p class="artist" id="details"></p>
+        <div id="embed"></div>
+        <p id="source" role="status"></p>
+        <details>
+          <summary>View records</summary>
+          <h3>Listener’s save</h3>
+          <pre id="save"></pre>
+          <h3>Test publisher’s recording</h3>
+          <pre id="recording"></pre>
+          <h3>Apple Music song link</h3>
+          <pre id="link"></pre>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

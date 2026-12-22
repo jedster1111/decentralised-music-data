@@ -6,10 +6,20 @@ export function savedRecording(save) {
 }
 
 export function credit(recording) {
-  const artists = recording.artistCredits
+  const artists = recording.artistCredits ?? []
   return artists
     .map(({ name, joinPhrase }, i) => name + (joinPhrase ?? (i < artists.length - 1 ? ', ' : '')))
     .join('')
+}
+
+// Only promote a direct song link. Album, artist and playlist IDs are different items.
+export function appleSong(url) {
+  if (typeof url !== 'string') return
+  const song =
+    /^https:\/\/music\.apple\.com\/([a-z]{2})\/song\/(?:[a-zA-Z0-9_-]+\/)?([1-9]\d*)$/.exec(url)
+  if (!song) return
+  const [, region, id] = song
+  return { url, embed: 'https://embed.music.apple.com/' + region + '/song/' + id }
 }
 
 // These adapters only accept track numbers and return local media paths.

@@ -78,7 +78,7 @@ async function selectTrack({ uri, value }) {
   player.hidden = false
   byId('title').textContent = value.title
   byId('artist').textContent = credit(value)
-  byId('album').textContent = value.release.title
+  byId('album').textContent = value.release?.title ?? ''
   byId('save-uri').textContent = uri
   byId('save').textContent = JSON.stringify(value, null, 2)
   const address = savedRecording(value)
@@ -99,7 +99,7 @@ function trackButton(save) {
   button.textContent = value.title
   button.value = save.uri
   const info = document.createElement('small')
-  info.textContent = credit(value) + ' · ' + value.release.title
+  info.textContent = [credit(value), value.release?.title].filter(Boolean).join(' · ')
   button.append(info)
   button.onclick = () => selectTrack(save)
   return button
