@@ -6,6 +6,7 @@ import {
   aFirst,
   aLast,
   aOnly,
+  ambiguous,
   b,
   badMix,
   broad,
@@ -16,10 +17,14 @@ import {
   exact,
   handle,
   mb,
+  numericDomain,
   repository,
+  type Scenario,
 } from '../../interop/fixtures'
+import { describe } from '../library/display'
+import type { LibraryResult } from '../library/LibraryReader'
 import { LibraryView } from '../library/LibraryView'
-import { indexSaves, membershipFor } from '../library/membership'
+import { indexSaves, membershipFor, type SaveIndex } from '../library/membership'
 import { useLibrary } from '../library/useLibrary'
 import { ResultRows } from '../search/ResultRows'
 import { parseResults } from '../search/musicbrainz'
@@ -31,34 +36,51 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test.each(cases)('repository and membership · $name', async (scenario) => {
-  const repo = repository(scenario)
-  vi.stubGlobal('fetch', repo.request)
-  const { saves, warnings } = await pdsLibraryReader.loadLibrary(
-    handle,
-    new AbortController().signal,
-  )
-  repo.verify()
-  const { kept, skipped } = scenario
-  expect(saves.map(({ source, value }) => ({ ...source, value }))).toEqual(kept)
-  expect(warnings).toEqual(skipped.map(({ uri }) => 'Invalid key or record at ' + uri))
+test.each([...cases, numericDomain.manager])(
+  'repository and membership · $name',
+  async (scenario) => {
+    const repo = repository(scenario)
+    vi.stubGlobal('fetch', repo.request)
+    const library = await pdsLibraryReader.loadLibrary(handle, new AbortController().signal)
+    repo.verify()
+    const { saves, warnings } = library
+    const { kept, skipped } = scenario
+    expect(saves.map(({ source, value }) => ({ ...source, value }))).toEqual(kept)
+    expect(warnings).toEqual(skipped.map(({ uri }) => 'Invalid key or record at ' + uri))
 
-  const index = indexSaves('track', saves)
-  const identifiers = kept.flatMap(({ value }) => value.catalogueIds ?? [])
-  expect(new Set(index.keys())).toEqual(new Set(identifiers))
-  const status = warnings.length ? 'incomplete' : 'complete'
-  const expected = (id: string) =>
-    kept.filter(({ value }) => value.catalogueIds?.includes(id)).map(({ uri }) => uri)
-  for (const id of [a, b, ...identifiers]) {
-    expect(index.get(id)?.map((save) => save.source?.uri) ?? []).toEqual(expected(id))
+    const index = indexSaves('track', saves)
+    const identifiers = kept.flatMap(({ value }) => value.catalogueIds ?? [])
+    expect(new Set(index.keys())).toEqual(new Set(identifiers))
+    const status = warnings.length ? 'incomplete' : 'complete'
+    const expected = (id: string) =>
+      kept.filter(({ value }) => value.catalogueIds?.includes(id)).map(({ uri }) => uri)
+    for (const id of [a, b, ...identifiers]) {
+      expect(index.get(id)?.map((save) => save.source?.uri) ?? []).toEqual(expected(id))
+    }
+    for (const id of [exact, broad]) {
+      const { existing, confirmedAbsent } = membershipFor({ index, status }, id)
+      const matches = expected('musicbrainz.org:' + id)
+      expect(existing?.map((save) => save.source?.uri) ?? []).toEqual(matches)
+      expect(confirmedAbsent).toBe(!warnings.length && !matches.length)
+    }
+    if (import.meta.env.MODE === 'interop') showIndex(scenario, library, index)
+  },
+)
+
+function showIndex(scenario: Scenario, { saves, warnings }: LibraryResult, index: SaveIndex) {
+  if (scenario === numericDomain.manager) {
+    console.log(
+      saves.map(({ value }) => describe(value).title),
+      '· warnings',
+      warnings.length,
+    )
   }
-  for (const id of [exact, broad]) {
-    const { existing, confirmedAbsent } = membershipFor({ index, status }, id)
-    const matches = expected('musicbrainz.org:' + id)
-    expect(existing?.map((save) => save.source?.uri) ?? []).toEqual(matches)
-    expect(confirmedAbsent).toBe(!warnings.length && !matches.length)
+  if (scenario === ambiguous) {
+    for (const [id, matches] of index) {
+      console.log(id, '→', matches.map((save) => save.source?.uri.split('/').pop()).join(', '))
+    }
   }
-})
+}
 
 const write = vi.fn()
 const account = { did, scope: requestedScope, fetch: write }
@@ -93,7 +115,7 @@ test.each([aOnly, aFirst, aLast, conventional, badMix])('manager · $name', asyn
   expect(details).toContain(JSON.stringify(value, null, 2))
   const membership = screen.queryByText(/In library/)
   expect(Boolean(membership)).toBe(value.catalogueIds?.includes(mb) ?? false)
-  const recording = value.catalogueIds?.includes(a) ?? false
+  const recording = Boolean(value.catalogueIds?.includes(a))
   expect(summary.textContent.includes('Recording AT URI')).toBe(recording)
   expect(Boolean(screen.queryByText('Remove from library'))).toBe(!recording)
   expect(Boolean(screen.queryByText('Remove release from public track'))).toBe(
@@ -106,10 +128,14 @@ test.each([aOnly, aFirst, aLast, conventional, badMix])('manager · $name', asyn
   if (scenario !== aOnly) expect(screen.queryByText('Add to library')).toBeNull()
   expect(write).not.toHaveBeenCalled()
   repo.verify()
-  if (import.meta.env.MODE === 'interop') {
-    const label = summary.querySelector('.source')!.textContent
-    console.log(scenario.name, '·', value.title, '·', label, membership?.textContent ?? '')
-    if (scenario === aOnly) console.log(details)
-    if (scenario === badMix) console.log(screen.getByText(/Skipped 1 record/).textContent)
-  }
+  if (import.meta.env.MODE === 'interop') showManager(scenario, summary, details)
 })
+
+function showManager(scenario: Scenario, summary: Element, details: string) {
+  const title = summary.querySelector('.title')!.firstChild!.textContent
+  const label = summary.querySelector('.source')!.textContent
+  const membership = screen.queryByText(/In library/)
+  console.log(scenario.name, '·', title, '·', label, membership?.textContent ?? '')
+  if (scenario === aOnly) console.log(details)
+  if (scenario === badMix) console.log(screen.getByText(/Skipped 1 record/).textContent)
+}

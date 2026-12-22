@@ -13,6 +13,7 @@ import {
   cases,
   did,
   handle,
+  numericDomain,
   release,
   repository,
   track,
@@ -45,11 +46,11 @@ function expectedIssues(skipped) {
   })
 }
 
-test(`get_library reports the exact listener records and issues in ${cases.length} scenarios`, async (t) => {
+test(`get_library reports the same saves and issues in ${cases.length} cases plus a disputed domain`, async (t) => {
   const unexpected = t.mock.method(globalThis, 'fetch', () =>
     assert.fail('Unexpected network request'),
   )
-  for (const scenario of cases) {
+  for (const scenario of [...cases, numericDomain.mcpAndPlayer]) {
     const library = await readTool(scenario)
     const { name, kept, skipped } = scenario
     assert.deepEqual(
@@ -68,7 +69,7 @@ test(`get_library reports the exact listener records and issues in ${cases.lengt
     if (process.argv.includes('--demo')) {
       if (scenario === aOnly)
         console.log('get_library · A alone\n' + JSON.stringify(library, null, 2))
-      if ([aFirst, aLast, ambiguous, badMix].includes(scenario)) {
+      if ([aFirst, aLast, ambiguous, badMix, numericDomain.mcpAndPlayer].includes(scenario)) {
         console.log(name, '·', library.tracks.length, 'kept · complete', library.complete)
         for (const { value } of library.tracks) console.log(value.title, value.catalogueIds ?? [])
         for (const issue of library.issues) console.log(issue.message)

@@ -16,8 +16,10 @@ import {
   handle,
   masters,
   mb,
+  numericDomain,
   release,
   repository,
+  type Scenario,
   track,
 } from '../../interop/fixtures'
 import App from './App'
@@ -35,7 +37,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test.each(cases)('Side A library · $name', async (scenario) => {
+test.each([...cases, numericDomain.mcpAndPlayer])('Side A library · $name', async (scenario) => {
   const repo = repository(scenario)
   vi.stubGlobal('fetch', repo.request)
   const { Artists, Releases, Tracks } = await loadLibrary(handle)
@@ -50,9 +52,16 @@ test.each(cases)('Side A library · $name', async (scenario) => {
   expect(Artists).toEqual(expected(artist))
   expect(Releases).toEqual(expected(release))
   expect(Tracks).toEqual(expected(track))
+  if (import.meta.env.MODE === 'interop' && scenario === numericDomain.mcpAndPlayer) {
+    console.log(
+      Tracks.saves.map(({ value }) => value.title),
+      '· skipped',
+      Tracks.skipped,
+    )
+  }
 })
 
-async function selectTrack(scenario: typeof aOnly) {
+async function selectTrack(scenario: Scenario) {
   const repo = repository(scenario)
   vi.stubGlobal('fetch', repo.request)
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => callback(0))

@@ -48,6 +48,7 @@ const guest = record({
 function scenario(name: string, kept: Entry[], skipped: Entry[] = []) {
   return { name, kept, skipped }
 }
+export type Scenario = ReturnType<typeof scenario>
 export const aOnly = scenario('A alone', [confirmed])
 export const aFirst = scenario('A first', [withIds(a, mb)])
 export const aLast = scenario('A last', [withIds(mb, a)])
@@ -106,7 +107,15 @@ export const cases = [
   misplaced,
 ]
 
-export function repository({ kept, skipped }: ReturnType<typeof scenario>, byDid = false) {
+// Observed disagreement, pending a format decision. Both produce the same page in the same order.
+const numeric = withIds(a, 'catalogue.123:x')
+const label = 'A beside catalogue.123:x'
+export const numericDomain = {
+  manager: scenario(label, [numeric, neighbour]),
+  mcpAndPlayer: scenario(label, [neighbour], [numeric]),
+}
+
+export function repository({ kept, skipped }: Scenario, byDid = false) {
   const responses = new Map<string, unknown>([
     [
       'https://plc.directory/' + did,
