@@ -1,5 +1,9 @@
 # Music library prototype
 
+## Proposed · 005 · Play a public save from the artist's PDS
+
+[Draft for Jed](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. Jed can set up a separate test artist account. Try one public recording, its audio blob and a fresh listener save. [Earlier prototypes need no migration](decisions.md#artist-catalogue-design). Scope and public changes are still open. See [which demos use real records](../README.md#which-demos-use-real-records).
+
 ## Handoff · 004D · Save from an artist's catalogue and play in another app
 
 **Complete and independently reviewed.** [004D · Try it locally](work-packages/004d-save-and-play.md#try-it-locally) is on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Run `npm run demo:004d` from the root. Save *North Pier* from *Low Water* in the [local manager](http://127.0.0.1:5176/), close the tab and open [Soundings](http://127.0.0.1:5176/player). **Reset demo** in the manager clears the library. Jed's feedback and merge decision are pending.

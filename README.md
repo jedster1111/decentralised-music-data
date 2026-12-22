@@ -16,6 +16,16 @@ Our [distribution research](docs/work-packages/003-atproto-music-distribution.md
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
 
+## Which demos use real records?
+
+| App | Where the data comes from | What changes |
+| --- | --- | --- |
+| [Library manager](#run-the-library-manager-locally) | The test account's public AT Protocol repository. MusicBrainz search uses samples by default. | Saves, edits and removals are public, even with sample search results. |
+| [MCP server](#try-the-read-only-mcp-demo) and [Side A](#try-the-youtube-player) | The same public library. Side A also contacts MusicBrainz and YouTube. | Both read the library. Side A remembers video choices in this browser. |
+| [Soundings with the local manager](#save-in-one-app-and-play-in-another) or [standalone](#try-the-distributor-change) | A fictional artist, simulated repositories and distributors, and locally generated audio. | Changes stay local. The standalone player starts with a fixed save. |
+
+The public test account already has a *North Pier* save with a title and credit. Only the local demos link the track to a specific recording. [005](docs/work-packages/005-public-records.md) proposes testing that link with two real accounts.
+
 ## Save in one app and play in another
 
 With Node.js 26 and npm 12, run `npm ci` once at the repository root if dependencies aren't installed. Start both local apps with one command.
