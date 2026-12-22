@@ -1,6 +1,6 @@
 import { getJson, isObject } from '../http'
 import type { Identity } from './identity'
-import { collections, readSave, type Save } from '../library/library'
+import { collections, readRepositorySave, type Save } from '../library/library'
 
 export async function* listPages(
   { did, pds }: Identity,
@@ -43,7 +43,7 @@ function readRecord(
   const { uri, cid } = record
   if (seen.has(uri)) return 'Repeated address ' + uri
   try {
-    const save = readSave(name, uri.slice(prefix.length), record.value)
+    const save = readRepositorySave(name, uri.slice(prefix.length), record.value)
     return { ...save, source: { uri, cid } }
   } catch {
     return 'Invalid key or record at ' + uri

@@ -1,7 +1,7 @@
 import { lexEquals } from '@atproto/lex'
 import { pdsLibraryReader } from '../reader/pdsLibraryReader'
 import { testAccount } from '../session/testAccount'
-import { collections, type ManagedCollection, type Save } from './library'
+import { collections, readSave, type ManagedCollection, type Save } from './library'
 
 // A browsing index may lag behind writes. Always check the repository directly.
 export async function loadForWrite(kind: ManagedCollection, signal: AbortSignal) {
@@ -21,7 +21,7 @@ export async function checkSave(kind: ManagedCollection, save: Save, signal: Abo
   )
     throw new Error('Invalid save address')
   const rkey = key.slice(value.$type.length + 1)
-  collections[kind].main.keySchema.parse(rkey)
+  readSave(kind, rkey, value)
   const library = await loadForWrite(kind, signal)
   const current = library.saves.find((item) => item.source?.uri === source.uri)
   if (current?.source?.cid !== source.cid || !lexEquals(current.value, value))

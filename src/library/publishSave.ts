@@ -50,6 +50,8 @@ export async function publishSave(
     return { outcome: 'existing', library: before } as const
 
   const { rkey, value } = draft
+  // A retry can arrive with an already prepared draft. Check what will actually be sent.
+  readSave(kind, rkey, value)
   const after = await readAfterWrite(kind, () => create({ rkey, value }, signal), signal)
   if (after) {
     const outcome = atDraftAddress(after.saves, draft)

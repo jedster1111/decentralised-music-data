@@ -1,7 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { discover } from './discovery'
 import { Embed } from './Embed'
-import { credits, recordingId, type Save, type Track } from './records'
+import { credits, isRecordingUri, recordingId, type Save, type Track } from './records'
 import { preference, remember, searchUrl, videoId } from './videos'
 
 function useDiscovery(id?: string) {
@@ -162,6 +162,7 @@ function Actions({
 
 export function Player({ save }: { save: Save<Track> }) {
   const { value } = save
+  const recordings = new Set(value.catalogueIds?.filter(isRecordingUri))
   const selection = useSelection(save)
   const { id, discovery, video, origin, local, setManual, chooseMatch } = selection
   const videos = discovery.videos ?? []
@@ -199,6 +200,16 @@ export function Player({ save }: { save: Save<Track> }) {
       </div>
       <Paste onSelect={setManual} />
       <small>Preferences apply only to this save in this browser.</small>
+      {recordings.size > 0 && (
+        <div className="references">
+          <small>Listener save</small>
+          <code>{save.uri}</code>
+          <small>Recording AT URI</small>
+          {[...recordings].map((uri) => (
+            <code key={uri}>{uri}</code>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

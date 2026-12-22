@@ -1,4 +1,10 @@
-import { collections, type RecordValue, type Save, type Track } from '../library/library'
+import {
+  collections,
+  hasRecordingUri,
+  type RecordValue,
+  type Save,
+  type Track,
+} from '../library/library'
 import { releaseChange } from '../library/editTrack'
 
 type EditControls = { saving: boolean; onEdit?: (save: Save) => void }
@@ -10,6 +16,7 @@ function ReleaseEdit({
   onEdit,
 }: EditControls & { save: Save; next: Track['release'] }) {
   if (!onEdit || !save.source || save.value.$type !== collections.track.$type) return null
+  if (hasRecordingUri(save.value)) return <small>Saves with recording AT URIs are read-only.</small>
   const change = releaseChange(save.value.release, next)
   if (change === 'unsupported')
     return <small>This release has extra data that this editor can’t safely replace.</small>

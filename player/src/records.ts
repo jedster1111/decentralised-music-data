@@ -1,4 +1,4 @@
-import { isValidHandle } from '@atproto/syntax'
+import { isValidHandle, parseAtUriString } from '@atproto/syntax'
 import { artist, release, track, type defs } from './generated/uk/co/jedthompson/music/library'
 
 export type Track = track.Main
@@ -32,8 +32,20 @@ function validId(id: string) {
   return suffix.trim().length > 0 && new TextEncoder().encode(suffix).length <= 1024
 }
 
-function validIds(item: { catalogueIds?: string[] }) {
-  return item.catalogueIds?.every(validId) ?? true
+export function isRecordingUri(id: string) {
+  if (!id.startsWith('at://did:')) return false
+  const record = parseAtUriString(id, { type: 'public' })
+  if (!record.success || /%(?![a-f0-9]{2})/i.test(record.value.authority)) return false
+  const { collection, rkey, hash } = record.value
+  return collection === 'example.music.recording' && !!rkey && hash === undefined
+}
+
+function validTrackId(id: string) {
+  return isRecordingUri(id) || validId(id)
+}
+
+function validIds(item: { catalogueIds?: string[] }, check = validId) {
+  return item.catalogueIds?.every(check) ?? true
 }
 
 function validDate(date: string) {
@@ -49,7 +61,8 @@ function validTrackDetails({ version, release }: Track) {
 
 // The draft also requires nonblank text, calendar dates and catalogue-specific IDs.
 export function readable(item: Item) {
-  if (!validIds(item) || (item.savedAt && !validDate(item.savedAt))) return false
+  const check = item.$type === track.$type ? validTrackId : validId
+  if (!validIds(item, check) || (item.savedAt && !validDate(item.savedAt))) return false
   if (item.$type === artist.$type) return Boolean(item.name.trim())
   if (!item.title.trim()) return false
   if (item.artistCredits?.some((person) => !person.name.trim() || !validIds(person))) return false

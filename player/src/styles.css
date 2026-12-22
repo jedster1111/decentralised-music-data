@@ -324,6 +324,14 @@ code {
   display: block;
   margin-top: 4px;
 }
+.references {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.references small {
+  margin-top: 12px;
+}
 aside {
   background: white;
   border: 1px solid var(--line);

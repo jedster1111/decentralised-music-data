@@ -1,3 +1,5 @@
+import { parseAtUriString } from '@atproto/syntax'
+
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const domainLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -8,6 +10,15 @@ export function musicBrainzId(input: unknown) {
 
 export function musicBrainzCatalogueId(id: string) {
   return 'musicbrainz.org:' + id
+}
+
+// The trial accepts a whole public recording record, never a handle or a field within it.
+export function isRecordingUri(value: string) {
+  if (!value.startsWith('at://did:') || /%(?![0-9a-f]{2})/i.test(value)) return false
+  const parsed = parseAtUriString(value, { type: 'public' })
+  if (!parsed.success) return false
+  const { collection, rkey, hash } = parsed.value
+  return collection === 'example.music.recording' && !!rkey && hash === undefined
 }
 
 export function parseCatalogueId(value: string) {

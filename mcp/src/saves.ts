@@ -1,4 +1,4 @@
-import { isValidHandle } from '@atproto/syntax'
+import { isDidIdentifier, isValidHandle, parseAtUriString } from '@atproto/syntax'
 import { z } from 'zod'
 import { artist, release, track } from './generated/uk/co/jedthompson/music/library.js'
 
@@ -21,12 +21,29 @@ function validCatalogueId(reference: string) {
   return id.trim().length > 0 && Buffer.byteLength(id) <= 1024
 }
 
+function validTrackId(reference: string) {
+  if (!reference.startsWith('at://')) return validCatalogueId(reference)
+  const record = parseAtUriString(reference, { type: 'public' })
+  if (!record.success) return false
+  const { authority, collection, rkey, hash } = record.value
+  return (
+    isDidIdentifier(authority) &&
+    !/%(?![0-9a-f]{2})/i.test(authority) &&
+    collection === 'example.music.recording' &&
+    rkey !== undefined &&
+    hash === undefined
+  )
+}
+
 function validArtist(artist: { name: string; catalogueIds?: string[] }) {
   return artist.name.trim().length > 0 && (artist.catalogueIds ?? []).every(validCatalogueId)
 }
 
-function validTitleAndIds(item: { title: string; catalogueIds?: string[] }) {
-  return item.title.trim().length > 0 && (item.catalogueIds ?? []).every(validCatalogueId)
+function validTitleAndIds(
+  item: { title: string; catalogueIds?: string[] },
+  check = validCatalogueId,
+) {
+  return item.title.trim().length > 0 && (item.catalogueIds ?? []).every(check)
 }
 
 function validTrackDetails(value: track.Main) {
@@ -34,12 +51,14 @@ function validTrackDetails(value: track.Main) {
   return !value.release || validTitleAndIds(value.release)
 }
 
-// The draft adds nonblank text and catalogue rules beyond the Lexicon.
-function followsDraft(value: Value) {
+// Only top-level track IDs can use the trial recording addresses.
+function readable(value: Value) {
   // The Lexicon datetime validator accepts impossible dates such as February 31.
   if (value.savedAt && !calendarDate.safeParse(value.savedAt.slice(0, 10)).success) return false
   if (value.$type === artist.$type) return validArtist(value)
-  if (!validTitleAndIds(value) || !(value.artistCredits ?? []).every(validArtist)) return false
+  const check = value.$type === track.$type ? validTrackId : validCatalogueId
+  if (!validTitleAndIds(value, check) || !(value.artistCredits ?? []).every(validArtist))
+    return false
   return value.$type === release.$type || validTrackDetails(value)
 }
 
@@ -50,5 +69,5 @@ export function parseSave(input: unknown, did: string, collection: Collection): 
   const { uri, value } = record.data
   const prefix = `at://${did}/${collection.$type}/`
   if (!uri.startsWith(prefix) || !collection.keySchema.matches(uri.slice(prefix.length))) return
-  if (collection.matches(value) && followsDraft(value)) return { uri, value }
+  if (collection.matches(value) && readable(value)) return { uri, value }
 }

@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { parseCatalogueId } from './catalogue'
+import { isRecordingUri, parseCatalogueId } from './catalogue'
 import type { Library } from './useLibrary'
 import type { LibraryResult } from './LibraryReader'
 import { LibraryLabel } from './LibraryLabel'
 import { describe, search } from './display'
-import { collections, type ManagedCollection, type Save } from './library'
+import { collections, hasRecordingUri, type ManagedCollection, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const collectionKinds = Object.keys(collections) as ManagedCollection[]
@@ -52,9 +52,16 @@ function RemovalConfirmation({
   )
 }
 
+function sourceLabel(entry: string) {
+  if (isRecordingUri(entry)) return 'Recording AT URI'
+  const { domain } = parseCatalogueId(entry)
+  return domain === 'musicbrainz.org' ? 'MusicBrainz' : domain
+}
+
 function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const { value, key } = save
+  const readOnly = hasRecordingUri(value)
   return (
     <details
       onToggle={(event) => {
@@ -68,15 +75,12 @@ function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
           <time dateTime={value.savedAt}>Saved {dates.format(new Date(value.savedAt))}</time>
         )}
         <span className="source">
-          {value.catalogueIds
-            ?.map((entry) => {
-              const { domain } = parseCatalogueId(entry)
-              return domain === 'musicbrainz.org' ? 'MusicBrainz' : domain
-            })
-            .join(', ') ?? ('references' in value ? 'Earlier format' : 'Unmatched')}
+          {value.catalogueIds?.map(sourceLabel).join(', ') ??
+            ('references' in value ? 'Earlier format' : 'Unmatched')}
         </span>
       </summary>
-      {onRemove && (
+      {readOnly && <small>Saves with recording AT URIs are read-only.</small>}
+      {!readOnly && onRemove && (
         <RemovalConfirmation
           save={save}
           confirming={confirming}
@@ -125,6 +129,19 @@ export function LibraryView({ library }: { library: Library }) {
   )
 }
 
+function ReadWarnings({ warnings }: Pick<LibraryResult, 'warnings'>) {
+  if (!warnings.length) return null
+  const noun = warnings.length === 1 ? 'record' : 'records'
+  return (
+    <details role="status">
+      <summary>
+        Skipped {warnings.length} {noun}. The library may be incomplete.
+      </summary>
+      <pre>{warnings.join('\n')}</pre>
+    </details>
+  )
+}
+
 function LibraryContents({ data, library }: { data: LibraryResult; library: Library }) {
   const { saves, identity, warnings } = data
   const [query, setQuery] = useState('')
@@ -145,12 +162,7 @@ function LibraryContents({ data, library }: { data: LibraryResult; library: Libr
           onChange={(event) => setQuery(event.target.value)}
         />
       </header>
-      {warnings.length > 0 && (
-        <details role="status">
-          <summary>Skipped {warnings.length} records. The library may be incomplete.</summary>
-          <pre>{warnings.join('\n')}</pre>
-        </details>
-      )}
+      <ReadWarnings warnings={warnings} />
       {collectionKinds.map((kind) => (
         <CollectionSection
           key={kind}
