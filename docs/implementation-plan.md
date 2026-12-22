@@ -6,6 +6,8 @@
 
 **Jed's choice.** Publish the two catalogue records for *Windowlicker* by Aphex Twin and save that recording on the test listener. [Routine test record changes](decisions.md#artist-catalogue-design) can go ahead within the agreed experiment. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
 
+**Current state.** [Run the three apps](work-packages/005-public-records.md#try-it-locally) with `npm run demo:005`. The four check suites passed. Soundings read all six existing tracks. A separate local embed played a signed-out preview. [Independent review](work-packages/005-public-records.md#independent-review-and-checks) caught two issues, both fixed. Next, finish Bluesky sign-in, publish the release, save the track and verify playback from the public records with the manager closed. Jed already approved all three writes.
+
 ## Handoff · 004D · Save from an artist's catalogue and play in another app
 
 **Complete and independently reviewed.** [004D · Try it locally](work-packages/004d-save-and-play.md#try-it-locally) is on `codex/004d-save-and-play`, starting at `19744ae` on local `main`. Run `npm run demo:004d` from the root. Save *North Pier* from *Low Water* in the [local manager](http://127.0.0.1:5176/), close the tab and open [Soundings](http://127.0.0.1:5176/player). **Reset demo** in the manager clears the library. Jed's feedback and merge decision are pending.
@@ -83,7 +85,7 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 Hosting and broader account access can proceed separately from the player. The deployment workflow, hosted OAuth metadata and production catalogue search are in place. The hosted journey remains unverified.
 
 1. **Verify GitHub Pages.** GitHub saved the custom domain and uses [GitHub Actions](../.github/workflows/check.yml) to deploy `dist/` after checks pass on `main`. Check deployment, DNS and HTTPS at `https://music.jedthompson.co.uk/`. Confirm public `/client-metadata.json` returns HTTP 200 and `application/json` without redirects.
-2. **Test with the dedicated account first.** Verify hosted sign-in, live search and repository operations. Agree on a test item with Jed before making public changes.
+2. **Test with the dedicated account first.** Verify hosted sign-in, live search and repository operations with the test data.
 3. **Before widening access**, check MusicBrainz identification expectations and revisit the [Zod advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Forcing Zod 4 broke OAuth error handling in the December dependency review. Exposure to oversized arrays remains uncertain.
 4. **Support other listeners.** Use the authenticated account’s DID throughout, including [publication](../src/library/publishSave.ts) and [write verification](../src/library/writeChecks.ts). Test switching accounts and ensure pending operations cannot affect another listener. Explain public visibility before the first save. Keep seed and migration scripts restricted to the test account.
 5. **Verify the full journey.** From the deployed URL, sign in with another account, search, save a track, close the browser, return and find it, change its release and remove it. Check live artist and release searches and permissions too. Record what was verified against the live services.

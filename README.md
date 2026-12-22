@@ -22,9 +22,20 @@ Use the [Lexicon reference](docs/lexicons.md) to look up record types, fields an
 | --- | --- | --- |
 | [Library manager](#run-the-library-manager-locally) | The test account's public AT Protocol repository. MusicBrainz search uses samples by default. | Saves, edits and removals are public, even with sample search results. |
 | [MCP server](#try-the-read-only-mcp-demo) and [Side A](#try-the-youtube-player) | The same public library. Side A also contacts MusicBrainz and YouTube. | Both read the library. Side A remembers video choices in this browser. |
+| [Soundings with Apple Music](#follow-a-saved-recording-to-apple-music) | The test listener's public tracks, the test publisher's catalogue and Apple's embedded player. | The publisher and manager write public records. Soundings only reads them. |
 | [Soundings with the local manager](#save-in-one-app-and-play-in-another) or [standalone](#try-the-distributor-change) | A fictional artist, simulated repositories and distributors, and locally generated audio. | Changes stay local. The standalone player starts with a fixed save. |
 
-The public test account already has a *North Pier* save with a title and credit. Only the local demos link that track to a specific recording. [005](docs/work-packages/005-public-records.md) proposes using two real accounts to follow a new save to an artist's recording and on to Apple Music.
+The public test account already has a *North Pier* save with a title and credit. Only the local demos link that track to a specific recording.
+
+## Follow a saved recording to Apple Music
+
+Run `npm run demo:005` from the root with Node 26, npm 12 and the root dependencies installed. [005](docs/work-packages/005-public-records.md#try-it-locally) uses two dedicated accounts. **Publishing and saving make real public changes.**
+
+1. The [test publisher](http://127.0.0.1:5177/) publishes *Windowlicker* by Aphex Twin and its one-track test release.
+2. In the [manager](http://127.0.0.1:5178/), sign in as the test listener and add the track. Close the manager.
+3. In [Soundings](http://127.0.0.1:5179/), select *Windowlicker* marked **Artist catalogue** and press play inside Apple's player. **View records** shows how Soundings found the link.
+
+Once the records exist, run just the player with `npm --prefix north-pier run apple` instead. The older MusicBrainz save of the same title has no link to the test publisher.
 
 ## Save in one app and play in another
 
@@ -96,4 +107,4 @@ Use `npm run dev:record` to send searches through the local Vite server and save
 - Give each function one job. Prefer `const`, leave inputs unchanged and keep mutable state local.
 - Use `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read.
 
-Run `npm run check` for the manager's CI checks, including offline tests and a production build. Run `npm --prefix mcp run check` and `npm --prefix player run check` separately for the other clients. These checks need no account.
+Run `npm run check` for the manager's CI checks, including offline tests and a production build. Run `npm --prefix mcp run check`, `npm --prefix player run check` and `npm --prefix north-pier run check` separately for the other clients. These checks need no account.
