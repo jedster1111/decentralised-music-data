@@ -2,9 +2,15 @@
 
 ## Handoff · 004C · Read the same North Pier save in three clients
 
-**Ready for orchestration.** [004C · Read the same North Pier save in three clients](work-packages/004c-reader-interoperability.md) is on `codex/004c-reader-interoperability`, starting at `3925487`. Implementation and independent review are pending.
+**Ready for Jed to try.** [004C](work-packages/004c-reader-interoperability.md#try-it-offline) is complete and independently reviewed on local branch `codex/004c-reader-interoperability`, starting at `3925487`. Run `npm run compare:004c` from the root. Jed's feedback and merge decision are pending.
 
-**Next chat.** Orchestrate the offline comparison across the manager, Music Library MCP server and Side A. Demonstrate what each keeps when a track has the band's recording AT URI alone or alongside conventional IDs. Bring Jed the results before changing the shared format or enabling writes of the new references.
+**What worked.** The three readers agreed across 30 simulated cases. A alone keeps *North Pier* visible without an artist lookup. Add an exact MusicBrainz ID in either order and the manager recognises the save, MCP returns both IDs and Side A uses only the UUID for discovery. A and B find separate listener addresses. One MusicBrainz ID spanning both masters finds both saves. [Full checks](work-packages/004c-reader-interoperability.md#independent-review-and-checks) passed for all three clients.
+
+**Recommendation.** Keep [one list of exact IDs](work-packages/004c-reader-interoperability.md#recommendation-for-jed) as the candidate for tracks. Hold the shared format and writes. The old readers drop even a valid A. Updated readers still drop the entire save for a distributor URI beside a valid ID. In [one additional case](work-packages/004c-reader-interoperability.md#what-survived), only the manager kept A beside `catalogue.123:x`. The collection name, domain rules and handling of bad IDs need agreement. Authenticity, migration and playback were outside this offline trial.
+
+**Two possible demos.** Try showing *North Pier* read-only with a warning when one identifier is invalid, to see what an app can safely display and match. Or compare a separate recording field with the list in older clients, to see whether an upgrade can preserve existing saves and search membership.
+
+**Question for the next chat.** If an app trusts one recording ID but rejects another on the same save, should the listener still see the track, and what should count as a match?
 
 ## Evidence from earlier packages
 
