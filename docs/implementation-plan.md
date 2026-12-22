@@ -1,24 +1,24 @@
 # Music library prototype
 
-## Handoff · 004B · Play North Pier after the band changes distributors
+## Handoff · 004C · Read the same North Pier save in three clients
 
-**Ready for Jed to try.** [004B](work-packages/004b-distributor-change.md#try-it-locally) is complete and independently reviewed on `codex/004b-distributor-change`, starting at `ccbb489`. Run `npm --prefix north-pier run dev` and open [Soundings](http://127.0.0.1:5175/). Play *North Pier*, select **New distributor**, refresh the catalogue and play again. Then withdraw the original and try track 3 on the anniversary edition.
+**Ready for orchestration.** [004C · Read the same North Pier save in three clients](work-packages/004c-reader-interoperability.md) is on `codex/004c-reader-interoperability`, starting at `3925487`. Implementation and independent review are pending.
+
+**Next chat.** Orchestrate the offline comparison across the manager, Music Library MCP server and Side A. Demonstrate what each keeps when a track has the band's recording AT URI alone or alongside conventional IDs. Bring Jed the results before changing the shared format or enabling writes of the new references.
+
+## Evidence from earlier packages
+
+**[004B · Play North Pier after the band changes distributors](work-packages/004b-distributor-change.md#try-it-locally).** Complete and independently reviewed on `codex/004b-distributor-change`. Run `npm --prefix north-pier run dev` and open [Soundings](http://127.0.0.1:5175/). Play *North Pier*, select **New distributor**, refresh the catalogue and play again. Then withdraw the original and try track 3 on the anniversary edition.
 
 **What worked.** The old URL returned 410. A fresh read found the same studio audio at Beacon without changing the save or any tracklist. Withdrawal left A saved and B available by choice. A failed read left availability unknown and recovered on refresh. [Desktop and narrow browser checks](work-packages/004b-distributor-change.md#browser-checks) caught a [buffered playback issue](decisions.md#artist-catalogue-design). The fix passed a browser retest. Nine demo tests, the standalone build and root checks passed.
 
-**Still open.** Jed chose the listener-first experiment. His feedback and merge decision are pending. The demo uses fictional records, two local distributors and an already confirmed recording. It leaves the existing readers and shared format unchanged. Live provider behaviour and migration remain untested. The 003, 004A and 004B branches remain local and unmerged into `main`.
-
-**Question for the next chat.** Would you rather try reading the same confirmed save in the three existing clients, or confirming the [unmatched save](../examples/library/track/3jzfcijpj2z2c.json) in a local player? The first would test compatibility with mixed catalogue IDs. The second would show what evidence a listener needs to distinguish the studio recording from the remaster before choosing.
-
-## Evidence from earlier packages
+**Still open.** The demo uses fictional records, two local distributors and an already confirmed recording. How a listener confirms the [unmatched save](../examples/library/track/3jzfcijpj2z2c.json), live provider behaviour and migration remain untested. The 003, 004A and 004B branches remain local and unmerged into `main`.
 
 **[004A · Design an artist-controlled catalogue](work-packages/004a-artist-catalogue.md).** Design and independent review complete on `codex/004a-artist-catalogue`.
 
 **The design.** In the [catalogue draft](artist-catalogue.md), the album and single share the band's recording AT URI. The Tide Tables update their source list in one place. Jed [agreed to try that same URI in the listener's `catalogueIds`](artist-catalogue.md#one-list-of-recording-identifiers) alongside conventional IDs for the same recording. The [existing save](../examples/library/track/3jzfcijpj2z2c.json) remains unmatched.
 
 **Checked locally.** An [independent reviewer](work-packages/004a-artist-catalogue.md#independent-review) reconstructed 23 track positions across three releases and followed the source changes. With simulated responses, [all three current readers](work-packages/004a-artist-catalogue.md#listener-reference-check) skipped the entire save when it included a bare AT URI, even alongside a valid MusicBrainz ID. Test readers before enabling writes. No applications, Lexicons or saves changed. Publication, live playback and migration remain untested in 004A.
-
-**Deferred library experiment.** Give the manager, MCP server and player identical examples with recording AT URIs and conventional IDs. Check that each keeps the save visible and distinguishes an artist's recording from a provider's copy.
 
 **[003 · ATProto-native music distribution and interoperability](work-packages/003-atproto-music-distribution.md).** Research and independent review are complete. No integration was selected. The applications and shared records are unchanged.
 
