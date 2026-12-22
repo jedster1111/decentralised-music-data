@@ -24,7 +24,7 @@ Use the [Lexicon reference](docs/lexicons.md) to look up record types, fields an
 | [MCP server](#try-the-read-only-mcp-demo) and [Side A](#try-the-youtube-player) | The same public library. Side A also contacts MusicBrainz and YouTube. | Both read the library. Side A remembers video choices in this browser. |
 | [Soundings with the local manager](#save-in-one-app-and-play-in-another) or [standalone](#try-the-distributor-change) | A fictional artist, simulated repositories and distributors, and locally generated audio. | Changes stay local. The standalone player starts with a fixed save. |
 
-The public test account already has a *North Pier* save with a title and credit. Only the local demos link the track to a specific recording. [005](docs/work-packages/005-public-records.md) proposes testing that link with two real accounts.
+The public test account already has a *North Pier* save with a title and credit. Only the local demos link that track to a specific recording. [005](docs/work-packages/005-public-records.md) proposes using two real accounts to follow a new save to an artist's recording and on to Apple Music.
 
 ## Save in one app and play in another
 

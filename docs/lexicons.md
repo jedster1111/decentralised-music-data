@@ -124,9 +124,9 @@ The [artist catalogue draft](artist-catalogue.md) describes two more record type
 
 | Proposed record | Owner | What it would contain |
 | --- | --- | --- |
-| Recording | Artist | Title, credits and current sources, including an [audio blob](https://atproto.com/specs/blob) on the artist's PDS for the first test. |
+| Recording | Artist | Title, credits and a list of current sources. Each `sources` entry in the [005 proposal](work-packages/005-public-records.md#what-each-record-carries) has a `url` pointing to the song at a streaming service. |
 | Release | Artist | One specific edition with an ordered list of recording AT URIs. |
 
-In [005](work-packages/005-public-records.md), the listener's track would carry the artist's recording AT URI in its top-level `catalogueIds`. The player could then find the current file even if the artist changes its source.
+The listener's track would carry the artist's recording AT URI in its top-level `catalogueIds`. The player would read the current link from the recording and decide how to play it. The first proposed source is an Apple Music song link.
 
 **Current client behaviour.** The [reader trial](work-packages/004c-reader-interoperability.md#what-survived) recognises DID-based recording URIs in the illustrative `example.music.recording` collection. The public manager [blocks writes](../src/library/recordingWrites.test.ts) of those references. The collection names and shared format for public use remain open.

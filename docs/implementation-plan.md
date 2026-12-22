@@ -1,8 +1,10 @@
 # Music library prototype
 
-## Proposed · 005 · Play a public save from the artist's PDS
+## Proposed · 005 · Follow a saved recording to Apple Music
 
-[Draft for Jed](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. [The Tide Tables and the listener](work-packages/005-public-records.md#test-accounts) have separate repositories. Try one public recording, its audio blob and a fresh listener save. [Earlier prototypes need no migration](decisions.md#artist-catalogue-design). Scope and public changes are still open. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
+[Draft for Jed](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. Planning only. [The artist and listener](work-packages/005-public-records.md#test-accounts) have separate repositories. The listener saves the recording's AT URI. Soundings follows it to the artist's Apple Music song link and tries to play a preview.
+
+**Open question.** Which song should the test publisher reference? [The example](work-packages/005-public-records.md#what-each-record-carries) uses *Windowlicker* by Aphex Twin. No public changes have been agreed. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
 
 ## Handoff · 004D · Save from an artist's catalogue and play in another app
 
@@ -74,7 +76,7 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 
 - [Player experiments](player-experiments.md) include comparing local files with YouTube, album editions, track queues and matching. The order is open.
 - A listener could ask an agent to save an album and see it in either player. Agree how to authorise and verify public changes before adding any write tools.
-- An existing subscription service such as Apple Music could offer another playback comparison. Check access requirements and actual playback before assuming availability.
+- After 005, compare a signed-out preview with full playback for a subscriber. Check what access the player needs.
 
 ## Deferred · A hosted personal library
 
