@@ -7,9 +7,9 @@
   },
   "scripts": {
     "dev": "node render-audio.js && node server.js",
-    "test": "node render-audio.js && node --test catalogue.test.js",
+    "test": "node render-audio.js && node --test catalogue.test.js journey.test.js",
     "build": "node render-audio.js && node build.js",
-    "check": "npm run build && node --test catalogue.test.js",
+    "check": "npm run build && node --test catalogue.test.js journey.test.js",
     "start": "node dist/server.js"
   }
 }

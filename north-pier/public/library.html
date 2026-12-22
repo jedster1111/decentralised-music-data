@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My library · Soundings</title>
+    <link rel="icon" href="/cover.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/library.js"></script>
+  </head>
+  <body class="journey">
+    <header>
+      <div class="wrap">
+        <strong class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="13" r="10" fill="#e66240" />
+            <path
+              d="M2 19Q6 14 12 18T24 18T34 17M2 25Q6 20 12 24T24 24T34 23M2 31Q6 26 12 30T24 30T34 29"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+          </svg>
+          Soundings
+        </strong>
+        <span class="demo">Local simulation</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="section-head">
+        <h2>My library</h2>
+        <a href="/">Library manager →</a>
+      </div>
+      <p id="notice" role="status">Reading your local repository…</p>
+      <div id="saves"></div>
+      <div class="top">
+        <section class="player" aria-label="Selected track" hidden>
+          <img class="cover" src="/cover.svg" alt="" />
+          <div class="song">
+            <p class="eyebrow"><span class="bookmark"></span> Saved track</p>
+            <h1 id="title"></h1>
+            <p class="artist"><span id="artist"></span> <span id="album"></span></p>
+          </div>
+          <div class="transport">
+            <button id="play" type="button" aria-label="Play saved track" disabled></button>
+            <div class="wave">
+              <progress max="20" value="0" id="progress" aria-label="Playback"></progress>
+              <div class="time"><span id="time">0:00</span> <span>0:20</span></div>
+            </div>
+          </div>
+          <div class="source">
+            <p id="source" role="status"></p>
+            <button id="inspect" type="button">View records</button>
+          </div>
+        </section>
+        <aside aria-labelledby="simulation">
+          <h2 id="simulation">Band simulation</h2>
+          <small id="controls-error" role="status" hidden></small>
+          <label for="scenario">Change the studio recording’s distributor, then refresh.</label>
+          <select id="scenario" disabled>
+            <option value="original">Original distributor</option>
+            <option value="replacement">New distributor</option>
+            <option value="withdrawn">Original withdrawn</option>
+          </select>
+          <label class="outage"
+            ><input type="checkbox" id="outage" disabled /> Catalogue unreachable</label
+          >
+          <button id="refresh" type="button" disabled>Refresh catalogue</button>
+        </aside>
+      </div>
+      <p class="hint">
+        The band and distributors are fictional. Only the studio recording and remaster have
+        20-second clips.
+      </p>
+    </main>
+    <dialog aria-labelledby="details">
+      <form method="dialog"><button aria-label="Close records">×</button></form>
+      <h2 id="details">Your save</h2>
+      <p id="save-uri"></p>
+      <pre id="save"></pre>
+      <h2>The band’s recording</h2>
+      <p id="recording-uri"></p>
+      <pre id="recording"></pre>
+      <h2>Playback source</h2>
+      <p id="media"></p>
+    </dialog>
+  </body>
+</html>

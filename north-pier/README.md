@@ -2,6 +2,8 @@
 
 A local player for [004B](../docs/work-packages/004b-distributor-change.md). The band, listener and distributors are fictional. The browser makes same-origin requests to a single loopback server. No installation or account is needed.
 
+For [004D](../docs/work-packages/004d-save-and-play.md), run `npm run demo:004d` from the **repository root** with the root dependencies installed. Start in the [manager](http://127.0.0.1:5176/), save a track and open the [library player](http://127.0.0.1:5176/player). The [local repository](journey.js) retains your saves until you reset in the manager or stop the server. The [library player](public/library.js) reads those saves and looks up a recording only when selected. The instructions below run 004B with its fixed save.
+
 From this directory with Node 26 and npm 12, run the following commands.
 
 ```sh
