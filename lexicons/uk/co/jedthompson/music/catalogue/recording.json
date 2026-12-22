@@ -8,7 +8,7 @@
       "key": "tid",
       "record": {
         "type": "object",
-        "required": ["title", "artistCredits", "sources"],
+        "required": ["title", "sources"],
         "properties": {
           "title": {
             "type": "string",
@@ -17,7 +17,7 @@
           },
           "artistCredits": {
             "type": "array",
-            "description": "Performers in credited order.",
+            "description": "Full credit in display order. Omit to use the artist name from this repository's catalogue profile.",
             "minLength": 1,
             "items": {
               "type": "ref",

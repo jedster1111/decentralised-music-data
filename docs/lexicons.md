@@ -1,6 +1,6 @@
 # Music Lexicon reference
 
-The [Lexicons](../lexicons/uk/co/jedthompson/music/) describe a listener's public library and a publisher's [artist catalogue](#artist-catalogue). The listener keeps one record per explicit save. The publisher maintains recordings and release editions.
+The [Lexicons](../lexicons/uk/co/jedthompson/music/) describe a listener's public library and a publisher's [artist catalogue](#artist-catalogue). The listener keeps one record per explicit save. The publisher maintains an artist profile, recordings and release editions.
 
 [Record types](#record-types) · [Fields](#fields) · [Artist credits](#artist-credits) · [Release context](#release-context) · [Catalogue IDs](#catalogue-ids) · [Examples](#examples) · [Artist catalogue](#artist-catalogue)
 
@@ -139,21 +139,28 @@ This [public save](work-packages/005-public-records.md#live-verification) follow
 
 ## Artist catalogue
 
-Both records use a TID key and include their full `$type`. In the examples The Tide Tables act as test publisher and Aphex Twin receives the artist credit.
+One artist profile lives at `at://<publisher DID>/uk.co.jedthompson.music.catalogue.profile/self`. Its required `name` is a string of 1–4096 bytes. The manager rejects whitespace-only names. Recordings and releases each use a TID key. All three records include their full `$type`.
 
 | Collection and `$type` | What the publisher maintains | Example |
 | --- | --- | --- |
-| [`uk.co.jedthompson.music.catalogue.recording`](../lexicons/uk/co/jedthompson/music/catalogue/recording.json) | One recording with its current sources. | [Windowlicker](../examples/catalogue/recording/3n5byzkyd4k2i.json) |
-| [`uk.co.jedthompson.music.catalogue.release`](../lexicons/uk/co/jedthompson/music/catalogue/release.json) | One edition with its own running order. | [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json) |
+| [`uk.co.jedthompson.music.catalogue.profile`](../lexicons/uk/co/jedthompson/music/catalogue/profile.json) | Current artist name for this repository. | [The Tide Tables](../examples/catalogue/profile/self.json) |
+| [`uk.co.jedthompson.music.catalogue.recording`](../lexicons/uk/co/jedthompson/music/catalogue/recording.json) | One recording with its current sources. | [North Pier](../examples/catalogue/recording/3n5c54naqvk2l.json) · [Windowlicker](../examples/catalogue/recording/3n5byzkyd4k2i.json) |
+| [`uk.co.jedthompson.music.catalogue.release`](../lexicons/uk/co/jedthompson/music/catalogue/release.json) | One edition with its own running order. | [North Pier (Single)](../examples/catalogue/release/3n5c54naqvl2l.json) · [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json) |
 
 | Field | Recording | Release | Type and limits |
 | --- | --- | --- | --- |
 | `title` | Required | Required | String, 1–4096 bytes |
-| `artistCredits` | Required | Required | Ordered array of one or more [artist credits](#artist-credits) |
+| `artistCredits` | Optional | Optional | Full override, an ordered array of one or more [artist credits](#artist-credits) |
 | `sources` | Required | — | Array of zero or more [`recording#source`](../lexicons/uk/co/jedthompson/music/catalogue/recording.json) objects. Each requires a `url` string in `uri` format. |
 | `tracks` | — | Required | Ordered array of one or more [recording addresses](#recording-addresses). Each string uses `at-uri` format and takes up to 1278 bytes. |
 
-An empty `sources` array means the publisher lists no source. A missing field makes the record invalid. Each player decides which provider URLs it supports. A valid URI alone cannot guarantee playback. For example, the test recording lists this song link.
+### Where the credit comes from
+
+When `artistCredits` is absent, use the artist profile in the record's own repository. The *North Pier* recording and single both omit it. A profile rename changes both credits on the next catalogue read. An explicit list replaces the entire default. An empty list is invalid. Resolve each recording and release separately so a guest on one track doesn't change the release credit.
+
+The manager copies the resolved recording credit into a new library track. An existing save keeps its original name through a rename or a profile outage. If the manager cannot resolve an omitted recording credit, it offers a retry on reload and leaves that track unsaved. An explicit recording credit works even if the release artist is unavailable.
+
+The Tide Tables published the *Windowlicker* test records with an explicit credit for Aphex Twin. An empty `sources` array means the publisher lists no source. Omitting `sources` makes the recording invalid. Each player decides which provider URLs it supports.
 
 ```json
 {
@@ -170,6 +177,6 @@ Use the complete `at://<publisher DID>/uk.co.jedthompson.music.catalogue.recordi
 
 The manager, MCP and Side A [read these addresses](../interop/fixtures.ts) alongside domain-prefixed IDs. The manager [checks for an existing save](../src/library/recordingWrites.test.ts) by exact identifier before creating a track. Editing its release preserves the recording address. MCP returns the references unchanged. Side A displays the address and uses only MusicBrainz IDs for YouTube discovery. All three skip a save containing a malformed ID, even alongside a valid one.
 
-In [005](work-packages/005-public-records.md), the manager browses one single by the test publisher. Soundings reads the test listener's tracks independently. It can display a track without a credit, release or recognised ID. Only a recording address for that publisher can trigger a catalogue lookup. Soundings looks for a direct HTTPS song link on `music.apple.com` and uses its region and song ID in Apple's player.
+In [005](work-packages/005-public-records.md), the manager looks up two test singles. Soundings reads the test listener's tracks independently. It displays the saved credit and can follow a recording with no explicit credit without loading the profile. It can display a track without a credit, release or recognised ID. Only a recording address for that publisher can trigger a catalogue lookup. Soundings looks for a direct HTTPS song link on `music.apple.com` and uses its region and song ID in Apple's player.
 
 The [004C reader trial](work-packages/004c-reader-interoperability.md#what-survived) and local demos also use `example.music.recording`. That collection remains read-only in the public manager. The [artist catalogue draft](artist-catalogue.md) discusses additional ideas such as DIDs in credits. Only the fields above are defined by these Lexicons.

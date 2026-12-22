@@ -1,0 +1,23 @@
+{
+  "lexicon": 1,
+  "id": "uk.co.jedthompson.music.catalogue.profile",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "The default artist for recordings and releases in this repository.",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Current artist display name.",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@
       "key": "tid",
       "record": {
         "type": "object",
-        "required": ["title", "artistCredits", "tracks"],
+        "required": ["title", "tracks"],
         "properties": {
           "title": {
             "type": "string",
@@ -17,7 +17,7 @@
           },
           "artistCredits": {
             "type": "array",
-            "description": "Release artists in credited order.",
+            "description": "Full release credit in display order. Omit to use the artist name from this repository's catalogue profile. Track credits resolve independently.",
             "minLength": 1,
             "items": {
               "type": "ref",

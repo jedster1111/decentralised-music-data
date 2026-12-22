@@ -4,8 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { atprotoLoopbackClientMetadata } from '@atproto/oauth-client-browser'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ArtistRelease } from '../src/catalogue/ArtistRelease'
-import { publisher, readSingle } from '../src/catalogue/artist'
-import { artistScope, publishSingle } from '../src/catalogue/publish'
+import { northPierKey, publisher, readSingle, trackFromSingle } from '../src/catalogue/artist'
+import { artistScope, publishProfile, publishSingle } from '../src/catalogue/publish'
 import { publisherOrigin } from '../src/catalogue/Publisher'
 import { useLibrary } from '../src/library/useLibrary'
 import { clientIdFor, loopbackClientId, requestedScope } from '../src/session/oauth'
@@ -52,8 +52,14 @@ function testRepositories() {
     const uri = 'at://' + repo + '/' + collection + '/' + rkey
     records.set(uri, { uri, cid: 'test', value })
   }
-  const publish = vi.fn(async (_, options) => {
-    const { repo, writes } = JSON.parse(options.body)
+  const publish = vi.fn(async (method, options) => {
+    const { repo, writes, collection, rkey, record, swapRecord } = JSON.parse(options.body)
+    if (method === '/xrpc/com.atproto.repo.putRecord') {
+      const current = records.get('at://' + repo + '/' + collection + '/' + rkey)
+      if ((current?.cid ?? null) !== swapRecord) return new Response(null, { status: 400 })
+      write(repo, collection, rkey, record)
+      return Response.json({})
+    }
     for (const item of writes) write(repo, item.collection, item.rkey, item.value)
     return Response.json({})
   })
@@ -74,6 +80,111 @@ function testRepositories() {
 function Manager({ account }) {
   return createElement(ArtistRelease, { library: useLibrary(account) })
 }
+
+const profileUri = 'at://' + publisher.did + '/uk.co.jedthompson.music.catalogue.profile/self'
+const readPier = () => readSingle(new AbortController().signal, northPierKey)
+
+test('the catalogue follows a rename while Soundings keeps the saved credit without the profile', async () => {
+  const { artist, listener, records, reads } = testRepositories()
+  const band = await publishProfile(artist, 'The Tide Tables')
+  const pier = await publishSingle(artist, northPierKey)
+  expect(pier.song).not.toHaveProperty('artistCredits')
+  expect(pier.single).not.toHaveProperty('artistCredits')
+  expect(pier.recordingCredits).toEqual([{ name: 'The Tide Tables' }])
+  expect(pier.releaseCredits).toEqual(pier.recordingCredits)
+  reads.length = 0
+  render(createElement(Manager, { account: listener }))
+  fireEvent.click(await screen.findByText('Add to library'))
+  await screen.findByText('Public save verified.')
+  expect(reads.filter((uri) => uri === profileUri)).toHaveLength(1)
+  const saved = [...records.values()].find(
+    ({ value }) => value.$type === track && value.title === 'North Pier',
+  )
+  expect(saved.value.artistCredits).toEqual(pier.recordingCredits)
+  expect(saved.value.catalogueIds).toEqual([pier.uri])
+  cleanup()
+
+  await publishProfile(artist, 'The Tides', band)
+  const renamed = await readPier()
+  expect(renamed.recordingCredits).toEqual([{ name: 'The Tides' }])
+  expect(renamed.releaseCredits).toEqual(renamed.recordingCredits)
+  expect(renamed.song).toEqual(pier.song)
+  expect(renamed.single).toEqual(pier.single)
+  render(createElement(Manager, { account: listener }))
+  await screen.findByText(/In library/)
+  screen.getByText('The Tides')
+  expect(listener.fetch).toHaveBeenCalledTimes(1)
+  cleanup()
+
+  records.delete(profileUri)
+  reads.length = 0
+  document.body.innerHTML = new DOMParser().parseFromString(player, 'text/html').body.innerHTML
+  await import('../north-pier/public/apple.js')
+  fireEvent.click(await screen.findByRole('button', { name: /North Pier.*The Tide Tables/ }))
+  await screen.findByText(/no current sources/)
+  expect(reads).not.toContain(profileUri)
+  expect(JSON.parse(document.getElementById('save').textContent).value.artistCredits).toEqual([
+    { name: 'The Tide Tables' },
+  ])
+})
+
+test('each explicit credit overrides only its own profile default', async () => {
+  const { artist, records, reads } = testRepositories()
+  await publishProfile(artist, 'The Tide Tables')
+  reads.length = 0
+  const explicit = await publishSingle(artist)
+  expect(reads).not.toContain(profileUri)
+  expect(trackFromSingle(explicit).value.artistCredits).toEqual([{ name: 'Aphex Twin' }])
+
+  const pier = await publishSingle(artist, northPierKey)
+  const song = records.get(pier.uri).value
+  const single = [...records.values()].find(({ uri }) => uri.endsWith('/' + northPierKey)).value
+  const guests = [{ name: 'The Tide Tables', joinPhrase: ' feat. ' }, { name: 'Kai' }]
+  song.artistCredits = guests
+  const collaboration = await readPier()
+  expect(trackFromSingle(collaboration).value.artistCredits).toEqual(guests)
+  expect(collaboration.releaseCredits).toEqual([{ name: 'The Tide Tables' }])
+  delete song.artistCredits
+  single.artistCredits = [{ name: 'Various Artists' }]
+  const compilation = await readPier()
+  expect(compilation.releaseCredits).toEqual(single.artistCredits)
+  expect(trackFromSingle(compilation).value.artistCredits).toEqual([{ name: 'The Tide Tables' }])
+  song.artistCredits = [{ name: ' ' }]
+  await expect(readPier()).rejects.toThrow('Missing credited name')
+})
+
+test('invalid or missing profiles never attribute a track to its release artist or block explicit credits', async () => {
+  const { artist, records } = testRepositories()
+  await publishProfile(artist, 'The Tide Tables')
+  const pier = await publishSingle(artist, northPierKey)
+  const band = records.get(profileUri)
+  for (const invalid of [
+    { ...band, uri: profileUri.replace(publisher.did, did) },
+    { ...band, value: { ...band.value, name: '  ' } },
+    { ...band, value: { ...band.value, $type: track } },
+    undefined,
+  ]) {
+    records.set(profileUri, invalid)
+    const result = await readPier()
+    expect(result.recordingCredits).toBeUndefined()
+    expect(() => trackFromSingle(result)).toThrow('profile')
+  }
+  records.get(pier.uri).value.artistCredits = [{ name: 'Guest' }]
+  const guest = await readPier()
+  expect(guest.releaseCredits).toBeUndefined()
+  expect(trackFromSingle(guest).value.artistCredits).toEqual([{ name: 'Guest' }])
+})
+
+test('a profile write uses the current version and will not replace a concurrent edit', async () => {
+  const { artist, records } = testRepositories()
+  await expect(publishProfile(artist, '  ')).rejects.toThrow('name')
+  expect(artist.fetch).not.toHaveBeenCalled()
+  const band = await publishProfile(artist, 'The Tide Tables')
+  const other = { ...band.value, name: 'New name' }
+  records.set(profileUri, { uri: profileUri, cid: 'new', value: other })
+  await expect(publishProfile(artist, 'Overwrite', band)).rejects.toThrow('differs')
+  expect(records.get(profileUri).value).toEqual(other)
+})
 
 test('a slow earlier read cannot restore a withdrawn source on the same track', async () => {
   const { artist, records } = testRepositories()
@@ -103,18 +214,24 @@ test('a slow earlier read cannot restore a withdrawn source on the same track', 
   expect(document.querySelector('iframe')).toBeNull()
 })
 
-test('only the test publisher gets the two catalogue create scopes', async () => {
+test('only the test publisher gets catalogue creation and profile editing permissions', async () => {
   const artist = atprotoLoopbackClientMetadata(loopbackClientId(publisherOrigin, artistScope))
   expect(artist.redirect_uris).toEqual([publisherOrigin + '/'])
   expect(artist.scope).toBe(
-    'atproto repo:uk.co.jedthompson.music.catalogue.recording?action=create repo:uk.co.jedthompson.music.catalogue.release?action=create',
+    'atproto repo:uk.co.jedthompson.music.catalogue.recording?action=create repo:uk.co.jedthompson.music.catalogue.release?action=create repo:uk.co.jedthompson.music.catalogue.profile?action=create repo:uk.co.jedthompson.music.catalogue.profile?action=update',
   )
   const manager = atprotoLoopbackClientMetadata(clientIdFor('http://127.0.0.1:5178'))
   expect(manager.scope).toBe(requestedScope)
-  expect(manager.scope).not.toContain('catalogue.recording')
+  expect(manager.scope).not.toContain('music.catalogue.')
   const { listener } = testRepositories()
   await expect(publishSingle({ ...listener, scope: artistScope })).rejects.toThrow('publisher')
   await expect(publishSingle({ ...listener, did: publisher.did })).rejects.toThrow('permissions')
+  await expect(publishProfile({ ...listener, scope: artistScope }, 'A')).rejects.toThrow(
+    'permission',
+  )
+  await expect(publishProfile({ ...listener, did: publisher.did }, 'A')).rejects.toThrow(
+    'permission',
+  )
   expect(listener.fetch).not.toHaveBeenCalled()
 })
 

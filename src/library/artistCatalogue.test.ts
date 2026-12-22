@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest'
 import song from '../../examples/catalogue/recording/3n5byzkyd4k2i.json'
 import single from '../../examples/catalogue/release/3n5byzkyd4l2i.json'
-import { recording, release } from '../generated/uk/co/jedthompson/music/catalogue'
+import band from '../../examples/catalogue/profile/self.json'
+import pier from '../../examples/catalogue/recording/3n5c54naqvk2l.json'
+import pierSingle from '../../examples/catalogue/release/3n5c54naqvl2l.json'
+import { profile, recording, release } from '../generated/uk/co/jedthompson/music/catalogue'
 import { isCatalogueRecordingUri } from './catalogue'
 
 test('the test release identifies its recording by publisher, collection and TID', () => {
@@ -16,7 +19,18 @@ test('the test release identifies its recording by publisher, collection and TID
   )
 })
 
-test('both catalogue records require a title and ordered artist credits', () => {
+test('one profile supplies the default for the North Pier recording and release', () => {
+  expect(profile.main.keySchema.matches('self')).toBe(true)
+  expect(profile.main.keySchema.matches('3n5c54naqvk2l')).toBe(false)
+  expect(profile.$parse(band)).toEqual(band)
+  for (const name of [undefined, '', 'é'.repeat(2049)])
+    expect(profile.$matches({ ...band, name })).toBe(false)
+  expect(recording.$parse(pier)).toEqual(pier)
+  expect(release.$parse(pierSingle)).toEqual(pierSingle)
+  expect(pierSingle.tracks.every(isCatalogueRecordingUri)).toBe(true)
+})
+
+test('both catalogue records require a title and accept only nonempty credit overrides', () => {
   for (const [schema, example] of [
     [recording, song],
     [release, single],
@@ -27,7 +41,7 @@ test('both catalogue records require a title and ordered artist credits', () => 
       { title: undefined },
       { title: '' },
       { title: 'é'.repeat(2049) },
-      { artistCredits: undefined },
+      { artistCredits: null },
       { artistCredits: [] },
       { artistCredits: [{ name: '' }] },
     ])

@@ -104,7 +104,7 @@ export async function readSource(value) {
     record.uri !== uri ||
     song?.$type !== recording ||
     !text(song.title) ||
-    !credits(song.artistCredits) ||
+    (song.artistCredits !== undefined && !credits(song.artistCredits)) ||
     !Array.isArray(song.sources)
   )
     throw new Error('Unexpected recording')
