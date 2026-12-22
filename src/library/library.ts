@@ -1,5 +1,5 @@
 import { artist, release, track, type defs } from '../generated/uk/co/jedthompson/music/library.ts'
-import { isRecordingUri, parseCatalogueId } from './catalogue.ts'
+import { isRecordingUri, isTrialRecordingUri, parseCatalogueId } from './catalogue.ts'
 
 export const collections = { artist, release, track }
 export type ArtistCredit = defs.ArtistCredit
@@ -10,14 +10,14 @@ export type Artist = artist.Main
 export type RecordValue = Artist | Track | Release
 export type Save = { key: string; value: RecordValue; source?: { uri: string; cid: string } }
 
-export function hasRecordingUri(value: RecordValue) {
-  return value.catalogueIds?.some(isRecordingUri) ?? false
+export function hasTrialRecordingUri(value: RecordValue) {
+  return value.catalogueIds?.some(isTrialRecordingUri) ?? false
 }
 
-// Keep examples and writes on the current draft. Only repository reads accept the trial.
+// The local trial collection remains readable but cannot be written publicly.
 export function readSave(collection: string, rkey: string, raw: unknown): Save {
   const save = readRepositorySave(collection, rkey, raw)
-  if (hasRecordingUri(save.value)) throw new Error('Recording AT URIs are read-only')
+  if (hasTrialRecordingUri(save.value)) throw new Error('Trial recording AT URIs are read-only')
   return save
 }
 
@@ -41,7 +41,7 @@ function validateTrackDetails(value: Track) {
   value.release?.catalogueIds?.forEach(parseCatalogueId)
 }
 
-function validateCredit(credit: ArtistCredit) {
+export function validateCredit(credit: ArtistCredit) {
   if (!credit.name.trim()) throw new Error('Missing credited name')
   credit.catalogueIds?.forEach(parseCatalogueId)
 }

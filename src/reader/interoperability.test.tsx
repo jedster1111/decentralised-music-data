@@ -14,10 +14,12 @@ import {
   confirmed,
   conventional,
   did,
+  direct,
   exact,
   handle,
   mb,
   numericDomain,
+  recordingUri,
   repository,
   type Scenario,
 } from '../../interop/fixtures'
@@ -57,9 +59,13 @@ test.each([...cases, numericDomain.manager])(
     for (const id of [a, b, ...identifiers]) {
       expect(index.get(id)?.map((save) => save.source?.uri) ?? []).toEqual(expected(id))
     }
-    for (const id of [exact, broad]) {
+    for (const [id, reference] of [
+      [exact, mb],
+      [broad, 'musicbrainz.org:' + broad],
+      [recordingUri, recordingUri],
+    ]) {
       const { existing, confirmedAbsent } = membershipFor({ index, status }, id)
-      const matches = expected('musicbrainz.org:' + id)
+      const matches = expected(reference)
       expect(existing?.map((save) => save.source?.uri) ?? []).toEqual(matches)
       expect(confirmedAbsent).toBe(!warnings.length && !matches.length)
     }
@@ -102,34 +108,38 @@ function Manager() {
   )
 }
 
-test.each([aOnly, aFirst, aLast, conventional, badMix])('manager · $name', async (scenario) => {
-  const repo = repository(scenario, true)
-  vi.stubGlobal('fetch', repo.request)
-  render(<Manager />)
-  await screen.findByText('Tracks')
-  const summary = document.querySelector('.track summary')!
-  fireEvent.click(summary)
-  const details = document.querySelector('.track pre')!.textContent
-  const { uri, value } = scenario.kept[0]
-  expect(details).toContain(uri)
-  expect(details).toContain(JSON.stringify(value, null, 2))
-  const membership = screen.queryByText(/In library/)
-  expect(Boolean(membership)).toBe(value.catalogueIds?.includes(mb) ?? false)
-  const recording = Boolean(value.catalogueIds?.includes(a))
-  expect(summary.textContent.includes('Recording AT URI')).toBe(recording)
-  expect(Boolean(screen.queryByText('Remove from library'))).toBe(!recording)
-  expect(Boolean(screen.queryByText('Remove release from public track'))).toBe(
-    scenario === conventional,
-  )
-  if (scenario === badMix) {
-    screen.getByText(/Skipped 1 record/)
-    expect(details).not.toContain(confirmed.uri)
-  }
-  if (scenario !== aOnly) expect(screen.queryByText('Add to library')).toBeNull()
-  expect(write).not.toHaveBeenCalled()
-  repo.verify()
-  if (import.meta.env.MODE === 'interop') showManager(scenario, summary, details)
-})
+test.each([aOnly, aFirst, aLast, conventional, badMix, direct])(
+  'manager · $name',
+  async (scenario) => {
+    const repo = repository(scenario, true)
+    vi.stubGlobal('fetch', repo.request)
+    render(<Manager />)
+    await screen.findByText('Tracks')
+    const summary = document.querySelector('.track summary')!
+    fireEvent.click(summary)
+    const details = document.querySelector('.track pre')!.textContent
+    const { uri, value } = scenario.kept[0]
+    expect(details).toContain(uri)
+    expect(details).toContain(JSON.stringify(value, null, 2))
+    const membership = screen.queryByText(/In library/)
+    expect(Boolean(membership)).toBe(value.catalogueIds?.includes(mb) ?? false)
+    const trial = Boolean(value.catalogueIds?.includes(a))
+    expect(summary.textContent.includes('Recording AT URI')).toBe(trial || scenario === direct)
+    expect(Boolean(screen.queryByText('Remove from library'))).toBe(!trial)
+    expect(Boolean(screen.queryByText('Remove release from public track'))).toBe(
+      scenario === conventional,
+    )
+    if (scenario === badMix) {
+      screen.getByText(/Skipped 1 record/)
+      expect(details).not.toContain(confirmed.uri)
+    }
+    if (scenario !== aOnly && scenario !== direct)
+      expect(screen.queryByText('Add to library')).toBeNull()
+    expect(write).not.toHaveBeenCalled()
+    repo.verify()
+    if (import.meta.env.MODE === 'interop') showManager(scenario, summary, details)
+  },
+)
 
 function showManager(scenario: Scenario, summary: Element, details: string) {
   const title = summary.querySelector('.title')!.firstChild!.textContent

@@ -4,7 +4,7 @@ import type { Library } from './useLibrary'
 import type { LibraryResult } from './LibraryReader'
 import { LibraryLabel } from './LibraryLabel'
 import { describe, search } from './display'
-import { collections, hasRecordingUri, type ManagedCollection, type Save } from './library'
+import { collections, hasTrialRecordingUri, type ManagedCollection, type Save } from './library'
 
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const collectionKinds = Object.keys(collections) as ManagedCollection[]
@@ -61,7 +61,7 @@ function sourceLabel(entry: string) {
 function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const { value, key } = save
-  const readOnly = hasRecordingUri(value)
+  const readOnly = hasTrialRecordingUri(value)
   return (
     <details
       onToggle={(event) => {
@@ -79,7 +79,7 @@ function Entry({ save, onRemove }: { save: Save; onRemove?: () => void }) {
             ('references' in value ? 'Earlier format' : 'Unmatched')}
         </span>
       </summary>
-      {readOnly && <small>Saves with recording AT URIs are read-only.</small>}
+      {readOnly && <small>Saves with trial recording AT URIs are read-only.</small>}
       {!readOnly && onRemove && (
         <RemovalConfirmation
           save={save}

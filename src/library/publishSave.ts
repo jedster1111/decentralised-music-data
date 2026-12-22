@@ -1,21 +1,23 @@
 import { TID } from '@atproto/common-web'
 import { lexEquals } from '@atproto/lex'
-import {
-  collections,
-  readSave,
-  type RecordValue,
-  type ManagedCollection,
-  type Save,
-} from './library'
+import { readSave, type RecordValue, type ManagedCollection, type Save } from './library'
 import type { CreateSave, NewSave } from './LibraryWriter'
 import { loadForWrite, readAfterWrite } from './writeChecks'
 import { testAccount } from '../session/testAccount'
-import { membershipFor, withIndex } from './membership'
+import { indexSaves, membershipId } from './membership'
 
 export type PreparedSave = NewSave & {
   id: string
   did: string
   uri: string
+}
+
+function readDraft(kind: ManagedCollection, did: string, id: string, rkey: string, raw: unknown) {
+  const { key, value } = readSave(kind, rkey, raw)
+  if (did !== testAccount.did) throw new Error('Unexpected save destination')
+  if (!value.catalogueIds?.includes(membershipId(id)))
+    throw new Error('The save does not identify the selected item')
+  return { id, did, rkey, uri: 'at://' + did + '/' + key, value }
 }
 
 export function prepareSave(
@@ -24,9 +26,7 @@ export function prepareSave(
   id: string,
   item: RecordValue,
 ): PreparedSave {
-  const rkey = TID.nextStr()
-  const { key, value } = readSave(kind, rkey, { ...item, savedAt: new Date().toISOString() })
-  return { id, did, rkey, uri: 'at://' + did + '/' + key, value }
+  return readDraft(kind, did, id, TID.nextStr(), { ...item, savedAt: new Date().toISOString() })
 }
 
 export function atDraftAddress(saves: Save[], draft: PreparedSave) {
@@ -41,17 +41,16 @@ export async function publishSave(
   create: CreateSave,
   signal: AbortSignal,
 ) {
-  if (draft.did !== testAccount.did || draft.value.$type !== collections[kind].$type)
-    throw new Error('Unexpected save destination')
+  // A retry may arrive with an already prepared draft.
+  const { rkey, value, uri } = readDraft(kind, draft.did, draft.id, draft.rkey, draft.value)
+  if (draft.uri !== uri) throw new Error('Unexpected save destination')
   const before = await loadForWrite(kind, signal)
   const found = atDraftAddress(before.saves, draft)
   if (found) return { outcome: found, library: before } as const
-  if (membershipFor(withIndex(kind, before), draft.id).existing)
+  const index = indexSaves(kind, before.saves)
+  if (value.catalogueIds?.some((id) => index.has(id)))
     return { outcome: 'existing', library: before } as const
 
-  const { rkey, value } = draft
-  // A retry can arrive with an already prepared draft. Check what will actually be sent.
-  readSave(kind, rkey, value)
   const after = await readAfterWrite(kind, () => create({ rkey, value }, signal), signal)
   if (after) {
     const outcome = atDraftAddress(after.saves, draft)

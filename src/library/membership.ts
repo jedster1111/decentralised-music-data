@@ -1,16 +1,17 @@
-import { musicBrainzCatalogueId } from './catalogue'
+import { isRecordingUri, musicBrainzCatalogueId } from './catalogue'
 import { collections, type ManagedCollection, type Save } from './library'
 import type { CollectionResult } from './LibraryReader'
 
 export type SaveIndex = ReadonlyMap<string, Save[]>
-export type CollectionRead = CollectionResult & { index: SaveIndex }
+type IndexedCollection = Pick<CollectionResult, 'status'> & { index: SaveIndex }
 
-export function withIndex(kind: ManagedCollection, result: CollectionResult): CollectionRead {
-  return { ...result, index: indexSaves(kind, result.saves) }
+// Search supplies a bare MusicBrainz UUID. Artist catalogues supply the full AT URI.
+export function membershipId(id: string) {
+  return isRecordingUri(id) ? id : musicBrainzCatalogueId(id)
 }
 
-export function membershipFor(library: Pick<CollectionRead, 'status' | 'index'>, id: string) {
-  const existing = library.index.get(musicBrainzCatalogueId(id))
+export function membershipFor(library: IndexedCollection, id: string) {
+  const existing = library.index.get(membershipId(id))
   return { existing, confirmedAbsent: library.status === 'complete' && !existing }
 }
 

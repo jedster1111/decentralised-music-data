@@ -1,6 +1,7 @@
 import { collections, type ManagedCollection, type RecordValue, type Track } from './library'
 import type { Account } from '../session/useSession'
 import { permissionsFor } from '../session/oauth'
+import { testAccount } from '../session/testAccount'
 
 export type NewSave = { rkey: string; value: RecordValue }
 type SaveTarget = { rkey: string; cid: string }
@@ -14,7 +15,7 @@ export type UpdateTrack = (
 export type DeleteSave = (target: SaveTarget, signal: AbortSignal) => Promise<void>
 
 export function repositoryWriter(account: Account, kind: ManagedCollection) {
-  const allowed = permissionsFor(account.scope, kind)
+  const allowed = permissionsFor(account.did === testAccount.did ? account.scope : undefined, kind)
   const create: CreateSave = ({ rkey, value }, signal) =>
     write('createRecord', { rkey, record: value }, signal)
   const remove: DeleteSave = ({ rkey, cid }, signal) =>
