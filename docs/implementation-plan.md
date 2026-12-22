@@ -1,21 +1,22 @@
 # Music library prototype
 
-## Handoff · 004A · Artist catalogue design
+## Handoff · 004B · Play North Pier after the band changes distributors
 
-**Design and independent review complete.** [004A · Design an artist-controlled catalogue](work-packages/004a-artist-catalogue.md) is local on `codex/004a-artist-catalogue`, based on the unmerged 003 research. Jed hasn't selected the next package or approved implementation or a merge.
+**Ready for orchestration.** [004B · Play North Pier after the band changes distributors](work-packages/004b-distributor-change.md) is on `codex/004b-distributor-change`, starting at `ccbb489`. Jed chose the listener-first demo. Implementation and independent review are pending. The 003 and 004A branches remain unmerged.
+
+**What to try.** Play the same saved studio recording from two successive simulated distributors. Withdraw the original and let the listener deliberately choose the remaster. Use local audio and fictional records. Leave the existing clients and shared format alone.
+
+**Next chat.** Orchestrate 004B from the linked package, verify playback and bring Jed the local demo.
+
+## Evidence from earlier packages
+
+**[004A · Design an artist-controlled catalogue](work-packages/004a-artist-catalogue.md).** Design and independent review complete on `codex/004a-artist-catalogue`.
 
 **The design.** In the [catalogue draft](artist-catalogue.md), the album and single share the band's recording AT URI. The Tide Tables update their source list in one place. Jed [agreed to try that same URI in the listener's `catalogueIds`](artist-catalogue.md#one-list-of-recording-identifiers) alongside conventional IDs for the same recording. The [existing save](../examples/library/track/3jzfcijpj2z2c.json) remains unmatched.
 
 **Checked locally.** An [independent reviewer](work-packages/004a-artist-catalogue.md#independent-review) reconstructed 23 track positions across three releases and followed the source changes. With simulated responses, [all three current readers](work-packages/004a-artist-catalogue.md#listener-reference-check) skipped the entire save when it included a bare AT URI, even alongside a valid MusicBrainz ID. Test readers before enabling writes. No applications, Lexicons or saves changed. Publication, live playback and migration remain untested in 004A.
 
-**Possible next demos**
-
-1. **Read a local catalogue independently.** Give a reader the fictional *Low Water* releases and a confirmed *North Pier* reference. Change distributors, then remove all sources. Check whether it keeps the same save, distinguishes the remaster and reports why it can't play the original.
-2. **Try the library change offline.** Give the manager, MCP server and player identical examples with recording AT URIs and conventional IDs. Check that each keeps the save visible and distinguishes an artist's recording from a provider's copy.
-
-**Question for Jed.** Should we first test the artist's catalogue with an independent reader or test the listener reference across the three existing clients?
-
-## Evidence from earlier packages
+**Deferred library experiment.** Give the manager, MCP server and player identical examples with recording AT URIs and conventional IDs. Check that each keeps the save visible and distinguishes an artist's recording from a provider's copy.
 
 **[003 · ATProto-native music distribution and interoperability](work-packages/003-atproto-music-distribution.md).** Research and independent review are complete. No integration was selected. The applications and shared records are unchanged.
 
