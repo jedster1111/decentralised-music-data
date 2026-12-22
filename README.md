@@ -16,6 +16,18 @@ Our [distribution research](docs/work-packages/003-atproto-music-distribution.md
 
 See the [library draft](docs/library.md) for how saves work, with [example records](examples/library/). The [prototype plan](docs/implementation-plan.md) tracks what we've tested and what's still open. The [decision notes](docs/decisions.md) explain the design choices.
 
+## Save in one app and play in another
+
+With Node.js 26 and npm 12, run `npm ci` once at the repository root if dependencies aren't installed. Start both local apps with one command.
+
+```sh
+npm run demo:004d
+```
+
+In the [local manager](http://127.0.0.1:5176/), save *North Pier* from track 3 of *Low Water*. Close that tab and leave the server running. Open [Soundings](http://127.0.0.1:5176/player), choose your saved track and press play. Switch distributors, refresh the catalogue and play again. The [004D walkthrough](docs/work-packages/004d-save-and-play.md#try-it-locally) includes a catalogue outage and reset.
+
+The listener's library, artist catalogue and audio all live on this computer. No sign-in or public writes are involved. Stopping the server clears the simulated library.
+
 ## Try the distributor change
 
 Use Node.js 26 and npm 12 from the repository root. This standalone player generates two short audio clips locally. It needs no install, account or other app.
