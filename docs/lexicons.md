@@ -1,8 +1,8 @@
 # Music Lexicon reference
 
-The [current Lexicons](../lexicons/uk/co/jedthompson/music/library/) describe a listener's public library. Each record is one explicit save. The [artist catalogue](#artist-catalogue-proposal) is still a proposal.
+The [Lexicons](../lexicons/uk/co/jedthompson/music/) describe a listener's public library and a publisher's [artist catalogue](#artist-catalogue). The listener keeps one record per explicit save. The publisher maintains recordings and release editions.
 
-[Record types](#record-types) · [Fields](#fields) · [Artist credits](#artist-credits) · [Release context](#release-context) · [Catalogue IDs](#catalogue-ids) · [Examples](#examples)
+[Record types](#record-types) · [Fields](#fields) · [Artist credits](#artist-credits) · [Release context](#release-context) · [Catalogue IDs](#catalogue-ids) · [Examples](#examples) · [Artist catalogue](#artist-catalogue)
 
 ## Record types
 
@@ -45,7 +45,7 @@ The [library draft](library.md) also asks writers to use nonblank names, titles 
 
 ## Artist credits
 
-[`uk.co.jedthompson.music.library.defs#artistCredit`](../lexicons/uk/co/jedthompson/music/library/defs.json) describes one credited performer on a release or track. A credit creates no artist save.
+[`uk.co.jedthompson.music.library.defs#artistCredit`](../lexicons/uk/co/jedthompson/music/library/defs.json) describes one credited performer in the library or artist catalogue. A credit creates no artist save.
 
 | Field | Required | Type and meaning |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ Between names, a missing `joinPhrase` adds a comma and a space. An empty string 
 
 ## Catalogue IDs
 
-[`uk.co.jedthompson.music.library.defs#catalogueId`](../lexicons/uk/co/jedthompson/music/library/defs.json) is a string of 5–1278 bytes. The [library rules](library.md#catalogue-ids) give it the form `domain:id`.
+Each entry is a string of 5–1278 bytes. Artist saves, release saves, credits and release context all use [`uk.co.jedthompson.music.library.defs#catalogueId`](../lexicons/uk/co/jedthompson/music/library/defs.json). The [library rules](library.md#catalogue-ids) give it the form `domain:id`.
 
 - Split at the first colon. The lowercase domain can have up to 253 characters. The nonblank ID can have up to 1024 UTF-8 bytes. In `catalogue.example:Studio:AbC`, preserve `Studio:AbC` exactly.
 - All entries in a list identify the same item. Order carries no preference. Avoid duplicates and preserve unfamiliar IDs.
@@ -79,6 +79,8 @@ For `musicbrainz.org`, use the lowercase hyphenated UUID of the appropriate enti
 | Artist save or artist credit | Artist |
 | Release save or a track's `release` | Release group |
 | Track save | Recording |
+
+Only a [track's top-level `catalogueIds`](../lexicons/uk/co/jedthompson/music/library/track.json) can also contain [recording AT URIs](#recording-addresses). Each entry can use either form. The same length and count limits apply. The artist keeps provider links on the recording.
 
 ## Examples
 
@@ -118,15 +120,54 @@ In this save of *Nude*, the top-level ID identifies the recording. The two neste
 }
 ```
 
-## Artist catalogue proposal
+### A track saved from a catalogue
 
-The [artist catalogue draft](artist-catalogue.md) describes two more record types. Neither has a Lexicon in this repository yet.
+This example follows the [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json). The listener copies the display details and keeps the same recording address as the publisher's tracklist. A separate save with only a MusicBrainz ID remains distinct even when the titles match.
 
-| Proposed record | Owner | What it would contain |
+```json
+{
+  "$type": "uk.co.jedthompson.music.library.track",
+  "title": "Windowlicker",
+  "artistCredits": [{ "name": "Aphex Twin" }],
+  "release": { "title": "Windowlicker (005 test release)" },
+  "catalogueIds": [
+    "at://did:plc:ghxhnq7kuk2yazw23k3tnoau/uk.co.jedthompson.music.catalogue.recording/3n5byzkyd4k2i"
+  ],
+  "savedAt": "2026-12-22T21:35:30.000Z"
+}
+```
+
+## Artist catalogue
+
+Both records use a TID key and include their full `$type`. In the examples The Tide Tables act as test publisher and Aphex Twin receives the artist credit.
+
+| Collection and `$type` | What the publisher maintains | Example |
 | --- | --- | --- |
-| Recording | Artist | Title, credits and a list of current sources. Each `sources` entry in the [005 proposal](work-packages/005-public-records.md#what-each-record-carries) has a `url` pointing to the song at a streaming service. |
-| Release | Artist | One specific edition with an ordered list of recording AT URIs. |
+| [`uk.co.jedthompson.music.catalogue.recording`](../lexicons/uk/co/jedthompson/music/catalogue/recording.json) | One recording with its current sources. | [Windowlicker](../examples/catalogue/recording/3n5byzkyd4k2i.json) |
+| [`uk.co.jedthompson.music.catalogue.release`](../lexicons/uk/co/jedthompson/music/catalogue/release.json) | One edition with its own running order. | [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json) |
 
-The listener's track would carry the artist's recording AT URI in its top-level `catalogueIds`. The player would read the current link from the recording and decide how to play it. The first proposed source is an Apple Music song link.
+| Field | Recording | Release | Type and limits |
+| --- | --- | --- | --- |
+| `title` | Required | Required | String, 1–4096 bytes |
+| `artistCredits` | Required | Required | Ordered array of one or more [artist credits](#artist-credits) |
+| `sources` | Required | — | Array of zero or more [`recording#source`](../lexicons/uk/co/jedthompson/music/catalogue/recording.json) objects. Each requires a `url` string in `uri` format. |
+| `tracks` | — | Required | Ordered array of one or more [recording addresses](#recording-addresses). Each string uses `at-uri` format and takes up to 1278 bytes. |
 
-**Current client behaviour.** The [reader trial](work-packages/004c-reader-interoperability.md#what-survived) recognises DID-based recording URIs in the illustrative `example.music.recording` collection. The public manager [blocks writes](../src/library/recordingWrites.test.ts) of those references. The collection names and shared format for public use remain open.
+An empty `sources` array means the publisher lists no source. A missing field makes the record invalid. Each player decides which provider URLs it supports. A valid URI alone cannot guarantee playback. For example, the test recording lists this song link.
+
+```json
+{
+  "$type": "uk.co.jedthompson.music.catalogue.recording",
+  "title": "Windowlicker",
+  "artistCredits": [{ "name": "Aphex Twin" }],
+  "sources": [{ "url": "https://music.apple.com/gb/song/281953327" }]
+}
+```
+
+### Recording addresses
+
+Use the complete `at://<publisher DID>/uk.co.jedthompson.music.catalogue.recording/<TID>` in release tracklists and library tracks. Check the DID, collection and key in addition to the Lexicon's string constraints. Reject handles, queries, fragments and extra path segments. Compare the whole address exactly. Omitting the CID lets a player find new links after the publisher updates the recording.
+
+The manager, MCP and Side A [read these addresses](../interop/fixtures.ts) alongside domain-prefixed IDs. MCP returns the references unchanged. Side A displays the address and uses only MusicBrainz IDs for YouTube discovery. All three skip a save containing a malformed ID, even alongside a valid one.
+
+The [004C reader trial](work-packages/004c-reader-interoperability.md#what-survived) and local demos also use `example.music.recording`. That collection remains read-only in the public manager. The [artist catalogue draft](artist-catalogue.md) discusses additional ideas such as DIDs in credits. Only the fields above are defined by these Lexicons.

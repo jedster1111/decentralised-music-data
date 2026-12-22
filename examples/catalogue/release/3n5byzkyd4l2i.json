@@ -1,0 +1,8 @@
+{
+  "$type": "uk.co.jedthompson.music.catalogue.release",
+  "title": "Windowlicker (005 test release)",
+  "artistCredits": [{ "name": "Aphex Twin" }],
+  "tracks": [
+    "at://did:plc:ghxhnq7kuk2yazw23k3tnoau/uk.co.jedthompson.music.catalogue.recording/3n5byzkyd4k2i"
+  ]
+}

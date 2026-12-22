@@ -12,11 +12,13 @@ import {
   cases,
   confirmed,
   conventional,
+  direct,
   exact,
   handle,
   masters,
   mb,
   numericDomain,
+  recordingUri,
   release,
   repository,
   type Scenario,
@@ -77,7 +79,7 @@ async function selectTrack(scenario: Scenario) {
   return { player, verify: repo.verify }
 }
 
-test.each([aOnly, aFirst, aLast, conventional, badMix])(
+test.each([aOnly, aFirst, aLast, conventional, badMix, direct])(
   'Side A selection · $name',
   async (scenario) => {
     vi.mocked(discover).mockResolvedValue([])
@@ -87,6 +89,10 @@ test.each([aOnly, aFirst, aLast, conventional, badMix])(
       player.getByText(uri)
       player.getByText(a)
       player.getByText('The Tide Tables · Low Water')
+    }
+    if (scenario === direct) {
+      player.getByText(uri)
+      player.getByText(recordingUri)
     }
     if (value.catalogueIds?.includes(mb)) {
       await player.findByText(/No YouTube streaming links/)

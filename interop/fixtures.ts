@@ -1,5 +1,7 @@
 // Test data only. The three readers make their own validation and matching decisions.
 import unmatched from '../examples/library/track/3jzfcijpj2z2c.json' with { type: 'json' }
+import song from '../examples/catalogue/recording/3n5byzkyd4k2i.json' with { type: 'json' }
+import single from '../examples/catalogue/release/3n5byzkyd4l2i.json' with { type: 'json' }
 // @ts-expect-error The standalone 004B demo uses plain JavaScript.
 import { save } from '../north-pier/fixtures.js'
 
@@ -79,21 +81,38 @@ const invalid = {
   Fragment: a + '#/title',
   'Reserved key': a.slice(0, -1) + '..',
 }
-const misplaced = scenario(
-  'Wrong level',
-  [neighbour],
-  [
-    record({ $type: artist, name: 'The Tide Tables', catalogueIds: [a] }),
-    record({ $type: release, title: 'Low Water', catalogueIds: [a] }),
-    record({ ...unmatched, artistCredits: [{ name: 'The Tide Tables', catalogueIds: [a] }] }),
-    record({ ...unmatched, release: { title: 'Low Water', catalogueIds: [a] } }, '3jzfcijpj2z2f'),
-  ],
-)
+function misplaced(label: string, id: string) {
+  const catalogueIds = [id]
+  return scenario(
+    label,
+    [neighbour],
+    [
+      record({ $type: artist, name: 'The Tide Tables', catalogueIds }),
+      record({ $type: release, title: 'Low Water', catalogueIds }),
+      record({ ...unmatched, artistCredits: [{ name: 'The Tide Tables', catalogueIds }] }),
+      record({ ...unmatched, release: { title: 'Low Water', catalogueIds } }, '3jzfcijpj2z2f'),
+    ],
+  )
+}
 export const badMix = scenario(
   'Distributor audio beside MusicBrainz',
   [neighbour],
   [withIds(mb, audio)],
 )
+
+export const recordingUri = single.tracks[0]
+export const windowlicker = record({
+  $type: track,
+  title: song.title,
+  artistCredits: song.artistCredits,
+  release: { title: single.title },
+  catalogueIds: [recordingUri],
+  savedAt: '2026-12-22T21:35:30.000Z',
+})
+const songMb = 'musicbrainz.org:6e2ca4ec-eda1-4ce4-8d65-1d9366ba8079'
+export const sameTitle = record({ ...windowlicker.value, catalogueIds: [songMb] }, '3jzfcijpj2z2f')
+export const direct = scenario('Artist catalogue', [windowlicker])
+
 export const cases = [
   ...singles,
   masters,
@@ -104,7 +123,32 @@ export const cases = [
     scenario(label, [neighbour], [withIds(id)]),
     scenario(label + ' beside MusicBrainz', [neighbour], [withIds(mb, id)]),
   ]),
-  misplaced,
+  misplaced('Wrong level', a),
+  direct,
+  scenario('Two saves with the same title', [windowlicker, sameTitle]),
+  scenario('Artist address without album or credits', [
+    record({ $type: track, title: song.title, catalogueIds: [recordingUri] }),
+  ]),
+  scenario('Artist address beside MusicBrainz', [
+    record({ ...windowlicker.value, catalogueIds: [songMb, recordingUri] }),
+  ]),
+  misplaced('Artist recording outside track IDs', recordingUri),
+  scenario(
+    'Artist recording with a non-TID key',
+    [neighbour],
+    [withIds(recordingUri.replace('3n5byzkyd4k2i', 'A'))],
+  ),
+  scenario(
+    'Artist release as a recording',
+    [neighbour],
+    [withIds(recordingUri.replace(song.$type, single.$type))],
+  ),
+  scenario(
+    'Artist recording with a handle',
+    [neighbour],
+    [withIds(recordingUri.replace(/did:plc:[a-z2-7]+/, 'thetidetables.bsky.social'))],
+  ),
+  scenario('Artist recording with a fragment', [neighbour], [withIds(recordingUri + '#/title')]),
 ]
 
 // Observed disagreement, pending a format decision. Both produce the same page in the same order.

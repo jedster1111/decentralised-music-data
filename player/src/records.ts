@@ -1,4 +1,5 @@
 import { isValidHandle, parseAtUriString } from '@atproto/syntax'
+import { recording } from './generated/uk/co/jedthompson/music/catalogue'
 import { artist, release, track, type defs } from './generated/uk/co/jedthompson/music/library'
 
 export type Track = track.Main
@@ -37,7 +38,9 @@ export function isRecordingUri(id: string) {
   const record = parseAtUriString(id, { type: 'public' })
   if (!record.success || /%(?![a-f0-9]{2})/i.test(record.value.authority)) return false
   const { collection, rkey, hash } = record.value
-  return collection === 'example.music.recording' && !!rkey && hash === undefined
+  if (!rkey || hash !== undefined) return false
+  if (collection === 'example.music.recording') return true
+  return collection === recording.$type && recording.main.keySchema.matches(rkey)
 }
 
 function validTrackId(id: string) {

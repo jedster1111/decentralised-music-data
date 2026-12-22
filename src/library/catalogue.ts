@@ -1,4 +1,5 @@
 import { parseAtUriString } from '@atproto/syntax'
+import { recording } from '../generated/uk/co/jedthompson/music/catalogue.ts'
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const domainLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
@@ -12,13 +13,26 @@ export function musicBrainzCatalogueId(id: string) {
   return 'musicbrainz.org:' + id
 }
 
-// The trial accepts a whole public recording record, never a handle or a field within it.
-export function isRecordingUri(value: string) {
-  if (!value.startsWith('at://did:') || /%(?![0-9a-f]{2})/i.test(value)) return false
+function recordingCollection(value: string) {
+  if (!value.startsWith('at://did:') || /%(?![0-9a-f]{2})/i.test(value)) return
   const parsed = parseAtUriString(value, { type: 'public' })
-  if (!parsed.success) return false
+  if (!parsed.success) return
   const { collection, rkey, hash } = parsed.value
-  return collection === 'example.music.recording' && !!rkey && hash === undefined
+  if (!rkey || hash !== undefined) return
+  if (collection === 'example.music.recording') return collection
+  if (collection === recording.$type && recording.main.keySchema.matches(rkey)) return collection
+}
+
+export function isRecordingUri(value: string) {
+  return recordingCollection(value) !== undefined
+}
+
+export function isCatalogueRecordingUri(value: string) {
+  return recordingCollection(value) === recording.$type
+}
+
+export function isTrialRecordingUri(value: string) {
+  return recordingCollection(value) === 'example.music.recording'
 }
 
 export function parseCatalogueId(value: string) {

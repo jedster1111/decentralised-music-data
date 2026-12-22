@@ -74,7 +74,9 @@ The library names describe what a listener keeps. Use the following MusicBrainz 
 
 ## Catalogue IDs
 
-An artist, release, track or individual artist credit may have a `catalogueIds` array with up to 32 strings. Split each string at the **first colon only**. For example, `catalogue.example:album:482` identifies `album:482` in `catalogue.example`. Preserve the suffix exactly, including case and any further colons.
+An artist, release, track or individual artist credit may have a `catalogueIds` array with up to 32 strings. A track's release context can also carry IDs. For domain-prefixed IDs, split each string at the **first colon only**. For example, `catalogue.example:album:482` identifies `album:482` in `catalogue.example`. Preserve the suffix exactly, including case and any further colons.
+
+A track's top-level list also accepts [DID-based recording AT URIs](lexicons.md#recording-addresses). Keep each full address as a single identifier. A track can use both forms for the same recording, in either order. The [Windowlicker example](lexicons.md#a-track-saved-from-a-catalogue) points straight to the publisher's recording. Changing a source there leaves the listener's save intact.
 
 Start with [the album example](../examples/library/release/3jzfcijpj2z2b.json). Suppose a second catalogue identifies the same album across editions. After confirming the match, update just the following field in the existing record. The second catalogue is fictional.
 

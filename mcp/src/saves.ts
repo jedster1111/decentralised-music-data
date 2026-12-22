@@ -1,5 +1,6 @@
 import { isDidIdentifier, isValidHandle, parseAtUriString } from '@atproto/syntax'
 import { z } from 'zod'
+import { recording } from './generated/uk/co/jedthompson/music/catalogue.js'
 import { artist, release, track } from './generated/uk/co/jedthompson/music/library.js'
 
 export type Collection = typeof artist.main | typeof release.main | typeof track.main
@@ -26,13 +27,10 @@ function validTrackId(reference: string) {
   const record = parseAtUriString(reference, { type: 'public' })
   if (!record.success) return false
   const { authority, collection, rkey, hash } = record.value
-  return (
-    isDidIdentifier(authority) &&
-    !/%(?![0-9a-f]{2})/i.test(authority) &&
-    collection === 'example.music.recording' &&
-    rkey !== undefined &&
-    hash === undefined
-  )
+  if (!isDidIdentifier(authority) || /%(?![0-9a-f]{2})/i.test(authority)) return false
+  if (!rkey || hash !== undefined) return false
+  if (collection === 'example.music.recording') return true
+  return collection === recording.$type && recording.main.keySchema.matches(rkey)
 }
 
 function validArtist(artist: { name: string; catalogueIds?: string[] }) {
@@ -51,7 +49,7 @@ function validTrackDetails(value: track.Main) {
   return !value.release || validTitleAndIds(value.release)
 }
 
-// Only top-level track IDs can use the trial recording addresses.
+// Only top-level track IDs can refer directly to a recording.
 function readable(value: Value) {
   // The Lexicon datetime validator accepts impossible dates such as February 31.
   if (value.savedAt && !calendarDate.safeParse(value.savedAt.slice(0, 10)).success) return false

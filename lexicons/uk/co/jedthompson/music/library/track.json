@@ -45,12 +45,14 @@
           },
           "catalogueIds": {
             "type": "array",
-            "description": "Each entry pairs a music catalogue with the ID it uses for this track. Omit this field if no catalogue ID is known.",
+            "description": "Identifiers for the same recording. Omit this field if no catalogue ID is known.",
             "minLength": 1,
             "maxLength": 32,
             "items": {
-              "type": "ref",
-              "ref": "uk.co.jedthompson.music.library.defs#catalogueId"
+              "type": "string",
+              "description": "A domain-prefixed catalogue ID or the full DID-based AT URI of a uk.co.jedthompson.music.catalogue.recording record.",
+              "minLength": 5,
+              "maxLength": 1278
             }
           },
           "savedAt": {

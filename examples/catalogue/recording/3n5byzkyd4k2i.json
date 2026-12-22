@@ -1,0 +1,6 @@
+{
+  "$type": "uk.co.jedthompson.music.catalogue.recording",
+  "title": "Windowlicker",
+  "artistCredits": [{ "name": "Aphex Twin" }],
+  "sources": [{ "url": "https://music.apple.com/gb/song/281953327" }]
+}
