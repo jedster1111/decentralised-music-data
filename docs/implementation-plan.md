@@ -2,7 +2,7 @@
 
 ## Proposed · 005 · Play a public save from the artist's PDS
 
-[Draft for Jed](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. Jed can set up a separate test artist account. Try one public recording, its audio blob and a fresh listener save. [Earlier prototypes need no migration](decisions.md#artist-catalogue-design). Scope and public changes are still open. See [which demos use real records](../README.md#which-demos-use-real-records).
+[Draft for Jed](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. [The Tide Tables and the listener](work-packages/005-public-records.md#test-accounts) have separate repositories. Try one public recording, its audio blob and a fresh listener save. [Earlier prototypes need no migration](decisions.md#artist-catalogue-design). Scope and public changes are still open. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
 
 ## Handoff · 004D · Save from an artist's catalogue and play in another app
 

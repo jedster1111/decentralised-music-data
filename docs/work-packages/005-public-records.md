@@ -4,6 +4,15 @@
 
 Can I save a track from a band's real AT Protocol repository, close the manager and hear the band's uploaded audio in a fresh player using only my public library as the starting point?
 
+## Test accounts
+
+| Role | Handle | DID |
+| --- | --- | --- |
+| Artist | `thetidetables.bsky.social` | [`did:plc:ghxhnq7kuk2yazw23k3tnoau`](https://plc.directory/did:plc:ghxhnq7kuk2yazw23k3tnoau) |
+| Listener | `music-data-test.bsky.social` | [`did:plc:jjo5byrotxycqwottwh2tlfd`](https://plc.directory/did:plc:jjo5byrotxycqwottwh2tlfd) |
+
+We resolved both handles, checked the reverse links in their DID documents and confirmed each identity with its PDS. At planning time the listener had all three [library collections](../lexicons.md#record-types). The artist had no collections under `uk.co.jedthompson.music`. These checks required no sign-in.
+
 ## Proposed walkthrough
 
 1. **Publish as The Tide Tables.** Use a separate test account and the [original 20-second studio clip](../../north-pier/render-audio.js). Upload the WAV to the artist's PDS. Include the returned blob reference in the recording's sources. Publish the *North Pier* single with one track pointing to that recording by DID-based AT URI.
@@ -22,7 +31,7 @@ The [AT Protocol blob specification](https://atproto.com/specs/blob) describes h
 
 Choose the artist collection names and review one example of each record before adopting a shared format. The proposed single keeps this first test to one audio upload. A full album, changing distributors, matching older saves and migration can stay outside 005. [Pre-release clients can change together](../decisions.md#artist-catalogue-design).
 
-Confirm the two account identities and the exact public writes with Jed before publication. The clip and records will be publicly copyable. Keep artist publishing credentials separate from the listener session.
+Before publication, check each signed-in DID against the table and agree the exact public writes with Jed. The clip and records will be publicly copyable. Keep artist publishing credentials separate from the listener session.
 
 ## How to verify it
 

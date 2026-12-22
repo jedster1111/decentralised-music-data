@@ -222,7 +222,7 @@ For a future library experiment, we agreed to try the band's recording AT URI di
 
 The same list can include a conventional catalogue ID when it identifies exactly A. Order carries no preference. A player can recognise the artist's recording address wherever it appears and consult it for current sources. The distributor's AT URI belongs in the band's source list.
 
-**Compatibility limit.** The [current library draft](library.md#catalogue-ids) expects a domain prefix. [All three existing readers skip this save](work-packages/004a-artist-catalogue.md#listener-reference-check), even alongside a valid MusicBrainz ID. The example is for testing updated readers before enabling writes. The shared library remains unchanged.
+**Status.** The [original readers](work-packages/004a-artist-catalogue.md#listener-reference-check) skipped this save, even alongside a valid MusicBrainz ID. [004C](work-packages/004c-reader-interoperability.md#what-survived) added read support for the example recording collection. The [Lexicon reference](lexicons.md#artist-catalogue-proposal) distinguishes that trial from the current public library format.
 
 ## Matching across catalogues
 

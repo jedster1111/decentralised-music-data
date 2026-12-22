@@ -1,6 +1,6 @@
 # A listener's library
 
-**Discussion draft.** Each record in the listener's public repository means “I keep this item in my library.” Anyone may retain copies, including dates, after deletion. The test collections use `uk.co.jedthompson.music.library`.
+**Discussion draft.** Each record in the listener's public repository means “I keep this item in my library.” Anyone may retain copies, including dates, after deletion. See the [Lexicon reference](lexicons.md) for the fields and limits in `uk.co.jedthompson.music.library`.
 
 ## What belongs in each collection?
 
