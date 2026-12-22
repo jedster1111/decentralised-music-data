@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { listings, media, readRecording, releases, save } from './fixtures.js'
 
-const read = (path) => readFileSync(new URL(path, import.meta.url))
+export const read = (path) => readFileSync(new URL(path, import.meta.url))
 const clips = { studio: read('audio/studio.wav'), remaster: read('audio/remaster.wav') }
 
 // Peak of each slice of the local stereo PCM clip, for the player's progress bar.
@@ -23,12 +23,15 @@ function waveform(wav) {
   )
 }
 
-const pages = new Map([
-  ['/', ['text/html', read('public/index.html')]],
+const assets = new Map([
   ['/style.css', ['text/css', read('public/style.css')]],
   ['/cover.svg', ['image/svg+xml', read('public/cover.svg')]],
   ['/wave.svg', ['image/svg+xml', waveform(clips.studio)]],
   ['/catalogue.js', ['text/javascript', read('public/catalogue.js')]],
+  ['/playback.js', ['text/javascript', read('public/playback.js')]],
+])
+const pages = new Map([
+  ['/', ['text/html', read('public/index.html')]],
   ['/player.js', ['text/javascript', read('public/player.js')]],
 ])
 
@@ -48,23 +51,42 @@ function sendAudio(res, { status, file }, range) {
   res.end(data.subarray(start, end + 1))
 }
 
-function json(res, value, status = 200) {
+export function json(res, value, status = 200) {
   res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(value))
 }
 
-function sendAsset(res, path) {
-  const page = pages.get(path)
+export function serveMusic(req, res, { pathname, searchParams }, scenario, app) {
+  if (pathname === '/api/releases') return json(res, releases)
+  if (pathname === '/api/recording') {
+    const uri = searchParams.get('uri')
+    const { status, value } = readRecording(uri, scenario)
+    return json(res, { uri, value }, status)
+  }
+  if (pathname.startsWith('/media/')) {
+    sendAudio(res, media(pathname, scenario), req.headers.range)
+    console.log(req.method, pathname, res.statusCode)
+    return
+  }
+  const page = app.get(pathname) ?? assets.get(pathname)
   if (!page) return res.writeHead(404).end()
   res.setHeader('Content-Type', page[0] + '; charset=utf-8')
   res.end(page[1])
 }
 
-export function createDemo() {
-  let scenario = 'original'
+export function localServer(handle) {
   return createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'")
-    const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1')
+    const url = URL.parse(req.url, 'http://127.0.0.1')
+    if (!url) return res.writeHead(400).end()
+    return handle(req, res, url)
+  })
+}
+
+export function createDemo() {
+  let scenario = 'original'
+  return localServer((req, res, url) => {
+    const { pathname } = url
     if (pathname === '/api/simulation' && req.method === 'POST') {
       const next = req.headers['x-scenario']
       if (!listings.has(next)) return res.writeHead(400).end()
@@ -74,18 +96,7 @@ export function createDemo() {
     if (req.method !== 'GET') return res.writeHead(405).end()
     if (pathname === '/api/simulation') return json(res, scenario)
     if (pathname === '/api/save') return json(res, save)
-    if (pathname === '/api/releases') return json(res, releases)
-    if (pathname === '/api/recording') {
-      const uri = searchParams.get('uri')
-      const { status, value } = readRecording(uri, scenario)
-      return json(res, { uri, value }, status)
-    }
-    if (pathname.startsWith('/media/')) {
-      sendAudio(res, media(pathname, scenario), req.headers.range)
-      console.log(req.method, pathname, res.statusCode)
-      return
-    }
-    sendAsset(res, pathname)
+    serveMusic(req, res, url, scenario, pages)
   })
 }
 
