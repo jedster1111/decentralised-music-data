@@ -1,6 +1,6 @@
 # 005 · Follow a saved recording to Apple Music
 
-**In progress.** Local branch `codex/005-public-records` starts at `497724b0185d28322440f4885adc8244cbbfafa0` on 004D. Jed agreed to build the Apple embed with *Windowlicker* and review the three records before publication. No public changes approved.
+**In progress.** Local branch `codex/005-public-records` starts at `497724b0185d28322440f4885adc8244cbbfafa0` on 004D. Jed approved publishing the *Windowlicker* recording, test release and listener save described below.
 
 Can I save a song from an artist's catalogue, close the manager and hear it in another player without searching for it again?
 
@@ -39,7 +39,7 @@ Credit Aphex Twin and label the release *Windowlicker (005 test release)*. The T
 | Artist | `thetidetables.bsky.social` | [`did:plc:ghxhnq7kuk2yazw23k3tnoau`](https://plc.directory/did:plc:ghxhnq7kuk2yazw23k3tnoau) |
 | Listener | `music-data-test.bsky.social` | [`did:plc:jjo5byrotxycqwottwh2tlfd`](https://plc.directory/did:plc:jjo5byrotxycqwottwh2tlfd) |
 
-Both handles resolved back to the expected DIDs and their PDSs confirmed them. The artist had no collections under `uk.co.jedthompson.music`. Before publishing, agree the exact public records with Jed and check the signed-in DID for each write. Keep artist and listener sessions separate.
+Both handles resolved back to the expected DIDs and their PDSs confirmed them. The artist had no collections under `uk.co.jedthompson.music`. Check the signed-in DID for each write. Keep artist and listener sessions separate.
 
 ## Before implementation
 

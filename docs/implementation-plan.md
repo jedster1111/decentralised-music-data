@@ -4,7 +4,7 @@
 
 [Work package](work-packages/005-public-records.md) on `codex/005-public-records`, starting at `497724b` on the unmerged 004D branch. [The artist and listener](work-packages/005-public-records.md#test-accounts) have separate repositories. The listener saves the recording's AT URI. Soundings follows it to the artist's Apple Music song link and tries to play a preview.
 
-**Jed's choice.** Build the embed for *Windowlicker* by Aphex Twin. Review the three records with Jed before publishing. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
+**Jed's choice.** Publish the two catalogue records for *Windowlicker* by Aphex Twin and save that recording on the test listener. [Routine test record changes](decisions.md#artist-catalogue-design) can go ahead within the agreed experiment. See the [Lexicon reference](lexicons.md) and [which demos use real records](../README.md#which-demos-use-real-records).
 
 ## Handoff · 004D · Save from an artist's catalogue and play in another app
 

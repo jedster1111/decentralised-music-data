@@ -8,6 +8,7 @@ The manager history and archive describe earlier experiments.
 
 - Start from Jed's current request. The plan is a handoff between chats. A suggested next step or a future idea doesn't authorize implementation or settle a design choice.
 - Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
+- During early prototyping, use the real music records on our dedicated test accounts (`thetidetables.bsky.social` and `music-data-test.bsky.social`). Within an agreed experiment, create and edit them as needed without asking about each write. We control the accounts and clients. Check the signed-in DID and read changes back. Skip extra review screens, simulations and migrations whose only purpose is to avoid changing test data. Revisit this when other people depend on the records.
 - When Jed asks you to orchestrate a milestone, use the agreed work package to brief an implementation agent and a separate reviewer. Coordinate fixes, verify the result and bring the demo back to Jed. Outside that workflow, keep implementation in the main chat unless Jed asks for subagents.
 - When delegating or handing work between agents, briefly tell Jed who owns the next step, what they are checking or changing, and what prompted the handoff.
 - For an agreed package, record the local feature branch and starting commit in its file. Keep the work local and leave merging into `main` to Jed's decision.
