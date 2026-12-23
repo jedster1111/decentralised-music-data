@@ -58,7 +58,12 @@ export function CatalogueBrowser({ base, library }: { base: string; library: Lib
       >
         <label>
           ATProto artist name
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input
+            type="search"
+            placeholder="Try tide"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </label>
         <button disabled={!query.trim()}>Search Catalogue</button>
       </form>
