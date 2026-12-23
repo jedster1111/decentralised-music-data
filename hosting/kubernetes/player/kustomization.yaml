@@ -5,6 +5,12 @@ namePrefix: player-
 labels:
   - pairs: {app: player}
     includeSelectors: true
+patches:
+  - target: {kind: Deployment, name: web}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/readinessProbe/timeoutSeconds
+        value: 2
 # Source 196a92676748a00c6ae027ee55db60f1fbfab190
 images:
   - name: browser.invalid/unreleased
