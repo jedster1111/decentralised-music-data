@@ -15,6 +15,7 @@ With the development machine off, publish a single in Artist, find it from anoth
 | [008E · Public Catalogue](008e-public-catalogue.md) | Follow a release over HTTPS and demonstrate rate limiting, recovery and private administration. |
 | [008F · Hosted apps](008f-hosted-apps.md) | Sign in to Artist on its own origin and check the Player build’s Catalogue destination. |
 | [008G · Move Player](008g-player-cutover.md) | Sign in at the same URL and find The Tide Tables through the live Catalogue. |
+| [008G1 · Deploy the apps from main](008g1-app-delivery.md) | See a checked change to app code or Kubernetes configuration go live without a workstation rollout. |
 | [008H · Hosted demo](008h-hosted-demo.md) | Publish a single, find it over HTTP and in Player, save it and follow an edited link from the same save. |
 
 A and B need no cloud spend. C provisions the London cluster. E opens the first new public route. G changes an existing public site. Leave the local MCP server, old demos, audio hosting, multi-user writes, shared record format changes and [authorship questions](../artist-attribution.md) outside 008.
@@ -43,6 +44,8 @@ flowchart LR
 - Keep one Tap and one Catalogue consumer with [matching persistent state](007b-catalogue-index.md#rebuild). [ReadWriteOnce](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) permits several pods on one node. Prove replacements don't overlap. A single worker is a cost compromise for this prototype. Maintenance can interrupt all three sites. Extra workers alone cannot make this SQLite writer highly available.
 
 ### Who applies changes
+
+**After [008G](008g-player-cutover.md).** The workstation and manual publication steps below describe the original rollout. [008G1](008g1-app-delivery.md) will use GitHub Actions and Flux for routine app releases. Terraform, networking and storage stay separate.
 
 **First deployment in 008C.** Run Terraform only in [GitHub Actions](../../../.github/workflows/infrastructure.yml). Verify [DigitalOcean Spaces](008c-spaces.md) during the first cluster deployment. The manual workflow can create the `music-data` VPC and cluster. Review the sanitised summary in GitHub, approve that exact plan and require an empty follow-up plan. The saved binary stays in a private Spaces bucket. Keep the infrastructure credentials separate from image publishing and Kubernetes access.
 

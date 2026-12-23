@@ -1,6 +1,6 @@
 # 008H · Follow a published single on the public sites
 
-**Can a listener save a new single and follow an edited link from the same save with the development machine off?** Proposed after [008G](008g-player-cutover.md). Record the local branch and starting commit when work begins.
+**Can a listener save a new single and follow an edited link from the same save with the development machine off?** Proposed after [008G1 · Deploy the apps from main](008g1-app-delivery.md). Record the local branch and starting commit when work begins.
 
 1. Check the [two test DIDs](../../lexicons.md#current-app-support). Publish an identifiable single in Artist.
 2. Find the same release through [ordinary HTTP](../../catalogue-api.md#follow-a-release) and Player from another network. Compare recording addresses and credits.
