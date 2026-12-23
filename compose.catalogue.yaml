@@ -1,0 +1,55 @@
+# Local image trial. Use a fresh project name to create a matched pair.
+x-runtime: &runtime
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  catalogue:
+    <<: *runtime
+    image: music-008b-catalogue
+    command: [discover, /data/catalogue.sqlite]
+    networks: [private, client]
+    ports: ["127.0.0.1:8787:8787"]
+    environment:
+      CATALOGUE_HOST: 0.0.0.0
+      CATALOGUE_TAP_URL: http://tap:2480
+    volumes:
+      - index:/data
+
+  tap:
+    <<: *runtime
+    extends:
+      file: compose.discovery.yaml
+      service: tap
+    image: music-008b-tap
+    networks: [private]
+    dns: [127.0.0.1]
+    environment:
+      # Keep Go's loopback proxy bypass away from the Tap listener.
+      TAP_BIND: tap:2480
+      TAP_NO_REPLAY: "true"
+      HTTPS_PROXY: http://egress:3128
+      HTTP_PROXY: http://egress:3128
+      NO_PROXY: ""
+    volumes:
+      - tap-data:/data
+    logging:
+      driver: none
+
+  egress:
+    <<: *runtime
+    image: music-008b-proxy
+    networks: [private, outbound]
+
+networks:
+  private:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  client:
+  outbound:
+
+volumes:
+  index:
+  tap-data:

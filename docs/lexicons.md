@@ -191,6 +191,8 @@ The [prototype apps](architecture.md) limit writes to the test publisher (`theti
 
 The standalone [Tap observer](../apps/catalogue/observe.ts) checks the test publisher’s record keys and schemas and prints release track addresses as supplied. It keeps no searchable copy.
 
+The [runtime limits](catalogue-api.md#limits-per-request) apply independently of the record schemas. A valid release can exceed the budget for one HTTP response. Catalogue then returns 422 for the whole request. An [undecodable delivery](catalogue-api.md#operator-checks) stops ingestion and leaves the last committed index readable.
+
 **Artist search.** The [index](../apps/catalogue/index.ts) lists publishers by their `self` profile. An explicit credit alone creates no search result. [Discovery](running-catalogue.md#discover-publishers) requires an active account event from Tap. [Configured mode](running-catalogue.md#track-one-publisher) follows the test publisher and accepts a profile without account data. Both hide profiles when Tap reports inactivity.
 
 **Browsing.** By default, [Player](../shared/catalogue.ts) reads the test publisher's singles directly, matching each recording by exact address. In development, the [indexed browser](../apps/player/catalogue/CatalogueBrowser.tsx) searches profiles by name, distinguishes publishers by DID and opens a full tracklist by release AT URI.

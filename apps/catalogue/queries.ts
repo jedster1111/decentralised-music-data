@@ -5,77 +5,161 @@ import {
   recording,
   release,
 } from '../../shared/generated/uk/co/jedthompson/music/catalogue'
-import { getRecord } from './index'
 
-function matchingRecords(
-  db: DatabaseSync,
-  pattern: string,
-  view: 'records' | 'profiles' = 'records',
-) {
-  return db
-    .prepare(`SELECT uri, value FROM ${view} WHERE uri GLOB ? ORDER BY uri`)
-    .all(pattern)
-    .map(({ uri, value }) => ({ uri: String(uri), value: JSON.parse(String(value)) }))
+export const limits = {
+  candidates: 512,
+  positions: 512,
+  recordBytes: 4 * 1024 * 1024,
+  responseBytes: 1024 * 1024,
 }
 
-function listedProfiles(db: DatabaseSync, publisher: string) {
-  // Read-only 007B copies only have the records view.
-  const tracksActivity = db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'accounts'").get()
-  return matchingRecords(
-    db,
-    `at://${publisher}/${profile.$type}/self`,
-    tracksActivity ? 'profiles' : 'records',
-  ).map(({ uri, value }) => ({ name: profile.$parse(value).name, did: new AtUri(uri).did }))
+export class QueryLimit extends Error {}
+
+function schemaHas(db: DatabaseSync, name: string) {
+  return !!db.prepare('SELECT 1 FROM sqlite_schema WHERE name = ?').get(name)
+}
+
+// Each request has a fresh byte allowance. octet_length reads the SQLite
+// column size without loading its contents. Only transfer values that fit.
+function reader(db: DatabaseSync) {
+  let remaining = limits.recordBytes
+  const profiles = schemaHas(db, 'accounts') ? 'profiles' : 'records'
+  function readFrom(view: 'profiles' | 'records') {
+    const statement = db.prepare(`
+      SELECT CASE WHEN octet_length(value) <= ? THEN value END AS value
+      FROM ${view} WHERE uri = ?`)
+    return (uri: string) => {
+      const row = statement.get(remaining, uri)
+      if (!row) return null
+      if (typeof row.value !== 'string') throw new QueryLimit()
+      remaining -= Buffer.byteLength(row.value)
+      return JSON.parse(row.value)
+    }
+  }
+  const readProfile = readFrom(profiles)
+  const names = new Map<string, string | null>()
+  function profileName(did: string) {
+    if (!names.has(did)) {
+      const value = readProfile(`at://${did}/${profile.$type}/self`)
+      names.set(did, value ? profile.$parse(value).name : null)
+    }
+    return names.get(did) ?? null
+  }
+  return { record: readFrom('records'), profileName }
+}
+
+export function checkIndex(db: DatabaseSync) {
+  const read = reader(db)
+  read.record('')
+  read.profileName('')
+}
+
+// Fetch at most one extra key to detect overflow. Avoid filtering account
+// activity or tombstones after the index scan, which could hide unbounded work.
+function candidates(db: DatabaseSync, range: string, ...params: string[]) {
+  const rows = db
+    .prepare(`SELECT uri FROM latest ${range} ORDER BY uri LIMIT ?`)
+    .all(...params, limits.candidates + 1)
+  if (rows.length > limits.candidates) throw new QueryLimit()
+  return rows.map(({ uri }) => String(uri))
+}
+
+function profileKeys(db: DatabaseSync) {
+  const suffix = `/${profile.$type}/self`
+  if (schemaHas(db, 'profile_keys'))
+    return candidates(
+      db,
+      `INDEXED BY profile_keys WHERE cid IS NOT NULL AND uri GLOB 'at://*${suffix}'`,
+    )
+  // Old read-only snapshots have no partial index. Count every key examined.
+  return candidates(db, '').filter((uri) => uri.endsWith(suffix))
 }
 
 export function findArtists(db: DatabaseSync, query: string) {
+  const { profileName } = reader(db)
   const term = query.toLowerCase()
-  return listedProfiles(db, '*').filter(({ name }) => name.toLowerCase().includes(term))
-}
-
-function profileName(db: DatabaseSync, did: string) {
-  return listedProfiles(db, did)[0]?.name ?? null
+  const include = responseBudget({ artists: [] })
+  return profileKeys(db).flatMap((uri) => {
+    const did = new AtUri(uri).did
+    const name = profileName(did)
+    return name?.toLowerCase().includes(term) ? [include({ name, did })] : []
+  })
 }
 
 export function openArtist(db: DatabaseSync, did: string) {
-  const name = profileName(db, did)
+  const { profileName, record } = reader(db)
+  const name = profileName(did)
   if (!name) return null
-  const releases = matchingRecords(db, `at://${did}/${release.$type}/*`).map(({ uri, value }) => ({
-    uri,
-    title: release.$parse(value).title,
-  }))
-  return { artist: { name, did }, releases }
+  const artist = { name, did }
+  const include = responseBudget({ artist, releases: [] })
+  const prefix = `at://${did}/${release.$type}/`
+  const range = schemaHas(db, 'record_keys')
+    ? 'INDEXED BY record_keys WHERE cid IS NOT NULL AND uri >= ? AND uri < ?'
+    : 'WHERE uri >= ? AND uri < ?'
+  const keys = candidates(db, range, prefix, prefix + '\x7f')
+  const releases = keys.flatMap((uri) => {
+    const value = record(uri)
+    return value ? [include({ uri, title: release.$parse(value).title })] : []
+  })
+  return { artist, releases }
 }
 
 function defaultCredits(name: string | null) {
   return name ? [{ name }] : null
 }
 
-function openRecording(db: DatabaseSync, uri: string) {
-  const entry = getRecord(db, uri)
-  if (!entry) return null
-  const song = recording.$parse(entry.value)
-  return {
-    title: song.title,
-    artistCredits: song.artistCredits ?? defaultCredits(profileName(db, new AtUri(uri).did)),
-    sources: song.sources,
+function recordingLookup(read: ReturnType<typeof reader>) {
+  function load(uri: string) {
+    const value = read.record(uri)
+    if (!value) return null
+    const song = recording.$parse(value)
+    return {
+      title: song.title,
+      artistCredits: song.artistCredits ?? defaultCredits(read.profileName(new AtUri(uri).did)),
+      sources: song.sources,
+    }
+  }
+  const cache = new Map<string, ReturnType<typeof load>>()
+  return (uri: string) => {
+    if (!cache.has(uri)) cache.set(uri, load(uri))
+    return cache.get(uri) ?? null
+  }
+}
+
+function bytes(value: unknown) {
+  return Buffer.byteLength(JSON.stringify(value))
+}
+
+// Count the empty array, then charge each complete item and comma before
+// appending it. Repeats share the lookup but still cost wire bytes.
+function responseBudget(empty: unknown) {
+  let remaining = limits.responseBytes - bytes(empty)
+  let comma = 0
+  return function include<T>(item: T) {
+    remaining -= bytes(item) + comma
+    if (remaining < 0) throw new QueryLimit()
+    comma = 1
+    return item
   }
 }
 
 export function openRelease(db: DatabaseSync, uri: string, did: string) {
-  const entry = getRecord(db, uri)
-  if (!entry) return null
-  const edition = release.$parse(entry.value)
-  const name = profileName(db, did)
-  return {
+  const read = reader(db)
+  const value = read.record(uri)
+  if (!value) return null
+  const edition = release.$parse(value)
+  if (edition.tracks.length > limits.positions) throw new QueryLimit()
+  const name = read.profileName(did)
+  const header = {
     uri,
     title: edition.title,
     publisher: { did, name },
     artistCredits: edition.artistCredits ?? defaultCredits(name),
-    tracks: edition.tracks.map((uri, index) => ({
-      position: index + 1,
-      uri,
-      recording: openRecording(db, uri),
-    })),
   }
+  const include = responseBudget({ ...header, tracks: [] })
+  const lookup = recordingLookup(read)
+  const tracks = edition.tracks.map((uri, index) =>
+    include({ position: index + 1, uri, recording: lookup(uri) }),
+  )
+  return { ...header, tracks }
 }

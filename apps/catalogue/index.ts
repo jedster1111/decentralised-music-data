@@ -19,6 +19,9 @@ export function createIndexer(db: DatabaseSync, mode: Mode = 'start') {
     ) STRICT;
     CREATE VIEW IF NOT EXISTS records AS
       SELECT uri, cid, value FROM latest WHERE cid IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS profile_keys ON latest(uri)
+      WHERE cid IS NOT NULL AND uri GLOB 'at://*/${profile.$type}/self';
+    CREATE INDEX IF NOT EXISTS record_keys ON latest(uri) WHERE cid IS NOT NULL;
     CREATE TABLE IF NOT EXISTS accounts (
       profile_uri TEXT PRIMARY KEY,
       event_id INTEGER NOT NULL,
@@ -51,7 +54,7 @@ export function createIndexer(db: DatabaseSync, mode: Mode = 'start') {
     if (change) {
       const { uri, cid, value } = change
       const { changes } = write.run(uri, event.id, cid, value)
-      if (changes) console.log(new Date().toISOString(), event.id, uri, cid ?? 'removed')
+      if (changes) console.log(new Date().toISOString(), event.id, cid ? 'indexed' : 'removed')
     }
   }
 
