@@ -2,7 +2,7 @@
 
 ## Active · 008 · Host the prototype
 
-**[008F · Artist live](work-packages/008f-hosted-apps.md#public-rollout).** [Open Artist](https://artist.jedthompson.co.uk/) to see The Tide Tables and three recordings. Public browsing and the Bluesky sign-in and cancellation path worked. Both images are published. [Player](https://music.jedthompson.co.uk/) remains on Pages with all five baseline files unchanged.
+**[008F · Artist live](work-packages/008f-hosted-apps.md#public-rollout).** [Open Artist](https://artist.jedthompson.co.uk/) to see The Tide Tables and three recordings. The publisher session survived a reload. After sign-out, a second reload showed only public controls. Both images are published. [Player](https://music.jedthompson.co.uk/) remains on Pages with all five baseline files unchanged.
 
 **[008E · Public Catalogue verified](work-packages/008e-public-catalogue.md#public-demo).** [Find The Tide Tables](https://catalogue.jedthompson.co.uk/artists?q=tide) and [open North Pier](https://catalogue.jedthompson.co.uk/release?uri=at%3A%2F%2Fdid%3Aplc%3Aghxhnq7kuk2yazw23k3tnoau%2Fuk.co.jedthompson.music.catalogue.release%2F3n5c54naqvl2l). The [three public GETs](../catalogue-api.md#follow-a-release) returned the same release as the private index. The browser worked normally. The workstation's default DNS resolver initially returned NXDOMAIN. The reviewer used public DNS with TLS verification. Player still uses Pages.
 
@@ -10,7 +10,7 @@
 
 **Release.** [PR #9](https://github.com/jedster1111/decentralised-music-data/pull/9) merged as `196a926`. Use local `codex/008f-rollout` from that merge for both verified image pins and the deployed CPU request. The worker has 23m of CPU reservations left. Check capacity before adding Player. [008D was skipped](work-packages/008d-live-discovery.md). Missed edits or withdrawals during a feed interruption remain possible.
 
-**Next demo.** Can the publisher sign in, reload and sign out on hosted Artist? After that, decide when to [move Player](work-packages/008g-player-cutover.md) and check trusted TLS and browser search during the real switch.
+**Possible next demo.** When should we [move Player](work-packages/008g-player-cutover.md) and verify trusted TLS and live Catalogue search in the browser during the switch?
 
 ## Handoff · 007 · Independent music catalogue
 

@@ -6,7 +6,9 @@
 
 ## Public rollout
 
-**23 December 2026 · [Open Artist](https://artist.jedthompson.co.uk/).** The signed-out page showed The Tide Tables and three recordings. **Sign in as publisher** reached Bluesky. Cancelling returned to Artist, cleared the fragment and left public browsing available. A successful hosted login, reload and sign-out still need the publisher's participation. No records changed.
+**23 December 2026 · [Open Artist](https://artist.jedthompson.co.uk/).** The signed-out page showed The Tide Tables and three recordings. **Sign in as publisher** reached Bluesky. Cancelling returned to Artist, cleared the fragment and left public browsing available.
+
+Jed then signed in as `@thetidetables.bsky.social`. Reloading Artist restored **Update profile**, **Publish a new single** and **Sign out**. After signing out and reloading again, **Sign in as publisher** was available, the editing and publishing controls were gone and all three tracks were still visible. No records changed.
 
 The merged tree matched reviewed `575edc5`. [Main checks](https://github.com/jedster1111/decentralised-music-data/actions/runs/51443890432) passed. Jed approved each specific protected release. The CLI submitted both approvals. Both anonymous linux/amd64 pulls matched the tested config IDs, non-root user and merged source label.
 
