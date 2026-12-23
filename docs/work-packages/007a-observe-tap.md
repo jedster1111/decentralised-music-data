@@ -1,6 +1,6 @@
 # 007A · Watch a real recording arrive through Tap
 
-**Draft · first experiment.** Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Record the actual branch and starting commit here when agreed.
+**First experiment.** Local branch `codex/007a-observe-tap` starts at `1e731d513c7c3658358f76ee6c67c3f4bf7c037e` on `codex/007-catalogue-plan`. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package).
 
 **Question.** Can we run Tap locally and observe both existing records and a new edit from the real publisher?
 

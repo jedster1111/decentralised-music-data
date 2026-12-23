@@ -1,0 +1,22 @@
+name: music-catalogue
+
+services:
+  tap:
+    # Tap 0.1.10
+    image: ghcr.io/bluesky-social/indigo/tap@sha256:5e20bfe416d29fcd215ed8bf99f10b2ab825a6de4e5599846dd33967ade2abeb
+    ports:
+      - "127.0.0.1:2480:2480"
+    volumes:
+      - tap-data:/data
+    environment:
+      TAP_COLLECTION_FILTERS: uk.co.jedthompson.music.catalogue.profile,uk.co.jedthompson.music.catalogue.recording,uk.co.jedthompson.music.catalogue.release
+      # A local restart skips old firehose traffic. Use a fresh volume for a full backfill.
+      TAP_NO_REPLAY: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2480/health"]
+      interval: 10s
+      start_period: 5s
+      start_interval: 1s
+
+volumes:
+  tap-data:
