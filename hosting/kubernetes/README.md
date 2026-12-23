@@ -4,7 +4,7 @@ This is [008C](../../docs/working/work-packages/008c-private-cluster.md). **Hold
 
 ## Check offline
 
-From the repository root with Node 26, npm 12 and kubectl 1.36.1 (Kustomize 5.8.1):
+Use Node 26.15.1, npm 12 and kubectl 1.36.1 (Kustomize 5.8.1) from the repository root.
 
 ```sh
 npm --prefix hosting ci --ignore-scripts
@@ -13,9 +13,15 @@ node hosting/kubernetes/check.js
 
 After installing dependencies the check needs no network or kubeconfig. It renders both sets of resources with the recorded digest, checks the resulting objects, proxy decisions and alert thresholds, and writes no rollout file. The operator renderer rejects unset release fields.
 
+### Verify Tap’s TLS roots
+
+The pinned Tap image includes a root affected by [GO-2026-6809](https://pkg.go.dev/vuln/GO-2026-6809). For this hosted trial the [renderer](render.js) builds a separate trust bundle from Node’s [bundled certificates](https://nodejs.org/api/tls.html#tlsrootcertificates). It excludes workstation settings and stops if any of the [three affected public keys](https://aws.amazon.com/security/security-bulletins/2026-150-aws/) is present. The official Tap image and local Compose setup are unchanged.
+
+Check the rendered immutable `tap-roots-…` ConfigMap contains only `roots.pem` and the Tap deployment mounts it read-only at `/tap-roots`. Verify `SSL_CERT_FILE=/tap-roots/roots.pem` and `SSL_CERT_DIR=/tap-roots` together so [Go on Linux](https://pkg.go.dev/crypto/x509#SystemCertPool) uses this bundle exclusively. With the Node revision above, the file has 118 roots and SHA-256 `15783a17671365196e5e4ba6ddea3132df72538fef70be91bbd91f45c85c170f`. Recheck it when updating Node or Tap. Confirm actual pod settings and successful TLS connections to the relay and publisher during the authorised trial.
+
 ## Before workload changes
 
-1. Complete the [008C account, release, state and billing gates](../../docs/working/work-packages/008c-private-cluster.md), including the approved trial end, cleanup owner and alerts. Confirm public anonymous pulls of both selected linux/amd64 images by digest. In a reviewed change set `source` to the approved Catalogue release commit (40 lowercase hex digits) and `digest` to its published `sha256:…` manifest in [release.json](release.json). Review the operator revision separately, including [the proxy code](../../scripts/tapProxy.js) mounted from an immutable ConfigMap. Retain it and the previous known-good images.
+1. Complete the [cluster creation and recheck](../README.md#create-the-private-cluster-once), including the approved trial end, cleanup owner and alerts. Confirm public anonymous pulls of both selected linux/amd64 images by digest. Verify `source` matches the approved Catalogue release commit and `digest` its published registry manifest in [release.json](release.json). Review the operator revision separately, including [the proxy code](../../scripts/tapProxy.js) mounted from an immutable ConfigMap. Retain it and the previous known-good images.
 2. Rescan both exact images, History and layers, bundled dependencies, Tap’s Go symbols and OS packages. Recheck [the 008B findings](../../docs/working/work-packages/008b-catalogue-runtime.md#tap-image-checks), including DAG-JSON and certificate handling. Record fixes or reachability evidence for other material findings before discovery. Jed accepted the specific TLS stall only. Monitor upstream releases and repeat scans, isolation and the release lookup before replacing a digest.
 3. Use an approved workstation, known operator public IPv4 and short-lived, private kubeconfig for this cluster only. Verify context, server, certificate, cluster identity, expiry and that anonymous access fails. Keep credentials out of evidence, Git and CI. Reserve namespace writes, labels, port-forward, logs and exec for trusted operators. Verify no other identities can create or change pods, impersonate a workload or add policies. No RoleBindings, tokens or registry credentials are needed by these workloads.
 4. Require IPv4, Linux amd64, private VPC/pod/Service ranges, managed CoreDNS pods labelled `k8s-app=kube-dns` in `kube-system`, supported CSI [ReadWriteOncePod](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes), and [do-block-storage-retain](https://docs.digitalocean.com/products/kubernetes/how-to/add-volumes/). Check `kubectl get nodes -o wide`, `kubectl describe node`, `kubectl get storageclass do-block-storage-retain -o yaml` and system pod resources. Trial requests total 350m CPU and 448 MiB memory, limits 1,300m and 800 MiB. Include system pods, probes, replay and temporary exec costs. Stop on insufficient room or unsupported features.

@@ -1,13 +1,32 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { hash, X509Certificate } from 'node:crypto'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { isIPv4 } from 'node:net'
 import { join } from 'node:path'
+import { rootCertificates } from 'node:tls'
 import { parse, stringify } from 'yaml'
 import { publicIPv4, specialRanges } from '../../scripts/tapProxy.js'
 import release from './release.json' with { type: 'json' }
 
 const repository = 'ghcr.io/jedster1111/decentralised-music-data/catalogue'
+
+// Affected SPKI SHA-256 values from https://aws.amazon.com/security/security-bulletins/2026-150-aws/
+const affectedRoots = new Set([
+  'bd153ed7b0434f6886b17bce8bbe84ed340c7132d702a8f4fa318f756ecbd6f3',
+  'c619e4780ed8e0abeda24ad732567de4383a7ea941338f6d1a7d1b49ac792fe9',
+  '8d417db2dd8bf5e3084d1e3f196d583849d81bdd4c00c70b9d39369e96b8c782',
+])
+
+function tapRoots() {
+  // Use only the roots bundled with Node. Keep workstation trust settings local.
+  assert.ok(rootCertificates.length > 0)
+  for (const pem of rootCertificates) {
+    const spki = new X509Certificate(pem).publicKey.export({ type: 'spki', format: 'der' })
+    assert.ok(!affectedRoots.has(hash('sha256', spki)), 'Update Node before rendering Tap roots')
+  }
+  return rootCertificates.join('\n') + '\n'
+}
 
 export function exclusions({ nodes, api, admin }) {
   for (const addresses of [nodes, api, admin]) {
@@ -62,6 +81,7 @@ export function render(inventory, image = release) {
     cpSync(new URL('./trial/', import.meta.url), directory, { recursive: true })
     configurePair(directory, inventory.pair, image)
     configureNetwork(directory, excluded)
+    writeFileSync(join(directory, 'roots.pem'), tapRoots())
     return execFileSync('kubectl', ['kustomize', directory], { encoding: 'utf8' })
   } finally {
     rmSync(directory, { recursive: true, force: true })

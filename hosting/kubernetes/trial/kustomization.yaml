@@ -10,6 +10,8 @@ resources:
 configMapGenerator:
   - name: proxy-code
     files: [tapProxy.js, upstream.js, excluded.json]
+  - name: tap-roots
+    files: [roots.pem]
 generatorOptions:
   immutable: true
 patches:

@@ -47,6 +47,8 @@ spec:
             - {name: TAP_SIGNAL_COLLECTION, value: uk.co.jedthompson.music.catalogue.profile}
             - {name: TAP_COLLECTION_FILTERS, value: uk.co.jedthompson.music.catalogue.*}
             - {name: GOMEMLIMIT, value: 384MiB}
+            - {name: SSL_CERT_FILE, value: /tap-roots/roots.pem}
+            - {name: SSL_CERT_DIR, value: /tap-roots}
             - {name: HTTPS_PROXY, value: "http://$(PROXY_SERVICE_HOST):3128"}
             - {name: HTTP_PROXY, value: "http://$(PROXY_SERVICE_HOST):3128"}
             - {name: NO_PROXY, value: ""}
@@ -66,6 +68,9 @@ spec:
             failureThreshold: 6
           volumeMounts:
             - {name: data, mountPath: /data}
+            - {name: tap-roots, mountPath: /tap-roots, readOnly: true}
       volumes:
         - name: data
           persistentVolumeClaim: {claimName: tap}
+        - name: tap-roots
+          configMap: {name: tap-roots}
