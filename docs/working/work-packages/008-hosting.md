@@ -10,7 +10,7 @@ With the development machine off, publish a single in Artist, find it from anoth
 | --- | --- |
 | [008A · Security review](008a-hosting-review.md) | Trace a browser write and a discovered record. Each risk has evidence, a priority, an owner and a retest. |
 | [008B · Catalogue runtime](008b-catalogue-runtime.md) | Run a production image locally, reject excessive work and recover on the next valid request. |
-| [008C · Private cluster](008c-private-cluster.md) | Apply a reviewed Terraform plan, repeat it without drift and read a release privately after replacing the pods. |
+| [008C · Private cluster](008c-private-cluster.md) | Run Terraform remotely, apply a reviewed plan, confirm a second plan is empty and read a release privately after replacing the pods. |
 | [008D · Live discovery](008d-live-discovery.md) | Measure an hour of traffic in each direction, recover an edit made while Tap was down and verify a clean rebuild. |
 | [008E · Public Catalogue](008e-public-catalogue.md) | Follow a release over HTTPS and demonstrate rate limiting, recovery and private administration. |
 | [008F · Hosted apps](008f-hosted-apps.md) | Sign in to Artist on its own origin and preview the new Player build against the live API. |
@@ -41,6 +41,12 @@ flowchart LR
 - Keep `music.jedthompson.co.uk` for Player. Propose `artist.jedthompson.co.uk` and `catalogue.jedthompson.co.uk`. Keep DNS with the existing provider. Browsers still handle OAuth, PDS operations, MusicBrainz and provider embeds directly. No account secrets or audio go through Catalogue.
 - Use [Terraform](https://docs.digitalocean.com/reference/terraform/reference/resources/kubernetes_cluster/) for the cluster and access controls. Use [Kustomize with kubectl](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) for application resources. Let Kubernetes provision the load balancer and disks once. Avoid managing those same objects in Terraform. Start without a custom Helm chart. Revisit Helm for an upstream component that removes maintenance work.
 - Keep one Tap and one Catalogue consumer with [matching persistent state](007b-catalogue-index.md#rebuild). [ReadWriteOnce](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) permits several pods on one node. Prove replacements don't overlap. A single worker is a cost compromise for this prototype. Maintenance can interrupt all three sites. Extra workers alone cannot make this SQLite writer highly available.
+
+### Who applies changes
+
+Jed wants to run Terraform without installing or invoking it on his machine. For [008C](008c-private-cluster.md), propose a dedicated GitHub Actions workflow. It plans infrastructure changes for a trusted revision, shows a safe summary for review, applies the reviewed plan after approval and checks for remaining differences. Use protected remote state with locking. Keep the infrastructure credentials separate from image publishing. This workflow only needs access to the state backend and DigitalOcean API.
+
+An application release changes a Kubernetes manifest. The current proposal uses Kustomize and an operator with cluster access. A separate Actions job could apply it if we have a safe network path. An in-cluster tool such as [Flux](https://fluxcd.io/flux/components/kustomize/kustomizations/) could instead pull changes from Git and correct manual edits between releases. Decide in [008A](008a-hosting-review.md) whether those benefits justify another running component. Each resource should have a single owner.
 
 ### Where HTTPS ends
 
