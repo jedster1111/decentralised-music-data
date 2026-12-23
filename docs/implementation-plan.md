@@ -2,7 +2,7 @@
 
 ## In progress · 007 · Independent music catalogue
 
-Jed asked for the full [007 workstream](work-packages/007-catalogue.md). [007A](work-packages/007a-observe-tap.md) is active on local `codex/007a-observe-tap`, starting at `1e731d5`. The latest frontend demo is [006](#handoff--006--player-and-artist).
+Jed asked for the full [007 workstream](work-packages/007-catalogue.md). [007A](work-packages/007a-observe-tap.md) on local `codex/007a-observe-tap` started at `1e731d5`. [007B](work-packages/007b-catalogue-index.md) follows with a separate SQLite index. The latest frontend demo is [006](#handoff--006--player-and-artist).
 
 | Package | What Jed can check |
 | --- | --- |
@@ -12,7 +12,7 @@ Jed asked for the full [007 workstream](work-packages/007-catalogue.md). [007A](
 | [007D · Discover publishers](work-packages/007d-discover-publishers.md) | Find The Tide Tables without supplying their DID. |
 | [007E · Browse in Player](work-packages/007e-player-catalogue.md) | Search by name, open a release and follow a newly published track into the library. |
 
-**Live data.** The release *North Pier (Single)* still references the [example recording](../examples/catalogue/recording/3n5c54naqvk2l.json). At the start of 007 its public title was *Loud Bark* and it had one YouTube link. Compare by recording address and check the current value before and after each temporary edit.
+**Live data.** The release *North Pier (Single)* still references the [example recording](../examples/catalogue/recording/3n5c54naqvk2l.json). At the start of 007 its public title was *Loud Bark* and it had one YouTube link. The [observer](work-packages/007a-observe-tap.md#try-it-locally) matched all five current records. It received a temporary title change and restoration in under a second each. The original CID returned. Stop Tap between trials because it received about 3.9 MB/s.
 
 ## Handoff · 006 · Player and Artist
 
