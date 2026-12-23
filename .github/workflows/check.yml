@@ -11,7 +11,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.1
           package-manager-cache: false
@@ -20,14 +21,15 @@ jobs:
       - run: npm run check
       - run: npm --prefix hosting ci --ignore-scripts
       - run: node --test hosting/*.test.js
-      - name: Render and check private workloads
-        run: |
-          cd "$RUNNER_TEMP"
+      - name: Install kubectl
+        run: &kubectl |
+          mkdir "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
           curl -fsSLO https://dl.k8s.io/release/v1.36.1/bin/linux/amd64/kubectl
           echo "629d3f410e09bf49b64ae7079f7f0bda1191efed311f7d37fdbab0ad5b0ec2b7  kubectl" | sha256sum -c -
           chmod +x kubectl
-          cd "$GITHUB_WORKSPACE"
-          PATH="$RUNNER_TEMP:$PATH" node hosting/kubernetes/check.js
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - run: node hosting/kubernetes/check.js
       - run: bash hosting/check-image.sh catalogue-check
       - run: bash hosting/check-browser.sh artist artist-check
       - run: bash hosting/check-browser.sh player player-check
@@ -48,3 +50,53 @@ jobs:
       - run: terraform fmt -check
       - run: terraform init -backend=false -input=false -lockfile=readonly
       - run: terraform validate -no-color
+
+  publish:
+    needs: [check, validate]
+    if: >-
+      github.event_name == 'push' && !github.event.deleted &&
+      github.repository == 'jedster1111/decentralised-music-data' &&
+      github.ref == 'refs/heads/main' && github.ref_protected
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [player, artist, catalogue]
+    concurrency:
+      group: publish-${{ matrix.app }}
+      queue: max
+    runs-on: ubuntu-24.04
+    env:
+      APP: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - *node
+      - id: select
+        name: Compare with this app's promoted revision
+        run: node hosting/select-release.js "$APP"
+      - name: Install kubectl
+        if: steps.select.outputs.publish == 'true'
+        run: *kubectl
+      - name: Build and check the release image
+        if: steps.select.outputs.publish == 'true'
+        run: |
+          npm install --global npm@12.2.3
+          npm --prefix hosting ci --ignore-scripts
+          image="ghcr.io/$GITHUB_REPOSITORY/$APP:$GITHUB_SHA"
+          if [[ "$APP" == catalogue ]]; then
+            bash hosting/check-image.sh "$image"
+          else
+            npm ci --ignore-scripts
+            npm run generate
+            bash hosting/check-browser.sh "$APP" "$image"
+          fi
+      - name: Publish image and Deployment for Flux
+        if: steps.select.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash hosting/publish.sh "$APP"

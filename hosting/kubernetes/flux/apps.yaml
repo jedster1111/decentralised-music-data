@@ -1,0 +1,149 @@
+# Flux follows each Deployment's selector to its ReplicaSets and Pods for wait: true.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: release-readiness, namespace: music-data}
+rules:
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: release-readiness, namespace: music-data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: release-readiness}
+subjects:
+  - {kind: ServiceAccount, name: player, namespace: flux-system}
+  - {kind: ServiceAccount, name: artist, namespace: flux-system}
+  - {kind: ServiceAccount, name: catalogue, namespace: flux-system}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: player, namespace: flux-system}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: release-player, namespace: music-data}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [player-web]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: release-player, namespace: music-data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: release-player}
+subjects:
+  - {kind: ServiceAccount, name: player, namespace: flux-system}
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata: {name: player, namespace: flux-system}
+spec:
+  interval: 2m
+  url: oci://ghcr.io/jedster1111/decentralised-music-data/player
+  ref: {tag: deployment}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata: {name: player, namespace: flux-system}
+spec:
+  sourceRef: {kind: OCIRepository, name: player}
+  serviceAccountName: player
+  targetNamespace: music-data
+  interval: 5m
+  retryInterval: 1m
+  timeout: 3m
+  wait: true
+  prune: false
+  force: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: artist, namespace: flux-system}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: release-artist, namespace: music-data}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [artist-web]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: release-artist, namespace: music-data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: release-artist}
+subjects:
+  - {kind: ServiceAccount, name: artist, namespace: flux-system}
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata: {name: artist, namespace: flux-system}
+spec:
+  interval: 2m
+  url: oci://ghcr.io/jedster1111/decentralised-music-data/artist
+  ref: {tag: deployment}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata: {name: artist, namespace: flux-system}
+spec:
+  sourceRef: {kind: OCIRepository, name: artist}
+  serviceAccountName: artist
+  targetNamespace: music-data
+  interval: 5m
+  retryInterval: 1m
+  timeout: 3m
+  wait: true
+  prune: false
+  force: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: catalogue, namespace: flux-system}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: release-catalogue, namespace: music-data}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [catalogue]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: release-catalogue, namespace: music-data}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: release-catalogue}
+subjects:
+  - {kind: ServiceAccount, name: catalogue, namespace: flux-system}
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata: {name: catalogue, namespace: flux-system}
+spec:
+  interval: 2m
+  url: oci://ghcr.io/jedster1111/decentralised-music-data/catalogue
+  ref: {tag: deployment}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata: {name: catalogue, namespace: flux-system}
+spec:
+  sourceRef: {kind: OCIRepository, name: catalogue}
+  serviceAccountName: catalogue
+  targetNamespace: music-data
+  interval: 5m
+  retryInterval: 1m
+  timeout: 3m
+  wait: true
+  prune: false
+  force: false

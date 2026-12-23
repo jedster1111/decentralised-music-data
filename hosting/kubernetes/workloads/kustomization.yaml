@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: music-data
 resources:
   - catalogue.yaml
+  - catalogue
   - tap.yaml
   - proxy.yaml
   - traffic.yaml
@@ -15,5 +16,5 @@ configMapGenerator:
 generatorOptions:
   immutable: true
 patches:
-  - target: {kind: Deployment}
-    path: restricted.yaml
+  - target: {kind: Deployment, name: 'tap|proxy'}
+    path: catalogue/restricted.yaml

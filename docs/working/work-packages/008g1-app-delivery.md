@@ -2,7 +2,7 @@
 
 **Can Jed merge a Player change and see it on [the live site](https://music.jedthompson.co.uk/) without publishing an image by hand, copying a digest or running kubectl?** Kubernetes app settings should follow the same route.
 
-**Agreed scope, planning only.** Local `codex/008g1-app-delivery-plan` starts at `70b7b28be6cd3d913bdd34f94ac65b731e75bab0` after [008G](008g-player-cutover.md). Record the implementation branch and base here under the [008 instructions](008-hosting.md#how-to-run-a-package). This plan authorises no push, publication, deployment or spend.
+**In progress.** Local `codex/008g1-app-delivery` starts at `d6a78c27da973f30c525dcc973600f4a8b688d89` on the planning branch after [008G](008g-player-cutover.md). Jed approved fitting and testing the two controllers on the current worker. Keep publication, activation, pushes and merges with Jed.
 
 ## What a merge means
 
