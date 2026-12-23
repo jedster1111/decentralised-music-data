@@ -192,9 +192,17 @@ Can Terraform reuse run 4’s VPC and propose only the missing cluster? Local br
 
 **Review.** The implementer and reviewer traced the failure to the likely initial cluster request. The [provider waits ten seconds before polling](https://github.com/digitalocean/terraform-provider-digitalocean/blob/v2.115.0/digitalocean/kubernetes/resource_kubernetes_cluster.go#L1133-L1147) and the step failed in about two seconds. The intended apply token showed all nine expected scopes and 30 days remaining, but DigitalOcean reported no previous use. GitHub conceals the value, so we could not establish which token it used. [DigitalOcean documents 403 for missing scopes](https://docs.digitalocean.com/reference/api/create-personal-access-token/). We found no reason to widen permissions.
 
+### Retry with a regenerated token
+
+**[Run 6](https://github.com/jedster1111/decentralised-music-data/actions/runs/51402666964) repeated the 401.** With Jed’s approval we regenerated the nine-scope DigitalOcean token, compared the replacement with the value entered in `hcp-apply` and confirmed GitHub updated `DIGITALOCEAN_TOKEN`. Planning credentials stayed unchanged. The fresh plan on `b67147e` proposed only the cluster. Jed approved both jobs. [Apply](https://github.com/jedster1111/decentralised-music-data/actions/runs/51402666964/job/158826429784) verified the checksum and failed on the cluster at 18:12:23 UTC on 23 December 2026. Terraform skipped the follow-up plan.
+
+**Inventory.** No cluster, new worker, volume or load balancer appeared. The dedicated network was empty. The state file was present with no current lock listed. The existing $5/month Spaces subscription continues.
+
+**Diagnosis.** The [run 4 apply job](https://github.com/jedster1111/decentralised-music-data/actions/runs/51393090144/job/158793190390) passed [team and cluster reads](https://github.com/jedster1111/decentralised-music-data/blob/172542259dffe4845a80c55e1f8f81e8e86506bf/hosting/cluster.js) with the previous credential. Run 6 used the read-only plan token for refresh. The regenerated apply token has yet to demonstrate a successful API read. The panel still showed no previous use. That indicator alone cannot establish the cause.
+
 ## Remote checks still required
 
-1. Resolve the [apply authentication failure](#resume-from-the-saved-network) and request a fresh plan against the same backend. Never reuse run 5. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
+1. Investigate the [repeated 401](#retry-with-a-regenerated-token) before another attempt. Use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
 2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
 3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
