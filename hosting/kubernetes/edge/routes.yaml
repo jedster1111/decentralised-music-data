@@ -2,7 +2,9 @@ http:
   routers:
     redirect:
       entryPoints: [web]
-      rule: Host(`catalogue.jedthompson.co.uk`) || Host(`artist.jedthompson.co.uk`)
+      rule: >-
+        Host(`catalogue.jedthompson.co.uk`) || Host(`artist.jedthompson.co.uk`) ||
+        Host(`music.jedthompson.co.uk`)
       middlewares: [https]
       service: noop@internal
     catalogue:
@@ -19,6 +21,12 @@ http:
       tls: {certResolver: letsencrypt}
       middlewares: [browser, downloads, body]
       service: artist
+    player:
+      entryPoints: [websecure]
+      rule: Host(`music.jedthompson.co.uk`) && (Method(`GET`) || Method(`HEAD`))
+      tls: {certResolver: letsencrypt}
+      middlewares: [browser, downloads, body]
+      service: player
 
   middlewares:
     https:
@@ -67,6 +75,10 @@ http:
       loadBalancer:
         servers:
           - url: http://artist-web:8080
+    player:
+      loadBalancer:
+        servers:
+          - url: http://player-web:8080
     catalogue:
       loadBalancer:
         servers:

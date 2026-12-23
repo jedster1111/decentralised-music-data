@@ -166,11 +166,22 @@ const edge = documents(
     encoding: 'utf8',
   }),
 )
-const artistPolicy = edge.find((r) => r.metadata.name === 'edge-to-artist')
-assert.deepEqual(artistPolicy.spec, {
-  ...selector('artist'),
-  policyTypes: ['Ingress'],
-  ingress: inbound('edge', 8080),
+const edgePolicy = (name) =>
+  edge.find((r) => r.kind === 'NetworkPolicy' && r.metadata.name === name).spec
+const browsers = ['artist', 'player']
+for (const app of browsers) {
+  assert.deepEqual(edgePolicy('edge-to-' + app), {
+    ...selector(app),
+    policyTypes: ['Ingress'],
+    ingress: inbound('edge', 8080),
+  })
+}
+const browserTraffic = edgePolicy('edge').egress.find((rule) =>
+  rule.ports.some((p) => p.port === 8080),
+)
+assert.deepEqual(browserTraffic, {
+  to: browsers.map(selector),
+  ports: [{ port: 8080, protocol: 'TCP' }],
 })
 assert.deepEqual(find('NetworkPolicy', 'catalogue').spec, {
   ...selector('catalogue'),

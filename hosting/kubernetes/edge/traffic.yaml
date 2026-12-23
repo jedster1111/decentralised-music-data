@@ -11,6 +11,17 @@ spec:
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
+metadata: {name: edge-to-player}
+spec:
+  podSelector: {matchLabels: {app: player}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: edge}}
+      ports: [{protocol: TCP, port: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
 metadata: {name: edge-to-catalogue}
 spec:
   podSelector: {matchLabels: {app: catalogue}}
@@ -34,6 +45,7 @@ spec:
   egress:
     - to:
         - podSelector: {matchLabels: {app: artist}}
+        - podSelector: {matchLabels: {app: player}}
       ports: [{protocol: TCP, port: 8080}]
     - to:
         - podSelector: {matchLabels: {app: catalogue}}
