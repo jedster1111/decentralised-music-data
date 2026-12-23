@@ -214,14 +214,24 @@ Local branch `codex/008c-cluster-response` starts at `8fae56ab7b90b4301dc64115d5
 
 **Independent review.** This isolates the failure to the creation path. The filtered error omits the exact request and request ID. No cluster, new worker, volume or load balancer appeared. The VPC was empty and the state file remained with no current lock listed. Spaces continues at $5/month. We left permissions unchanged.
 
-**Draft for DigitalOcean support · unsent**
+### Run 8 · London cluster
 
-> Could you trace a Kubernetes cluster creation failure in LON1 around 19:10:26 UTC on 23 December 2026? Terraform 1.17.3 with the DigitalOcean provider 2.115.0 reported HTTP 401 on the cluster resource. Immediately beforehand, the same GitHub Actions job used the configured token to read the expected team and list Kubernetes clusters. Both returned HTTP 200. The token includes `kubernetes:create`, `kubernetes:read`, `tag:read` and `vpc:read`. We suspect the request was `POST /v2/kubernetes/clusters`. Can you confirm which request was rejected and why?
+**23 December 2026.** Jed approved a fresh 30-day DigitalOcean token with the same nine scopes plus [`tag:create`](https://docs.digitalocean.com/reference/api/scopes/tag/create/). We verified the value in the GitHub editor before saving it to `hcp-apply` → `DIGITALOCEAN_TOKEN`. The plan token and Terraform configuration stayed unchanged.
+
+**[Run 8](https://github.com/jedster1111/decentralised-music-data/actions/runs/51418377554)** used the same `8fae56a` as run 7. Jed approved both jobs. The plan reused the dedicated VPC and proposed only the cluster. The operator IPv4 still matched the setup record. [Apply](https://github.com/jedster1111/decentralised-music-data/actions/runs/51418377554/job/158882719750) verified the checksum and passed both API reads. At 19:30:12 UTC DigitalOcean began provisioning `music-data` in LON1.
+
+**Why the new scope matters.** The [Terraform configuration](../../../hosting/terraform/main.tf) specifies no tags, yet the live node pool has `terraform:default-node-pool`. The implementer and independent reviewer agreed that the extra permission likely explains why the request succeeded. The token also changed, so this test cannot establish the precise cause of the earlier 401s. Keep [the extra scope on apply only](../../../hosting/README.md#access). No support request was sent.
+
+**Verified.** Both reads returned HTTP 200. Terraform added one resource and the follow-up plan reported zero additions, changes or destroys. The state bucket listed the lock during apply and only the state file afterwards. All five local hosting tests passed.
+
+**Running inventory.** DigitalOcean showed `music-data` on `1.36.6-do.4` with one running `s-1vcpu-2gb` in the dedicated VPC. The control plane firewall allows one /32. The reviewed plan had HA and autoscaling off. The maintenance window starts Sunday at 03:00 UTC. No volumes or load balancers appeared. The $12/month cluster and $5/month Spaces subscription bring the estimate to **$17/month** before tax and usage.
+
+**After apply.** With Jed’s approval we moved only the cluster to **Decentralised Music Data**. The panel showed one cluster and both buckets there. We revoked the superseded nine-scope apply token and confirmed the new ten-scope token remained. It expires on 22 January 2027. Check credential expiry before the next Terraform run.
 
 ## Remote checks still required
 
-1. Investigate the [creation failure](#run-7--both-reads-passed) before another attempt. Use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
-2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
-3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
+1. Keep the running cluster for the private demo. Agree the workload rollout with Jed. Use the approved workstation for kubectl and keep credentials out of GitHub. Terraform stays on GitHub.
+2. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. The planned 9 GiB of disks would bring the estimate to $17.90/month before tax and usage.
+3. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
 Cluster measurements and a live feed are still outstanding.
