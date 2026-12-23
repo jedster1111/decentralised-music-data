@@ -23,7 +23,9 @@ id=$(docker run -d --read-only --cap-drop ALL --security-opt no-new-privileges \
 trap 'docker rm -f "$id" >/dev/null' EXIT
 base="http://$(docker port "$id" 8080/tcp)"
 headers="$RUNNER_TEMP/$app-headers"
-curl -fsS --retry-connrefused --retry 3 -D "$headers" "$base/?code=test-callback" | cmp - "$site/index.html"
+# Docker can reset the first connection while the server is still starting.
+curl -fsS --retry-all-errors --retry 3 -D "$headers" -o "$RUNNER_TEMP/$app.html" "$base/?code=test-callback"
+cmp "$RUNNER_TEMP/$app.html" "$site/index.html"
 grep -qi '^Cache-Control: no-store' "$headers"
 curl -fsS -D "$headers" "$base/client-metadata.json" | cmp - "$site/client-metadata.json"
 grep -qi '^Content-Type: application/json' "$headers"

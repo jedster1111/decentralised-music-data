@@ -19,6 +19,8 @@
 
 ## Local review
 
+**[Draft PR #9](https://github.com/jedster1111/decentralised-music-data/pull/9).** The first Linux runs built and inspected Artist but the first HTTP request received a connection reset. The check now lets curl retry startup resets and compares the completed file. All later requests still have to pass on the first try.
+
 **23 December 2026 · `73d053d`.** [Build and run the two images](../../../hosting/README.md#browser-images). The [shared registration code](../../../shared/oauth.ts) emits each app's metadata from its own permissions. Artist requests five catalogue actions and Player seven library actions, each with `atproto` and DPoP. Player's JSON matched [Pages](https://music.jedthompson.co.uk/client-metadata.json) byte for byte. Pages still served `index-B7Z6gY65.js` and `index-D5YFfcHq.css` from the [recorded baseline](008c-private-cluster.md#draft-pr-and-player-baseline).
 
 - **Browser.** On loopback the Artist image restored the publisher session through a reload and showed The Tide Tables and three tracks. Player stayed signed out and read nine tracks. Searching “tide” after reload offered Retry. With search unavailable, one *Windowlicker* save opened the Apple Music embed. MusicBrainz found two matches for the 6:06 save and YouTube displayed the player. No playback or repository writes attempted.
