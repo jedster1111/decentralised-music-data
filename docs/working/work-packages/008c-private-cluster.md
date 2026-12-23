@@ -176,9 +176,41 @@ Branch `codex/008c-terraform-cli` starts at `172542259dffe4845a80c55e1f8f81e8e86
 
 Use the [same Terraform configuration and backend](../../../hosting/terraform/main.tf). The [workflow](../../../.github/workflows/infrastructure.yml) now calls the CLI directly. Review the next plan against the current inventory. The expected change is a single new cluster on the existing network. Rebuilding dedicated resources is fine if simpler. The default VPC is outside this deployment.
 
+### Resume from the saved network
+
+Can Terraform reuse run 4’s VPC and propose only the missing cluster? Local branch `codex/008c-london-resume` starts at `b67147e28188cd29dbae3260d0447df6d909de18` after [PR #6](https://github.com/jedster1111/decentralised-music-data/pull/6). The merged tree matched `beb4322`. Both [main checks](https://github.com/jedster1111/decentralised-music-data/actions/runs/51395997289) passed.
+
+**23 December 2026.** The dedicated London network matched the configured range and had no members. DigitalOcean listed no clusters, volumes or load balancers. It still offered the $12 worker in London and listed `1.36.6-do.4`. Both buckets showed versioning enabled, restricted listings and CDN off. The state file was visible without a current lock. Both GitHub environments required Jed’s review on main with bypass disabled.
+
+**Review.** The implementer and independent reviewer found no reason to add another wrapper or rehearsal. The backend and resource addresses were unchanged. All five hosting tests and offline Kubernetes rendering passed. Three channel tests timed out in the sandbox. With loopback access, `npm run check` passed 287 tests and both builds.
+
+**[Run 5](https://github.com/jedster1111/decentralised-music-data/actions/runs/51397465626) recovered the VPC from state.** The [plan job](https://github.com/jedster1111/decentralised-music-data/actions/runs/51397465626/job/158807744928) initialised the encrypted backend and saved a private plan. The VPC showed `no-op`. The only addition was the London cluster with one `s-1vcpu-2gb`, HA and autoscaling off, and the firewall enabled for one address. No updates or destroys. The reviewer agreed the result matched inventory. DigitalOcean still listed no clusters after planning.
+
+**[Apply failed with HTTP 401](https://github.com/jedster1111/decentralised-music-data/actions/runs/51397465626/job/158808346155).** Before Jed approved, the workstation’s public IPv4 matched the local setup record and its patch matched the available `1.36.6-do.4`. GitHub showed no subsequent setting changes. The job verified the saved plan, then failed on `digitalocean_kubernetes_cluster.music_data`. The follow-up plan did not run. Run 4’s cause remains unknown.
+
+**After the failure.** The dedicated VPC was empty. No cluster, new worker, volume or load balancer appeared. The state file remained, with no current lock visible. The existing Spaces subscription costs $5/month. A worker would add $12/month, with 9 GiB of disks later bringing the private estimate to $17.90/month before tax and usage.
+
+**Review.** The implementer and reviewer traced the failure to the likely initial cluster request. The [provider waits ten seconds before polling](https://github.com/digitalocean/terraform-provider-digitalocean/blob/v2.115.0/digitalocean/kubernetes/resource_kubernetes_cluster.go#L1133-L1147) and the step failed in about two seconds. The intended apply token showed all nine expected scopes and 30 days remaining, but DigitalOcean reported no previous use. GitHub conceals the value, so we could not establish which token it used. [DigitalOcean documents 403 for missing scopes](https://docs.digitalocean.com/reference/api/create-personal-access-token/). We found no reason to widen permissions.
+
+### Retry with a regenerated token
+
+**[Run 6](https://github.com/jedster1111/decentralised-music-data/actions/runs/51402666964) repeated the 401.** With Jed’s approval we regenerated the nine-scope DigitalOcean token, compared the replacement with the value entered in `hcp-apply` and confirmed GitHub updated `DIGITALOCEAN_TOKEN`. Planning credentials stayed unchanged. The fresh plan on `b67147e` proposed only the cluster. Jed approved both jobs. [Apply](https://github.com/jedster1111/decentralised-music-data/actions/runs/51402666964/job/158826429784) verified the checksum and failed on the cluster at 18:12:23 UTC on 23 December 2026. Terraform skipped the follow-up plan.
+
+**Inventory.** No cluster, new worker, volume or load balancer appeared. The dedicated network was empty. The state file was present with no current lock listed. The existing $5/month Spaces subscription continues.
+
+**Diagnosis.** The [run 4 apply job](https://github.com/jedster1111/decentralised-music-data/actions/runs/51393090144/job/158793190390) passed [team and cluster reads](https://github.com/jedster1111/decentralised-music-data/blob/172542259dffe4845a80c55e1f8f81e8e86506bf/hosting/cluster.js) with the previous credential. Run 6 used the read-only plan token for refresh. The regenerated apply token has yet to demonstrate a successful API read. The panel still showed no previous use. That indicator alone cannot establish the cause.
+
+### Local review of apply access
+
+Can the apply token read the expected team and list Kubernetes clusters? Jed chose two reads in the existing [apply job](../../../.github/workflows/infrastructure.yml) after the repeated 401. Both run after checksum verification and before the locked apply. The step uses the existing token and team ID. It prints the operation and HTTP status and withholds the response body. [The operator guide](../../../hosting/README.md#stop-and-reconcile) explains which failure to investigate. The Terraform configuration and permissions are unchanged.
+
+**Checked locally.** The reviewer found no blocker. Five hosting tests, actionlint 1.7.12, the offline Kubernetes render and `npm run check` with loopback access passed, including 287 tests and both builds. We ran the extracted Bash step with dummy responses and real jq. Matching account and cluster reads passed. Account 401, wrong team, cluster 401, malformed cluster data and a redirect each stopped execution without printing the dummy private values. A wrong team returned HTTP 200, so we added a message for unexpected response data and repeated all six cases.
+
+**Still unknown.** Neither read has run on GitHub with the regenerated token. If they both pass and creation still fails, investigate the cluster request with DigitalOcean before changing permissions.
+
 ## Remote checks still required
 
-1. Dispatch on the current main commit after checks pass. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
+1. After Jed reviews the [local workflow change](#local-review-of-apply-access) and it reaches checked main, use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
 2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
 3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 

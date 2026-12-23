@@ -78,9 +78,14 @@ test('review a private Terraform plan and apply the same bytes under lock', () =
   assert.equal(jobs.apply.env.PLAN_SHA256, '${{ needs.plan.outputs.sha256 }}')
   assert.match(file, /terraform plan -lock=false -out=cluster.tfplan/)
   assert.match(file, /--acl private/)
-  assert.match(
-    file,
-    /sha256sum --check[\s\S]*terraform apply -json cluster.tfplan[\s\S]*terraform plan -detailed-exitcode/,
-  )
+  const steps = jobs.apply.steps
+  const access = steps.findIndex((step) => step.run?.includes('api.digitalocean.com'))
+  assert.match(steps[access - 1].run, /sha256sum --check/)
+  assert.deepEqual(steps[access].env, {
+    DIGITALOCEAN_TOKEN: '${{ secrets.DIGITALOCEAN_TOKEN }}',
+    DO_TEAM_ID: '${{ secrets.DO_TEAM_ID }}',
+  })
+  assert.match(steps[access + 1].run, /terraform apply -json cluster.tfplan/)
+  assert.match(steps[access + 2].run, /terraform plan -detailed-exitcode/)
   assert.doesNotMatch(file, /: write|upload-artifact|terraform apply .*?-lock=false/)
 })
