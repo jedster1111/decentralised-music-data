@@ -2,6 +2,8 @@
 
 Tap streams public music records to Catalogue, which indexes them in SQLite. You can search the index without signing in or running either frontend.
 
+For every [HTTP walkthrough](catalogue-api.md#follow-a-release) in this local guide, use `$base = 'http://127.0.0.1:8787'`. The public URL reads a different index.
+
 Use Node.js 26 LTS and npm 12. Run all commands from the repository root, starting with `npm ci` once per checkout. To build an index, start Docker Desktop with Linux containers and connect to the internet. If you already have a copy, [serve it without Docker](#serve-a-snapshot).
 
 For live tests prefer [the isolated image trial](#run-the-built-image). Both workflows use the same official Tap release with a [known connection stall risk](working/work-packages/008b-catalogue-runtime.md#tap-image-checks). The earlier development commands below lack the trial's network and resource limits.

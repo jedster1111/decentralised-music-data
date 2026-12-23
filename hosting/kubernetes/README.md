@@ -1,5 +1,7 @@
 # Private discovery on the London cluster
 
+The [public edge](edge/README.md) exposes three [Catalogue reads](../../docs/catalogue-api.md) over HTTPS. Keep Tap, the outbound proxy, operator paths and raw Services private. The initial installation steps below describe the private workloads. Withdraw the edge before replacing the discovery pair, running isolation probes or reverting to an older image.
+
 [Catalogue](release.json), Tap and the proxy are running privately on the London `music-data` cluster. The two retained claims form pair `music-data-01`. In [008C](../../docs/working/work-packages/008c-private-cluster.md) we verified that each disk excluded a second writer, network policies denied prohibited connections and TLS worked through the proxy. The three reads found *North Pier (Single)*. The recording URI, CID and value matched the publisher before and after replacing the Catalogue and Tap pods individually.
 
 ## Reconnect to the running demo
@@ -21,7 +23,7 @@ kubectl -n music-data get deploy,pvc
 kubectl -n music-data port-forward --address 127.0.0.1 service/catalogue 8787:8787
 ```
 
-In the second terminal run `node hosting/kubernetes/watch.js` and keep it attended. In a separate shell, check [health, readiness and feed](../../docs/catalogue-api.md#operator-checks) and [follow a release](../../docs/catalogue-api.md#follow-a-release) through the tunnel. Ctrl+C ends the port-forward without stopping discovery.
+In the second terminal run `node hosting/kubernetes/watch.js` and keep it attended. In a separate shell, check [health, readiness and feed](../../docs/catalogue-api.md#operator-checks) and [follow a release](../../docs/catalogue-api.md#follow-a-release) through the tunnel. Substitute `$base = 'http://127.0.0.1:8787'` for the public URL in the walkthrough. Ctrl+C ends the port-forward without stopping discovery.
 
 ## Check offline
 
