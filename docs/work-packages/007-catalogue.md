@@ -1,6 +1,6 @@
 # 007 · An independent music catalogue
 
-**Planning only.** Local branch `codex/007-catalogue-plan` starts at `bd0482f6bae1111ba781ed85df164cea6e513027` on `main`. The [product goal](../decisions.md#independent-music-catalogue) is agreed. The five briefs below are proposals. Each needs its own go-ahead.
+**Agreed workstream.** Jed asked for all five packages in sequence, starting from the plan at `1e731d5` on `codex/007-catalogue-plan`. Each package has a local branch based on the preceding result. See the [handoff](../implementation-plan.md) for progress and [decisions](../decisions.md#independent-music-catalogue) for the rationale.
 
 ## The demo we want
 
@@ -8,7 +8,7 @@ With Player closed, a developer uses the Catalogue API to find The Tide Tables, 
 
 For this plan, a separate app means an independently runnable service with a documented read API. A command-line HTTP client is enough to demonstrate independent use. A separate Catalogue website, hosting and opening up the test accounts can wait.
 
-## Proposed work packages
+## Work packages
 
 | Package | Demo | What we decide afterwards |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ For this plan, a separate app means an independently runnable service with a doc
 | [007D · Discover publishers](007d-discover-publishers.md) | Find the existing publisher on a clean start without a DID list. | Should a profile determine who appears in search? |
 | [007E · Browse in Player](007e-player-catalogue.md) | Find a band, save its new recording and check the library during an outage. | What should a listener be able to find next? |
 
-**Suggested order.** A → B → C gives us an independent service for a configured publisher. D and E both depend on C. If discovery is slow or unreliable, E can still run with C's configured publisher. Say which mode the demo used. Searching the local index and discovering new repositories are separate claims.
+**Order.** A → B → C gives us an independent service for a configured publisher. D and E both depend on C. If discovery is slow or unreliable, E can still run with C's configured publisher. Say which mode the demo used. Searching the local index and discovering new repositories are separate claims.
 
 ## What each app would own
 
@@ -44,12 +44,10 @@ One search box could use either approach. A missing profile only tells us what t
 
 ## How to orchestrate one package
 
-Start a fresh chat from the agreed base for each package. For example, once ready to begin A, Jed can send the following.
-
-> Orchestrate [007A](007a-observe-tap.md) only. Follow AGENTS.md and the [007 guide](007-catalogue.md). Brief an implementation agent and a separate reviewer, coordinate fixes, reproduce the demo and bring me the evidence. Stop before 007B.
+One lead coordinates the whole workstream, handles browser verification and brings consequential questions to Jed. A fresh package lead coordinates an implementer and a separate reviewer for each brief. Only the workstream lead makes live edits.
 
 1. **Orchestrator** checks the working tree, records the actual local feature branch and starting commit in the selected brief, then tells Jed who owns the next step. Use the agreed predecessor's result even if it is still local. Leave merging to Jed.
 2. **Implementation agent** works only on that brief. Supply the preceding demo, entry points and acceptance checks. Ask for focused tests, exact run commands, observed results and small reviewed commits.
 3. **Independent reviewer** gets the brief and full diff from the starting commit. Ask them to reproduce the demo, challenge the specific failure case and report evidence. Coordinate any live edits so two agents never change the same record concurrently.
 4. **Orchestrator** routes fixes back, checks the result independently and runs `npm run check` plus any separate Catalogue checks. Review validation, duplication, responsibilities and missing tests. Update [client support](../lexicons.md#current-app-support) if it changed. Keep live evidence distinct from offline tests.
-5. Append results, fixes, limitations, how to retry and the next question to the package. Refresh the [handoff](../implementation-plan.md), record agreed decisions, review the staged diff, commit and report status. Let Jed try the demo before starting another package.
+5. Append results, fixes, limitations, how to retry and the next question to the package. Refresh the [handoff](../implementation-plan.md), record agreed decisions, review the staged diff, commit and report status. Pass the resulting commit and any gaps to the next lead.

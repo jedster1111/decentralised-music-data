@@ -1,10 +1,10 @@
 # Music library prototype
 
-## Planning · 007 · Independent music catalogue
+## In progress · 007 · Independent music catalogue
 
-Jed wants an independent catalogue that Player and other clients can query for ATProto artists and their releases. [007 and its orchestration guide](work-packages/007-catalogue.md) are drafts on local `codex/007-catalogue-plan`, starting at `bd0482f`. No implementation package is active. The latest working demo is [006](#handoff--006--player-and-artist).
+Jed asked for the full [007 workstream](work-packages/007-catalogue.md). [007A](work-packages/007a-observe-tap.md) is active on local `codex/007a-observe-tap`, starting at `1e731d5`. The latest frontend demo is [006](#handoff--006--player-and-artist).
 
-| Proposed package | What Jed can check |
+| Package | What Jed can check |
 | --- | --- |
 | [007A · Observe Tap](work-packages/007a-observe-tap.md) | See an existing recording and a live edit arrive from the real test publisher. |
 | [007B · Rebuild the catalogue](work-packages/007b-catalogue-index.md) | Restart the index, recover a missed edit and compare a fresh rebuild with the PDS. |
@@ -12,7 +12,7 @@ Jed wants an independent catalogue that Player and other clients can query for A
 | [007D · Discover publishers](work-packages/007d-discover-publishers.md) | Find The Tide Tables without supplying their DID. |
 | [007E · Browse in Player](work-packages/007e-player-catalogue.md) | Search by name, open a release and follow a newly published track into the library. |
 
-**Question for Jed.** Shall we try [007A](work-packages/007a-observe-tap.md) first to find out what it costs to run Tap locally? [Where to query MusicBrainz](work-packages/007-catalogue.md#where-should-musicbrainz-fit) stays open.
+**Live data.** The release *North Pier (Single)* still references the [example recording](../examples/catalogue/recording/3n5c54naqvk2l.json). At the start of 007 its public title was *Loud Bark* and it had one YouTube link. Compare by recording address and check the current value before and after each temporary edit.
 
 ## Handoff · 006 · Player and Artist
 

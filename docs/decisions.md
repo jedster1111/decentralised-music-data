@@ -173,3 +173,5 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 ## Independent music catalogue
 
 **Make Catalogue usable by other clients.** Jed wants an independent service where Player and other apps can look up ATProto artists and their releases. A developer should be able to use the catalogue without running Player or signing into a listener account. This lets us replace the catalogue and the player independently while artists keep publishing in their own repositories.
+
+**Try plain HTTP and JSON in 007.** Jed left the query interface to the workstream lead. We can try `GET /artists?q=tide` with an ordinary HTTP client and refine the response while building Player. Lexicon-defined XRPC would give independent clients a machine-readable contract, at the cost of maintaining query schemas while we learn which fields clients need. The public music records keep their existing Lexicons.
