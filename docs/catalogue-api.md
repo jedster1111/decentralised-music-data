@@ -40,10 +40,12 @@ Expect a JSON `error` string on failure. Use the status code to distinguish a ba
 
 ## Run a local copy
 
-With Node.js 26 and `npm ci` at the repository root, serve an [existing index](work-packages/007b-catalogue-index.md#try-it-locally) read-only. This example uses the retained 007B rebuild. Tap can stay off.
+With Node.js 26 and `npm ci` at the repository root, serve an existing index read-only. This example uses the [007E discovery index](work-packages/007e-player-catalogue.md#try-it-locally) retained on Jed's machine. Tap can stay off.
 
 ```sh
-npm run catalogue -- serve .catalogue/rebuild.sqlite
+npm run catalogue -- serve .catalogue/discovery-review.sqlite
 ```
+
+To inspect the release used in Player's save demo, change the title filter in the walkthrough to `'Loud Bark (007 test single)'`. The earlier 007B copy at `.catalogue/rebuild.sqlite` predates this single.
 
 For a fresh copy, [track the configured publisher](work-packages/007b-catalogue-index.md#rebuild) with `start` or [find publishers by profile](work-packages/007d-discover-publishers.md#try-it-locally) with `discover`. Both commands consume Tap events and serve the same HTTP API in one process. Use a new volume and index for each trial. Run only one server at a time. Stop it with Ctrl+C.

@@ -1,24 +1,28 @@
 # Music library prototype
 
-## In progress · 007 · Independent music catalogue
+## Handoff · 007 · Independent music catalogue
 
-Jed asked for the full [007 workstream](work-packages/007-catalogue.md). [007E](work-packages/007e-player-catalogue.md) is active on local `codex/007e-player-catalogue` from `6872949` on [007D](work-packages/007d-discover-publishers.md). Player will try the [HTTP API](catalogue-api.md) using the discovered catalogue.
+All five [007 packages](work-packages/007-catalogue.md) are complete. Each had a package lead, an implementer and a separate reviewer. The local branches build on one another from `1e731d5` through `codex/007a-observe-tap` to `codex/007e-player-catalogue`. The last branch starts at `6872949` and contains the full workstream. Jed decides whether to merge.
 
-| Package | What Jed can check |
+**Try the saved single.** Open [Player with Catalogue](http://127.0.0.1:5174/?catalogue), choose **Open public library** if prompted and search **Artist catalogue** for “tide”. Choose **The Tide Tables** and open *Loud Bark (007 test single)*. The recording now says *Loud Bark (007 link test)* and shows **In library**. Choose **Listen** on the saved *Loud Bark (007 test)* to follow the artist's new link. Another client can start with [artist search](http://127.0.0.1:8787/artists?q=tide) and [follow the release over HTTP](catalogue-api.md).
+
+**Restart locally.** Run `npm run dev` and `npm run catalogue -- serve .catalogue/discovery-review.sqlite` in separate terminals. This copy includes the published test single. Tap is stopped to save bandwidth. To follow new edits, stop the read-only server and start the [matching Tap volume and index](work-packages/007d-discover-publishers.md#review-and-handoff). For a new installation, [build a fresh pair](../README.md#discover-an-artist-through-catalogue).
+
+| Package | What we verified |
 | --- | --- |
-| [007A · Observe Tap](work-packages/007a-observe-tap.md) | See an existing recording and a live edit arrive from the real test publisher. |
-| [007B · Rebuild the catalogue](work-packages/007b-catalogue-index.md) | Restart the index, recover a missed edit and compare a fresh rebuild with the PDS. |
-| [007C · Query Catalogue](work-packages/007c-catalogue-api.md) | Find an artist and inspect a release from another client with both frontends closed. |
-| [007D · Discover publishers](work-packages/007d-discover-publishers.md) | Find The Tide Tables without supplying their DID. |
-| [007E · Browse in Player](work-packages/007e-player-catalogue.md) | Search by name, open a release and follow a newly published track into the library. |
+| [007A · Observe Tap](work-packages/007a-observe-tap.md) | Tap delivered five records, then a real title edit and its restoration in under a second each. It received about 3.9 MB/s in one sample. |
+| [007B · Rebuild the catalogue](work-packages/007b-catalogue-index.md) | Tap queued an edit while Catalogue was down. After recovery and restoration, both the original index and a fresh rebuild matched the five public records. |
+| [007C · Query Catalogue](work-packages/007c-catalogue-api.md) | The reviewer used the HTTP guide alone to find *North Pier (Single)* and its recording, titled *Loud Bark* on the test account. |
+| [007D · Discover publishers](work-packages/007d-discover-publishers.md) | Two clean starts found The Tide Tables without a DID list in 2.86 and 2.71 seconds. *Windowlicker* credits Aphex Twin, who has no profile in this index. |
+| [007E · Browse in Player](work-packages/007e-player-catalogue.md) | The new single reached the index in 1.09 seconds. After the listener saved it, a title and link edit arrived in 0.22 seconds. The saved title and CID stayed unchanged. |
 
-**Live data.** The release *North Pier (Single)* still references the [example recording](../examples/catalogue/recording/3n5c54naqvk2l.json). At the start of 007 its public title was *Loud Bark* and it had one YouTube link. The [observer](work-packages/007a-observe-tap.md#try-it-locally) matched all five current records. It received a temporary title change and restoration in under a second each. The original CID returned. Stop Tap between trials because it received about 3.9 MB/s.
+**Live checks.** The [new release, recording and one listener save](work-packages/007e-player-catalogue.md#live-trial--23-december-2026) remain public on the test accounts. We restored the earlier temporary edits. All seven indexed records matched the publisher's repository by URI, CID and value. SQLite's integrity check passed. With Catalogue and Tap off, Player still read all nine saves, found a local MusicBrainz sample and opened the updated YouTube embed. Retry restored browsing both signed in and signed out. We checked desktop and narrow layouts. Actual playback and upstream MusicBrainz search remain untested.
 
-**[007B recovery](work-packages/007b-catalogue-index.md#try-it-locally).** With Catalogue offline, Tap queued an edit. Catalogue caught up on restart and saw the restoration. Both SQLite copies matched all five records on the PDS after a fresh rebuild. Use `.catalogue/rebuild.sqlite` offline for 007C. An edit while Tap itself is offline remains untested.
+**Implementation checks.** Jed left the API choice to us. We chose [plain HTTP and JSON](decisions.md#independent-music-catalogue) so clients can try the response while it evolves. The record Lexicons are unchanged. `npm run check` passed all 270 tests and both builds. MCP passed 14 tests and North Pier passed 11. `npm run compare:004c` agreed on 39 shared cases. The [numeric domain difference](work-packages/004c-reader-interoperability.md#what-survived) remains. `npm run complexity` reported eight existing warnings outside the changed functions.
 
-**[007C lookup](catalogue-api.md).** Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` with Tap stopped. The independent reviewer followed “tide” to *North Pier (Single)* and *Loud Bark* from the API guide alone.
+**Possible next demos.** Watch a publisher create its first music profile while Tap is running to learn whether new artists become searchable. Or edit a recording with Tap stopped and compare a restart with a fresh rebuild to see which changes can go missing.
 
-**[007D discovery](work-packages/007d-discover-publishers.md#review-and-handoff).** The same HTTP search found The Tide Tables from empty state in 2.86 seconds without supplying a DID. The API followed a live title edit and restoration. We tested an existing publisher. Discovering a brand-new one remains open. [007E](work-packages/007e-player-catalogue.md) can use discovery mode for Player.
+**Question for Jed.** Should search require an active music profile, even if a publisher explicitly credits every release?
 
 ## Handoff · 006 · Player and Artist
 

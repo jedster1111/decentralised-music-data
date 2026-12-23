@@ -1,10 +1,10 @@
 # 007 · An independent music catalogue
 
-**Agreed workstream.** Jed asked for all five packages in sequence, starting from the plan at `1e731d5` on `codex/007-catalogue-plan`. Each package has a local branch based on the preceding result. See the [handoff](../implementation-plan.md) for progress and [decisions](../decisions.md#independent-music-catalogue) for the rationale.
+**Complete.** Jed asked for all five packages in sequence, starting from the plan at `1e731d5` on `codex/007-catalogue-plan`. Each package has a local branch based on the preceding result. See the [handoff](../implementation-plan.md) for the demo and [decisions](../decisions.md#independent-music-catalogue) for the rationale.
 
-## The demo we want
+## The demo
 
-With Player closed, a developer uses the Catalogue API to find The Tide Tables, choose a release and read its tracks. A listener does the same in Player. The band publishes a single through Artist. After the index catches up, both clients find the same recording AT URI. The listener can save it. Closing Catalogue leaves the public library readable.
+A developer can [find The Tide Tables and read a release](../catalogue-api.md) without either frontend. A listener can [do the same in Player](007e-player-catalogue.md#try-it-locally). In the [live trial](007e-player-catalogue.md#live-trial--23-december-2026), Artist published a single. The API, Player and the listener's public save all identified the same recording. With Catalogue stopped, the library stayed readable and the save followed the artist's new link.
 
 For this plan, a separate app means an independently runnable service with a documented read API. A command-line HTTP client is enough to demonstrate independent use. A separate Catalogue website, hosting and opening up the test accounts can wait.
 
@@ -18,7 +18,7 @@ For this plan, a separate app means an independently runnable service with a doc
 | [007D · Discover publishers](007d-discover-publishers.md) | Find the existing publisher on a clean start without a DID list. | Should a profile determine who appears in search? |
 | [007E · Browse in Player](007e-player-catalogue.md) | Find a band, save its new recording and check the library during an outage. | What should a listener be able to find next? |
 
-**Order.** A → B → C gives us an independent service for a configured publisher. D and E both depend on C. If discovery is slow or unreliable, E can still run with C's configured publisher. Say which mode the demo used. Searching the local index and discovering new repositories are separate claims.
+**Order.** A through C used a configured publisher. D discovered the existing publisher by profile and E used that discovery index. A search reads the local index. It cannot tell us whether Tap has found every publisher.
 
 ## How the catalogue works
 
