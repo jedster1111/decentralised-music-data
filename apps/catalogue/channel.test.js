@@ -35,13 +35,29 @@ async function fixture() {
   }
   const read = () =>
     catalogueRequest(db, 'GET', '/release?uri=' + encodeURIComponent(recordUri(edition)))
-  return { connect, stop, index, read }
+  return { connect, stop, index, read, server }
 }
 
 function frame(id) {
   const cid = 'bafyrei' + 'a'.repeat(52)
   return JSON.stringify({ type: 'record', id, record: { ...song, cid } })
 }
+
+it('reconnects to Tap after an interruption and acknowledges a redelivery', async () => {
+  const { connect, stop, server } = await fixture()
+  const { socket, done, feed } = await connect()
+  socket.send(frame(4))
+  await once(socket, 'message')
+  const reconnected = once(server, 'connection')
+  socket.terminate()
+  const [next] = await reconnected
+  next.send(frame(4))
+  const [ack] = await once(next, 'message')
+  expect(JSON.parse(ack)).toEqual({ type: 'ack', id: 4 })
+  expect(feed).toMatchObject({ state: 'connected', acknowledged: 2 })
+  stop.abort()
+  await done
+})
 
 it('closes on a transport overflow, then accepts a redelivery after correction and restart', async () => {
   const { connect, stop } = await fixture()

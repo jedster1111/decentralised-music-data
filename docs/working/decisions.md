@@ -200,4 +200,6 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Try HCP Terraform's free tier if planning and approval can be separated.** Jed wants private plans, remote execution and managed state without setting up a separate storage backend. Verify [role separation](work-packages/008a-hosting-review.md#remote-terraform-proposal-for-c) before using the service.
 
+**Use London (LON1) for the private trial and follow official Tap releases.** Jed prefers upstream maintenance and accepts the [specific Go TLS connection stall risk](work-packages/008b-catalogue-runtime.md#tap-image-checks) for live use including hosting. This supersedes the earlier hold for that issue alone. Keep Tap isolated, monitor cursor progress and recovery, and rescan official updates. Other risks still need separate assessment.
+
 **Defer the visibility change and block public release until decided.** [008A](work-packages/008a-hosting-review.md) found that profiles disappear from discovery on inactivity, yet a release link can still expose that publisher’s music. A track can also point to another publisher’s recording. Jed wants to keep current behaviour in the local and private trials and decide both cases before opening Catalogue to visitors.

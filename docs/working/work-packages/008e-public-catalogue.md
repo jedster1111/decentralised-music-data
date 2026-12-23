@@ -12,6 +12,8 @@ Terminate TLS at Traefik. Use [HTTP-01](https://letsencrypt.org/docs/challenge-t
 
 ## Acceptance
 
+Review [008D’s profile counts](008d-live-discovery.md#measure-the-running-pair) and [request limits](../../catalogue-api.md#limits-per-request). Demonstrate that excess work gives a visible error in Player. Reassess the search design before public discovery if every search could exceed the 512-profile budget.
+
 **Public release blocked pending [Jed’s visibility decision](../decisions.md#hosting-the-prototype).** Before opening a route, agree and implement the rule for direct release reads and nested recordings. Test active, inactive, unknown and reactivated publishers independently of profile presence. Include a release from an active publisher that points to another publisher’s recording. Verify the agreed response, track positions, absence of hidden credits and sources, and the API and client documentation.
 
 1. Recheck 008A findings against the deployed images and policies. Resolve blockers for this endpoint before routing public traffic. Check the proposed `catalogue.jedthompson.co.uk` record and record a DNS rollback. Leave unrelated DNS and nameservers alone. Expose only HTTPS plus HTTP for certificate validation and redirects. Show trusted TLS, persistence across a proxy restart and a renewal rehearsal with a staging issuer. Confirm exactly one billable load balancer.

@@ -4,6 +4,8 @@
 
 Start with [offline cases](#local-cases-for-008b). Protect discovery before the first live run. Close the [private trial findings](#operator-checks) before proceeding to live cloud discovery. Keep Pages in place and hold public release until Jed resolves [inactive publisher visibility](../decisions.md#hosting-the-prototype).
 
+**Update from 008B.** [Jed accepted the official Tap connection stall risk](008b-catalogue-runtime.md#tap-image-checks) for live use including hosting. This supersedes the patch requirement below for that specific issue. Keep the other checks.
+
 **Demo.** Give Jed a short assessment of what a visitor, a publisher and an operator can each affect. Show which protections we can test locally and which need the real cluster. This package changes documentation only. No provider writes, new public endpoints or live account changes.
 
 ## Evidence to collect

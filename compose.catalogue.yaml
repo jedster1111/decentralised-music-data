@@ -3,6 +3,11 @@ x-runtime: &runtime
   read_only: true
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  cpus: 1
+  mem_limit: 256m
+
+x-tap: &tap ghcr.io/bluesky-social/indigo/tap@sha256:5e20bfe416d29fcd215ed8bf99f10b2ab825a6de4e5599846dd33967ade2abeb
 
 services:
   catalogue:
@@ -17,23 +22,44 @@ services:
     volumes:
       - index:/data
 
+  # The official image creates /data as root. Only this offline one-shot
+  # process may change ownership at the root of the dedicated Tap volume.
+  tap-storage:
+    <<: *runtime
+    image: *tap
+    network_mode: none
+    cap_add: [CHOWN]
+    entrypoint: ["/bin/chown", "10001:10001", "/data"]
+    volumes:
+      - &tap-data
+        type: volume
+        source: tap-data
+        target: /data
+        volume: { nocopy: true }
+
   tap:
     <<: *runtime
     extends:
       file: compose.discovery.yaml
       service: tap
-    image: music-008b-tap
+    image: *tap
+    depends_on:
+      tap-storage:
+        condition: service_completed_successfully
+    user: "10001:10001"
+    mem_limit: 512m
     networks: [private]
     dns: [127.0.0.1]
     environment:
       # Keep Go's loopback proxy bypass away from the Tap listener.
       TAP_BIND: tap:2480
       TAP_NO_REPLAY: "true"
+      GOMEMLIMIT: 384MiB
       HTTPS_PROXY: http://egress:3128
       HTTP_PROXY: http://egress:3128
       NO_PROXY: ""
     volumes:
-      - tap-data:/data
+      - *tap-data
     logging:
       driver: none
 

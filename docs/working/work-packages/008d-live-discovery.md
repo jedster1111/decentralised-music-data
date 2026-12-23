@@ -6,6 +6,8 @@
 
 ## Measure the running pair
 
+Count retained profiles including inactive accounts, live editions per publisher and [422 responses](../../catalogue-api.md#limits-per-request). At 513 profile candidates **every name search fails**. Measure headroom for this limit independently of CPU and storage.
+
 - Use [007D discovery](007d-discover-publishers.md) on empty state, with no configured DID or registration call. Time the first complete release. Compare all three test publisher collections against paginated public PDS reads by full URI, CID and value. Report other publishers separately. This checks one known publisher, never network completeness.
 - Separate backfill from **at least 60 continuous minutes** of steady operation. Record UTC start and end, at least twelve evenly spaced samples, node allocatable resources, per-workload CPU and memory, restarts, both disk sizes and growth, queue depth and relay cursor progress. Include system pods. Note any gaps or counter resets.
 - Record received and sent **bytes separately** on the public interface. Use pod counters to attribute traffic, without adding the same packets twice. Report mean and peak interval rates. Estimate 30-day GiB for each direction with `bytes / elapsed_seconds × 2,592,000 / 2^30`. Compare with the [007A sample](007a-observe-tap.md#live-checks--23-december-2026) and [provider metering](https://docs.digitalocean.com/platform/billing/bandwidth/). Mark delayed billing figures pending. Include remaining team allowance and expected API and frontend egress in the forecast.
