@@ -20,7 +20,9 @@ npm run dev
 | [Player](http://127.0.0.1:5174/) · `npm run dev:player` | `music-data-test.bsky.social` | Open the public library and listen without signing in. Sign in to add and remove tracks, releases and artists, or change a saved track’s release. |
 | [Artist](http://127.0.0.1:5180/) · `npm run dev:artist` | `thetidetables.bsky.social` | Read the artist profile and published tracks. Sign in to change the public name, publish a single, edit a recording title or update its streaming links. |
 
-The individual commands run one app at a time. Use the exact loopback addresses above for sign-in. The two apps have separate sessions and check the signed-in DID. **Saves, dates, catalogue changes and removals are public immediately.** Anyone can keep copies. Signing in publishes nothing.
+You can also open [Artist](https://artist.jedthompson.co.uk/) and [Player](https://music.jedthompson.co.uk/) online. Player still uses the direct singles browser on GitHub Pages. Try the [public Catalogue search](https://catalogue.jedthompson.co.uk/artists?q=tide) separately.
+
+The individual commands run one app at a time. Use the exact loopback addresses above for local sign-in. The two apps have separate sessions and check the signed-in DID. **Saves, dates, catalogue changes and removals are public immediately.** Anyone can keep copies. Signing in publishes nothing.
 
 ### Listen without signing in
 

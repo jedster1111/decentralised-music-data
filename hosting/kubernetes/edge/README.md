@@ -13,7 +13,9 @@ For Catalogue alone use the [008E revision](../../../docs/working/work-packages/
 
 ## Artist
 
-After approval, deploy the pinned [Artist image](../../README.md#browser-images) first. Confirm `artist-web` selects the Artist pod and the only new traffic path is edge → Artist on TCP 8080. Leave the namespace default deny in place. Check the new name is free. Add only the `artist` A record pointing at the existing load balancer and verify DNS before restarting the edge.
+For an Artist update, deploy just the pinned [Artist image](../../README.md#browser-images). Confirm `artist-web` selects the Artist pod and only the edge can reach it on TCP 8080. Leave the namespace default deny in place. No edge restart is needed for a new app digest.
+
+For first installation, check available CPU requests as well as memory. In [008F](../../../docs/working/work-packages/008f-hosted-apps.md#public-rollout) the old edge had to stop before Artist could fit. Check the name is free, add only the `artist` A record pointing at the existing load balancer and verify DNS. Scale the edge to zero, apply Artist and the reviewed edge render with `kubectl apply --server-side`, then scale the edge back to one.
 
 Use the configuration update below. Keep the existing Service, TLS claim and ACME contact. Verify the [Artist metadata](https://artist.jedthompson.co.uk/client-metadata.json) directly over trusted HTTPS. Expect 200 JSON, the Artist client ID, root redirect and five catalogue actions. Check the public profile, test publisher sign-in, reload and sign-out. Recheck the [Catalogue API](../../../docs/catalogue-api.md#follow-a-release) and Pages. Leave Player DNS unchanged.
 

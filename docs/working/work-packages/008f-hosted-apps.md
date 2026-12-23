@@ -1,8 +1,25 @@
 # 008F · Run both browser apps on the cluster
 
-**Local checks complete · draft PR only.** Branch `codex/008f-hosted-apps` starts at `4ce68988a04bbb036bd1771599539e72619268d0` on `codex/008e-rollout`. Jed left the merge and public rollout for a separate decision. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
+**Artist rollout.** Branch `codex/008f-hosted-apps` starts at `4ce68988a04bbb036bd1771599539e72619268d0` on `codex/008e-rollout`. Local `codex/008f-rollout` starts at the [PR #9](https://github.com/jedster1111/decentralised-music-data/pull/9) merge `196a92676748a00c6ae027ee55db60f1fbfab190`. Jed approved publication of both images and deployment of Artist. Keep Player on Pages. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
 
 **Demo.** Can Artist sign in on its own origin and Player browse the live Catalogue without changing either app's write permissions? First check both production images locally and review the release. After publication approval, try Artist on HTTPS. Keep public Player on Pages until [008G](008g-player-cutover.md).
+
+## Public rollout
+
+**23 December 2026 · [Open Artist](https://artist.jedthompson.co.uk/).** The signed-out page showed The Tide Tables and three recordings. **Sign in as publisher** reached Bluesky. Cancelling returned to Artist, cleared the fragment and left public browsing available. A successful hosted login, reload and sign-out still need the publisher's participation. No records changed.
+
+The merged tree matched reviewed `575edc5`. [Main checks](https://github.com/jedster1111/decentralised-music-data/actions/runs/51443890432) passed. Jed approved each specific protected release. The CLI submitted both approvals. Both anonymous linux/amd64 pulls matched the tested config IDs, non-root user and merged source label.
+
+| Public image | Registry digest | State |
+| --- | --- | --- |
+| [Artist](https://github.com/jedster1111/decentralised-music-data/actions/runs/51444293255) | `sha256:6f2c68497bee3ef63f6a436b5e133075f2a28236f7bc1919a6e893ac05686dd7` | [Pinned](../../../hosting/kubernetes/artist/kustomization.yaml) and running at this digest |
+| [Player](https://github.com/jedster1111/decentralised-music-data/actions/runs/51444298146) | `sha256:d326249ed382aeaa2ee28564416598f85e99853a6b95d086c71a0d989c65817b` | [Pinned](../../../hosting/kubernetes/player/kustomization.yaml) for 008G. No deployment or edge route |
+
+**London.** The worker had 615 MiB of pod working sets but 912m of 920m CPU already requested. Artist needs 10m. One quiet sample showed the edge using 0.02m. With independent review we reduced its request to 25m, kept its 300m limit and checked the server diffs. After DNS verification we stopped only the edge, applied Artist and the edge configuration, then restarted the edge. The same regional load balancer and three claims stayed in place. All five deployments were ready with zero restarts and no pod API tokens. CPU requests now total 897m and memory requests 1,126 MiB of 1,465 MiB. Recheck the 23m CPU margin before moving Player. No new fixed charges. Keep the [transfer follow-up](008e-public-catalogue.md#cost-and-follow-up).
+
+**Public checks.** Added only the Artist A record. Both authoritative nameservers, Cloudflare and Google's HTTPS resolver agreed. HTTP redirected with 307. Trusted HTTPS became available about 50 seconds after restart. Windows and Node verified the certificate expiring 23 March 2027. The TLS file remained mode 0600. Renewal remains unobserved. [Metadata](https://artist.jedthompson.co.uk/client-metadata.json) returned 200 JSON without redirects and matched the build. Edge and Artist emitted no log lines during the browser check. Removed the superseded routes ConfigMap and temporary operator directory. [Withdraw Artist alone](../../../hosting/kubernetes/edge/README.md#artist) if needed.
+
+**Unchanged services.** All five Pages files matched the [baseline hashes](008c-private-cluster.md#draft-pr-and-player-baseline). Player DNS still targets Pages. The public Catalogue returned The Tide Tables with the music origin allowed. The private feed was connected and the Tap cursor advanced from 36791561210 to 36791562993 in four seconds. The independent reviewer confirmed the public Artist build and metadata, Pages HTML and metadata, and Catalogue search.
 
 ## Scope and acceptance
 

@@ -221,3 +221,5 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Proceed with the [008E public demo](work-packages/008e-public-catalogue.md) and leave it running within $40/month.** Jed approved the regional load balancer and certificate volume because the same edge can serve the apps later. Fixed hosting rises to about $30/month before usage and tax. Request limits and spend alerts cannot cap the bill.
 
 **Build both apps in [008F](work-packages/008f-hosted-apps.md) and issue Player's certificate at cutover.** Use `artist.jedthompson.co.uk` for Artist and keep Player's existing identity. Jed accepts a short interruption while the shared edge completes HTTP-01. That avoids extra DNS credentials and a separate certificate rehearsal.
+
+**Publish both images and deploy Artist first.** Keep Player on Pages until the real switch. The [London worker](work-packages/008f-hosted-apps.md#public-rollout) had only 8m of CPU requests left, despite ample memory. Reduce the edge request from 50m to 25m and keep its 300m limit. This fits Artist on the same worker. Under contention the edge has a smaller CPU share.

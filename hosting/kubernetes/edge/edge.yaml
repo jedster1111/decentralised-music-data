@@ -65,7 +65,7 @@ spec:
               valueFrom:
                 secretKeyRef: {name: edge-contact, key: email}
           resources:
-            requests: {cpu: 50m, memory: 64Mi, ephemeral-storage: 8Mi}
+            requests: {cpu: 25m, memory: 64Mi, ephemeral-storage: 8Mi}
             limits: {cpu: 300m, memory: 128Mi, ephemeral-storage: 64Mi}
           readinessProbe:
             tcpSocket: {port: 8443}
