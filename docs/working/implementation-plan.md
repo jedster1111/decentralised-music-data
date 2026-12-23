@@ -18,7 +18,7 @@
 
 **[008D · Skipped](work-packages/008d-live-discovery.md).** Missed edits, withdrawals during an interruption and fresh-pair recovery remain unverified. Check real usage in [008H](work-packages/008h-hosted-demo.md) and track the incremental budget separately from [team product alerts](work-packages/008c-spaces.md#read-only-check-on-23-december). [Jed accepted one Tap availability risk](decisions.md#hosting-the-prototype). Use the [attended watcher](../../hosting/kubernetes/README.md#reconnect-to-the-running-demo). One retained profile in 008C. The 513th stops every name search.
 
-**Before public hosting.** Use the approved workstation for cluster changes. The 008C image still returns inactive publishers’ recordings by link. Deploy the [active publisher rule](decisions.md#hosting-the-prototype) in discovery mode before routing traffic. Keep old images and snapshots private.
+**[008E private update verified](work-packages/008e-public-catalogue.md#private-update).** Local `codex/008e-rollout` starts at merged `17ef3f8`. The [active publisher rule](decisions.md#hosting-the-prototype) is running in discovery mode. Keep old images and snapshots private. Check DNS access before creating the paid edge.
 
 Jed chose [managed Kubernetes and Terraform](decisions.md#hosting-the-prototype) for all three services. Keep Tap private and continuously discovering publishers. Anyone can browse. Writes through the apps stay with the two test accounts. Aim for about $25 per month and justify any increase up to $40 with measurements.
 
