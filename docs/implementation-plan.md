@@ -2,7 +2,7 @@
 
 ## In progress · 007 · Independent music catalogue
 
-Jed asked for the full [007 workstream](work-packages/007-catalogue.md). The local [007C](work-packages/007c-catalogue-api.md) branch `codex/007c-catalogue-api` starts at `98bfd2a` on [007B](work-packages/007b-catalogue-index.md). We're trying [HTTP and JSON](decisions.md#independent-music-catalogue) for independent readers. The latest frontend demo is [006](#handoff--006--player-and-artist).
+Jed asked for the full [007 workstream](work-packages/007-catalogue.md). The local [007D](work-packages/007d-discover-publishers.md) branch `codex/007d-discover-publishers` starts at `5591320` on [007C](work-packages/007c-catalogue-api.md). We're trying [HTTP and JSON](decisions.md#independent-music-catalogue) for independent readers. The latest frontend demo is [006](#handoff--006--player-and-artist).
 
 | Package | What Jed can check |
 | --- | --- |
@@ -16,7 +16,9 @@ Jed asked for the full [007 workstream](work-packages/007-catalogue.md). The loc
 
 **[007B recovery](work-packages/007b-catalogue-index.md#try-it-locally).** With Catalogue offline, Tap queued an edit. Catalogue caught up on restart and saw the restoration. Both SQLite copies matched all five records on the PDS after a fresh rebuild. Use `.catalogue/rebuild.sqlite` offline for 007C. An edit while Tap itself is offline remains untested.
 
-**[007C lookup](catalogue-api.md).** Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` with Tap stopped. The independent reviewer followed “tide” to *North Pier (Single)* and *Loud Bark* from the API guide alone. Next, [007D](work-packages/007d-discover-publishers.md) asks whether a new index can find that publisher without its DID.
+**[007C lookup](catalogue-api.md).** Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` with Tap stopped. The independent reviewer followed “tide” to *North Pier (Single)* and *Loud Bark* from the API guide alone.
+
+**[007D discovery](work-packages/007d-discover-publishers.md#review-and-handoff).** The same HTTP search found The Tide Tables from empty state in 2.86 seconds without supplying a DID. The API followed a live title edit and restoration. We tested an existing publisher. Discovering a brand-new one remains open. [007E](work-packages/007e-player-catalogue.md) can use discovery mode for Player.
 
 ## Handoff · 006 · Player and Artist
 

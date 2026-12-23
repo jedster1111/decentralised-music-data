@@ -32,7 +32,7 @@ Each GET returns JSON. Browser requests from Player at `http://127.0.0.1:5174` c
 
 Every track keeps its one-based `position` and the recording's full AT `uri`. A repeated recording occupies a separate position each time. A missing recording gives `"recording":null`. Otherwise `recording` contains `title`, `artistCredits` and `sources`. Each source has a `url`. An empty array means the publisher lists no source. Decide which providers and URL schemes your client supports before opening a link.
 
-[Credits](lexicons.md#where-the-credit-comes-from) are ordered arrays. A release and each recording independently use their explicit credits or the profile name from their own repository. A missing profile leaves the publisher's `name` and any credit that depends on it `null`. A release can still be opened directly by address.
+[Credits](lexicons.md#where-the-credit-comes-from) are ordered arrays. A release and each recording independently use their explicit credits or the profile name from their own repository. A missing or [unlisted profile](lexicons.md#current-app-support) leaves the publisher's `name` and any credit that depends on it `null`. A release can still be opened directly by address.
 
 ## Failures
 
@@ -46,4 +46,4 @@ With Node.js 26 and `npm ci` at the repository root, serve an [existing index](w
 npm run catalogue -- serve .catalogue/rebuild.sqlite
 ```
 
-For a fresh copy, follow the [rebuild instructions](work-packages/007b-catalogue-index.md#rebuild) with new names. The `start` command consumes Tap events and serves the same HTTP API in one process. Run only one server at a time. Stop it with Ctrl+C.
+For a fresh copy, [track the configured publisher](work-packages/007b-catalogue-index.md#rebuild) with `start` or [find publishers by profile](work-packages/007d-discover-publishers.md#try-it-locally) with `discover`. Both commands consume Tap events and serve the same HTTP API in one process. Use a new volume and index for each trial. Run only one server at a time. Stop it with Ctrl+C.
