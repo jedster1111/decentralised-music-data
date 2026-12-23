@@ -1,27 +1,13 @@
 import { useState } from 'react'
 import { publisher, type Profile, type Recording } from '../../shared/catalogue'
 import { formatCredits } from '../../shared/credits'
-import { loopbackClientId } from '../../shared/oauth'
 import { useCatalogue } from '../../shared/useCatalogue'
 import { useSession, type Account } from '../../shared/useSession'
-import {
-  artistScope,
-  canEditRecording,
-  canPublish,
-  canPublishProfile,
-  publishProfile,
-} from './publish'
+import { artistScope, clientIdFor } from './oauth'
+import { canEditRecording, canPublish, canPublishProfile, publishProfile } from './publish'
 import { TrackForm } from './TrackForm'
 
-export const publisherOrigin = 'http://127.0.0.1:5180'
-const artist = {
-  ...publisher,
-  scope: artistScope,
-  clientIdFor(origin: string) {
-    if (origin !== publisherOrigin) throw new Error('Unsupported sign-in origin')
-    return loopbackClientId(origin, artistScope)
-  },
-}
+const artist = { ...publisher, scope: artistScope, clientIdFor }
 
 export function App() {
   const session = useSession(artist)

@@ -1,6 +1,6 @@
 # 008 · Host Player, Artist and Catalogue
 
-**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C verified privately](008c-private-cluster.md#private-rollout-and-handoff).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. [008E](008e-public-catalogue.md) is active.
+**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C verified privately](008c-private-cluster.md#private-rollout-and-handoff).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. [008E](008e-public-catalogue.md#public-demo) verified the public API. [008F](008f-hosted-apps.md) is proposed next.
 
 ## What Jed should be able to try
 

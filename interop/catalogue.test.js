@@ -8,15 +8,14 @@ import { catalogueAddress } from '../apps/player/catalogue/catalogueApi'
 import { trackFromSingle } from '../apps/player/catalogue/trackFromSingle'
 import { publisher, readSingle, loadCatalogue } from '../shared/catalogue'
 import {
-  artistScope,
   publishProfile,
   publishSingle,
   prepareSingle,
   updateRecording,
 } from '../apps/artist/publish'
-import { App as Artist, publisherOrigin } from '../apps/artist/App'
+import { App as Artist } from '../apps/artist/App'
+import { artistScope, clientIdFor as artistClientId } from '../apps/artist/oauth'
 import { useLibrary } from '../apps/player/library/useLibrary'
-import { loopbackClientId } from '../shared/oauth'
 import { clientIdFor, requestedScope } from '../apps/player/session/oauth'
 import { did, recordingUri, sameTitle, track, windowlicker } from './fixtures'
 import { App as Player } from '../apps/player/App'
@@ -253,8 +252,8 @@ test('a slow earlier read cannot restore a withdrawn source on the same track', 
 })
 
 test('only the test publisher gets catalogue creation and profile editing permissions', async () => {
-  const artist = atprotoLoopbackClientMetadata(loopbackClientId(publisherOrigin, artistScope))
-  expect(artist.redirect_uris).toEqual([publisherOrigin + '/'])
+  const artist = atprotoLoopbackClientMetadata(artistClientId('http://127.0.0.1:5180'))
+  expect(artist.redirect_uris).toEqual(['http://127.0.0.1:5180/'])
   expect(artist.scope).toBe(
     'atproto repo:uk.co.jedthompson.music.catalogue.recording?action=create repo:uk.co.jedthompson.music.catalogue.release?action=create repo:uk.co.jedthompson.music.catalogue.profile?action=create repo:uk.co.jedthompson.music.catalogue.profile?action=update repo:uk.co.jedthompson.music.catalogue.recording?action=update',
   )
@@ -495,6 +494,28 @@ test('signed-out listeners can browse singles but cannot add or remove anything'
   expect(listener.fetch).not.toHaveBeenCalled()
 })
 
+test('publisher markup is text and unsupported links stay inert in both apps', async () => {
+  const { records } = testRepositories()
+  const title = '<img src="https://another.example/image">'
+  const url = 'https://music.apple.com.example/gb/song/123'
+  records.set(recordingUri, {
+    uri: recordingUri,
+    cid: 'test',
+    value: { ...song, title, sources: [{ url }] },
+  })
+  render(createElement(Artist))
+  await screen.findByText(title)
+  screen.getByText(url)
+  expect(document.querySelector('img, iframe, a')).toBeNull()
+  cleanup()
+
+  records.set(windowlicker.uri, windowlicker)
+  publicPlayer()
+  fireEvent.click(await screen.findByRole('button', { name: /Artist catalogue/ }))
+  await screen.findByText('No supported streaming links.')
+  expect(document.querySelector('img, iframe, a[href="' + url + '"]')).toBeNull()
+})
+
 test('malformed releases, other publishers and a missing recording cannot hide a valid single', async () => {
   const { artist, records } = testRepositories()
   await publishSingle(artist, testSingle)
@@ -532,6 +553,8 @@ test('only development enables the local catalogue and the query cannot set its 
   vi.stubEnv('DEV', false)
   vi.stubEnv('VITE_CATALOGUE_URL', 'https://catalogue.test')
   expect(catalogueAddress()).toBeUndefined()
+  vi.stubEnv('MODE', 'cluster')
+  expect(catalogueAddress()).toBe('https://catalogue.jedthompson.co.uk')
 })
 
 function indexedPlayer(account) {

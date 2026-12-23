@@ -61,4 +61,6 @@ The [documentation index](docs/README.md) links to the record and API references
 - Give each function one job. Prefer `const`, leave inputs unchanged and keep mutable state local.
 - Use `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read.
 
-Run `npm run check` to format-check, lint, type-check, run offline tests and build both frontends. GitHub Pages uses only `apps/player/dist/`. Artist builds to `apps/artist/dist/` and uses local sign-in. Run `npm --prefix mcp run check` and `npm --prefix demos/north-pier run check` separately. The local demo tests need loopback access. Run `npm run compare:004c` to compare the two current library readers.
+Run `npm run check` to format-check, lint, type-check, run offline tests and build both frontends. GitHub Pages uses the default `apps/player/dist/`. Artist builds to `apps/artist/dist/`. Both builds include their own OAuth metadata. The [cluster images](hosting/README.md#browser-images) use a separate Player build with Catalogue enabled.
+
+Run `npm --prefix mcp run check` and `npm --prefix demos/north-pier run check` separately. The local demo tests need loopback access. Run `npm run compare:004c` to compare the two current library readers.

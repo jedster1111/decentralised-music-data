@@ -8,7 +8,7 @@
 
 1. Identify the live Pages revision, DNS records, TTLs, existing certificate, [client metadata](../../../apps/player/session/oauth.ts) and [workflow](../../../.github/workflows/check.yml). Record exact rollback actions, owners and failure triggers. Avoid publishing a changed Pages fallback on the next push. Keep the known-good site and domain binding usable during the switch.
 2. Confirm the three images and all 008A release blockers with the reviewer. Test a versioned rollout and return to the prior image on the cluster. Show the running digests and verify that rollback cannot replace either database. Keep application releases independent of Terraform applies. Keep PR checks unprivileged.
-3. Check the Player certificate from 008F and the automatic renewal path once the new edge serves the host. Keep broad DNS credentials off the proxy. Compare HTML, assets and metadata at both destinations with the same hostname and normal TLS validation. Avoid publishing a preview OAuth client.
+3. Check the [008F decision](../decisions.md#hosting-the-prototype) and the Pages HTML, assets and metadata. Once DNS points at the edge, enable the Player route with the existing HTTP-01 resolver. Allow a short interruption. Check trusted TLS, renewal configuration and the cluster responses at the original hostname. Keep DNS credentials off the proxy.
 
 ## Cutover and acceptance
 

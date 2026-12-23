@@ -2,6 +2,8 @@
 
 Tap streams public music records to Catalogue, which indexes them in SQLite. You can search the index without signing in or running either frontend.
 
+For every [HTTP walkthrough](catalogue-api.md#follow-a-release) in this local guide, use `$base = 'http://127.0.0.1:8787'`. The public URL reads a different index.
+
 Use Node.js 26 LTS and npm 12. Run all commands from the repository root, starting with `npm ci` once per checkout. To build an index, start Docker Desktop with Linux containers and connect to the internet. If you already have a copy, [serve it without Docker](#serve-a-snapshot).
 
 For live tests prefer [the isolated image trial](#run-the-built-image). Both workflows use the same official Tap release with a [known connection stall risk](working/work-packages/008b-catalogue-runtime.md#tap-image-checks). The earlier development commands below lack the trial's network and resource limits.
@@ -54,7 +56,9 @@ With Catalogue running, start the apps with `npm run dev` in another terminal if
 
 To see a new single arrive, keep Tap running and use Catalogue’s `discover` or `start` command. If you’re serving a snapshot, [restart the live feed](#restart-or-rebuild) first. Then [publish a single and save it](../README.md#publish-a-single-and-save-it). Reopen the Player link after sign-in and choose **Refresh releases** if needed.
 
-In development, `?catalogue` selects `http://127.0.0.1:8787`. Setting `VITE_CATALOGUE_URL` to a service origin before starting Player overrides this and enables Catalogue even without the flag. By default [Player](http://127.0.0.1:5174/) reads singles directly, as do production builds.
+In development, `?catalogue` selects `http://127.0.0.1:8787`. Setting `VITE_CATALOGUE_URL` to a service origin before starting Player overrides this and enables Catalogue even without the flag. By default [Player](http://127.0.0.1:5174/) and the Pages build read singles directly.
+
+The [cluster build](../hosting/README.md#browser-images) always uses `https://catalogue.jedthompson.co.uk`, including after sign-in and reload. Both production builds ignore the development options. The [public API](catalogue-api.md#requests) allows browser reads only from `https://music.jedthompson.co.uk`. Use the local API for browser testing on loopback.
 
 ## Restart or rebuild
 

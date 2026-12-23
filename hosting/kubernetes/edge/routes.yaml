@@ -2,7 +2,7 @@ http:
   routers:
     redirect:
       entryPoints: [web]
-      rule: Host(`catalogue.jedthompson.co.uk`)
+      rule: Host(`catalogue.jedthompson.co.uk`) || Host(`artist.jedthompson.co.uk`)
       middlewares: [https]
       service: noop@internal
     catalogue:
@@ -13,10 +13,29 @@ http:
       tls: {certResolver: letsencrypt}
       middlewares: [public, rate, concurrent, body]
       service: catalogue
+    artist:
+      entryPoints: [websecure]
+      rule: Host(`artist.jedthompson.co.uk`) && (Method(`GET`) || Method(`HEAD`))
+      tls: {certResolver: letsencrypt}
+      middlewares: [browser, downloads, body]
+      service: artist
 
   middlewares:
     https:
       redirectScheme: {scheme: https}
+    browser:
+      headers:
+        customRequestHeaders:
+          Authorization: ""
+          Cookie: ""
+          Forwarded: ""
+          X-Download-Bucket: shared
+    downloads:
+      rateLimit:
+        sourceCriterion: {requestHeaderName: X-Download-Bucket}
+        average: 24
+        period: 1m
+        burst: 24
     public:
       headers:
         customRequestHeaders:
@@ -44,6 +63,10 @@ http:
         disableResponseBuffer: true
 
   services:
+    artist:
+      loadBalancer:
+        servers:
+          - url: http://artist-web:8080
     catalogue:
       loadBalancer:
         servers:

@@ -6,7 +6,10 @@ import { getJson } from '../../../shared/http'
 import { isCatalogueRecordingUri } from '../../../shared/identifiers'
 
 export function catalogueAddress() {
-  if (!import.meta.env.DEV) return
+  if (!import.meta.env.DEV) {
+    if (import.meta.env.MODE === 'cluster') return 'https://catalogue.jedthompson.co.uk'
+    return
+  }
   if (import.meta.env.VITE_CATALOGUE_URL) return String(import.meta.env.VITE_CATALOGUE_URL)
   if (new URLSearchParams(location.search).has('catalogue')) return 'http://127.0.0.1:8787'
 }

@@ -1,7 +1,13 @@
-name: Publish Catalogue
+name: Publish application image
+run-name: Publish ${{ inputs.app }} from ${{ inputs.revision }}
 on:
   workflow_dispatch:
     inputs:
+      app:
+        description: Application to publish
+        type: choice
+        options: [catalogue, artist, player]
+        required: true
       revision:
         description: Reviewed full commit SHA on main
         type: string
@@ -19,7 +25,8 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/jedster1111/decentralised-music-data/catalogue
+      APP: ${{ inputs.app }}
+      IMAGE: ghcr.io/jedster1111/decentralised-music-data/${{ inputs.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,7 +35,14 @@ jobs:
         with:
           node-version: 26.15.1
           package-manager-cache: false
-      - run: bash hosting/check-image.sh "$IMAGE:$GITHUB_SHA"
+      - if: inputs.app == 'catalogue'
+        run: bash hosting/check-image.sh "$IMAGE:$GITHUB_SHA"
+      - if: inputs.app != 'catalogue'
+        run: |
+          npm install --global npm@12.2.3
+          npm ci --ignore-scripts
+          npm run generate
+          bash hosting/check-browser.sh "$APP" "$IMAGE:$GITHUB_SHA"
       - name: Require the reviewed tip of main
         env:
           GH_TOKEN: ${{ github.token }}

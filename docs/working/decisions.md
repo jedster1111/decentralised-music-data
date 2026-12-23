@@ -219,3 +219,5 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Share the public Catalogue request allowance.** One Traefik instance allows a burst of 12 reads across the three routes and replenishes one every five seconds. This bounds total work without trusting forwarded addresses. A busy visitor can briefly throttle everyone. Tap and playback run independently.
 
 **Proceed with the [008E public demo](work-packages/008e-public-catalogue.md) and leave it running within $40/month.** Jed approved the regional load balancer and certificate volume because the same edge can serve the apps later. Fixed hosting rises to about $30/month before usage and tax. Request limits and spend alerts cannot cap the bill.
+
+**Build both apps in [008F](work-packages/008f-hosted-apps.md) and issue Player's certificate at cutover.** Use `artist.jedthompson.co.uk` for Artist and keep Player's existing identity. Jed accepts a short interruption while the shared edge completes HTTP-01. That avoids extra DNS credentials and a separate certificate rehearsal.

@@ -50,6 +50,6 @@ flowchart LR
 
 [Catalogue](../apps/catalogue/) validates incoming profiles, releases and recordings and stores them in a local SQLite index. Its [read-only HTTP API](catalogue-api.md) can serve that copy with Tap stopped. It needs no listener credentials.
 
-In development, [enable Catalogue](running-catalogue.md) with `?catalogue` or `VITE_CATALOGUE_URL` to replace the singles browser with publisher search and ordered release tracklists. Signed-in listeners can save tracks here only when the test publisher owns both the release and recording and the recording credit is available.
+The [cluster build](running-catalogue.md#browse-in-player) enables publisher search and ordered release tracklists through the public Catalogue. In development, use `?catalogue` or `VITE_CATALOGUE_URL` to enable the same view. Signed-in listeners can save tracks here only when the test publisher owns both the release and recording and the recording credit is available.
 
 **The index can lag.** Player copies the details shown in the indexed result. It verifies the save against the listener's PDS. Choosing **Listen** still fetches the current recording from the publisher's PDS, even when Catalogue is down.

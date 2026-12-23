@@ -1,13 +1,13 @@
 # Catalogue HTTP API
 
-Catalogue answers three read-only requests from its local index. Use any HTTP client with a running service or [start a local copy](running-catalogue.md). Clients can query it without Player, a login or a connection to Tap. The index can lag behind a publisher's edits.
+Catalogue answers three read-only requests from its index. [Search for The Tide Tables](https://catalogue.jedthompson.co.uk/artists?q=tide) with any HTTP client or [start a local copy](running-catalogue.md). Clients can query it without Player, a login or a connection to Tap. The index can lag behind a publisher's edits.
 
 ## Follow a release
 
-In PowerShell, search for “tide” and check the publisher DID. This identifies the account that published the catalogue. Here it’s the band’s own account. Different accounts can share a display name.
+In PowerShell, search for “tide” and check the publisher DID. This identifies the account that published the catalogue. Here it’s the band’s own account. Different accounts can share a display name. For a local index or private tunnel, replace the first line with `$base = 'http://127.0.0.1:8787'`.
 
 ```powershell
-$base = 'http://127.0.0.1:8787'
+$base = 'https://catalogue.jedthompson.co.uk'
 $matchesFound = Invoke-RestMethod "$base/artists?q=tide"
 $matchesFound.artists
 ```
@@ -33,7 +33,7 @@ If several editions share a title, choose one by its full `uri`. On a fresh inde
 
 ## Requests
 
-Send a GET with exactly one query parameter and no body. Encode the value once, including any percent signs in an identifier. The local base URL is `http://127.0.0.1:8787`. Responses are UTF-8 JSON with `Cache-Control: no-store`. Only an exact match for `CATALOGUE_PLAYER_ORIGIN` (default `http://127.0.0.1:5174`) receives an `Access-Control-Allow-Origin` header. Ordinary HTTP clients can omit `Origin`. CORS does not restrict who can send requests.
+Send a GET with exactly one query parameter and no body. Encode the value once, including any percent signs in an identifier. Responses are UTF-8 JSON with `Cache-Control: no-store`. Only an exact match for `CATALOGUE_PLAYER_ORIGIN` receives an `Access-Control-Allow-Origin` header. The public service allows `https://music.jedthompson.co.uk`. The local default is `http://127.0.0.1:5174`. Ordinary HTTP clients can omit `Origin`. CORS does not restrict who can send requests.
 
 | GET | Successful response |
 | --- | --- |
@@ -53,6 +53,8 @@ Local configured mode allows unknown activity. Older read-only snapshots retain 
 
 ## Limits per request
 
+**Public demo.** All callers share 12 requests across the three routes. One request becomes available again every five seconds, up to 12. At most four can run concurrently. If the proxy replies with 429, wait at least five seconds before retrying. A complete lookup from a name uses three requests. A known release URI takes one.
+
 | What counts | Maximum |
 | --- | ---: |
 | Encoded request target including path and query | 8,192 bytes |
@@ -68,7 +70,7 @@ Each distinct recording address and publisher profile costs at most one lookup p
 
 ## Failures
 
-Errors have a JSON `error` string, for example `{"error":"Invalid release URI"}`.
+Catalogue errors have a JSON `error` string, for example `{"error":"Invalid release URI"}`. The public proxy can return plain text, including 404 for a wrong host, path or method and 429 for a shared limit. Check the HTTP status before decoding JSON.
 
 | Status | Meaning |
 | --- | --- |

@@ -1,0 +1,24 @@
+{
+	admin off
+	persist_config off
+	log {
+		# Requests can include OAuth parameters. Omit error details too.
+		output discard
+	}
+}
+
+:8080 {
+	root /site
+	header {
+		Cache-Control "no-store"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin
+		Content-Security-Policy "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://plc.directory https://public.api.bsky.app https://bsky.social https://*.host.bsky.network https://musicbrainz.org https://catalogue.jedthompson.co.uk; frame-src https://embed.music.apple.com https://www.youtube.com"
+	}
+	header /assets/* {
+		Cache-Control "public, max-age=31536000, immutable"
+		match status 200
+	}
+	encode gzip
+	file_server
+}
