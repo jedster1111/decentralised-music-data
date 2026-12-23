@@ -1,0 +1,5 @@
+services:
+  tap:
+    environment:
+      TAP_SIGNAL_COLLECTION: uk.co.jedthompson.music.catalogue.profile
+      TAP_COLLECTION_FILTERS: uk.co.jedthompson.music.catalogue.*

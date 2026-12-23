@@ -5,36 +5,36 @@ import { argv } from 'node:process'
 import { DatabaseSync } from 'node:sqlite'
 import { catalogueServer } from './api'
 import { createIndexer, getRecord, listRecords } from './index'
-import { trackPublisher } from './tap'
+import { consumeTap, type Mode } from './tap'
 
 const [, , command, file, uri] = argv
 if (
   !file ||
-  !['start', 'serve', 'list', 'get'].includes(command) ||
+  !['start', 'discover', 'serve', 'list', 'get'].includes(command) ||
   (command === 'get') !== Boolean(uri)
 )
   throw new Error(
-    'Usage: npm run catalogue -- start|serve|list|get <database> [record URI for get]',
+    'Usage: npm run catalogue -- start|discover|serve|list|get <database> [record URI for get]',
   )
 
-async function serve(db: DatabaseSync, live: boolean) {
-  const index = live ? createIndexer(db) : null
+async function serve(db: DatabaseSync, mode: Mode | 'serve') {
   const server = catalogueServer(db)
   server.listen(8787, '127.0.0.1')
   await once(server, 'listening')
   console.error('Catalogue at http://127.0.0.1:8787')
   try {
-    if (index) await trackPublisher(index)
-    else await once(server, 'close')
+    if (mode === 'serve') await once(server, 'close')
+    else await consumeTap(mode, createIndexer(db, mode))
   } finally {
     server.close()
   }
 }
 
-if (command === 'start') mkdirSync(dirname(file), { recursive: true })
-const db = new DatabaseSync(file, { readOnly: command !== 'start', timeout: 5000 })
+const live = command === 'start' || command === 'discover'
+if (live) mkdirSync(dirname(file), { recursive: true })
+const db = new DatabaseSync(file, { readOnly: !live, timeout: 5000 })
 try {
-  if (command === 'start' || command === 'serve') await serve(db, command === 'start')
+  if (live || command === 'serve') await serve(db, command)
   else
     console.log(JSON.stringify(command === 'list' ? listRecords(db) : getRecord(db, uri), null, 2))
 } finally {

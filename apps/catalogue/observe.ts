@@ -1,7 +1,7 @@
 import { describeEvent } from './events'
-import { trackPublisher } from './tap'
+import { consumeTap } from './tap'
 
-await trackPublisher(async (event, { ack }) => {
+await consumeTap('start', async (event, { ack }) => {
   const receivedAt = new Date().toISOString()
   console.log(JSON.stringify({ receivedAt, ...describeEvent(event) }))
   await ack()

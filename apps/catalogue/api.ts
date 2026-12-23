@@ -1,12 +1,9 @@
 import { createServer } from 'node:http'
 import type { DatabaseSync } from 'node:sqlite'
-import { isValidDid, parseAtUriString } from '@atproto/syntax'
+import { parseAtUriString } from '@atproto/syntax'
 import { release } from '../../shared/generated/uk/co/jedthompson/music/catalogue'
+import { isPublisherDid } from './events'
 import { findArtists, openArtist, openRelease } from './queries'
-
-function isPublisherDid(value: string) {
-  return isValidDid(value) && !/%(?![0-9a-f]{2})/i.test(value)
-}
 
 function releasePublisher(uri: string) {
   const parsed = parseAtUriString(uri, { type: 'public' })

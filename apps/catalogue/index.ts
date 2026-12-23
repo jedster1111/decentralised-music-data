@@ -1,10 +1,15 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { HandlerOpts, TapEvent } from '@atproto/tap'
-import { catalogueChange } from './events'
+import type { HandlerOpts, RecordEvent, TapEvent } from '@atproto/tap'
+import { publisher } from '../../shared/catalogue'
+import { profile } from '../../shared/generated/uk/co/jedthompson/music/catalogue'
+import { catalogueChange, isPublisherDid } from './events'
+import type { Mode } from './tap'
 
-export function createIndexer(db: DatabaseSync) {
+export function createIndexer(db: DatabaseSync, mode: Mode = 'start') {
   // Keep the last event ID after deletes and invalid replacements, so an old
   // delivery cannot resurrect a record. Assume increasing IDs on one Tap volume.
+  // A configured index may predate identity tracking. Discovery always requires
+  // a positive identity event, even when the profile arrives first.
   db.exec(`
     CREATE TABLE IF NOT EXISTS latest (
       uri TEXT PRIMARY KEY,
@@ -14,6 +19,19 @@ export function createIndexer(db: DatabaseSync) {
     ) STRICT;
     CREATE VIEW IF NOT EXISTS records AS
       SELECT uri, cid, value FROM latest WHERE cid IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS accounts (
+      profile_uri TEXT PRIMARY KEY,
+      event_id INTEGER NOT NULL,
+      active INTEGER NOT NULL
+    ) STRICT;
+    BEGIN;
+    DROP VIEW IF EXISTS profiles;
+    CREATE VIEW profiles AS
+      SELECT uri, value FROM records
+      LEFT JOIN accounts ON uri = profile_uri
+      WHERE uri GLOB 'at://*/${profile.$type}/self'
+        AND active ${mode === 'discover' ? '= 1' : 'IS NOT 0'};
+    COMMIT;
   `)
   const write = db.prepare(`
     INSERT INTO latest (uri, event_id, cid, value) VALUES (?, ?, ?, ?)
@@ -22,13 +40,28 @@ export function createIndexer(db: DatabaseSync) {
     WHERE excluded.event_id > latest.event_id
   `)
 
-  return async function index(event: TapEvent, { ack }: Pick<HandlerOpts, 'ack'>) {
+  const updateAccount = db.prepare(`
+    INSERT INTO accounts (profile_uri, event_id, active) VALUES (?, ?, ?)
+    ON CONFLICT(profile_uri) DO UPDATE SET event_id = excluded.event_id, active = excluded.active
+    WHERE excluded.event_id > accounts.event_id
+  `)
+
+  function indexRecord(event: RecordEvent) {
     const change = catalogueChange(event)
     if (change) {
       const { uri, cid, value } = change
       const { changes } = write.run(uri, event.id, cid, value)
       if (changes) console.log(new Date().toISOString(), event.id, uri, cid ?? 'removed')
     }
+  }
+
+  return async function index(event: TapEvent, { ack }: Pick<HandlerOpts, 'ack'>) {
+    if (!isPublisherDid(event.did)) return ack()
+    if (mode === 'start' && event.did !== publisher.did) return ack()
+    if (event.type === 'identity') {
+      const active = event.isActive && event.status === 'active'
+      updateAccount.run(`at://${event.did}/${profile.$type}/self`, event.id, Number(active))
+    } else indexRecord(event)
     await ack()
   }
 }

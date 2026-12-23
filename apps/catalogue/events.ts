@@ -1,4 +1,5 @@
 import { lexStringify } from '@atproto/lex'
+import { isValidDid } from '@atproto/syntax'
 import type { RecordEvent, TapEvent } from '@atproto/tap'
 import { checkDetails, publisher } from '../../shared/catalogue'
 import {
@@ -7,6 +8,10 @@ import {
   release,
 } from '../../shared/generated/uk/co/jedthompson/music/catalogue'
 import { isCatalogueRecordingUri } from '../../shared/identifiers'
+
+export function isPublisherDid(value: string) {
+  return isValidDid(value) && !/%(?![0-9a-f]{2})/i.test(value)
+}
 
 function catalogueSchema(collection: string) {
   return [profile, recording, release].find((item) => item.$type === collection)
@@ -26,8 +31,7 @@ function checkRecord(value: profile.Main | recording.Main | release.Main) {
     throw new Error('Invalid recording address')
 }
 
-export function catalogueChange(event: TapEvent) {
-  if (event.type !== 'record' || event.did !== publisher.did) return
+export function catalogueChange(event: RecordEvent) {
   const schema = catalogueSchema(event.collection)
   if (!schema?.main.keySchema.matches(event.rkey)) return
 
