@@ -1,6 +1,6 @@
 # 008G · Move Player without changing its address
 
-**Can a returning listener sign in at [the same address](https://music.jedthompson.co.uk/) and find The Tide Tables through the public Catalogue?** Jed approved the real switch from Pages. Local `codex/008g-player-cutover` starts at `db2cc9ed392bb439ec1ce12e7bc5991fb5d3fcdc` with the [008F image pins](008f-hosted-apps.md#public-rollout).
+**Can a returning listener sign in at [the same address](https://music.jedthompson.co.uk/) and find The Tide Tables through the public Catalogue?** **Yes.** Chrome passed with both a restored session and a fresh sign-in. Local `codex/008g-player-cutover` starts at `db2cc9ed392bb439ec1ce12e7bc5991fb5d3fcdc` with the [008F image pins](008f-hosted-apps.md#public-rollout).
 
 ## Switch and verify
 
@@ -22,8 +22,12 @@ The independent reviewer checks the rendered access rules and public release evi
 
 **Operations.** All six deployments were ready with zero restarts. Removed the superseded routes ConfigMap and temporary kubeconfig. Reservations reached 907m of 920m CPU and 1,158 of 1,465 MiB. The same load balancer and three volumes keep estimated fixed costs near $30/month before usage and tax. The latest report still showed 0.18 GB as of 23 December 00:00 UTC. [Recheck after the 24 December refresh](008e-public-catalogue.md#cost-and-follow-up). No new fixed charges.
 
-**Browser.** Chrome restored the returning listener on the original URL. Account details showed `did:plc:jjo5byrotxycqwottwh2tlfd` and all seven library grants. After reload there were nine tracks, two releases and one artist. Searching **tide** found The Tide Tables. *North Pier (Single)* linked to *Loud Bark* with **In library**. Sign-out survived a reload. The signed-out search returned the same publisher DID. A fresh OAuth exchange remains to check.
+**Chrome.** Player restored the existing listener session at the original URL. After sign-out and reload, the public library and search still worked. Jed then authorised a fresh login as `music-data-test.bsky.social`. Player returned to the root URL with no callback parameters. Account details showed `did:plc:jjo5byrotxycqwottwh2tlfd` with create and delete access to all three library collections and update access to tracks only.
 
-**DNS and cache.** After a Windows DNS cache refresh the old IPv6 result still led to Pages while IPv4 had switched. By 22:35 UTC a normal HTTPS request reached London. The in-app browser continued loading the old `index-B7Z6gY65.js` past the original DNS lifetime. Chrome showed **Search publishers** on the same URL. The reason for the difference is unconfirmed.
+After another reload, the listener stayed signed in with nine tracks, two releases and one artist. Searching **tide** returned The Tide Tables. *North Pier (Single)* opened the same *Loud Bark* recording as the [HTTP lookup](../../catalogue-api.md#follow-a-release) and showed **In library**. Signing out and reloading restored **Sign in with test account** and **Open public library**.
+
+**DNS and cache.** After a Windows DNS cache refresh the old IPv6 result still led to Pages while IPv4 had switched. By 22:35 UTC a normal HTTPS request reached London. The in-app browser continued loading the old `index-B7Z6gY65.js` past the original DNS lifetime. At 22:52 UTC a new in-app tab still showed **Singles**. Use Chrome for the indexed demo. The reason for the difference is unconfirmed.
 
 **Local checks.** All 295 tests and both default builds passed with loopback access, as did the cluster build, five workflow tests and offline Kubernetes checks. No music records changed.
+
+**Review outcome.** The independent reviewer accepted the Chrome demo and found no blocker. The in-app browser difference remains open. [008H](008h-hosted-demo.md) is a separate proposal.

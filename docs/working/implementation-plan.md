@@ -2,7 +2,7 @@
 
 ## Active · 008 · Host the prototype
 
-**[008G · Player moved to London](work-packages/008g-player-cutover.md#public-cutover--23-december-2026).** [Open Player](https://music.jedthompson.co.uk/), open the public library, expand **Artist catalogue** and search **tide**. The new edge serves the tested script and unchanged OAuth metadata over trusted HTTPS. Chrome restored the listener, found The Tide Tables and showed *Loud Bark* as saved. Search worked after sign-out too. The in-app browser still loaded Pages. A fresh login remains to check.
+**[008G · Player live in London](work-packages/008g-player-cutover.md#public-cutover--23-december-2026).** [Open Player](https://music.jedthompson.co.uk/) in Chrome, open the public library, expand **Artist catalogue** and search **tide**. Chrome passed both session restoration and fresh sign-in with the original listener permissions. After reload, *North Pier (Single)* showed *Loud Bark* as **In library**. Sign-out persisted and public search worked. The in-app browser still showed the earlier **Singles** view.
 
 **[008F · Artist live](work-packages/008f-hosted-apps.md#public-rollout).** [Open Artist](https://artist.jedthompson.co.uk/) to see The Tide Tables and three recordings. The publisher session survived a reload. After sign-out, a second reload showed only public controls.
 
