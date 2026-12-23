@@ -61,7 +61,9 @@ The `hcp-plan` and `hcp-apply` names refer to protected GitHub environments. The
 | `SPACES_KEY_ID`, `SPACES_SECRET_KEY` | State Read, plans Read/Write/Delete | Separate key with state Read/Write/Delete, plans Read |
 | `SPACES_SSE_KEY` | State and lock encryption key | Same |
 
-The scoped API tokens use `account:read`, [`vpc:read`](https://docs.digitalocean.com/reference/api/scopes/vpc/read/), [`kubernetes:read`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/read/), `regions:read`, `sizes:read`, `actions:read` and `tag:read` for the provider’s default pool tag. Only apply adds [`vpc:create`](https://docs.digitalocean.com/reference/api/scopes/vpc/create/) and [`kubernetes:create`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/create/). Exclude update, delete and `kubernetes:access_cluster`. These are team-wide scopes. Stop on a permissions failure and review what the provider actually needs.
+Both DigitalOcean tokens use `account:read`, [`vpc:read`](https://docs.digitalocean.com/reference/api/scopes/vpc/read/), [`kubernetes:read`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/read/), `regions:read`, `sizes:read`, `actions:read` and `tag:read`.
+
+Only `hcp-apply` adds [`vpc:create`](https://docs.digitalocean.com/reference/api/scopes/vpc/create/), [`kubernetes:create`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/create/) and [`tag:create`](https://docs.digitalocean.com/reference/api/scopes/tag/create/). The provider tags the default node pool with `terraform:default-node-pool` even when the configuration specifies no tags. These scopes apply across the team. Exclude update, delete and `kubernetes:access_cluster`.
 
 ### Plan, approve and recheck
 
@@ -78,7 +80,7 @@ The summary and logs are public. Keep raw Terraform output, addresses and creden
 
 - If the account check fails, verify the apply token and expected team in `hcp-apply`.
 - If the account passes but the cluster list fails, check Kubernetes read access for that token.
-- If both reads pass and creation still returns 401, investigate the provider’s creation request with DigitalOcean. The reads cannot prove permission to create a cluster.
+- If both reads pass and creation returns 401, check the apply token’s create scopes, including `tag:create`. If they match, ask DigitalOcean to trace the failed request before widening access.
 
 If apply fails, check DigitalOcean for resources and charges. Fix the cause and start a new plan against the same backend. Terraform normally records completed changes before exiting. If the plan conflicts with the actual resources, check state and lock history before proceeding. Never replay an old plan, reset state or bypass a lock. Rebuild dedicated infrastructure when simpler and within scope. Leave the default network and other services alone.
 

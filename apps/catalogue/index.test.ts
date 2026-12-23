@@ -1,12 +1,12 @@
 import { DatabaseSync } from 'node:sqlite'
-import type { IdentityEvent, RecordEvent, TapEvent } from '@atproto/tap'
+import type { RecordEvent, TapEvent } from '@atproto/tap'
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 import profile from '../../examples/catalogue/profile/self.json'
 import recording from '../../examples/catalogue/recording/3n5c54naqvk2l.json'
 import release from '../../examples/catalogue/release/3n5c54naqvl2l.json'
 import { recordUri } from './events'
 import { catalogueRequest } from './api'
-import { edit, edition, song } from './fixtures'
+import { edit, edition, identity, song } from './fixtures'
 import { createIndexer, getRecord, listRecords } from './index'
 import { findArtists, openArtist } from './queries'
 import type { Mode } from './tap'
@@ -18,14 +18,6 @@ const artist = {
   rkey: 'self',
   record: profile,
 } satisfies RecordEvent
-const identity = {
-  id: 1,
-  type: 'identity',
-  did: song.did,
-  handle: 'thetidetables.bsky.social',
-  isActive: true,
-  status: 'active',
-} satisfies IdentityEvent
 
 function fixture(mode: Mode = 'start') {
   const db = new DatabaseSync(':memory:')
@@ -179,32 +171,46 @@ it('applies discovery rules on restart without rewriting the indexed profile', a
   expect(getRecord(db, recordUri(artist))?.value).toEqual(profile)
 })
 
-it('keeps direct and cross-publisher reads through unknown, inactive and reactivated states in the private trial', async () => {
+it('checks the release and each recording owner independently in discovery', async () => {
   const { db, deliver } = fixture('discover')
   const guest = { ...edition, did: 'did:web:guest.example' } as const
   const sources = [{ url: 'https://example.com/recording' }]
-  await deliver({ ...song, record: { ...recording, sources } })
+  const artistCredits = [{ name: 'Explicit credit' }]
+  await deliver({ ...song, record: { ...recording, sources, artistCredits } })
   await deliver(edition)
   await deliver(guest)
   await deliver(artist)
   await deliver({ ...identity, did: guest.did })
-  function check(status: number) {
-    const credit = status === 200 ? [{ name: profile.name }] : null
-    expect(catalogueRequest(db, 'GET', '/artist?did=' + song.did).status).toBe(status)
-    for (const item of [edition, guest]) {
-      expect(
-        catalogueRequest(db, 'GET', '/release?uri=' + encodeURIComponent(recordUri(item))),
-      ).toMatchObject({
-        status: 200,
-        body: { tracks: [{ position: 1, uri, recording: { sources, artistCredits: credit } }] },
-      })
-    }
+
+  function read(item: RecordEvent) {
+    return catalogueRequest(db, 'GET', '/release?uri=' + encodeURIComponent(recordUri(item)))
   }
-  check(404)
+  function check(active: boolean) {
+    const status = active ? 200 : 404
+    expect(catalogueRequest(db, 'GET', '/artist?did=' + song.did).status).toBe(status)
+    expect(read(edition).status).toBe(status)
+    // The other publisher is active but has no profile of their own.
+    expect(read(guest)).toMatchObject({
+      status: 200,
+      body: {
+        publisher: { name: null },
+        tracks: [{ position: 1, uri, recording: active ? { artistCredits, sources } : null }],
+      },
+    })
+  }
+  check(false)
   await deliver(identity)
-  check(200)
+  check(true)
   await deliver({ ...identity, id: 5, isActive: false, status: 'deactivated' })
-  check(404)
+  check(false)
   await deliver({ ...identity, id: 6 })
-  check(200)
+  check(true)
+  await deliver({ ...identity, id: 7, isActive: false, status: 'deleted' })
+  expect(listRecords(db)).toEqual([{ uri: recordUri(guest), cid: guest.cid }])
+  await deliver({ ...identity, id: 8 })
+  await deliver(song)
+  await deliver(edition)
+  check(false)
+  await deliver({ ...song, id: 9 })
+  expect(read(guest).body).toMatchObject({ tracks: [{ recording: { title: recording.title } }] })
 })

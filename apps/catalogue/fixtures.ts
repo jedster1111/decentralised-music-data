@@ -1,4 +1,4 @@
-import type { RecordEvent } from '@atproto/tap'
+import type { IdentityEvent, RecordEvent } from '@atproto/tap'
 import recording from '../../examples/catalogue/recording/3n5c54naqvk2l.json'
 import release from '../../examples/catalogue/release/3n5c54naqvl2l.json'
 
@@ -33,3 +33,12 @@ export const edit = {
   record: { ...recording, title: 'New title', extra: 'preserved' },
   cid: 'edited',
 } satisfies RecordEvent
+
+export const identity = {
+  id: 1,
+  type: 'identity',
+  did: song.did,
+  handle: 'thetidetables.bsky.social',
+  isActive: true,
+  status: 'active',
+} satisfies IdentityEvent

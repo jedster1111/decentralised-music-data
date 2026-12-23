@@ -1,6 +1,27 @@
 # Private discovery on the London cluster
 
-This is [008C](../../docs/working/work-packages/008c-private-cluster.md). **Hold the rollout.** [Catalogue is pinned by digest](release.json) after [the anonymous pull test](../../docs/working/work-packages/008c-private-cluster.md#published-catalogue-image). The cluster, policies, storage and monitor have not been exercised on DOKS.
+[Catalogue](release.json), Tap and the proxy are running privately on the London `music-data` cluster. The two retained claims form pair `music-data-01`. In [008C](../../docs/working/work-packages/008c-private-cluster.md) we verified that each disk excluded a second writer, network policies denied prohibited connections and TLS worked through the proxy. The three reads found *North Pier (Single)*. The recording URI, CID and value matched the publisher before and after replacing the Catalogue and Tap pods individually.
+
+## Reconnect to the running demo
+
+**Do not reapply the initial manifests to reconnect.** They set all three deployments to zero replicas. Leave both claims in place.
+
+From the approved workstation, open two PowerShell terminals at the repository root. In each, point `KUBECONFIG` at the private, unexpired file for this cluster outside the checkout. Check the context and server against the London cluster before proceeding.
+
+```powershell
+$env:KUBECONFIG = (Resolve-Path -LiteralPath (Read-Host 'Private kubeconfig path') -ErrorAction Stop).Path
+kubectl config current-context
+kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
+```
+
+In the first terminal, check that the three deployments are ready and both original claims are bound. Forward only Catalogue to loopback.
+
+```powershell
+kubectl -n music-data get deploy,pvc
+kubectl -n music-data port-forward --address 127.0.0.1 service/catalogue 8787:8787
+```
+
+In the second terminal run `node hosting/kubernetes/watch.js` and keep it attended. In a separate shell, check [health, readiness and feed](../../docs/catalogue-api.md#operator-checks) and [follow a release](../../docs/catalogue-api.md#follow-a-release) through the tunnel. Ctrl+C ends the port-forward without stopping discovery.
 
 ## Check offline
 
@@ -111,7 +132,7 @@ node hosting/kubernetes/watch.js
 Keep the watcher attended. Every 15 seconds it checks Catalogue’s channel and Tap’s relay cursor via a short-lived exec in Catalogue. Blocked feeds, missing access, reversed cursors or a cursor stationary for 60 seconds trigger a terminal alert and exit 1. Treat loss of monitor as an alert too. Test by stopping Tap and separately simulating a stationary cursor and blocked channel in isolation before relying on it. A quiet channel can be healthy. Alerts appear only in the operator’s terminal. Never expose Tap, open its channel for monitoring or use the observer.
 
 1. Check [health, readiness and feed](../../docs/catalogue-api.md#operator-checks) separately. Trace the [three HTTP requests](../../docs/catalogue-api.md#follow-a-release) through the loopback port-forward, checking the DID and recording URI returned for *North Pier (Single)*. Inspect actual mounts, probes, image identities, log rotation, restarts and network paths again.
-2. Compare with the publisher’s PDS. Verify the current service endpoint from the publisher DID document before using it below as `$pds`. Check matching full URI, CID and record value privately.
+2. Compare with the publisher’s PDS. Use PowerShell 7.4 or later with the same private `KUBECONFIG` and the `$band` and `$did` from the three requests. Verify the current service endpoint from the publisher DID document before using it below as `$pds`. Check matching full URI, CID and record value privately.
 
 ```powershell
 $collection = 'uk.co.jedthompson.music.catalogue.recording'
@@ -120,9 +141,14 @@ $record = "at://$($band.did)/$collection/$key"
 $remote = Invoke-RestMethod "$pds/xrpc/com.atproto.repo.getRecord?repo=$did&collection=$collection&rkey=$key"
 $indexed = kubectl -n music-data exec deploy/catalogue -- /node /app/catalogue.js get /data/catalogue.sqlite $record | ConvertFrom-Json
 if (!$remote.cid -or $remote.uri -cne $record -or $indexed.uri -cne $record -or $indexed.cid -cne $remote.cid) { throw 'Index mismatch' }
+$expected = [System.Text.Json.Nodes.JsonNode]::Parse(($remote.value | ConvertTo-Json -Depth 32))
+$actual = [System.Text.Json.Nodes.JsonNode]::Parse(($indexed.value | ConvertTo-Json -Depth 32))
+if ($null -eq $expected -or ![System.Text.Json.Nodes.JsonNode]::DeepEquals($expected, $actual)) { throw 'Record value mismatch' }
 ```
 
-3. Record before/after pod UIDs, PVC UIDs and backing volume IDs. Stop one deployment at a time with `kubectl -n music-data scale deploy/tap --current-replicas=1 --replicas=0` (substitute `catalogue` for its test). Wait until the old pod is gone, check clean shutdown and retained claims, then scale to one. Check for zero overlap, restart port-forward and monitoring as needed, repeat the release lookup and compare again. Confirm an advancing saved cursor and draining [outbox and resync buffers](https://github.com/bluesky-social/indigo/blob/4f47add43060c27e8a37d9d76482ecddf001fcd8/cmd/tap/README.md) from Catalogue. [008D](../../docs/working/work-packages/008d-live-discovery.md) must still demonstrate actual missed-edit recovery.
+3. Record before/after pod UIDs, PVC UIDs and backing volume IDs. Stop one deployment at a time with `kubectl -n music-data scale deploy/tap --current-replicas=1 --replicas=0` (substitute `catalogue` for its test). Wait until the old pod is gone, check clean shutdown and retained claims, then scale to one. Check for zero overlap, restart port-forward and monitoring as needed, repeat the release lookup and compare again. Confirm an advancing live cursor and draining [outbox and resync buffers](https://github.com/bluesky-social/indigo/blob/4f47add43060c27e8a37d9d76482ecddf001fcd8/cmd/tap/README.md) from Catalogue. [008D](../../docs/working/work-packages/008d-live-discovery.md) must still demonstrate actual missed-edit recovery.
+
+The watcher reads [`/stats/cursors` from memory](https://github.com/bluesky-social/indigo/blob/4f47add43060c27e8a37d9d76482ecddf001fcd8/cmd/tap/server.go#L275-L282). Tap [saves and reloads](https://github.com/bluesky-social/indigo/blob/4f47add43060c27e8a37d9d76482ecddf001fcd8/cmd/tap/firehose.go#L359-L400) the relay’s replay position in `firehose_cursors` in `/data/tap.db`. The saved cursor can lag the live one. For a read-only inspection with SQLite `mode=ro&immutable=1`, wait for a clean Tap shutdown and keep Tap stopped until the inspection mount is gone. Immutable mode assumes the database cannot change.
 
 ## Stop, recover or roll back
 

@@ -1,6 +1,6 @@
 # 008C · Build the London cluster for Catalogue and Tap
 
-**Active · after [008B](008b-catalogue-runtime.md).** Continue with the [Terraform CLI workflow](#terraform-cli). Initial work on `codex/008c-private-cluster` started at `99f28403c71052244fe61dc6b535f93a4d53bf51`. [PR #2](#verification-after-merge) and [PR #3](#draft-pr-and-remote-checks-for-creation) are merged. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
+**[Private demo verified](#private-rollout-and-handoff) · 23 December 2026.** [Reconnect to Catalogue](../../../hosting/kubernetes/README.md#reconnect-to-the-running-demo) from the approved workstation. Initial work on `codex/008c-private-cluster` started at `99f28403c71052244fe61dc6b535f93a4d53bf51`. [PR #2](#verification-after-merge) and [PR #3](#draft-pr-and-remote-checks-for-creation) are merged. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
 
 **Demo.** Jed can review, apply and recheck the infrastructure plan remotely without running Terraform on his machine. An operator can read a real release through an authenticated port-forward. No public application route, DNS change or stored Kubernetes admin credentials in GitHub.
 
@@ -206,12 +206,44 @@ Can the apply token read the expected team and list Kubernetes clusters? Jed cho
 
 **Checked locally.** The reviewer found no blocker. Five hosting tests, actionlint 1.7.12, the offline Kubernetes render and `npm run check` with loopback access passed, including 287 tests and both builds. We ran the extracted Bash step with dummy responses and real jq. Matching account and cluster reads passed. Account 401, wrong team, cluster 401, malformed cluster data and a redirect each stopped execution without printing the dummy private values. A wrong team returned HTTP 200, so we added a message for unexpected response data and repeated all six cases.
 
-**Still unknown.** Neither read has run on GitHub with the regenerated token. If they both pass and creation still fails, investigate the cluster request with DigitalOcean before changing permissions.
+### Run 7 · Both reads passed
 
-## Remote checks still required
+Local branch `codex/008c-cluster-response` starts at `8fae56ab7b90b4301dc64115d5a3cba3f42a4fed` after [PR #7](https://github.com/jedster1111/decentralised-music-data/pull/7). The [branch](https://github.com/jedster1111/decentralised-music-data/actions/runs/51413968550), [PR](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414020151) and [main](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414337105) checks passed. The merge matched the reviewed tree.
 
-1. After Jed reviews the [local workflow change](#local-review-of-apply-access) and it reaches checked main, use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
-2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
-3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
+[Run 7](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414698114) proposed only the London cluster. Jed approved both jobs. [Apply](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414698114/job/158868181952) verified the plan checksum, confirmed the active account and expected team, and read the cluster list. Both reads returned HTTP 200. The cluster resource returned HTTP 401 less than two seconds later. The follow-up plan was skipped.
 
-Cluster measurements and a live feed are still outstanding.
+**Independent review.** This isolates the failure to the creation path. The filtered error omits the exact request and request ID. No cluster, new worker, volume or load balancer appeared. The VPC was empty and the state file remained with no current lock listed. Spaces continues at $5/month. We left permissions unchanged.
+
+### Run 8 · London cluster
+
+**23 December 2026.** Jed approved a fresh 30-day DigitalOcean token with the same nine scopes plus [`tag:create`](https://docs.digitalocean.com/reference/api/scopes/tag/create/). We verified the value in the GitHub editor before saving it to `hcp-apply` → `DIGITALOCEAN_TOKEN`. The plan token and Terraform configuration stayed unchanged.
+
+**[Run 8](https://github.com/jedster1111/decentralised-music-data/actions/runs/51418377554)** used the same `8fae56a` as run 7. Jed approved both jobs. The plan reused the dedicated VPC and proposed only the cluster. The operator IPv4 still matched the setup record. [Apply](https://github.com/jedster1111/decentralised-music-data/actions/runs/51418377554/job/158882719750) verified the checksum and passed both API reads. At 19:30:12 UTC DigitalOcean began provisioning `music-data` in LON1.
+
+**Why the new scope matters.** The [Terraform configuration](../../../hosting/terraform/main.tf) specifies no tags, yet the live node pool has `terraform:default-node-pool`. The implementer and independent reviewer agreed that the extra permission likely explains why the request succeeded. The token also changed, so this test cannot establish the precise cause of the earlier 401s. Keep [the extra scope on apply only](../../../hosting/README.md#access). No support request was sent.
+
+**Verified.** Both reads returned HTTP 200. Terraform added one resource and the follow-up plan reported zero additions, changes or destroys. The state bucket listed the lock during apply and only the state file afterwards. All five local hosting tests passed.
+
+**Running inventory.** DigitalOcean showed `music-data` on `1.36.6-do.4` with one running `s-1vcpu-2gb` in the dedicated VPC. The control plane firewall allows one /32. The reviewed plan had HA and autoscaling off. The maintenance window starts Sunday at 03:00 UTC. No volumes or load balancers appeared. The $12/month cluster and $5/month Spaces subscription bring the estimate to **$17/month** before tax and usage.
+
+**After apply.** With Jed’s approval we moved only the cluster to **Decentralised Music Data**. The panel showed one cluster and both buckets there. We revoked the superseded nine-scope apply token and confirmed the new ten-scope token remained. It expires on 22 January 2027. Check credential expiry before the next Terraform run.
+
+## Private rollout and handoff
+
+Branch `codex/008c-private-rollout` starts at `2f6e727de5b187cedeb21f3d71f784bee7831116`. On 23 December 2026 Jed approved the private deployment. The operator used the manifests and proxy at that revision, [Catalogue’s pinned release](../../../hosting/kubernetes/release.json) and [the pinned official Tap](../../../hosting/kubernetes/workloads/tap.yaml). The implementer repeated both anonymous pulls, checked the amd64 revisions, confirmed the latest Tap tag and matched the earlier same-day scan inputs. No fresh vulnerability database was available. All five hosting tests, the offline render and `npm run check` passed, including 287 tests and both builds.
+
+**Demo.** Through an authenticated loopback port-forward, [the three reads](../../catalogue-api.md#follow-a-release) found **The Tide Tables → North Pier (Single) → Loud Bark**. The recording key `3n5c54naqvk2l` matched the publisher’s PDS by full URI, CID `bafyreiefsmbablfmwaytnkmunfit7thesjaop3vbuf4zwpsthfa2vrvgv4` and complete value. We repeated the comparison after replacing Tap and again after replacing Catalogue. Health, readiness and feed each returned 200 on all three passes.
+
+**Storage and recovery.** We reviewed server-side dry runs and diffs, installed isolation first and created both claims with the applications scaled to zero. Pair `music-data-01` has 4 GiB for Catalogue and 5 GiB for Tap, both `Retain`. For each empty disk the scheduler refused the second mount specifically for a `ReadWriteOncePod` conflict. After the first pod stopped, its successor read and removed the marker written as UID 10001.
+
+We stopped each writer separately and verified zero old pods before starting its replacement. Both original claim, PV and provider volume identities matched afterwards. With Tap stopped and no WAL present, SQLite’s normal read-only mode failed on the read-only mount. Immutable mode read saved cursor `36788695144`. We removed the reader before restarting Tap. The live cursor reached `36788725120` after reconnect. The [watcher](../../../hosting/kubernetes/watch.js) alerted when Tap was down and recorded three advancing samples between 20:02:11 and 20:02:43 UTC. Catalogue retried during Tap startup. Allow for reconnect backoff before judging the feed.
+
+**Private access.** The cluster API denied anonymous namespace listing with 403. The default service account lacked pod creation and secret read access. Operators with DigitalOcean team administration remain trusted. All three workloads ran on the expected digests with read-only roots and no service account token. Only ClusterIP Services exist. No ingress, load balancer, public DNS or Player changes. We closed the tunnel and removed the temporary workstation kubeconfig. Keep the restricted operator inventory outside Git.
+
+**Network and logs.** Temporary pods verified Catalogue → Tap → proxy and proxy → DNS and HTTPS. Cilium recorded policy drops for forbidden paths, including from a separate namespace. Direct metadata, worker, API, private listener and unauthorised service connections timed out. The proxy refused local, metadata and API targets with 403. A temporary Node TLS client exited 139. The isolated handshake with explicit bundled roots succeeded with TLS 1.3 to Player. The mounted Tap root hash matched the reviewed bundle. Real discovery delivered eight acknowledgements. Kubelet reported five 10 MiB files per container. Probe log directories disappeared after deletion. Tap and proxy logs were empty and a rejected Catalogue request left no query marker.
+
+**Snapshot around 20:03 UTC.** The node reported 920m CPU and 1,499,992 KiB allocatable memory. Nine system pods used about 37m and 556 MiB. All three application pods were ready with zero restarts. Tap used 86m and 18 MiB, proxy 24m and 49 MiB, Catalogue under 1m and 21 MiB. The two volumes reported 565,248 and 53,248 bytes used respectively for Tap and Catalogue. One retained profile, both queues empty and relay cursor `36788790837`. The replacement Tap pod received 468,825,290 bytes and sent 947,168 bytes in about 173 seconds. Proxy traffic includes the same relay stream. Use public interface counters for the transfer forecast.
+
+**Independent review.** No blocker for the private demo. Mixed and changed DNS answers used injected inputs with the mounted resolver. A controlled live redirect remains untested. The watcher needs an attended terminal. Run it when checking discovery. The short sample cannot establish steady costs or missed-edit recovery.
+
+**Keep running privately.** The $12 worker, $5 Spaces subscription and $0.90 retained disks total **$17.90/month** before usage and tax. The bandwidth report predated this deployment. Pausing the pods leaves those charges in place. [008D](008d-live-discovery.md) can measure sustained traffic and test a missed edit once agreed. No public rollout or rebuild has been authorised.

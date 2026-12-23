@@ -23,8 +23,9 @@ function schemaHas(db: DatabaseSync, name: string) {
 // column size without loading its contents. Only transfer values that fit.
 function reader(db: DatabaseSync) {
   let remaining = limits.recordBytes
-  const profiles = schemaHas(db, 'accounts') ? 'profiles' : 'records'
-  function readFrom(view: 'profiles' | 'records') {
+  const hasAccounts = schemaHas(db, 'accounts')
+  const visible = hasAccounts && schemaHas(db, 'visible_records')
+  function readFrom(view: 'profiles' | 'records' | 'visible_records') {
     const statement = db.prepare(`
       SELECT CASE WHEN octet_length(value) <= ? THEN value END AS value
       FROM ${view} WHERE uri = ?`)
@@ -36,7 +37,8 @@ function reader(db: DatabaseSync) {
       return JSON.parse(row.value)
     }
   }
-  const readProfile = readFrom(profiles)
+  const record = readFrom(visible ? 'visible_records' : 'records')
+  const readProfile = hasAccounts && !visible ? readFrom('profiles') : record
   const names = new Map<string, string | null>()
   function profileName(did: string) {
     if (!names.has(did)) {
@@ -45,7 +47,7 @@ function reader(db: DatabaseSync) {
     }
     return names.get(did) ?? null
   }
-  return { record: readFrom('records'), profileName }
+  return { record, profileName }
 }
 
 export function checkIndex(db: DatabaseSync) {

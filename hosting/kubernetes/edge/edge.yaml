@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge
+  annotations:
+    service.beta.kubernetes.io/do-loadbalancer-type: REGIONAL
+    service.beta.kubernetes.io/do-loadbalancer-size-unit: "1"
+    service.beta.kubernetes.io/do-loadbalancer-protocol: tcp
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector: {app: edge}
+  ports:
+    - {name: http, port: 80, targetPort: 8000}
+    - {name: https, port: 443, targetPort: 8443}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: edge-tls}
+spec:
+  accessModes: [ReadWriteOncePod]
+  storageClassName: do-block-storage
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: edge}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: edge}
+spec:
+  # Point DNS at the load balancer before attempting HTTP-01.
+  replicas: 0
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: edge}}
+  template:
+    metadata:
+      labels: {app: edge}
+    spec:
+      serviceAccountName: edge
+      automountServiceAccountToken: false
+      nodeSelector: {kubernetes.io/os: linux, kubernetes.io/arch: amd64}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        # Avoid widening acme.json permissions on remount.
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: edge
+          image: docker.io/library/traefik:v3.8.3@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          envFrom:
+            - configMapRef: {name: edge-settings}
+          env:
+            - name: TRAEFIK_CERTIFICATESRESOLVERS_LETSENCRYPT_ACME_EMAIL
+              valueFrom:
+                secretKeyRef: {name: edge-contact, key: email}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi, ephemeral-storage: 8Mi}
+            limits: {cpu: 300m, memory: 128Mi, ephemeral-storage: 64Mi}
+          readinessProbe:
+            tcpSocket: {port: 8443}
+          volumeMounts:
+            - {name: routes, mountPath: /config, readOnly: true}
+            - {name: tls, mountPath: /tls}
+      volumes:
+        - name: routes
+          configMap: {name: edge-routes}
+        - name: tls
+          persistentVolumeClaim: {claimName: edge-tls}
