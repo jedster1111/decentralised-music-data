@@ -179,6 +179,8 @@ Player and MCP [read these addresses](../interop/fixtures.ts) alongside domain-p
 
 ### Current app support
 
+The [Tap observer](work-packages/007a-observe-tap.md#try-it-locally) prints the test publisher's profile, recording and release events. It checks the record keys and generated schemas, and shows release track addresses as supplied. It keeps no searchable copy.
+
 [Artist](../apps/artist/publish.ts) publishes a recording and a one-track release with fresh TIDs in one batch. Both use the profile credit. The release title defaults to the track title. Editing a recording changes its title or source list at the existing address. The release title, tracklist and explicit credits stay intact. Removing the last link sets `sources` to `[]`. The editor accepts [direct Apple Music song and YouTube video links](../shared/providers.ts) and keeps existing unfamiliar links if left in place. The Lexicon permits other URI schemes and providers.
 
 [Player](../apps/player/catalogue/ArtistRelease.tsx) lists the test publisher's one-track releases. It joins a single to the recording by exact address. It can display a library track with no credit, release or recognised ID. [Playback](../apps/player/playback/Playback.tsx) reads the saved credit and follows only a top-level recording address for the test publisher. It checks the current recording on selection, independently of the profile and release. Apple playback uses the region and song ID from a direct HTTPS song URL on `music.apple.com`. YouTube can use publisher links, a MusicBrainz recording lookup or a listener-supplied link. Browser preferences use the save's AT URI and stay outside public records.
