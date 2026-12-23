@@ -1,6 +1,6 @@
 # 008C · Rehearse GitHub Actions and DigitalOcean Spaces
 
-**Local rehearsal only.** The [manual workflow](../../../.github/workflows/infrastructure.yml) can change one [built-in marker](../../../hosting/marker/main.tf) containing the GitHub run ID. It never loads the cluster configuration. The [operator guide](../../../hosting/README.md) covers the offline checks and the prerequisites for a live test. No HCP setup, existing state to migrate or authorised storage spend.
+**Approval tested. Storage unproven.** The [manual workflow](../../../.github/workflows/infrastructure.yml) can change one [built-in marker](../../../hosting/marker/main.tf) containing the GitHub run ID. It never loads the cluster configuration. The [deliberate rejection](008c-private-cluster.md#verification-after-merge) stopped the first run before a runner started. The [operator guide](../../../hosting/README.md) covers the offline checks and the prerequisites for a live test. No HCP setup, existing state to migrate or authorised storage spend.
 
 **What Jed would do.** Select a reviewed commit in GitHub Actions and approve planning. Open the private report and check the run ID, revision, state version and single marker change. Approve or reject that saved plan in GitHub. After an approved change, a fresh check for the same run should show no further changes. Terraform runs on GitHub. The public log shows safe identifiers and the approval result. The plan files stay private.
 
@@ -17,6 +17,14 @@ This removes the HCP service dependency. We still rely on HashiCorp’s CLI. Rev
 | Later with larger worker | 37 | 42 |
 
 A new subscription exceeds the eventual $25 target. **Hold the $42 option** above Jed’s $40 ceiling. Include tax, overages, independent backups and retention after teardown. Agree the first paid test’s duration, limit and cleanup before creating buckets. We own key rotation, private review, locking tests and recovery.
+
+### Read-only check on 23 December
+
+The control panel offered [London](https://docs.digitalocean.com/products/spaces/details/availability/) for Standard storage and quoted a new subscription at $5/month or $0.007/hour. Budget for the new subscription column. [The published limits](https://docs.digitalocean.com/products/spaces/details/limits/) allow up to 100 buckets and 200 keys per account. The team limits page did not show a separate bucket quota. We did not reserve capacity or change the account.
+
+**Proposed first test, pending approval.** Allow two hours for two dedicated Standard buckets and a disposable marker only. At the displayed rate the base estimate is $0.014 before rounding, tax or overages. This is an estimate with no automatic cap. Confirm the names, operator, credential handling, maximum spend and stop time before starting. Prepare the private review setup before creating any buckets. Aim to complete one reviewed creation, a fresh empty recheck and one reviewed update. Reserve time for cleanup. If an access check fails, stop instead of widening permissions.
+
+Revoke the trial keys, remove any trial secrets and confirm [deletion of the two authorised buckets](https://docs.digitalocean.com/products/spaces/how-to/destroy/) after accounting for versions and delete markers. Check for residual billing. Pending deletion does not incur Standard storage charges. Another active bucket keeps the subscription open. Report any delay and do not extend the test without agreement. Competing writers, interrupted uploads and recovery remain separate checks before DOKS.
 
 ## Bootstrap and access
 
