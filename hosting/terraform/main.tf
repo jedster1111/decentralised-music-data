@@ -8,7 +8,7 @@ terraform {
   }
 }
 
-# The private workspace supplies DIGITALOCEAN_TOKEN as a sensitive environment variable.
+# Validation only. The Spaces rehearsal has no access to this provider.
 provider "digitalocean" {}
 
 variable "kubernetes_version" {

@@ -46,3 +46,9 @@ jobs:
       - run: terraform fmt -check
       - run: terraform init -backend=false -input=false -lockfile=readonly
       - run: terraform validate -no-color
+      - name: Validate isolated marker without credentials or state
+        working-directory: hosting/marker
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate -no-color

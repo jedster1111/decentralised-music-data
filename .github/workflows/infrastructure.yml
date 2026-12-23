@@ -1,4 +1,4 @@
-name: Private infrastructure
+name: Rehearse private Spaces state
 on:
   workflow_dispatch:
     inputs:
@@ -6,97 +6,95 @@ on:
         description: Reviewed full commit SHA on main
         type: string
         required: true
+      first_use:
+        description: Verified new dedicated state bucket with no prior history
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: music-trial
   cancel-in-progress: false
 
 env:
-  HCP_WORKSPACE_ID: ${{ vars.HCP_WORKSPACE_ID }}
+  REVISION: ${{ inputs.revision }}
+  FIRST_USE: ${{ inputs.first_use }}
 
 jobs:
   plan:
-    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected
     runs-on: ubuntu-24.04
     environment: hcp-plan
-    timeout-minutes: 30
+    timeout-minutes: 10
     outputs:
-      run: ${{ steps.plan.outputs.run }}
-      configuration: ${{ steps.plan.outputs.configuration }}
-      workspace: ${{ steps.plan.outputs.workspace }}
+      receipt: ${{ steps.plan.outputs.receipt }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.15.1
           package-manager-cache: false
-      - name: Require the reviewed tip of main
+      - &tools
+        run: bash hosting/marker-tools.sh
+      - run: node hosting/marker.js plan
+        id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          REVISION: ${{ inputs.revision }}
-        run: |
-          test "$REVISION" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-      - id: plan
-        env:
-          HCP_TOKEN: ${{ secrets.HCP_TOKEN }}
-        run: node hosting/hcp.js plan
+          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
+          AGE_APPLY_RECIPIENT: ${{ secrets.AGE_APPLY_RECIPIENT }}
+          AGE_REVIEW_RECIPIENT: ${{ secrets.AGE_REVIEW_RECIPIENT }}
 
   apply:
     needs: plan
-    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && needs.plan.outputs.run != ''
-    name: Apply ${{ needs.plan.outputs.run }} for ${{ github.sha }}
-    environment: hcp-apply
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected && needs.plan.outputs.receipt != ''
+    name: Approve marker receipt ${{ needs.plan.outputs.receipt }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    environment: hcp-apply
+    timeout-minutes: 10
+    outputs:
+      applied: ${{ steps.apply.outputs.applied }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.15.1
-          package-manager-cache: false
-      - name: Require the reviewed tip of main
+      - *checkout
+      - *node
+      - *tools
+      - run: node hosting/marker.js apply
+        id: apply
         env:
           GH_TOKEN: ${{ github.token }}
-          REVISION: ${{ inputs.revision }}
-        run: |
-          test "$REVISION" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-      - name: Confirm the reviewed HCP run
-        env:
-          HCP_TOKEN: ${{ secrets.HCP_TOKEN }}
-          PLAN_WORKSPACE: ${{ needs.plan.outputs.workspace }}
-          CONFIGURATION: ${{ needs.plan.outputs.configuration }}
-          RUN: ${{ needs.plan.outputs.run }}
-        run: node hosting/hcp.js apply
+          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
+          AGE_APPLY_IDENTITY: ${{ secrets.AGE_APPLY_IDENTITY }}
+          RECEIPT: ${{ needs.plan.outputs.receipt }}
 
   recheck:
     needs: apply
-    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1
-    environment: hcp-plan
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    environment: hcp-plan
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.15.1
-          package-manager-cache: false
-      - name: Require the reviewed tip of main
+      - *checkout
+      - *node
+      - *tools
+      - run: node hosting/marker.js recheck
         env:
           GH_TOKEN: ${{ github.token }}
-          REVISION: ${{ inputs.revision }}
-        run: |
-          test "$REVISION" = "$GITHUB_SHA"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-      - name: Require an empty plan on a fresh runner
-        env:
-          HCP_TOKEN: ${{ secrets.HCP_TOKEN }}
-        run: node hosting/hcp.js recheck
+          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
+          APPLIED: ${{ needs.apply.outputs.applied }}
