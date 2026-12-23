@@ -46,7 +46,7 @@ flowchart LR
 
 **First deployment in 008C.** Run Terraform only in [GitHub Actions](../../../.github/workflows/infrastructure.yml). Verify [DigitalOcean Spaces](008c-spaces.md) during the first cluster deployment. The manual workflow can create the `music-data` VPC and cluster. Review the sanitised summary in GitHub, approve that exact plan and require an empty follow-up plan. The saved binary stays in a private Spaces bucket. Keep the infrastructure credentials separate from image publishing and Kubernetes access.
 
-For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A future worker resize needs a separate reviewed change to the creation-only workflow.
+For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A future worker resize needs a reviewed Terraform change and a budget decision.
 
 [Jed chose an operator](../decisions.md#hosting-the-prototype) using kubectl and Kustomize from an approved workstation. Keep the Kubernetes API restricted and each resource under a single owner. In [008C](008c-private-cluster.md), keep automatic checks and make Pages deployment a separate protected manual action to preserve the fallback.
 

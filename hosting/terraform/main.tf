@@ -34,8 +34,9 @@ variable "kubernetes_version" {
 }
 
 variable "operator_ipv4" {
-  type     = string
-  nullable = false
+  type      = string
+  nullable  = false
+  sensitive = true
   validation {
     condition     = try(cidrnetmask("${var.operator_ipv4}/32") == "255.255.255.255" && cidrhost("${var.operator_ipv4}/32", 0) == var.operator_ipv4, false)
     error_message = "Supply the operator's single canonical public IPv4 address without a prefix."
