@@ -200,7 +200,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Deploy workloads from an approved workstation.** Jed chose an operator using kubectl and Kustomize through the control plane firewall. This keeps Kubernetes credentials out of GitHub and avoids another controller on the small worker. Terraform still runs remotely for infrastructure changes.
 
-**Try HCP Terraform's free tier if planning and approval can be separated.** Jed wants private plans, remote execution and managed state without setting up a separate storage backend. Verify [role separation](work-packages/008a-hosting-review.md#remote-terraform-proposal-for-c) before using the service.
+**Pause HCP Terraform and explore GitHub Actions with DigitalOcean Spaces.** Jed raised [HashiCorp’s December CI incident](work-packages/008c-private-cluster.md#github-protections-in-place) after initially choosing to try Free. The [alternative](work-packages/008c-spaces.md) keeps Terraform off the workstation and separates permission to plan from permission to apply. We still depend on the Terraform CLI and would take responsibility for private storage, locking and recovery. A new Spaces subscription adds $5/month. The backend choice remains open until a disposable trial proves those controls.
 
 **Use London (LON1) for the private trial and follow official Tap releases.** Jed prefers upstream maintenance and accepts the [specific Go TLS connection stall risk](work-packages/008b-catalogue-runtime.md#tap-image-checks) for live use including hosting. This supersedes the earlier hold for that issue alone. Keep Tap isolated, monitor cursor progress and recovery, and rescan official updates. Other risks still need separate assessment.
 

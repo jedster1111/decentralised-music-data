@@ -44,7 +44,7 @@ flowchart LR
 
 ### Who applies changes
 
-**Proposed change for 008C.** [Run Terraform on GitHub Actions with DigitalOcean Spaces](008c-spaces.md) for private storage. The checked-in workflow still uses HCP Terraform. No backend has been provisioned.
+**Rehearsal for 008C.** Try [GitHub Actions with DigitalOcean Spaces](008c-spaces.md) for private storage. The [manual workflow](../../../.github/workflows/infrastructure.yml) is limited to a disposable Terraform marker. It has no cluster access. No backend has been provisioned.
 
 Jed wants to run Terraform without installing or invoking it on his machine. For [008C](008c-private-cluster.md), propose a dedicated GitHub Actions workflow. It plans infrastructure changes for a trusted revision, shows a safe summary for review, applies the reviewed plan after approval and checks for remaining differences. Use protected remote state with locking. Keep the infrastructure credentials separate from image publishing. This workflow only needs access to the state backend and DigitalOcean API.
 
