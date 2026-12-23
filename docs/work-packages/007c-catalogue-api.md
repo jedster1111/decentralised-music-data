@@ -25,3 +25,22 @@ Keep tracklists useful when a recording is missing. Preserve its position and ad
 **Reviewer challenge.** Use offline tests for two publishers with identical names and record keys, a profile rename, a multi-track release with a repeated URI and a missing middle recording. Check malformed identifiers and absent releases. The [existing helper](../../shared/catalogue.ts) restricts reads to one publisher's singles.
 
 **Handoff.** Save runnable requests and observed responses. Ask if another client has enough information. [007D](007d-discover-publishers.md) and [007E](007e-player-catalogue.md) can now be tried separately.
+
+## Checkpoint · 23 December 2026
+
+Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` and follow the [PowerShell walkthrough](../catalogue-api.md#follow-a-release). The reviewer repeated the lookup from that guide alone. Tap was stopped. The HTTP handlers read only SQLite. No sign-in, listener records or frontend were involved.
+
+“tide” returned The Tide Tables, `did:plc:ghxhnq7kuk2yazw23k3tnoau`. The two indexed releases gave these results. Each had one track.
+
+| Release and key | Recording and key | Release and recording credit | Source |
+| --- | --- | --- | --- |
+| North Pier (Single) · `3n5c54naqvl2l` | Loud Bark · `3n5c54naqvk2l` | The Tide Tables | [YouTube](https://youtu.be/KTAQLbhdLYg) |
+| Windowlicker (005 test release) · `3n5byzkyd4l2i` | Windowlicker · `3n5byzkyd4k2i` | Aphex Twin | [Apple Music](https://music.apple.com/gb/song/281953327) |
+
+The [public recording](https://pds-e09a0bfc.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did:plc:ghxhnq7kuk2yazw23k3tnoau&collection=uk.co.jedthompson.music.catalogue.recording&rkey=3n5c54naqvk2l) matched the API's full recording URI, title and YouTube link. Searches for “Aphex Twin” and an invented name both returned HTTP 200 and `{"artists":[]}`.
+
+`npm run check` passed all 255 tests and both frontend builds. [Offline tests](../../apps/catalogue/api.test.ts) cover duplicate names and keys across publishers, renames, repeated and missing tracks, no links, malformed input, absent releases and a failed index read (503). The live check used the retained index. Combined Tap and HTTP operation still needs verification. Search scans indexed profiles without pagination.
+
+The reviewer found no blocking issue, passed 14 Catalogue tests and independently reproduced the duplicate publisher names, matching keys, repeated track, missing middle recording and empty sources in memory. The remaining failures were covered by the suite.
+
+**Question for Jed.** Does another client have enough information to show a release when a track is missing?

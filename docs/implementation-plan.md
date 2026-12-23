@@ -16,6 +16,8 @@ Jed asked for the full [007 workstream](work-packages/007-catalogue.md). The loc
 
 **[007B recovery](work-packages/007b-catalogue-index.md#try-it-locally).** With Catalogue offline, Tap queued an edit. Catalogue caught up on restart and saw the restoration. Both SQLite copies matched all five records on the PDS after a fresh rebuild. Use `.catalogue/rebuild.sqlite` offline for 007C. An edit while Tap itself is offline remains untested.
 
+**[007C lookup](catalogue-api.md).** Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` with Tap stopped. The independent reviewer followed “tide” to *North Pier (Single)* and *Loud Bark* from the API guide alone. Next, [007D](work-packages/007d-discover-publishers.md) asks whether a new index can find that publisher without its DID.
+
 ## Handoff · 006 · Player and Artist
 
 [006](work-packages/006-player-artist.md) is on local `codex/006-player-artist`, starting at `5a084ff` on unmerged 005. Jed chose to include publishing new one-track singles and finding them in Player. The merge decision stays with Jed.
