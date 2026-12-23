@@ -206,11 +206,21 @@ Can the apply token read the expected team and list Kubernetes clusters? Jed cho
 
 **Checked locally.** The reviewer found no blocker. Five hosting tests, actionlint 1.7.12, the offline Kubernetes render and `npm run check` with loopback access passed, including 287 tests and both builds. We ran the extracted Bash step with dummy responses and real jq. Matching account and cluster reads passed. Account 401, wrong team, cluster 401, malformed cluster data and a redirect each stopped execution without printing the dummy private values. A wrong team returned HTTP 200, so we added a message for unexpected response data and repeated all six cases.
 
-**Still unknown.** Neither read has run on GitHub with the regenerated token. If they both pass and creation still fails, investigate the cluster request with DigitalOcean before changing permissions.
+### Run 7 · Both reads passed
+
+Local branch `codex/008c-cluster-response` starts at `8fae56ab7b90b4301dc64115d5a3cba3f42a4fed` after [PR #7](https://github.com/jedster1111/decentralised-music-data/pull/7). The [branch](https://github.com/jedster1111/decentralised-music-data/actions/runs/51413968550), [PR](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414020151) and [main](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414337105) checks passed. The merge matched the reviewed tree.
+
+[Run 7](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414698114) proposed only the London cluster. Jed approved both jobs. [Apply](https://github.com/jedster1111/decentralised-music-data/actions/runs/51414698114/job/158868181952) verified the plan checksum, confirmed the active account and expected team, and read the cluster list. Both reads returned HTTP 200. The cluster resource returned HTTP 401 less than two seconds later. The follow-up plan was skipped.
+
+**Independent review.** This isolates the failure to the creation path. The filtered error omits the exact request and request ID. No cluster, new worker, volume or load balancer appeared. The VPC was empty and the state file remained with no current lock listed. Spaces continues at $5/month. We left permissions unchanged.
+
+**Draft for DigitalOcean support · unsent**
+
+> Could you trace a Kubernetes cluster creation failure in LON1 around 19:10:26 UTC on 23 December 2026? Terraform 1.17.3 with the DigitalOcean provider 2.115.0 reported HTTP 401 on the cluster resource. Immediately beforehand, the same GitHub Actions job used the configured token to read the expected team and list Kubernetes clusters. Both returned HTTP 200. The token includes `kubernetes:create`, `kubernetes:read`, `tag:read` and `vpc:read`. We suspect the request was `POST /v2/kubernetes/clusters`. Can you confirm which request was rejected and why?
 
 ## Remote checks still required
 
-1. After Jed reviews the [local workflow change](#local-review-of-apply-access) and it reaches checked main, use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
+1. Investigate the [creation failure](#run-7--both-reads-passed) before another attempt. Use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
 2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
 3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
