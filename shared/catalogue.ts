@@ -44,7 +44,9 @@ export async function loadProfile(signal: AbortSignal) {
 
 export type Profile = Awaited<ReturnType<typeof loadProfile>>
 
-export function checkDetails<T extends recording.Main | release.Main>(value: T) {
+export function checkDetails<T extends { title: string; artistCredits?: ArtistCredit[] | null }>(
+  value: T,
+) {
   if (!value.title.trim()) throw new Error('Missing title')
   value.artistCredits?.forEach(validateCredit)
   return value

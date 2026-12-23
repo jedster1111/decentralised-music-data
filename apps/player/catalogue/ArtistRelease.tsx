@@ -1,9 +1,9 @@
 import { trackFromSingle } from './trackFromSingle'
+import { SaveTrack } from './SaveTrack'
 import { LibraryLabel } from '../library/LibraryLabel'
 import { formatCredits } from '../library/display'
 import type { Library } from '../library/useLibrary'
 import { useSearchLibrary } from '../search/useSearchLibrary'
-import { addLabel, WriteStatus } from '../search/ResultRows'
 import { publisher, type Single } from '../../../shared/catalogue'
 import { useCatalogue } from '../../../shared/useCatalogue'
 
@@ -57,7 +57,6 @@ function SingleRow({
   if (!entry.recordingCredits)
     return <p role="alert">{entry.song.title} · Artist profile unavailable. Refresh to retry.</p>
   const { id, value } = trackFromSingle(entry)
-  const { existing, canAdd, attempt } = catalogue.statusFor(id)
   return (
     <article>
       <h2>
@@ -68,14 +67,7 @@ function SingleRow({
         {' · Release by '}
         {formatCredits(entry.releaseCredits) ?? 'Unavailable'}
       </small>
-      {existing && <strong className="membership">✓ In library</strong>}
-      {canAdd && (
-        <button disabled={catalogue.saving} onClick={() => void catalogue.add(id, value)}>
-          {addLabel(attempt?.status)}
-        </button>
-      )}
-      {canAdd && <small>This track and its save date will be public.</small>}
-      <WriteStatus library={catalogue} id={id} />
+      <SaveTrack catalogue={catalogue} id={id} value={value} />
     </article>
   )
 }

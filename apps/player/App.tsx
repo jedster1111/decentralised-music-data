@@ -7,6 +7,8 @@ import { SessionPanel } from './session/SessionPanel'
 import { useSession } from '../../shared/useSession'
 import { publisher } from '../../shared/catalogue'
 import { ArtistRelease } from './catalogue/ArtistRelease'
+import { CatalogueBrowser } from './catalogue/CatalogueBrowser'
+import { catalogueAddress } from './catalogue/catalogueApi'
 
 import { testAccount } from './session/testAccount'
 import { clientIdFor, requestedScope } from './session/oauth'
@@ -48,6 +50,7 @@ function Welcome({ open }: { open: () => void }) {
 
 function MyLibrary({ account }: { account?: Account }) {
   const library = useLibrary(account)
+  const base = catalogueAddress()
   const [browse, setBrowse] = useState(false)
   return (
     <>
@@ -60,9 +63,16 @@ function MyLibrary({ account }: { account?: Account }) {
       >
         <summary>
           <strong className="title">Artist catalogue</strong>
-          <small>@{publisher.handle} · Singles</small>
+          <small>
+            {base ? 'ATProto · Search publishers' : '@' + publisher.handle + ' · Singles'}
+          </small>
         </summary>
-        {browse && <ArtistRelease library={library} />}
+        {browse &&
+          (base ? (
+            <CatalogueBrowser base={base} library={library} />
+          ) : (
+            <ArtistRelease library={library} />
+          ))}
       </details>
       <LibraryView library={library} />
     </>

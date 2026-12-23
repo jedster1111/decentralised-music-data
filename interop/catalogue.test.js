@@ -2,8 +2,9 @@
 import { createElement } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { atprotoLoopbackClientMetadata } from '@atproto/oauth-client-browser'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ArtistRelease } from '../apps/player/catalogue/ArtistRelease'
+import { catalogueAddress } from '../apps/player/catalogue/catalogueApi'
 import { trackFromSingle } from '../apps/player/catalogue/trackFromSingle'
 import { publisher, readSingle, loadCatalogue } from '../shared/catalogue'
 import {
@@ -43,10 +44,16 @@ function details(label) {
   return JSON.parse(screen.getByText(label).closest('details').querySelector('pre').textContent)
 }
 
+beforeEach(() => {
+  vi.stubEnv('VITE_CATALOGUE_URL', undefined)
+})
+
 afterEach(() => {
   cleanup()
   document.body.replaceChildren()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+  globalThis.history.replaceState(null, '', '/')
   vi.clearAllMocks()
   useSession.mockReturnValue({})
 })
@@ -503,4 +510,162 @@ test('malformed releases, other publishers and a missing recording cannot hide a
   const { singles, skipped } = await loadCatalogue(new AbortController().signal)
   expect(skipped).toBe(2)
   expect(singles.map((entry) => entry.uri)).toEqual([recordingUri])
+})
+
+const band = { did: publisher.did, name: 'The Tide Tables' }
+const namesake = { ...band, did: 'did:web:another.example' }
+const releaseUri = 'at://' + band.did + '/' + single.$type + '/' + testSingle.key
+const foreignUri = releaseUri.replace(band.did, namesake.did)
+const guestTrack = { position: 1, uri: recordingUri, recording: song }
+const edition = {
+  uri: releaseUri,
+  publisher: band,
+  title: single.title,
+  artistCredits: [{ name: 'Various Artists' }],
+  tracks: [guestTrack],
+}
+
+test('only development enables the local catalogue and the query cannot set its address', () => {
+  expect(catalogueAddress()).toBeUndefined()
+  globalThis.history.replaceState(null, '', '/?catalogue=https://another.example')
+  expect(catalogueAddress()).toBe('http://127.0.0.1:8787')
+  vi.stubEnv('DEV', false)
+  vi.stubEnv('VITE_CATALOGUE_URL', 'https://catalogue.test')
+  expect(catalogueAddress()).toBeUndefined()
+})
+
+function indexedPlayer(account) {
+  vi.stubEnv('VITE_CATALOGUE_URL', 'https://catalogue.test')
+  const directRead = globalThis.fetch
+  const api = vi.fn()
+  vi.stubGlobal('fetch', (url, options) =>
+    url.origin === 'https://catalogue.test' ? api(url, options) : directRead(url, options),
+  )
+  if (account) {
+    useSession.mockReturnValue({ account })
+    render(createElement(Player))
+  } else publicPlayer()
+  fireEvent.click(screen.getByText('Artist catalogue'))
+  return api
+}
+
+async function searchIndex() {
+  await screen.findByLabelText('ATProto artist name')
+  fill(screen, 'ATProto artist name', 'tide')
+  fireEvent.click(screen.getByText('Search Catalogue'))
+}
+
+async function openEdition(api, details) {
+  api
+    .mockResolvedValueOnce(Response.json({ artists: [band] }))
+    .mockResolvedValueOnce(
+      Response.json({ artist: band, releases: [{ uri: releaseUri, title: single.title }] }),
+    )
+    .mockResolvedValueOnce(Response.json(details))
+  await searchIndex()
+  fireEvent.click(await screen.findByText(band.did))
+  fireEvent.click(await screen.findByText(releaseUri))
+}
+
+test('indexed releases keep positions, save the explicit recording credit once and recheck membership', async () => {
+  const { listener } = testRepositories()
+  const details = {
+    ...edition,
+    tracks: [
+      guestTrack,
+      { position: 2, uri: pierSingle.tracks[0], recording: null },
+      { ...guestTrack, position: 3 },
+    ],
+  }
+  await openEdition(indexedPlayer(listener), details)
+  await screen.findByText('2. Recording unavailable')
+  screen.getByText('3. Windowlicker')
+  screen.getByText('Release credit · Various Artists')
+  const [first, repeat] = screen.getAllByText('Add to library')
+  fireEvent.click(first)
+  fireEvent.click(repeat)
+  await screen.findAllByText('Public save verified.')
+  expect(listener.fetch).toHaveBeenCalledTimes(1)
+  expect(JSON.parse(listener.fetch.mock.calls[0][1].body).record).toEqual({
+    ...windowlicker.value,
+    savedAt: expect.any(String),
+  })
+  cleanup()
+  await openEdition(indexedPlayer(listener), details)
+  expect(await screen.findAllByText('✓ In library')).toHaveLength(2)
+  expect(screen.queryByText('Add to library')).toBeNull()
+})
+
+test('public index search distinguishes a failed request from an empty response and never offers saves', async () => {
+  const { listener } = testRepositories()
+  const api = indexedPlayer()
+  api
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(Response.json({ artists: [] }))
+  await searchIndex()
+  fireEvent.click(await screen.findByText('Retry'))
+  await screen.findByText(/No artists found/)
+  await openEdition(api, edition)
+  await screen.findByText('1. Windowlicker')
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(listener.fetch).not.toHaveBeenCalled()
+  expect(api.mock.calls.slice(-3).map(([url]) => url.pathname + url.search)).toEqual([
+    '/artists?q=tide',
+    '/artist?did=' + encodeURIComponent(band.did),
+    '/release?uri=' + encodeURIComponent(releaseUri),
+  ])
+  expect(api.mock.calls.every(([, options]) => options.credentials === 'omit')).toBe(true)
+})
+
+test('switching same-name publishers discards a late release and blocks a foreign edition of a test recording', async () => {
+  const { listener } = testRepositories()
+  const api = indexedPlayer(listener)
+  const delayed = Promise.withResolvers()
+  api
+    .mockResolvedValueOnce(Response.json({ artists: [band, namesake] }))
+    .mockResolvedValueOnce(Response.json({ artist: band, releases: [edition] }))
+    .mockReturnValueOnce(delayed.promise)
+    .mockResolvedValueOnce(
+      Response.json({ artist: namesake, releases: [{ title: 'Compilation', uri: foreignUri }] }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ ...edition, title: 'Compilation', uri: foreignUri, publisher: namesake }),
+    )
+  await searchIndex()
+  fireEvent.click(await screen.findByText(band.did))
+  fireEvent.click(await screen.findByText(releaseUri))
+  fireEvent.click(screen.getByText(namesake.did))
+  fireEvent.click(await screen.findByText(foreignUri))
+  await screen.findByText('1. Windowlicker')
+  await act(async () => delayed.resolve(Response.json(edition)))
+  screen.getByRole('heading', { name: 'Compilation' })
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(listener.fetch).not.toHaveBeenCalled()
+})
+
+test('no save for a foreign recording or an unresolved recording credit on a test release', async () => {
+  const { listener } = testRepositories()
+  await openEdition(indexedPlayer(listener), {
+    ...edition,
+    tracks: [
+      { ...guestTrack, uri: recordingUri.replace(band.did, namesake.did) },
+      { ...guestTrack, position: 2, recording: { ...song, artistCredits: null } },
+    ],
+  })
+  await screen.findByText('Recording credit unavailable')
+  expect(screen.queryByText('Add to library')).toBeNull()
+})
+
+test.each([
+  { uri: foreignUri },
+  { publisher: namesake },
+  { tracks: [{ ...guestTrack, position: 0 }] },
+  { tracks: [{ ...guestTrack, uri: releaseUri }] },
+  { tracks: [{ ...guestTrack, recording: { ...song, artistCredits: [{ name: ' ' }] } }] },
+])('invalid release details fail before saving %j', async (invalid) => {
+  const { listener } = testRepositories()
+  await openEdition(indexedPlayer(listener), { ...edition, ...invalid })
+  await screen.findByText('Retry')
+  expect(screen.queryByText('Add to library')).toBeNull()
+  expect(listener.fetch).not.toHaveBeenCalled()
 })
