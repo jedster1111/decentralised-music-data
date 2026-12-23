@@ -1,6 +1,6 @@
 # 007D · Discover a publisher without a DID list
 
-**Draft · follows [007C](007c-catalogue-api.md).** Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Record the actual branch and starting commit here when agreed.
+**Agreed.** Local branch `codex/007d-discover-publishers` starts at `55913207a23898541e7b36cb3795711ee2f04e68` on [007C](007c-catalogue-api.md)'s `codex/007c-catalogue-api`. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Allow 30 seconds for the initial discovery trial.
 
 **Question.** Can a publisher appear in search simply by maintaining a music profile in their own repository?
 
