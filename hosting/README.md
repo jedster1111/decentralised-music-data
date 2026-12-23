@@ -25,13 +25,13 @@ RUNNER_TEMP="$(mktemp -d)" GITHUB_SHA="$(git rev-parse HEAD)" bash hosting/check
 3. The initial install on main [already passed the Player checks](../docs/working/work-packages/008c-private-cluster.md#verification-after-merge). Repeat them when installing workflows in a new repository or changing Pages deployment. Compare the active Pages deployment SHA and the HTTP status, final URL and content hashes of [Player](https://music.jedthompson.co.uk/), its referenced JS and CSS and [OAuth metadata](https://music.jedthompson.co.uk/client-metadata.json) before and after that push and after a manual Check. Expect identical assets, client ID, callback, scope and deployment. On an untrusted fork PR inspect the runner permissions, secret availability and job list. Only [Check](../.github/workflows/check.yml) should run. It builds and tests, runs Terraform formatting, initialization without a backend and validation on GitHub, and never deploys.
 4. Each manual workflow requires the exact reviewed 40-character SHA on main, a fresh dispatch and the correct protected environment. Check the diff and successful Check on that SHA before approval. If main moves, discard the request. [Deploy Player fallback](../.github/workflows/pages.yml) is separate and uses only the Player artefact from the current run. Keep `github-pages` separate from cluster deployment.
 
-## Publish Catalogue before starting the cluster
+## Publish an application image
 
 **Expect immediate public access.** Our first Actions push created a public package. [GitHub documents visibility inheritance for workflow-created packages](https://docs.github.com/en/packages/managing-github-packages-using-github-actions-workflows/publishing-and-installing-a-package-with-github-actions#default-permissions-and-access-settings-for-packages-modified-through-workflows). Anyone may retain a copy from the first push. If private registry verification must happen first, stop and arrange a separately verified private destination.
 
 For a future release obtain approval for public access at the exact SHA and destination. Check package ownership, Actions access and that the commit tag is unused. Review the Dockerfile, layer contents, dependencies and current security scans including [008B's outstanding findings](../docs/working/work-packages/008b-catalogue-runtime.md#tap-image-checks). Resolve or assess new findings before publication.
 
-Dispatch [Publish Catalogue](../.github/workflows/catalogue.yml) and approve `catalogue-release`. This job alone needs package write. It builds linux/amd64 once, tests that image, checks every layer's file list and build history, and logs in with the temporary GitHub token only for publication. It pushes the source SHA tag and checks the pulled digest against the tested ID. A failed verification after push can leave a package behind. Investigate before retrying, never overwrite a known tag.
+Dispatch [Publish application image](../.github/workflows/catalogue.yml) for one of `catalogue`, `artist` or `player`. Check the app and revision in the run title before approving `catalogue-release`, the existing protected environment for all three images. This job alone needs package write. It builds linux/amd64 once, tests that image, checks every layer's file list and build history, and logs in with the temporary GitHub token only for publication. It pushes the source SHA tag and checks the pulled digest against the tested ID. A failed verification after push can leave a package behind. Investigate before retrying, never overwrite a known tag.
 
 Confirm the [package settings](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility), linked repository, tag and version. Compare the digest printed by the push with the workflow summary and the package version page. Check the manifest’s config digest against the runner’s tested image ID when using the classic Docker image store. On a clean runner with an empty Docker config, pull anonymously by the **registry digest** from the summary.
 
@@ -42,7 +42,27 @@ docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainer
 node scripts/checkCatalogueImage.js "$image@$digest"
 ```
 
-Reconcile the registry manifest, its config digest, tested ID and source label. Docker versions may report the config or manifest as the image ID. Record both. Submit the independently verified SHA and digest in [release.json](kubernetes/release.json) as a separate reviewed change. Keep deployed and previous digests pullable. The release workflow has no cluster credentials.
+Reconcile the registry manifest, its config digest, tested ID and source label. Docker versions may report the config or manifest as the image ID. Record both. Submit the independently verified Catalogue SHA and digest in [release.json](kubernetes/release.json) as a separate reviewed change. Keep deployed and previous digests pullable. The release workflow has no cluster credentials.
+
+## Browser images
+
+In a clean checkout after `npm ci` and `npm run generate`, use Bash with Docker, curl and tar. These checks replace the local `dist/` for each app. The separate Pages job always runs its own default build.
+
+```sh
+export GITHUB_SHA="$(git rev-parse HEAD)"
+for app in artist player; do
+  RUNNER_TEMP="$(mktemp -d)" bash hosting/check-browser.sh "$app" "$app-check" || exit 1
+done
+kubectl kustomize hosting/kubernetes/artist
+kubectl kustomize hosting/kubernetes/player
+kubectl kustomize hosting/kubernetes/edge
+```
+
+[The image check](check-browser.sh) builds Player with `--mode cluster` for the [fixed public API](../docs/running-catalogue.md#browse-in-player). Each image serves just its own files on port 8080. To try Artist at its loopback sign-in origin, stop any local dev server and run `docker run --rm --read-only --cap-drop ALL -p 127.0.0.1:5180:8080 artist-check`. For Player use `5174` and `player-check`. The public API denies browser reads from loopback. The library and direct playback work independently.
+
+For each approved browser release, repeat the anonymous pull and label check above with the selected app in the image path. Skip the Catalogue-specific script. In the [Artist](kubernetes/artist/kustomization.yaml) or [Player](kubernetes/player/kustomization.yaml) overlay, add an `images` entry with `name: browser.invalid/unreleased`, `newName: ghcr.io/jedster1111/decentralised-music-data/artist` (or `player`) and the verified `digest: sha256:…`. Record the source commit alongside it. Never apply the placeholder. Check the rendered digest, selectors, namespace isolation and available memory on the existing worker. Each pod requests 32 MiB and has a 64 MiB limit.
+
+Review the server diff for just that overlay, apply it and verify the running image and internal Service. [Enable Artist separately](kubernetes/edge/README.md#artist). Player stays internal until [cutover](../docs/working/work-packages/008g-player-cutover.md). Neither app needs Terraform, another volume or another load balancer.
 
 ## Deploy the London cluster
 

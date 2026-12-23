@@ -159,6 +159,19 @@ for (const [key, value] of Object.entries(discovery.services.tap.environment))
 const selector = (app) => ({ podSelector: { matchLabels: { app } } })
 const outbound = (app, port) => [{ to: [selector(app)], ports: [{ port, protocol: 'TCP' }] }]
 const inbound = (app, port) => [{ from: [selector(app)], ports: [{ port, protocol: 'TCP' }] }]
+// Kustomize can rewrite the source pod selector as well as the destination.
+const edge = documents(
+  execFileSync('kubectl', ['kustomize', 'edge'], {
+    cwd: import.meta.dirname,
+    encoding: 'utf8',
+  }),
+)
+const artistPolicy = edge.find((r) => r.metadata.name === 'edge-to-artist')
+assert.deepEqual(artistPolicy.spec, {
+  ...selector('artist'),
+  policyTypes: ['Ingress'],
+  ingress: inbound('edge', 8080),
+})
 assert.deepEqual(find('NetworkPolicy', 'catalogue').spec, {
   ...selector('catalogue'),
   policyTypes: ['Egress'],

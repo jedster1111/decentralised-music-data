@@ -18,22 +18,16 @@ import {
   singleRecordingKey,
   type Profile,
 } from '../../shared/catalogue'
+import { createSingle, createProfile, updateProfile, editRecording } from './oauth'
 
-const grants = [recording.$type, release.$type].map((type) => 'repo:' + type + '?action=create')
-const createProfile = 'repo:' + profile.$type + '?action=create'
-const updateProfile = 'repo:' + profile.$type + '?action=update'
-const editRecording = 'repo:' + recording.$type + '?action=update'
 export function canEditRecording(account: Account) {
   return account.did === publisher.did && account.scope?.split(' ').includes(editRecording)
 }
-export const artistScope = ['atproto', ...grants, createProfile, updateProfile, editRecording].join(
-  ' ',
-)
 
 export function canPublish(account: Account) {
   return (
     account.did === publisher.did &&
-    grants.every((grant) => account.scope?.split(' ').includes(grant))
+    createSingle.every((grant) => account.scope?.split(' ').includes(grant))
   )
 }
 

@@ -1,4 +1,4 @@
-import { loopbackClientId } from '../../../shared/oauth.ts'
+import { registerClient } from '../../../shared/oauth.ts'
 import { collections, type ManagedCollection } from '../library/library.ts'
 
 export function scopesFor(kind: ManagedCollection) {
@@ -30,23 +30,9 @@ export const requestedScope = [
   artist.remove,
 ].join(' ')
 
-const hostedOrigin = 'https://music.jedthompson.co.uk'
-export const metadataFile = 'client-metadata.json'
-export const hostedMetadata = {
-  client_id: hostedOrigin + '/' + metadataFile,
-  client_name: 'Decentralised Music Data',
-  client_uri: hostedOrigin + '/',
-  redirect_uris: [hostedOrigin + '/'],
-  application_type: 'web',
-  grant_types: ['authorization_code', 'refresh_token'],
-  response_types: ['code'],
-  token_endpoint_auth_method: 'none',
-  dpop_bound_access_tokens: true,
+export const { hostedMetadata, clientIdFor } = registerClient({
+  name: 'Decentralised Music Data',
+  hostedOrigin: 'https://music.jedthompson.co.uk',
+  localOrigin: 'http://127.0.0.1:5174',
   scope: requestedScope,
-}
-
-export function clientIdFor(origin: string) {
-  if (origin === hostedOrigin) return hostedMetadata.client_id
-  if (origin !== 'http://127.0.0.1:5174') throw new Error('Unsupported sign-in origin')
-  return loopbackClientId(origin, requestedScope)
-}
+})

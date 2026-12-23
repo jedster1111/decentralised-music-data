@@ -29,6 +29,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           PATH="$RUNNER_TEMP:$PATH" node hosting/kubernetes/check.js
       - run: bash hosting/check-image.sh catalogue-check
+      - run: bash hosting/check-browser.sh artist artist-check
+      - run: bash hosting/check-browser.sh player player-check
 
   validate:
     runs-on: ubuntu-24.04

@@ -56,7 +56,9 @@ With Catalogue running, start the apps with `npm run dev` in another terminal if
 
 To see a new single arrive, keep Tap running and use Catalogue’s `discover` or `start` command. If you’re serving a snapshot, [restart the live feed](#restart-or-rebuild) first. Then [publish a single and save it](../README.md#publish-a-single-and-save-it). Reopen the Player link after sign-in and choose **Refresh releases** if needed.
 
-In development, `?catalogue` selects `http://127.0.0.1:8787`. Setting `VITE_CATALOGUE_URL` to a service origin before starting Player overrides this and enables Catalogue even without the flag. By default [Player](http://127.0.0.1:5174/) reads singles directly, as do production builds.
+In development, `?catalogue` selects `http://127.0.0.1:8787`. Setting `VITE_CATALOGUE_URL` to a service origin before starting Player overrides this and enables Catalogue even without the flag. By default [Player](http://127.0.0.1:5174/) and the Pages build read singles directly.
+
+The [cluster build](../hosting/README.md#browser-images) always uses `https://catalogue.jedthompson.co.uk`, including after sign-in and reload. Both production builds ignore the development options. The [public API](catalogue-api.md#requests) allows browser reads only from `https://music.jedthompson.co.uk`. Use the local API for browser testing on loopback.
 
 ## Restart or rebuild
 

@@ -1,21 +1,12 @@
 import { entities } from './search/entities.ts'
-import { hostedMetadata, metadataFile } from './session/oauth.ts'
+import { hostedMetadata } from './session/oauth.ts'
 import { catalogueSearch } from '../../scripts/localCatalogue.js'
+import { oauthMetadata } from '../../scripts/oauthMetadata.js'
 
 export default {
   server: { watch: { ignored: ['**/.musicbrainz/**'] } },
   plugins: [
-    {
-      name: 'oauth-client-metadata',
-      apply: (config, { command }) => command === 'build' && !config.build?.ssr,
-      generateBundle() {
-        this.emitFile({
-          type: 'asset',
-          fileName: metadataFile,
-          source: JSON.stringify(hostedMetadata, null, 2),
-        })
-      },
-    },
+    oauthMetadata(hostedMetadata),
     {
       name: 'local-catalogue-search',
       async configureServer(server) {

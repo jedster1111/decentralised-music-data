@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @vitest-environment-options {"url":"https://music.jedthompson.co.uk/"}
 import { parseCatalogueId } from '../../shared/identifiers'
 import nude from './search/nude.test.json'
 import { collections, readSave, type Save } from './library/library'
@@ -21,7 +22,9 @@ const oauth = vi.hoisted(() => ({
   revoke: vi.fn(),
   dispose: vi.fn(),
 }))
-vi.mock('../../shared/oauth', () => ({ createClient: async () => oauth }))
+vi.mock('@atproto/oauth-client-browser', () => ({
+  BrowserOAuthClient: { load: async () => oauth },
+}))
 
 vi.mock('../../shared/identity', () => ({
   resolveIdentity: async (handle: string) => ({
