@@ -1,6 +1,6 @@
 # 008C · Bring up a private trial on DigitalOcean
 
-**Proposed · after [008B](008b-catalogue-runtime.md).** Follow the [008 workflow](008-hosting.md#how-to-run-a-package). Record the local branch and starting commit here when work starts.
+**Active · after [008B](008b-catalogue-runtime.md).** Local branch `codex/008c-private-cluster` starts at `99f28403c71052244fe61dc6b535f93a4d53bf51`. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
 
 **Demo.** Jed can review, apply and recheck the infrastructure plan remotely without running Terraform on his machine. An operator can read a real release through an authenticated port-forward. No public application route, DNS change or stored Kubernetes admin credentials in GitHub.
 

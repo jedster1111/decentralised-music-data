@@ -1,0 +1,102 @@
+name: Private infrastructure
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed full commit SHA on main
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: music-trial
+  cancel-in-progress: false
+
+env:
+  HCP_WORKSPACE_ID: ${{ vars.HCP_WORKSPACE_ID }}
+
+jobs:
+  plan:
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    environment: hcp-plan
+    timeout-minutes: 30
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      configuration: ${{ steps.plan.outputs.configuration }}
+      workspace: ${{ steps.plan.outputs.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Require the reviewed tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - id: plan
+        env:
+          HCP_TOKEN: ${{ secrets.HCP_TOKEN }}
+        run: node hosting/hcp.js plan
+
+  apply:
+    needs: plan
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && needs.plan.outputs.run != ''
+    name: Apply ${{ needs.plan.outputs.run }} for ${{ github.sha }}
+    environment: hcp-apply
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Require the reviewed tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Confirm the reviewed HCP run
+        env:
+          HCP_TOKEN: ${{ secrets.HCP_TOKEN }}
+          PLAN_WORKSPACE: ${{ needs.plan.outputs.workspace }}
+          CONFIGURATION: ${{ needs.plan.outputs.configuration }}
+          RUN: ${{ needs.plan.outputs.run }}
+        run: node hosting/hcp.js apply
+
+  recheck:
+    needs: apply
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1
+    environment: hcp-plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Require the reviewed tip of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Require an empty plan on a fresh runner
+        env:
+          HCP_TOKEN: ${{ secrets.HCP_TOKEN }}
+        run: node hosting/hcp.js recheck

@@ -1,6 +1,6 @@
 # 008 · Host Player, Artist and Catalogue
 
-**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C next](008c-private-cluster.md).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. The detailed design and pass criteria below are proposals for the trial.
+**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C active](008c-private-cluster.md).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. The detailed design and pass criteria below are proposals for the trial.
 
 ## What Jed should be able to try
 
