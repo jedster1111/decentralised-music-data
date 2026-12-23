@@ -1,6 +1,6 @@
 # 008 · Host Player, Artist and Catalogue
 
-**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C verified privately](008c-private-cluster.md#private-rollout-and-handoff).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. [008D](008d-live-discovery.md) is the proposed next demo.
+**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C verified privately](008c-private-cluster.md#private-rollout-and-handoff).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. [008E](008e-public-catalogue.md) is active.
 
 ## What Jed should be able to try
 
@@ -11,7 +11,7 @@ With the development machine off, publish a single in Artist, find it from anoth
 | [008A · Security review](008a-hosting-review.md) | Trace a browser write and a discovered record. Each risk has evidence, a priority, an owner and a retest. |
 | [008B · Catalogue runtime](008b-catalogue-runtime.md) | Run a production image locally, reject excessive work and recover on the next valid request. |
 | [008C · Private cluster](008c-private-cluster.md) | Run Terraform remotely, apply a reviewed plan, confirm a second plan is empty and read a release privately after replacing the pods. |
-| [008D · Live discovery](008d-live-discovery.md) | Measure an hour of traffic in each direction, recover an edit made while Tap was down and verify a clean rebuild. |
+| [008D · Live discovery](008d-live-discovery.md) | Skipped. Missed edits and rebuilding from empty stores remain unverified. |
 | [008E · Public Catalogue](008e-public-catalogue.md) | Follow a release over HTTPS and demonstrate rate limiting, recovery and private administration. |
 | [008F · Hosted apps](008f-hosted-apps.md) | Sign in to Artist on its own origin and preview the new Player build against the live API. |
 | [008G · Move Player](008g-player-cutover.md) | Keep the existing URL and OAuth identity, prove which version is serving and rehearse rollback. |

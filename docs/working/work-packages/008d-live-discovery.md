@@ -1,6 +1,6 @@
 # 008D · Measure Tap and recover a missed edit
 
-**Proposed · after [008C](008c-private-cluster.md).** Follow the [008 workflow](008-hosting.md#how-to-run-a-package). Record the local branch and starting commit here when work starts.
+**Skipped after [008C](008c-private-cluster.md).** Jed moved on to [008E](008e-public-catalogue.md). The hour and recovery drills below did not run. Use [008H](008h-hosted-demo.md) to observe traffic with the hosted apps.
 
 **Demo.** With both browser apps closed, find The Tide Tables through the private cluster. Show Jed what a day of continuous discovery is likely to cost and what happens to an artist's edit while Tap is down. Keep the public edge closed.
 
