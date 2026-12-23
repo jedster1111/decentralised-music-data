@@ -1,6 +1,6 @@
 # 008 · Host Player, Artist and Catalogue
 
-**Planned. No implementation package has started.** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. Start with [008A](008a-hosting-review.md). [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. The detailed design and pass criteria below are proposals for the trial.
+**[008A reviewed](008a-hosting-review.md#independent-review-and-handoff) · [008B next](008b-catalogue-runtime.md).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. The detailed design and pass criteria below are proposals for the trial.
 
 ## What Jed should be able to try
 
@@ -48,7 +48,7 @@ Jed wants to run Terraform without installing or invoking it on his machine. For
 
 For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A change to worker size goes through the infrastructure workflow separately. If a release needs more capacity, provision it first.
 
-The current proposal uses Kustomize and an operator with cluster access. A separate Actions job could apply the same manifests if we have a safe network path. An in-cluster tool such as [Flux](https://fluxcd.io/flux/components/kustomize/kustomizations/) could instead pull changes from Git and correct manual edits between releases. Decide in [008A](008a-hosting-review.md) whether those benefits justify another running component. Each resource should have a single owner.
+[Jed chose an operator](../decisions.md#hosting-the-prototype) using kubectl and Kustomize from an approved workstation. Keep the Kubernetes API restricted and each resource under a single owner. In [008C](008c-private-cluster.md), keep automatic checks and make Pages deployment a separate protected manual action to preserve the fallback.
 
 ### Where HTTPS ends
 
@@ -58,7 +58,7 @@ The last hop from Traefik to the three internal Services uses plain HTTP. Restri
 
 ### How images reach the cluster
 
-Publish three public packages in [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). Use `ghcr.io/jedster1111/decentralised-music-data/{catalogue,player,artist}` if available. Keep separate images so an Artist release can leave the live feed alone. Pull Tap and Traefik from their upstream registries by reviewed digest. Store mutable data and TLS keys on their own volumes.
+Publish three public packages in [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). Use `ghcr.io/jedster1111/decentralised-music-data/{catalogue,player,artist}` if available. Keep separate images so an Artist release can leave the live feed alone. Prefer upstream images by reviewed digest for Tap and Traefik. Resolve [Tap’s advisory and distribution](008a-hosting-review.md#local-cases-for-008b) before deploying it. Store mutable data and TLS keys on their own volumes.
 
 1. Pull requests run checks and local image tests. A manually dispatched [release workflow](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images) on a trusted revision builds the selected images once, tests those exact images and inspects their contents before publishing. Grant package write access only to the publishing job. Never give it cluster credentials.
 2. Tag with the source commit and record each registry digest alongside the tested revision. Verify anonymous pulls. Publication alone leaves the cluster unchanged. Deploy by [digest](https://kubernetes.io/docs/concepts/containers/images/) using a reviewed manifest change from the operator's machine.

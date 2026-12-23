@@ -1,12 +1,12 @@
 # Music library prototype
 
-## Planned · 008 · Host the prototype
+## Active · 008 · Host the prototype
 
-**Next up for agreement** is [008A · Security review](work-packages/008a-hosting-review.md). No implementation is active. The [eight hosting packages](work-packages/008-hosting.md) start with local checks, then a private DigitalOcean trial, public Catalogue, both browser apps and a measured live demo. The [planning checks](work-packages/008-hosting.md#planning-checks) confirmed that the existing Player page and OAuth metadata are already reachable on GitHub Pages.
+**Next · [008B · Catalogue runtime](work-packages/008b-catalogue-runtime.md).** [008A review](work-packages/008a-hosting-review.md#independent-review-and-handoff) complete locally on `codex/008a-hosting-review`. All 270 tests and both builds passed. Start with [offline limits and recovery](work-packages/008a-hosting-review.md#local-cases-for-008b). Check patched Tap and network isolation before live discovery. No spending or publication in A or B.
+
+**Before hosting.** [008](work-packages/008-hosting.md) keeps Player on Pages during the private trial. Make Pages deployment manual in C, verify remote state protections and use the approved operator workstation for cluster changes. The private API still returns inactive publishers’ recordings by link. [Jed deferred the visibility decision](decisions.md#hosting-the-prototype) and blocked public release until it is resolved.
 
 Jed chose [managed Kubernetes and Terraform](decisions.md#hosting-the-prototype) for all three services. Keep Tap private and continuously discovering publishers. Anyone can browse. Writes through the apps stay with the two test accounts. Aim for about $25 per month and justify any increase up to $40 with measurements.
-
-**Question for the next chat.** Shall we orchestrate [008A](work-packages/008a-hosting-review.md) and identify what needs fixing before paying for the first worker?
 
 ## Handoff · 007 · Independent music catalogue
 
