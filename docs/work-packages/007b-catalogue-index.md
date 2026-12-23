@@ -1,6 +1,6 @@
 # 007B · Keep a rebuildable copy of the music records
 
-**Draft · follows [007A](007a-observe-tap.md).** Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Record the actual branch and starting commit here when agreed.
+**In progress.** Local branch `codex/007b-catalogue-index` starts at `93a5139d2e4e9db8bb5a7df20ec71c88529bdbd6` on [007A](007a-observe-tap.md)'s `codex/007a-observe-tap`. See the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package).
 
 **Question.** Can Catalogue recover the publisher's current records without duplicates or a dependency on either frontend?
 
