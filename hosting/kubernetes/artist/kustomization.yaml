@@ -5,4 +5,8 @@ namePrefix: artist-
 labels:
   - pairs: {app: artist}
     includeSelectors: true
-# Replace the placeholder with the verified GHCR digest before applying.
+# Source 196a92676748a00c6ae027ee55db60f1fbfab190
+images:
+  - name: browser.invalid/unreleased
+    newName: ghcr.io/jedster1111/decentralised-music-data/artist
+    digest: sha256:6f2c68497bee3ef63f6a436b5e133075f2a28236f7bc1919a6e893ac05686dd7

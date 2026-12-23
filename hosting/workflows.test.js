@@ -6,12 +6,16 @@ import { parse } from 'yaml'
 const directory = new URL('../.github/workflows/', import.meta.url)
 const source = (name) => readFileSync(new URL(name, directory), 'utf8')
 
-test('only Check receives untrusted code, with no environment, credentials or deployments', () => {
-  const file = source('check.yml')
-  const { on, permissions, jobs } = parse(file)
+test('the jobs that check untrusted code have read-only access', () => {
+  const { on, permissions, jobs } = parse(source('check.yml'))
   assert.deepEqual(on, ['push', 'pull_request', 'workflow_dispatch'])
   assert.deepEqual(permissions, { contents: 'read' })
-  assert.doesNotMatch(file, /secrets[.]|environment:|: write|upload-|deploy-pages|github[.]token/)
+  for (const [name, job] of Object.entries(jobs)) {
+    if (name === 'publish') continue
+    assert.equal(job.permissions, undefined)
+    assert.equal(job.environment, undefined)
+    assert.doesNotMatch(JSON.stringify(job), /secrets[.]|upload-|deploy-pages|github[.]token/)
+  }
   assert.equal(jobs.validate.defaults.run['working-directory'], 'hosting/terraform')
   const checks = jobs.validate.steps.filter((step) => step.run)
   const commands = checks.map((step) => step.run)
@@ -20,6 +24,36 @@ test('only Check receives untrusted code, with no environment, credentials or de
     'terraform init -backend=false -input=false -lockfile=readonly',
     'terraform validate -no-color',
   ])
+})
+
+test('only a protected main push can publish after both checks succeed', () => {
+  const { jobs } = parse(source('check.yml'))
+  const { publish } = jobs
+  assert.deepEqual(publish.permissions, { contents: 'read', packages: 'write' })
+  assert.equal(publish.environment, undefined)
+  assert.doesNotMatch(JSON.stringify(publish), /secrets[.]/)
+  assert.deepEqual(new Set(publish.needs), new Set(['check', 'validate']))
+  for (const name of publish.needs) {
+    assert.ok(jobs[name])
+    assert.ok(!jobs[name]['continue-on-error'])
+    assert.ok(jobs[name].steps.every((step) => !step['continue-on-error']))
+  }
+  // GitHub implicitly requires success() for this conjunction of ordinary predicates.
+  assert.deepEqual(
+    new Set(publish.if.split(/\s+&&\s+/)),
+    new Set([
+      "github.event_name == 'push'",
+      '!github.event.deleted',
+      "github.repository == 'jedster1111/decentralised-music-data'",
+      "github.ref == 'refs/heads/main'",
+      'github.ref_protected',
+    ]),
+  )
+  assert.deepEqual(new Set(publish.strategy.matrix.app), new Set(['player', 'artist', 'catalogue']))
+  assert.equal(publish.strategy['fail-fast'], false)
+  assert.equal(publish.concurrency.queue, 'max')
+  assert.match(publish.concurrency.group, /\$\{\{ matrix\.app \}\}/)
+  assert.ok(!publish.concurrency['cancel-in-progress'])
 })
 
 test('the provider lock records both archive and directory hashes', () => {
@@ -37,15 +71,15 @@ test('the cluster module keeps encrypted, locked state in London', () => {
   assert.match(module, /^\s+use_lockfile += true$/m)
 })
 
-test('privileged paths require a manual reviewed main revision and protected environments', () => {
+test('Pages and infrastructure still require a manual main revision and protected environments', () => {
   const environments = {
     'pages.yml': { build: undefined, deploy: 'github-pages' },
-    'catalogue.yml': { publish: 'catalogue-release' },
     'infrastructure.yml': { plan: 'hcp-plan', apply: 'hcp-apply' },
   }
   for (const name of readdirSync(directory)) {
     const { on, jobs } = parse(source(name))
     for (const job of Object.values(jobs)) {
+      if (name !== 'check.yml') assert.notEqual(job.permissions?.packages, 'write')
       for (const step of job.steps) {
         if (step.uses) assert.match(step.uses, /@[0-9a-f]{40}$/)
       }

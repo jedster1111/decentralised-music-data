@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { rootCertificates } from 'node:tls'
 import { parse, parseAllDocuments } from 'yaml'
 import { destination, publicDestination, specialRanges } from '../../scripts/tapProxy.js'
+import { deployment } from './deployment.js'
 import { probes } from './probes.js'
 import release from './release.json' with { type: 'json' }
 import { exclusions, render } from './render.js'
@@ -166,11 +167,70 @@ const edge = documents(
     encoding: 'utf8',
   }),
 )
-const artistPolicy = edge.find((r) => r.metadata.name === 'edge-to-artist')
-assert.deepEqual(artistPolicy.spec, {
-  ...selector('artist'),
-  policyTypes: ['Ingress'],
-  ingress: inbound('edge', 8080),
+const edgePolicy = (name) =>
+  edge.find((r) => r.kind === 'NetworkPolicy' && r.metadata.name === name).spec
+const browsers = ['artist', 'player']
+const subscriptions = documents(readFileSync(new URL('flux/apps.yaml', import.meta.url), 'utf8'))
+for (const app of [...browsers, 'catalogue']) {
+  const image = 'ghcr.io/jedster1111/decentralised-music-data/' + app + '@' + approved.digest
+  const release = deployment(app, image, approved.source)
+  const pod = release.spec.template.spec
+  const [container] = pod.containers
+  assert.equal(container.image, image)
+  assert.equal(release.spec.replicas, 1)
+  assert.equal(release.spec.strategy.type, 'Recreate')
+  assert.deepEqual(release.spec.selector.matchLabels, { app })
+  assert.equal(pod.automountServiceAccountToken, false)
+  assert.equal(pod.securityContext.runAsUser, 10001)
+  assert.equal(pod.securityContext.seccompProfile.type, 'RuntimeDefault')
+  assert.deepEqual(container.securityContext, {
+    allowPrivilegeEscalation: false,
+    capabilities: { drop: ['ALL'] },
+    readOnlyRootFilesystem: true,
+  })
+  assert(!pod.initContainers && !pod.hostNetwork && !pod.hostPID)
+  assert(!container.envFrom && !container.env?.some((entry) => entry.valueFrom))
+  if (app === 'catalogue') {
+    const installed = find('Deployment', app)
+    assert.deepEqual(release, { ...installed, spec: { ...installed.spec, replicas: 1 } })
+    assert.notEqual(pod.enableServiceLinks, false)
+    assert.deepEqual(container.volumeMounts, [{ name: 'data', mountPath: '/data' }])
+  } else {
+    assert.equal(pod.enableServiceLinks, false)
+    assert(!pod.serviceAccountName && !pod.volumes && !container.volumeMounts)
+    assert.deepEqual(release.spec.template.metadata.labels, { app })
+  }
+  const role = subscriptions.find((r) => r.kind === 'Role' && r.metadata.name === 'release-' + app)
+  assert.deepEqual(role.rules, [
+    {
+      apiGroups: ['apps'],
+      resources: ['deployments'],
+      resourceNames: [release.metadata.name],
+      verbs: ['get', 'patch'],
+    },
+  ])
+  const subscription = subscriptions.find(
+    (r) => r.kind === 'Kustomization' && r.metadata.name === app,
+  )
+  assert.equal(subscription.spec.serviceAccountName, app)
+  assert.deepEqual(subscription.spec.sourceRef, { kind: 'OCIRepository', name: app })
+  assert.equal(subscription.spec.prune, false)
+  assert.equal(subscription.spec.force, false)
+  assert.equal(subscription.spec.wait, true)
+}
+for (const app of browsers) {
+  assert.deepEqual(edgePolicy('edge-to-' + app), {
+    ...selector(app),
+    policyTypes: ['Ingress'],
+    ingress: inbound('edge', 8080),
+  })
+}
+const browserTraffic = edgePolicy('edge').egress.find((rule) =>
+  rule.ports.some((p) => p.port === 8080),
+)
+assert.deepEqual(browserTraffic, {
+  to: browsers.map(selector),
+  ports: [{ port: 8080, protocol: 'TCP' }],
 })
 assert.deepEqual(find('NetworkPolicy', 'catalogue').spec, {
   ...selector('catalogue'),

@@ -20,7 +20,9 @@ npm run dev
 | [Player](http://127.0.0.1:5174/) · `npm run dev:player` | `music-data-test.bsky.social` | Open the public library and listen without signing in. Sign in to add and remove tracks, releases and artists, or change a saved track’s release. |
 | [Artist](http://127.0.0.1:5180/) · `npm run dev:artist` | `thetidetables.bsky.social` | Read the artist profile and published tracks. Sign in to change the public name, publish a single, edit a recording title or update its streaming links. |
 
-The individual commands run one app at a time. Use the exact loopback addresses above for sign-in. The two apps have separate sessions and check the signed-in DID. **Saves, dates, catalogue changes and removals are public immediately.** Anyone can keep copies. Signing in publishes nothing.
+Open [Artist](https://artist.jedthompson.co.uk/) and [Player](https://music.jedthompson.co.uk/) online without running anything locally. In Player, choose **Open public library**, expand **Artist catalogue** and search for **tide**. Choose **The Tide Tables** and open *North Pier (Single)*. [Try the same search over HTTP](https://catalogue.jedthompson.co.uk/artists?q=tide).
+
+The individual commands run one app at a time. Use the exact loopback addresses above for local sign-in. The two apps have separate sessions and check the signed-in DID. **Saves, dates, catalogue changes and removals are public immediately.** Anyone can keep copies. Signing in publishes nothing.
 
 ### Listen without signing in
 
@@ -30,7 +32,7 @@ The individual commands run one app at a time. Use the exact loopback addresses 
 
 ### Discover an artist through Catalogue
 
-By default, Player reads singles directly from The Tide Tables’ repository. To search for publishers by name, [run Catalogue locally](docs/running-catalogue.md) and open [Player with Catalogue](http://127.0.0.1:5174/?catalogue). If signed out, choose **Open public library**. Search **Artist catalogue** for **tide**, choose **The Tide Tables** and open *North Pier (Single)*. You can [repeat the lookup over HTTP](docs/catalogue-api.md#follow-a-release) without either frontend.
+Local Player reads singles directly from The Tide Tables’ repository by default. For the same search as hosted Player, [run Catalogue locally](docs/running-catalogue.md) and open [Player with Catalogue](http://127.0.0.1:5174/?catalogue). Follow the **tide** search above or [repeat the lookup over HTTP](docs/catalogue-api.md#follow-a-release) without either frontend.
 
 If you started Tap, [stop the live feed](docs/running-catalogue.md#stop-the-live-feed) after testing to save bandwidth. You can [serve the saved index](docs/running-catalogue.md#serve-a-snapshot) to keep browsing.
 
@@ -61,6 +63,6 @@ The [documentation index](docs/README.md) links to the record and API references
 - Give each function one job. Prefer `const`, leave inputs unchanged and keep mutable state local.
 - Use `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read.
 
-Run `npm run check` to format-check, lint, type-check, run offline tests and build both frontends. GitHub Pages uses the default `apps/player/dist/`. Artist builds to `apps/artist/dist/`. Both builds include their own OAuth metadata. The [cluster images](hosting/README.md#browser-images) use a separate Player build with Catalogue enabled.
+Run `npm run check` to format-check, lint, type-check, run offline tests and build both frontends. The default Player build goes to `apps/player/dist/`. Artist builds to `apps/artist/dist/`. Both builds include their own OAuth metadata. The [cluster images](hosting/README.md#browser-images) use a separate Player build with Catalogue enabled.
 
 Run `npm --prefix mcp run check` and `npm --prefix demos/north-pier run check` separately. The local demo tests need loopback access. Run `npm run compare:004c` to compare the two current library readers.

@@ -5,4 +5,8 @@ namePrefix: player-
 labels:
   - pairs: {app: player}
     includeSelectors: true
-# Replace the placeholder with the verified GHCR digest before applying.
+# Source 196a92676748a00c6ae027ee55db60f1fbfab190
+images:
+  - name: browser.invalid/unreleased
+    newName: ghcr.io/jedster1111/decentralised-music-data/player
+    digest: sha256:d326249ed382aeaa2ee28564416598f85e99853a6b95d086c71a0d989c65817b

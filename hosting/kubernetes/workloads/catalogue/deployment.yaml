@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: catalogue}
+spec:
+  replicas: 0
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: catalogue}}
+  template:
+    metadata:
+      labels: {app: catalogue}
+    spec:
+      serviceAccountName: catalogue
+      containers:
+        - name: catalogue
+          image: catalogue
+          args: [discover, /data/catalogue.sqlite]
+          env:
+            - {name: CATALOGUE_HOST, value: "0.0.0.0"}
+            # Override the legacy tcp:// link injected for the catalogue Service.
+            - {name: CATALOGUE_PORT, value: "8787"}
+            - {name: CATALOGUE_TAP_URL, value: "http://$(TAP_SERVICE_HOST):2480"}
+            - {name: CATALOGUE_PLAYER_ORIGIN, value: "https://music.jedthompson.co.uk"}
+          resources:
+            requests: {cpu: 20m, memory: 96Mi, ephemeral-storage: 8Mi}
+            limits: {cpu: 300m, memory: 192Mi, ephemeral-storage: 64Mi}
+          startupProbe:
+            httpGet: {path: /health, port: 8787}
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: {path: /ready, port: 8787}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 8787}
+            timeoutSeconds: 3
+            failureThreshold: 6
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: catalogue}

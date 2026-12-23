@@ -1,20 +1,33 @@
 # 008G · Move Player without changing its address
 
-**Proposed · after [008F](008f-hosted-apps.md).** Follow the [008 workflow](008-hosting.md#how-to-run-a-package). Record the local branch and starting commit here when work starts.
+**Can a returning listener sign in at [the same address](https://music.jedthompson.co.uk/) and find The Tide Tables through the public Catalogue?** **Yes.** Chrome passed with both a restored session and a fresh sign-in. Local `codex/008g-player-cutover` starts at `db2cc9ed392bb439ec1ce12e7bc5991fb5d3fcdc` with the [008F image pins](008f-hosted-apps.md#public-rollout).
 
-**Demo.** A returning listener can open [the same Player address](https://music.jedthompson.co.uk/), sign in with the dedicated listener account and find The Tide Tables without a development flag. Jed can tell which release is live and undo it.
+## Switch and verify
 
-## Before changing DNS
+1. Check the worker can schedule Player and the [transfer forecast](008e-public-catalogue.md#cost-and-follow-up) stays within $40/month. Deploy the pinned Player internally. Verify the running image and review the [edge changes](../../../hosting/kubernetes/edge/README.md), including request limits and network access.
+2. Note the old DNS value. Change only `music` to the existing load balancer. Use HTTP-01 at the switch. Downtime is fine. Fix problems in place or restore the old DNS value if useful. Keep the private feed, databases and Terraform untouched. Never serve the [previous Catalogue image or snapshot](008e-public-catalogue.md#private-update) publicly.
+3. Verify trusted HTTPS, a served asset from the tested build and unchanged OAuth metadata with no redirect. Check the public library, listener DID, sign-in, reload, live search and sign-out. Recheck Artist and Catalogue after the edge restart. Leave writes for [008H](008h-hosted-demo.md).
 
-1. Identify the live Pages revision, DNS records, TTLs, existing certificate, [client metadata](../../../apps/player/session/oauth.ts) and [workflow](../../../.github/workflows/check.yml). Record exact rollback actions, owners and failure triggers. Avoid publishing a changed Pages fallback on the next push. Keep the known-good site and domain binding usable during the switch.
-2. Confirm the three images and all 008A release blockers with the reviewer. Test a versioned rollout and return to the prior image on the cluster. Show the running digests and verify that rollback cannot replace either database. Keep application releases independent of Terraform applies. Keep PR checks unprivileged.
-3. Check the [008F decision](../decisions.md#hosting-the-prototype) and the Pages HTML, assets and metadata. Once DNS points at the edge, enable the Player route with the existing HTTP-01 resolver. Allow a short interruption. Check trusted TLS, renewal configuration and the cluster responses at the original hostname. Keep DNS credentials off the proxy.
+The independent reviewer checks the rendered access rules and public release evidence. Record what worked, anything unverified and the release instructions. Keep credentials and callbacks private.
 
-## Cutover and acceptance
+## Public cutover · 23 December 2026
 
-- Change only the authorised Player DNS entry. Check replies through two independent resolvers and the served revision through the public hostname after the old TTL. Test a fresh browser and a browser with previously cached assets. Both should reach Catalogue after reload.
-- Verify public `/client-metadata.json` returns 200 with `application/json`, no redirects and the exact prior client ID, root callback and listener scopes. Check sign-in, refresh, indexed search and sign-out. Confirm Artist still has a separate session. No test password, session token or callback query belongs in the evidence.
-- Revert to the known-good route if TLS, metadata, sign-in or library access fails. Verify the restored site before diagnosing. Document expected DNS cache delay. Keep the fallback through the [008H observation window](008h-hosted-demo.md).
-- Leave one reproducible release path for changes to each service. Verify [008C’s protected manual Pages fallback](008c-private-cluster.md#scope-and-acceptance) and automatic checks. Verify a normal change cannot publish two competing Player builds. Follow [GitHub’s custom domain guidance](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) when retiring Pages.
+[Open Player](https://music.jedthompson.co.uk/), choose **Open public library** and expand **Artist catalogue**. Look for **Search publishers**, search for **tide** and open **The Tide Tables**. The older Pages version shows the publisher’s singles directly.
 
-**Reviewer challenge and handoff.** Compare a cluster-served asset digest with the tested artefact and verify live Catalogue requests. A 200 from the existing Pages site alone proves neither. Leave Jed the release, rollback, DNS and renewal instructions, measured interruption and any issues for [008H](008h-hosted-demo.md).
+**Deployment.** The reviewer checked the [edge and policy changes](../../../hosting/kubernetes/edge/README.md#move-player-from-pages) in `0e42895`. The server diff showed only the route configuration, network policies and planned edge restart. The internal Player endpoint was ready on 8080 with the [008F digest](../../../hosting/kubernetes/player/kustomization.yaml) before DNS changed. Only `music` changed, from CNAME `jedster1111.github.io.` to A `209.38.163.203` with automatic TTL (about 30 minutes). Pages was left untouched.
+
+**HTTPS.** Authoritative DNS showed the A record at 22:10:18 UTC. The edge restart began at 22:10:31. The pod was ready in three seconds. HTTPS still failed certificate verification at 22:11:15 and passed at 22:11:25. Windows and Node trusted the certificate expiring 23 March 2027. Renewal remains unobserved. Artist metadata and Catalogue search worked after the restart. The workstation initially cached Pages.
+
+**Independent check.** With the new address and normal hostname and certificate checks, the reviewer confirmed the script `index-OeW90oCW.js` matched the cluster build byte for byte. The HTML differed locally only in carriage returns. The [metadata](https://music.jedthompson.co.uk/client-metadata.json) was 200 JSON without a redirect and matched Pages exactly, including the root callback and seven library actions. [Search](https://catalogue.jedthompson.co.uk/artists?q=tide) returned The Tide Tables and allowed the music origin.
+
+**Operations.** All six deployments were ready with zero restarts. Removed the superseded routes ConfigMap and temporary kubeconfig. Reservations reached 907m of 920m CPU and 1,158 of 1,465 MiB. The same load balancer and three volumes keep estimated fixed costs near $30/month before usage and tax. The latest report still showed 0.18 GB as of 23 December 00:00 UTC. [Recheck after the 24 December refresh](008e-public-catalogue.md#cost-and-follow-up). No new fixed charges.
+
+**Chrome.** Player restored the existing listener session at the original URL. After sign-out and reload, the public library and search still worked. Jed then authorised a fresh login as `music-data-test.bsky.social`. Player returned to the root URL with no callback parameters. Account details showed `did:plc:jjo5byrotxycqwottwh2tlfd` with create and delete access to all three library collections and update access to tracks only.
+
+After another reload, the listener stayed signed in with nine tracks, two releases and one artist. Searching **tide** returned The Tide Tables. *North Pier (Single)* opened the same *Loud Bark* recording as the [HTTP lookup](../../catalogue-api.md#follow-a-release) and showed **In library**. Signing out and reloading restored **Sign in with test account** and **Open public library**.
+
+**DNS and cache.** After a Windows DNS cache refresh the old IPv6 result still led to Pages while IPv4 had switched. By 22:35 UTC a normal HTTPS request reached London. The in-app browser continued loading the old `index-B7Z6gY65.js` past the original DNS lifetime. At 22:52 UTC a new in-app tab still showed **Singles**. Use Chrome for the indexed demo. The reason for the difference is unconfirmed.
+
+**Local checks.** All 295 tests and both default builds passed with loopback access, as did the cluster build, five workflow tests and offline Kubernetes checks. No music records changed.
+
+**Review outcome.** The independent reviewer accepted the Chrome demo and found no blocker. The in-app browser difference remains open. [008H](008h-hosted-demo.md) is a separate proposal.
