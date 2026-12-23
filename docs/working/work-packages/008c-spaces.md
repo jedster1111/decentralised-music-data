@@ -57,4 +57,4 @@ Assign the operator to purge expired, rejected and consumed plans including hist
 
 The 008C lead and independent reviewer checked the design on 23 December 2026. They identified the limits of bucket-wide permissions, the first state write and the need to prove lock behaviour with encryption enabled. None of those behaviours has been verified on Spaces.
 
-See the [local results](008c-private-cluster.md#spaces-rehearsal) before deciding whether to push the feature branch for automatic checks. A live storage trial needs separate approval. Keep the Kubernetes cluster out of that first trial.
+The [local checks and remote validation](008c-private-cluster.md#spaces-rehearsal) passed. A live storage trial needs separate approval. Keep the Kubernetes cluster out of that first trial.

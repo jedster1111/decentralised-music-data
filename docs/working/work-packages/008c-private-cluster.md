@@ -84,13 +84,47 @@ The HCP portal was signed in. [HCP Terraform](https://app.terraform.io/app/organ
 
 **Review fixes.** An empty bucket cannot reveal whether planning and apply used the same encryption key. The encrypted review now binds a fingerprint of that key. Different keys stopped both creation and update in the simulation. A successful apply also requires a new state version, a new lock version and a new release marker. Both buckets must have versioning enabled. The [storage client](../../../hosting/spaces.js), [review verifier](../../../hosting/review.js) and [marker workflow driver](../../../hosting/marker.js) keep those responsibilities separate.
 
-**Results at `5a250bb220c5bbf2359fc0c8a0c5a48d74a34bd3`.** The independent reviewer repeated the checks after the fixes. All 15 hosting tests passed, along with actionlint 1.7.12, Bash syntax, ESLint, Prettier and static HCL parsing. We checked the pinned Terraform ZIP digest against the signed release list. No Terraform ran locally. Offline Kubernetes rendering, all 287 application tests and both builds passed. The earlier green GitHub run predates this marker module. Its formatting, backend-free initialisation and validation still need the remote `validate` job.
+**Results at `5a250bb220c5bbf2359fc0c8a0c5a48d74a34bd3`.** The independent reviewer repeated the checks after the fixes. All 15 hosting tests passed, along with actionlint 1.7.12, Bash syntax, ESLint, Prettier and static HCL parsing. We checked the pinned Terraform ZIP digest against the signed release list. No Terraform ran locally. Offline Kubernetes rendering, all 287 application tests and both builds passed.
+
+**Remote validation.** Jed approved the feature branch push at `d904f8dc0e52a53f5448c4b8aee08e4146c8fd74`. [Both required jobs passed](https://github.com/jedster1111/decentralised-music-data/actions/runs/51350324725). The [Terraform job](https://github.com/jedster1111/decentralised-music-data/actions/runs/51350324725/job/158644018437) checked formatting, initialised without a backend and validated the cluster and isolated marker modules. The push ran no plan, apply, image publication or Pages deployment.
 
 **Still to prove.** There is no shared state, provider access, paid storage or live deployment. Initialising an empty backend may require a state write. Stop if it does. A rejected plan, two competing remote writers, key rotation, failed uploads and restoration from an independent backup need live evidence. Follow the [operator guide](../../../hosting/README.md#stop-and-reconcile) before enabling any cluster operations.
 
+## Draft PR and Player baseline
+
+[PR #2](https://github.com/jedster1111/decentralised-music-data/pull/2) opened as a draft against `main` from `codex/008c-private-cluster` at `d904f8dc0e52a53f5448c4b8aee08e4146c8fd74`. It includes the earlier 008A and 008B work. GitHub showed four successful checks across [the push](https://github.com/jedster1111/decentralised-music-data/actions/runs/51350324725) and [the pull request](https://github.com/jedster1111/decentralised-music-data/actions/runs/51351191125).
+
+**Before merge, 23 December 2026 at 14:03 UTC.** GitHub showed [the active Pages deployment](https://github.com/jedster1111/decentralised-music-data/actions/runs/51246649084/job/158296055883) from `29211cb65f4e6526fea845f8546a0936bbc83ce9`. We fetched the five public files below from [Player](https://music.jedthompson.co.uk/) without cookies or sign-in. Each returned HTTP 200 at the original HTTPS URL without a redirect. We hashed the uncompressed response bytes.
+
+| Path | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `/` | 406 | `f95e6c98cc9b991de6000398fc046a7e37718ba7b34c7961f1801c3052e3ae7c` |
+| `/client-metadata.json` | 875 | `40e16ec6cd13f72c3eda901d1a60daf3a916412a290f8600f8faeb6aded70532` |
+| `/assets/index-B7Z6gY65.js` | 383074 | `0917f2b5150a7cf231297ec5574a72ebe8b54865d23b55cb97f5a86758718828` |
+| `/assets/index-D5YFfcHq.css` | 9711 | `cb47f37091803e0728c4b85559ff9fe5f1082e3ba4a652210959e9a07b0fa4d8` |
+| `/assets/dist-CazVC_cg.js` | 140571 | `bd7f3e3f1aa3e20fed61a337be73e2c6a07b992cc528adf95ebe4a15805db236` |
+
+The downloaded scripts, including the lazy-loaded OAuth code, CSS and [client metadata](https://music.jedthompson.co.uk/client-metadata.json) matched the local build exactly. The HTML matched after removing Windows carriage returns from the local build. The client ID remains the metadata URL. The sole callback remains the Player root. The scope string and DPoP setting matched. This comparison did not exercise a login or write.
+
+## Verification after merge
+
+Jed squash-merged [PR #2](https://github.com/jedster1111/decentralised-music-data/pull/2) at [`e9062e67ae40088b7d45eee65d3514455fe9d507`](https://github.com/jedster1111/decentralised-music-data/commit/e9062e67ae40088b7d45eee65d3514455fe9d507). Its Git tree matches the reviewed `d904f8d` exactly. Local branch `codex/008c-trial-verification` starts at this merge and carries the pre-merge evidence from `2a15b6f`.
+
+Both `check` and `validate` passed on the [push to main](https://github.com/jedster1111/decentralised-music-data/actions/runs/51352111229) and a fresh [manual Check](https://github.com/jedster1111/decentralised-music-data/actions/runs/51352425234) on the same SHA. We repeated the [comparison of five files](#draft-pr-and-player-baseline) at 14:10 and 14:11 UTC on 23 December. Both times the status, final URL, byte count and SHA-256 matched for every file. The OAuth client ID, callback, scope and DPoP setting were unchanged. The [same Pages deployment](https://github.com/jedster1111/decentralised-music-data/actions/runs/51246649084/job/158296055883) stayed active at `29211cb`. Neither run requested a deployment.
+
+**Deliberate rejection.** With Jed’s approval we checked that `hcp-plan` still required his review, restricted deployment to `main` and held no secrets. We dispatched [Rehearse private Spaces state](https://github.com/jedster1111/decentralised-music-data/actions/runs/51353087581) at `e9062e6` with first use off. It waited for review. We rejected planning. GitHub recorded the expected failure, skipped apply and recheck, and reported [no assigned runner or steps](https://api.github.com/repos/jedster1111/decentralised-music-data/actions/runs/51353087581/jobs). No infrastructure command ran. The check demonstrates denial in this environment only. A successful approval and live backend behaviour remain untested.
+
+## Catalogue release review
+
+**Candidate `e9062e6`.** The 008C team tested a clean archive of the merged commit. The Linux amd64 Catalogue image passed the isolated runtime checks and layer inspection. The local platform manifest was `sha256:200ee1e86a934742d280dc559e23b146998a003f229218f2069ac9a4fc31beec` and the config was `sha256:a295bf3a9504233331019b77a7d4136b2fb86e94e59c9428ad52802f012639de`. The release job builds and tests its own image. Verify its digest separately.
+
+**Findings.** Trivy 0.77.0 with the 23 December 07:13 UTC database reported no secrets or known vulnerabilities in the exported scratch image. Its inventory of Node and bundled code is limited. The larger build base had findings in BusyBox and npm tooling, which the runtime omits. The build still depends on trusted tooling. The lockfile audit again reported 22 high entries from [one Zod issue](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). The reviewer found Zod 3.25.76 in the bundle and no affected path from Catalogue requests or music records. The [browser OAuth risk](008a-hosting-review.md#findings-and-retests) remains separate. Tap is a different image.
+
+**GitHub controls.** The signed-in owner view showed no existing packages and the repository listed zero packages. The `catalogue-release` environment required Jed’s approval, permitted only `main` with no tags or bypass and had no secrets. The workflow gets package write permission in that job only. Check the tag is still unused before dispatch. A fresh dispatch can overwrite a tag.
+
 ## Remote checks still required
 
-1. Agree the remote backend and verify package access. Test the [release safeguards](../../../hosting/README.md#secure-the-release-paths-first) before any release. Prove separate approval, lock contention, stale plan rejection and recovery with harmless remote runs. Stop if separation fails. Coordinate the exact default-branch change with Jed and verify automatic checks and a manual Check preserve the existing Pages deployment and OAuth assets.
+1. Agree the remote backend and verify package access. Test the [release safeguards](../../../hosting/README.md#secure-the-release-paths-first) before any release. Prove separate approval, lock contention, stale plan rejection and recovery with harmless remote runs. Stop if separation fails.
 2. Obtain approval for the exact main SHA and Catalogue destination. Verify public pull, source and digest, then review a release file change. Check actual London availability, plan, team spend alerts, trial duration, authorisation and end state before applying anything. Confirm the empty follow-up plan on a fresh runner.
 3. Resolve [other Tap and application findings](008b-catalogue-runtime.md#tap-image-checks) before hosted discovery. Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
