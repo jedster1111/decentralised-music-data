@@ -14,20 +14,27 @@ test('only Check receives untrusted code, with no environment, credentials or de
   assert.doesNotMatch(file, /secrets[.]|environment:|: write|upload-|deploy-pages|github[.]token/)
   assert.equal(jobs.validate.defaults.run['working-directory'], 'hosting/terraform')
   const checks = jobs.validate.steps.filter((step) => step.run)
-  const commands = checks.slice(0, -1).map((step) => step.run)
+  const commands = checks.map((step) => step.run)
   assert.deepEqual(commands, [
     'terraform fmt -check',
     'terraform init -backend=false -input=false -lockfile=readonly',
     'terraform validate -no-color',
   ])
-  assert.equal(checks.at(-1)['working-directory'], 'hosting/marker')
-  assert.deepEqual(checks.at(-1).run.trim().split('\n'), commands)
 })
 
 test('the provider lock records both archive and directory hashes', () => {
   const lock = readFileSync(new URL('./terraform/.terraform.lock.hcl', import.meta.url), 'utf8')
   assert.match(lock, /"zh:[a-f0-9]{64}"/)
   assert.match(lock, /"h1:[A-Za-z0-9+/]{43}="/)
+})
+
+test('the cluster module keeps encrypted, locked state in London', () => {
+  const module = readFileSync(new URL('./terraform/main.tf', import.meta.url), 'utf8')
+  assert.match(module, /^\s+backend "s3" \{/m)
+  assert.match(module, /^\s+endpoints += \{ s3 = "https:\/\/lon1\.digitaloceanspaces\.com" \}$/m)
+  assert.match(module, /^\s+key += "cluster\.tfstate"$/m)
+  assert.match(module, /^\s+encrypt += true$/m)
+  assert.match(module, /^\s+use_lockfile += true$/m)
 })
 
 test('privileged paths require a manual reviewed main revision and protected environments', () => {
@@ -53,9 +60,7 @@ test('privileged paths require a manual reviewed main revision and protected env
         /github.ref == 'refs\/heads\/main' && github.sha == inputs.revision && github.run_attempt == 1/,
       )
       if (name === 'infrastructure.yml') {
-        assert.match(job.if, /github.ref_protected/)
-        assert.equal(job.steps.at(-1).run, 'node hosting/marker.js ' + id)
-        assert.equal('AGE_APPLY_IDENTITY' in job.steps.at(-1).env, id === 'apply')
+        checkTrialJob(job, id)
       } else {
         assert.ok(job.steps.some((step) => step.run?.includes('/git/ref/heads/main')))
       }
@@ -67,6 +72,14 @@ test('privileged paths require a manual reviewed main revision and protected env
   assert.equal(jobs.recheck.needs, 'apply')
   assert.doesNotMatch(
     source('infrastructure.yml'),
-    /DIGITALOCEAN_TOKEN|HCP_TOKEN|: write|upload-artifact|hosting\/terraform/,
+    /HCP_TOKEN|: write|upload-artifact|hosting\/terraform/,
   )
 })
+
+function checkTrialJob(job, id) {
+  assert.match(job.if, /github.ref_protected && inputs.first_use/)
+  assert.equal(job.steps.at(-1).run, 'node hosting/trial.js ' + id)
+  assert.equal(job.steps.at(-1).env.DIGITALOCEAN_TOKEN, '${{ secrets.DIGITALOCEAN_TOKEN }}')
+  for (const step of job.steps.slice(0, -1)) assert.equal(step.env, undefined)
+  assert.equal('AGE_APPLY_IDENTITY' in job.steps.at(-1).env, id === 'apply')
+}

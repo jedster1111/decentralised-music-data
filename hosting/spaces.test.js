@@ -4,8 +4,8 @@ import { test } from 'node:test'
 import { planStore, readSnapshot, stateVersion } from './spaces.js'
 
 const bucket = 'test-bucket'
-const state = { Key: 'marker.tfstate', VersionId: 'old', IsLatest: true }
-const lock = { Key: 'marker.tfstate.tflock', VersionId: 'held', IsLatest: true }
+const state = { Key: 'cluster.tfstate', VersionId: 'old', IsLatest: true }
+const lock = { Key: 'cluster.tfstate.tflock', VersionId: 'held', IsLatest: true }
 const page = { Name: bucket, IsTruncated: false }
 const enabled = { Status: 'Enabled' }
 
@@ -71,4 +71,25 @@ test('require versioned plan storage and fetch the requested bytes by exact vers
   assert.throws(() => store.get('key', 'v1'))
   version = 'null'
   assert.throws(() => store.put('key', bytes))
+})
+
+test('a second conditional receipt upload must conflict and leave the first version current', () => {
+  process.env.PLAN_BUCKET = bucket
+  for (const result of ['PreconditionFailed', 'AccessDenied', 'overwritten', 'changed']) {
+    let writes = 0
+    const store = planStore((target, command, ...args) => {
+      assert.equal(target, bucket)
+      if (command === 'get-bucket-versioning') return enabled
+      if (command === 'head-object') return { VersionId: result === 'changed' ? 'v2' : 'v1' }
+      assert.equal(command, 'put-object')
+      assert.deepEqual(args.slice(2, 6), ['--if-none-match', '*', '--acl', 'private'])
+      if (++writes === 1 || result === 'overwritten') return { VersionId: 'v1' }
+      const code = result === 'changed' ? 'PreconditionFailed' : result
+      throw Object.assign(new Error(), { stderr: Buffer.from('An error occurred (' + code + ')') })
+    })
+    const publish = () => store.put('private/receipt.json', Buffer.from('fixture'))
+    if (result === 'PreconditionFailed') assert.equal(publish(), 'v1')
+    else assert.throws(publish)
+    assert.equal(writes, 2)
+  }
 })
