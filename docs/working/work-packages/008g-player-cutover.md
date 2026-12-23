@@ -22,4 +22,8 @@ The independent reviewer checks the rendered access rules and public release evi
 
 **Operations.** All six deployments were ready with zero restarts. Removed the superseded routes ConfigMap and temporary kubeconfig. Reservations reached 907m of 920m CPU and 1,158 of 1,465 MiB. The same load balancer and three volumes keep estimated fixed costs near $30/month before usage and tax. The latest report still showed 0.18 GB as of 23 December 00:00 UTC. [Recheck after the 24 December refresh](008e-public-catalogue.md#cost-and-follow-up). No new fixed charges.
 
+**Browser.** Chrome restored the returning listener on the original URL. Account details showed `did:plc:jjo5byrotxycqwottwh2tlfd` and all seven library grants. After reload there were nine tracks, two releases and one artist. Searching **tide** found The Tide Tables. *North Pier (Single)* linked to *Loud Bark* with **In library**. Sign-out survived a reload. The signed-out search returned the same publisher DID. A fresh OAuth exchange remains to check.
+
+**DNS and cache.** After a Windows DNS cache refresh the old IPv6 result still led to Pages while IPv4 had switched. By 22:35 UTC a normal HTTPS request reached London. The in-app browser continued loading the old `index-B7Z6gY65.js` past the original DNS lifetime. Chrome showed **Search publishers** on the same URL. The reason for the difference is unconfirmed.
+
 **Local checks.** All 295 tests and both default builds passed with loopback access, as did the cluster build, five workflow tests and offline Kubernetes checks. No music records changed.
