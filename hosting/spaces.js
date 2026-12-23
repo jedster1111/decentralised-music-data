@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const state = 'marker.tfstate'
+const state = 'cluster.tfstate'
 const lock = state + '.tflock'
 
 export function bucketName(name) {
@@ -18,7 +18,7 @@ function version(value) {
   return value
 }
 
-// This rehearsal owns a dedicated, versioned bucket. Never infer first use
+// This trial owns a dedicated, versioned bucket. Never infer first use
 // from a 404, a deleted object or a partial listing.
 export function stateVersion({ Name, IsTruncated, Versions = [], DeleteMarkers = [] }, bucket) {
   assert.equal(Name, bucket)
@@ -107,17 +107,28 @@ export function planStore(request = aws) {
     put(key, bytes) {
       return temporaryFile((file) => {
         writeFileSync(file, bytes, { mode: 0o600 })
-        const saved = request(
-          bucket,
-          'put-object',
-          '--key',
-          key,
-          '--acl',
-          'private',
-          '--body',
-          file,
-        )
-        return version(saved.VersionId)
+        const upload = () =>
+          request(
+            bucket,
+            'put-object',
+            '--key',
+            key,
+            '--if-none-match',
+            '*',
+            '--acl',
+            'private',
+            '--body',
+            file,
+          )
+        const saved = version(upload().VersionId)
+        if (key.endsWith('/receipt.json')) {
+          // Test the lock's conditional write on the receipt, never on live state.
+          assert.throws(upload, (error) =>
+            error.stderr?.toString().includes('(PreconditionFailed)'),
+          )
+          assert.equal(request(bucket, 'head-object', '--key', key).VersionId, saved)
+        }
+        return saved
       })
     },
     get(key, expected) {

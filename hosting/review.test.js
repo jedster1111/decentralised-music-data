@@ -12,9 +12,10 @@ const context = {
   state: 'old-version',
   bucket: 'state-bucket',
   plans: 'plan-bucket',
+  cluster: { team: 'one', version: '1.36.2-do.0', operator: '1.1.1.1' },
 }
 const plan = Buffer.from([0, 1, 2, 255])
-const review = Buffer.from('Private marker preview\n')
+const review = Buffer.from('Private cluster preview\n')
 const start = 1770000000000
 const end = start + 3600000
 const root = 'review/123/1/'
@@ -118,6 +119,7 @@ test('reject other runs, revisions, state versions, buckets, future plans and ex
   const digest = seal(store, context, plan, review)
   for (const change of [
     { run: '456' },
+    { cluster: { ...context.cluster, team: 'two' } },
     { sha: 'f'.repeat(40) },
     { state: 'empty' },
     { bucket: 'other' },

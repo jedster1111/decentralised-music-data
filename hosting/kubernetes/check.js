@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { rootCertificates } from 'node:tls'
 import { parse, parseAllDocuments } from 'yaml'
 import { destination, publicDestination, specialRanges } from '../../scripts/tapProxy.js'
 import { probes } from './probes.js'
@@ -52,7 +53,29 @@ function find(kind, name) {
   return items[0]
 }
 
-assert.equal(all.length, 19)
+function checkTapRoots(pod, container) {
+  const volume = pod.volumes[1]
+  const roots = find('ConfigMap', volume.configMap.name)
+  assert.match(roots.metadata.name, /^tap-roots-[a-z0-9]+$/)
+  assert.equal(roots.immutable, true)
+  assert.equal(roots.binaryData, undefined)
+  assert.deepEqual(Object.keys(roots.data), ['roots.pem'])
+  assert.ok(roots.data['roots.pem'] === rootCertificates.join('\n') + '\n')
+  assert.deepEqual(volume, { name: 'tap-roots', configMap: { name: roots.metadata.name } })
+  assert.deepEqual(container.volumeMounts, [
+    { name: 'data', mountPath: '/data' },
+    { name: 'tap-roots', mountPath: '/tap-roots', readOnly: true },
+  ])
+  assert.deepEqual(
+    container.env.filter(({ name }) => name.startsWith('SSL_CERT_')),
+    [
+      { name: 'SSL_CERT_FILE', value: '/tap-roots/roots.pem' },
+      { name: 'SSL_CERT_DIR', value: '/tap-roots' },
+    ],
+  )
+}
+
+assert.equal(all.length, 20)
 assert.equal(
   find('Namespace', 'music-trial').metadata.labels['pod-security.kubernetes.io/enforce'],
   'restricted',
@@ -106,7 +129,8 @@ for (const [name, port] of Object.entries({ tap: 2480, catalogue: 8787, proxy: 3
     assert(container.resources.limits[resource] && container.resources.requests[resource])
   }
   env[name] = Object.fromEntries((container.env ?? []).map((v) => [v.name, v.value]))
-  assert.equal(pod.volumes.length, 1)
+  assert.equal(pod.volumes.length, name === 'tap' ? 2 : 1)
+  if (name === 'tap') checkTapRoots(pod, container)
   if (name === 'proxy') {
     const code = find('ConfigMap', pod.volumes[0].configMap.name)
     assert(code.immutable && container.volumeMounts[0].readOnly)
@@ -114,7 +138,7 @@ for (const [name, port] of Object.entries({ tap: 2480, catalogue: 8787, proxy: 3
     assert.deepEqual(container.command, ['/node', '/proxy/upstream.js'])
   } else {
     const claim = name + '-' + inventory.pair
-    assert.deepEqual(pod.volumes, [{ name: 'data', persistentVolumeClaim: { claimName: claim } }])
+    assert.deepEqual(pod.volumes[0], { name: 'data', persistentVolumeClaim: { claimName: claim } })
     const storage = find('PersistentVolumeClaim', claim).spec
     assert.deepEqual(storage.accessModes, ['ReadWriteOncePod'])
     assert.equal(storage.storageClassName, 'do-block-storage-retain')

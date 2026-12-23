@@ -162,12 +162,13 @@ if (import.meta.main) {
     const { planStore } = await import('./spaces.js')
     const { text, expires, context } = verifyReview(planStore(), run, sha, digest)
     console.log(
-      'Run %s, attempt 1, commit %s, expires %s\nReceipt %s\nState bucket and version %s\n%s',
+      'Run %s, attempt 1, commit %s, expires %s\nReceipt %s\nState bucket and version %s\nCluster settings %s\n%s',
       run,
       sha,
       expires,
       digest,
       JSON.stringify([context.bucket, context.state]),
+      JSON.stringify(context.cluster),
       text,
     )
   } catch {

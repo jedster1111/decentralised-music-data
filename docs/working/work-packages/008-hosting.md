@@ -44,11 +44,9 @@ flowchart LR
 
 ### Who applies changes
 
-**Rehearsal for 008C.** Try [GitHub Actions with DigitalOcean Spaces](008c-spaces.md) for private storage. The [manual workflow](../../../.github/workflows/infrastructure.yml) is limited to a disposable Terraform marker. It has no cluster access. No backend has been provisioned.
+**First deployment in 008C.** Run Terraform only in [GitHub Actions](../../../.github/workflows/infrastructure.yml). Verify [DigitalOcean Spaces](008c-spaces.md) during the first cluster deployment. The manual workflow can create one VPC and one private trial cluster. Review the saved plan privately, approve that exact plan and require an empty follow-up plan. Keep the infrastructure credentials separate from image publishing and Kubernetes access.
 
-Jed wants to run Terraform without installing or invoking it on his machine. For [008C](008c-private-cluster.md), propose a dedicated GitHub Actions workflow. It plans infrastructure changes for a trusted revision, shows a safe summary for review, applies the reviewed plan after approval and checks for remaining differences. Use protected remote state with locking. Keep the infrastructure credentials separate from image publishing. This workflow only needs access to the state backend and DigitalOcean API.
-
-For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A change to worker size goes through the infrastructure workflow separately. If a release needs more capacity, provision it first.
+For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A future worker resize needs a separate reviewed change to the creation-only workflow.
 
 [Jed chose an operator](../decisions.md#hosting-the-prototype) using kubectl and Kustomize from an approved workstation. Keep the Kubernetes API restricted and each resource under a single owner. In [008C](008c-private-cluster.md), keep automatic checks and make Pages deployment a separate protected manual action to preserve the fallback.
 
