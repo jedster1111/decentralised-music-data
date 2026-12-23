@@ -9,8 +9,8 @@ function create(address, after, after_unknown) {
 
 // Synthetic subset of terraform show -json for hosting/terraform/main.tf.
 export function planFixture() {
-  const vpc = 'digitalocean_vpc.trial'
-  const cluster = 'digitalocean_kubernetes_cluster.trial'
+  const vpc = 'digitalocean_vpc.music_data'
+  const cluster = 'digitalocean_kubernetes_cluster.music_data'
   const expressions = { vpc_uuid: { references: [vpc + '.id', vpc] } }
   return {
     terraform_version: '1.17.3',
@@ -21,11 +21,11 @@ export function planFixture() {
       root_module: { resources: [{ address: vpc }, { address: cluster, expressions }] },
     },
     resource_changes: [
-      create(vpc, { name: 'music-trial', region: 'lon1', ip_range: '10.210.0.0/20' }, { id: true }),
+      create(vpc, { name: 'music-data', region: 'lon1', ip_range: '10.210.0.0/20' }, { id: true }),
       create(
         cluster,
         {
-          name: 'music-trial',
+          name: 'music-data',
           region: 'lon1',
           cluster_subnet: '10.211.0.0/16',
           service_subnet: '10.212.0.0/19',

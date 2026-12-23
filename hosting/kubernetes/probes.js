@@ -33,7 +33,7 @@ export function probes(resources) {
     tests.push({
       apiVersion: 'v1',
       kind: 'Pod',
-      metadata: { namespace: 'music-trial', name: 'probe-' + app, labels: { app } },
+      metadata: { namespace: 'music-data', name: 'probe-' + app, labels: { app } },
       spec,
     })
   }

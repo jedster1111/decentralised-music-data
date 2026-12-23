@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import { deploy } from './trial.js'
+import { deploy } from './deploy.js'
 import { planFixture } from './fixtures/plan.js'
 
 const hash = (value) => createHash('sha256').update(value).digest('hex')

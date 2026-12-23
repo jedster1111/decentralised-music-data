@@ -18,7 +18,7 @@ function version(value) {
   return value
 }
 
-// This trial owns a dedicated, versioned bucket. Never infer first use
+// This cluster owns a dedicated, versioned bucket. Never infer first use
 // from a 404, a deleted object or a partial listing.
 export function stateVersion({ Name, IsTruncated, Versions = [], DeleteMarkers = [] }, bucket) {
   assert.equal(Name, bucket)

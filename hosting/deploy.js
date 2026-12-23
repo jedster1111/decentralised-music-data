@@ -61,7 +61,7 @@ function checkTip(sha) {
 }
 
 // Copy the module and lock to the same private path on each fresh runner.
-function trialTools(context) {
+function deployTools(context) {
   const {
     RUNNER_TEMP,
     PATH,
@@ -71,7 +71,7 @@ function trialTools(context) {
     DIGITALOCEAN_TOKEN,
   } = process.env
   assert.ok(AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY)
-  const cwd = join(RUNNER_TEMP, 'music-trial')
+  const cwd = join(RUNNER_TEMP, 'music-data')
   mkdirSync(cwd, { mode: 0o700 })
   for (const file of ['main.tf', '.terraform.lock.hcl']) {
     copyFileSync(new URL('./terraform/' + file, import.meta.url), join(cwd, file))
@@ -124,7 +124,7 @@ function verifyPlan(tools, context) {
 // checkPlan accepts only this configuration. Keep all raw plan fields private.
 function summary(expires) {
   const deadline = new Date(expires).toISOString().slice(0, 19).replace('T', ' ')
-  return `## London trial · 2 to add, 0 to change, 0 to destroy
+  return `## London cluster · 2 to add, 0 to change, 0 to destroy
 
 - Create a dedicated VPC in LON1.
 - Create a Kubernetes 1.36 cluster in that VPC with one worker (1 vCPU, 2 GiB). High availability and autoscaling are off.
@@ -164,7 +164,7 @@ async function apply(tools, context, binding) {
   return 'applied=' + fingerprint(context, after)
 }
 
-export async function deploy(mode, env, toolsFor = trialTools) {
+export async function deploy(mode, env, toolsFor = deployTools) {
   progress('Checking dispatch, settings and plan storage')
   checkRun(env, mode)
   assert.match(env.AWS_SSE_CUSTOMER_KEY, /^[a-zA-Z0-9+/]{43}=$/)
@@ -226,7 +226,7 @@ if (import.meta.main) {
     if (output) appendFileSync(process.env.GITHUB_OUTPUT, output + '\n')
   } catch {
     console.error(
-      'Trial stopped. Check approvals, inventory, billing, state and lock privately before retrying.',
+      'Deployment stopped. Check approvals, inventory, billing, state and lock privately before retrying.',
     )
     process.exitCode = 1
   }

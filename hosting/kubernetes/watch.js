@@ -31,7 +31,7 @@ if (import.meta.main) {
         'kubectl',
         [
           '-n',
-          'music-trial',
+          'music-data',
           'exec',
           'deployment/catalogue',
           '--',

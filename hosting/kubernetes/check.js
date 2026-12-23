@@ -16,7 +16,7 @@ const fixture = {
   digest: 'sha256:90327c8dc5f42620114d7d9cf6a87397c734093a543ae587a0a99ec99653fc78',
 }
 const inventory = {
-  pair: 'trial-01',
+  pair: 'music-data-01',
   nodes: ['10.0.0.1', '8.8.8.8'],
   api: ['8.8.4.4'],
   admin: ['1.1.1.1'],
@@ -43,10 +43,10 @@ assert.throws(() => render({ ...inventory, pair: 'bad/pair' }, fixture))
 assert.throws(() => render(inventory, { ...fixture, digest: 'latest' }))
 if (release.source === null && release.digest === null) assert.throws(() => render(inventory))
 const approved = release.source === null && release.digest === null ? fixture : release
-const trial = documents(render(inventory, approved))
+const workloads = documents(render(inventory, approved))
 const ambiguous = documents(render({ ...inventory, pair: 'on' }, approved))
 for (const resource of ambiguous) assert.equal(resource.metadata.labels.pair, 'on')
-const all = [...documents(bootstrap), ...trial]
+const all = [...documents(bootstrap), ...workloads]
 function find(kind, name) {
   const items = all.filter((x) => x.kind === kind && x.metadata.name === name)
   assert.equal(items.length, 1, kind + ' ' + name)
@@ -77,7 +77,7 @@ function checkTapRoots(pod, container) {
 
 assert.equal(all.length, 20)
 assert.equal(
-  find('Namespace', 'music-trial').metadata.labels['pod-security.kubernetes.io/enforce'],
+  find('Namespace', 'music-data').metadata.labels['pod-security.kubernetes.io/enforce'],
   'restricted',
 )
 assert.deepEqual(find('NetworkPolicy', 'isolate').spec, {
@@ -89,8 +89,8 @@ assert.deepEqual(find('CiliumNetworkPolicy', 'deny-hosts').spec, {
   egressDeny: [{ toEntities: ['host', 'remote-node', 'kube-apiserver'] }],
 })
 for (const resource of all.filter((r) => r.kind !== 'Namespace'))
-  assert.equal(resource.metadata.namespace, 'music-trial')
-for (const resource of trial) assert.equal(resource.metadata.labels.pair, inventory.pair)
+  assert.equal(resource.metadata.namespace, 'music-data')
+for (const resource of workloads) assert.equal(resource.metadata.labels.pair, inventory.pair)
 
 const local = parse(readFileSync(new URL('../../compose.yaml', import.meta.url), 'utf8'))
 const discovery = parse(
@@ -195,7 +195,7 @@ assert.deepEqual(find('NetworkPolicy', 'public-https').spec, {
     { to: [{ ipBlock: { cidr: '0.0.0.0/0', except } }], ports: [{ port: 443, protocol: 'TCP' }] },
   ],
 })
-for (const pod of probes(trial)) {
+for (const pod of probes(workloads)) {
   assert(!pod.spec.volumes && !pod.spec.automountServiceAccountToken)
   assert.equal(pod.spec.containers[0].image, catalogue)
 }
@@ -240,4 +240,4 @@ assert.throws(() => progress(12, first, 60000))
 assert.throws(() => progress(11, first, 1000))
 assert.throws(() => progress(NaN, first, 1000))
 assert.equal(progress(13, first, 60000).cursor, 13)
-console.log('Private trial checks passed. Offline rendering only.')
+console.log('Music data workload checks passed. Offline rendering only.')

@@ -76,9 +76,9 @@ export function render(inventory, image = release) {
   assert.match(image.digest, /^sha256:[0-9a-f]{64}$/, 'Missing approved registry digest')
   assert.match(inventory.pair, /^[a-z][a-z0-9-]{0,30}[a-z0-9]$/, 'Invalid store pair')
   const excluded = exclusions(inventory)
-  const directory = mkdtempSync(join(import.meta.dirname, '../node_modules', '.trial-'))
+  const directory = mkdtempSync(join(import.meta.dirname, '../node_modules', '.music-data-'))
   try {
-    cpSync(new URL('./trial/', import.meta.url), directory, { recursive: true })
+    cpSync(new URL('./workloads/', import.meta.url), directory, { recursive: true })
     configurePair(directory, inventory.pair, image)
     configureNetwork(directory, excluded)
     writeFileSync(join(directory, 'roots.pem'), tapRoots())

@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { BlockList, isIPv4 } from 'node:net'
 import { publicIPv4 } from '../scripts/tapProxy.js'
 
-const name = 'music-trial'
+const name = 'music-data'
 const region = 'lon1'
 const size = 's-1vcpu-2gb'
 const ipRange = '10.210.0.0/20'
 const pods = '10.211.0.0/16'
 const services = '10.212.0.0/19'
-const vpcAddress = 'digitalocean_vpc.trial'
-const clusterAddress = 'digitalocean_kubernetes_cluster.trial'
+const vpcAddress = 'digitalocean_vpc.music_data'
+const clusterAddress = 'digitalocean_kubernetes_cluster.music_data'
 
 export function settings({
   DO_TEAM_ID: team,
@@ -102,8 +102,8 @@ const reserved = [ipRange, pods, services].map(network)
 
 function checkAvailable(cidr) {
   const { address, range } = network(cidr)
-  for (const trial of reserved) {
-    assert.ok(!range.check(trial.address) && !trial.range.check(address))
+  for (const subnet of reserved) {
+    assert.ok(!range.check(subnet.address) && !subnet.range.check(address))
   }
 }
 

@@ -30,7 +30,7 @@ Get to the smallest working demo that lets Jed make the next product decision. G
 ## Risk during early prototyping
 
 - We have no customers yet. Temporary breakage and downtime are acceptable, including on the live Player. Revisit this when other people depend on the prototype.
-- Treat dedicated trial infrastructure as disposable. Within the agreed scope and budget, try the real change and verify it as part of the experiment. Tear down and rebuild when that's simpler than repairing it. Check for ongoing charges after teardown.
+- Treat dedicated prototype infrastructure as replaceable. Within the agreed scope and budget, try the real change and verify it as part of the experiment. Tear down and rebuild when that's simpler than repairing it. Check for ongoing charges after teardown.
 - Skip separate rehearsals and elaborate rollback plans for cheap, reversible changes. If extra precautions are warranted, explain the specific risk and what the additional check would tell us.
 - Keep security standards high. Use the least access needed and keep credentials and private data out of commits, logs and public artefacts. Protect shared resources and irreplaceable data. Check what becomes public and what can keep accruing charges. Ask before exceeding the agreed scope or budget.
 
