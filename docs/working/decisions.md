@@ -198,4 +198,6 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Deploy workloads from an approved workstation.** Jed chose an operator using kubectl and Kustomize through the control plane firewall. This keeps Kubernetes credentials out of GitHub and avoids another controller on the small worker. Terraform still runs remotely for infrastructure changes.
 
+**Try HCP Terraform's free tier if planning and approval can be separated.** Jed wants private plans, remote execution and managed state without setting up a separate storage backend. Verify [role separation](work-packages/008a-hosting-review.md#remote-terraform-proposal-for-c) before using the service.
+
 **Defer the visibility change and block public release until decided.** [008A](work-packages/008a-hosting-review.md) found that profiles disappear from discovery on inactivity, yet a release link can still expose that publisher’s music. A track can also point to another publisher’s recording. Jed wants to keep current behaviour in the local and private trials and decide both cases before opening Catalogue to visitors.

@@ -1,6 +1,6 @@
 # 008B · Run Catalogue from a deployable image
 
-**Proposed · after [008A](008a-hosting-review.md).** Follow the [008 workflow](008-hosting.md#how-to-run-a-package). Record the local branch and starting commit here when work starts.
+**Active · after [008A](008a-hosting-review.md).** Local branch `codex/008b-catalogue-runtime` starts at `8f531eaf0d04c5eef1de793cf8503fa1840bec1d`. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
 
 **Demo.** A reviewer starts a built image, browses a release and restarts against the same index. The current [local workflow](../../running-catalogue.md) still works. No cloud resources or public listeners.
 

@@ -6,6 +6,8 @@
 
 ## Scope and acceptance
 
+**Before using HCP Terraform**, verify that the [free tier Jed chose to try](../decisions.md#hosting-the-prototype) can separate planning from approval in a private workspace. Stop and discuss alternatives with Jed if it cannot. This decision grants no permission to change accounts or spend money.
+
 **Before the first hosting push to the default branch**, coordinate with Jed. Include [the Pages safeguard](../decisions.md#hosting-the-prototype) in that change. Keep automatic checks. Isolate Pages deployment behind a dedicated manual trigger, reviewed revision and protected environment. Verify a normal push and manual check leave the live Player and its OAuth metadata unchanged. Use [008A’s operator checks](008a-hosting-review.md#operator-checks) for release, remote state, credentials and cost. Apply application manifests only from the approved workstation with kubectl and Kustomize.
 
 **Before starting the billing clock**, establish the [GHCR release path](008-hosting.md#how-images-reach-the-cluster) for Catalogue and the [remote Terraform workflow](008-hosting.md#who-applies-changes). A [manual GitHub Actions workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) must exist on the default branch. Coordinate that release with Jed, who decides when to merge. Check visibility, make the approved image public and verify an anonymous pull by digest.
