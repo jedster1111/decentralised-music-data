@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { test } from 'node:test'
 import { planStore, readSnapshot, stateVersion } from './spaces.js'
 
@@ -8,6 +9,7 @@ const state = { Key: 'cluster.tfstate', VersionId: 'old', IsLatest: true }
 const lock = { Key: 'cluster.tfstate.tflock', VersionId: 'held', IsLatest: true }
 const page = { Name: bucket, IsTruncated: false }
 const enabled = { Status: 'Enabled' }
+const storageEnv = { PLAN_BUCKET: bucket, TEMP: tmpdir(), TMPDIR: tmpdir() }
 
 test('distinguish empty state, a released lock and a deleted state', () => {
   assert.equal(stateVersion(page, bucket), 'empty')
@@ -51,71 +53,50 @@ test('fail on suspended or absent versioning, including an empty first bucket', 
   )
 })
 
-test('require versioned plan storage and fetch the requested bytes by exact version', () => {
-  process.env.PLAN_BUCKET = bucket
+test('upload a single private plan conditionally and fetch its bytes only on request', (t) => {
+  t.mock.property(process, 'env', storageEnv)
   assert.throws(() => planStore(() => ({})))
-  const bytes = Buffer.from('ciphertext')
-  let version = 'v1'
-  const uploads = []
+  const key = 'review/123/1/plan.tfplan'
+  const bytes = Buffer.from([0, 255, 1])
+  const calls = []
   const store = planStore((target, command, ...args) => {
     assert.equal(target, bucket)
+    calls.push(command)
     if (command === 'get-bucket-versioning') return enabled
     if (command === 'put-object') {
-      assert.deepEqual(args.slice(2, -1), ['--if-none-match', '*', '--acl', 'private', '--body'])
-      uploads.push(args[1])
+      assert.deepEqual(args.slice(0, -1), [
+        '--key',
+        key,
+        '--if-none-match',
+        '*',
+        '--acl',
+        'private',
+        '--body',
+      ])
+      assert.deepEqual(readFileSync(args.at(-1)), bytes)
     } else {
-      assert.equal(command, 'get-object')
-      assert.deepEqual(args.slice(0, -1), ['--key', 'key', '--version-id', 'v1'])
+      assert.deepEqual(args.slice(0, -1), ['--key', key])
       writeFileSync(args.at(-1), bytes)
     }
-    return { VersionId: version }
+    return { VersionId: 'v1' }
   })
-  const keys = ['private/plan.age', 'private/review.age']
-  for (const key of keys) assert.equal(store.put(key, bytes), 'v1')
-  assert.deepEqual(uploads, keys)
-  assert.deepEqual(store.get('key', 'v1'), bytes)
-  version = 'v2'
-  assert.throws(() => store.get('key', 'v1'))
-  version = 'null'
-  assert.throws(() => store.put('key', bytes))
+  assert.equal(store.put(key, bytes), 'v1')
+  assert.deepEqual(calls, ['get-bucket-versioning', 'put-object'])
+  assert.deepEqual(store.get(key), bytes)
+  assert.deepEqual(calls, ['get-bucket-versioning', 'put-object', 'get-object'])
 })
 
-test('write once privately and verify the latest receipt version and bytes', () => {
-  process.env.PLAN_BUCKET = bucket
-  const bytes = Buffer.from('fixture')
-  for (const result of [
-    'ok',
-    'changed',
-    'missing',
-    'different bytes',
-    'no file',
-    'read error',
-    'write error',
-  ]) {
-    const calls = []
-    const store = planStore((target, command, ...args) => {
-      assert.equal(target, bucket)
+test('reject missing plan versions or an absent download', (t) => {
+  t.mock.property(process, 'env', storageEnv)
+  for (const VersionId of [undefined, 'null', '']) {
+    const store = planStore((_, command, ...args) => {
       if (command === 'get-bucket-versioning') return enabled
-      assert.deepEqual(args.slice(0, 2), ['--key', 'private/receipt.json'])
-      calls.push(command)
-      if (command === 'put-object') {
-        assert.deepEqual(args.slice(2, -1), ['--if-none-match', '*', '--acl', 'private', '--body'])
-        if (result === 'write error') throw Error('write failed')
-        return { VersionId: 'v1' }
-      }
-      assert.deepEqual(args.slice(0, -1), ['--key', 'private/receipt.json'])
-      if (result === 'read error') throw Error('read failed')
-      if (result !== 'no file')
-        writeFileSync(args.at(-1), result === 'different bytes' ? 'wrong' : bytes)
-      if (result === 'missing') return {}
-      return { VersionId: result === 'changed' ? 'v2' : 'v1' }
+      if (command === 'get-object') writeFileSync(args.at(-1), 'test')
+      return { VersionId }
     })
-    const publish = () => store.put('private/receipt.json', bytes)
-    if (result === 'ok') assert.equal(publish(), 'v1')
-    else assert.throws(publish)
-    assert.deepEqual(
-      calls,
-      result === 'write error' ? ['put-object'] : ['put-object', 'get-object'],
-    )
+    assert.throws(() => store.put('key', Buffer.from('test')))
+    assert.throws(() => store.get('key'))
   }
+  const missing = planStore(() => ({ ...enabled, VersionId: 'v1' }))
+  assert.throws(() => missing.get('key'))
 })

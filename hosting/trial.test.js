@@ -5,7 +5,6 @@ import { deploy } from './trial.js'
 import { planFixture } from './fixtures/plan.js'
 
 const hash = (value) => createHash('sha256').update(value).digest('hex')
-const receipt = hash('opaque receipt')
 const plan = Buffer.from('private saved binary')
 const text = Buffer.from('private cluster preview')
 const run = '1234567'
@@ -32,12 +31,12 @@ function scenario(mode) {
     OPERATOR_IPV4: '1.1.1.1',
     FIRST_USE: 'true',
     APPLIED: hash(initial),
-    RECEIPT: receipt,
   }
   const json = planFixture()
   const inventories = []
   const versions = [initial, initial, 'v2']
   const calls = []
+  const summaries = []
   let tips = 0
   const tools = {
     async inventory(stage) {
@@ -59,24 +58,10 @@ function scenario(mode) {
     },
     read: () => plan,
     write: (bytes) => assert.deepEqual(bytes, plan),
-    seal(_, context, bytes, review) {
-      assert.equal(context.state, initial)
-      assert.deepEqual(bytes, plan)
-      assert.deepEqual(review, text)
-      return receipt
-    },
-    openPlan(_, context, digest) {
-      assert.equal(digest, receipt)
-      assert.deepEqual(context, {
-        run,
-        sha,
-        state: initial,
-        cluster: { team: 'a'.repeat(40), operator: '1.1.1.1', version: '1.36.2-do.0' },
-        keyHash: hash(Buffer.alloc(32, 1)),
-        bucket: 'fixture-state',
-        plans: 'fixture-plan',
-      })
-      return { plan, review: text, expires: Date.now() + 60000 }
+    summary: (markdown) => summaries.push(markdown),
+    store: {
+      put: (_, bytes) => assert.deepEqual(bytes, plan),
+      get: () => plan,
     },
   }
   return {
@@ -86,13 +71,23 @@ function scenario(mode) {
     inventories,
     versions,
     calls,
+    summaries,
     tips: () => tips,
     execute: () => deploy(mode, env, () => tools),
   }
 }
 
+async function freshApply(create = scenario('plan')) {
+  const output = await create.execute()
+  assert.match(output, /^binding=\d{13}\.[0-9a-f]{64}$/)
+  const apply = scenario('apply')
+  apply.env.PLAN_BINDING = output.slice('binding='.length)
+  return apply
+}
+
 async function freshRecheck() {
-  const applied = await scenario('apply').execute()
+  const apply = await freshApply()
+  const applied = await apply.execute()
   assert.match(applied, /^applied=[0-9a-f]{64}$/)
   const recheck = scenario('recheck')
   recheck.env.APPLIED = applied.slice('applied='.length)
@@ -101,7 +96,7 @@ async function freshRecheck() {
 
 test('first use only applies the exact reviewed plan with a lock and a fresh empty follow-up', async () => {
   const create = scenario('plan')
-  assert.equal(await create.execute(), 'receipt=' + receipt)
+  const apply = await freshApply(create)
   assert.deepEqual(create.inventories, ['plan'])
   assert.deepEqual(create.calls[0], [
     'init',
@@ -110,13 +105,13 @@ test('first use only applies the exact reviewed plan with a lock and a fresh emp
     '-lockfile=readonly',
   ])
   assert.ok(create.calls[1].includes('-lock=false'))
-  const apply = scenario('apply')
+  assert.deepEqual(create.calls[2], ['show', '-json', 'cluster.tfplan'])
   await apply.execute()
   assert.equal(apply.tips(), 2)
   assert.deepEqual(apply.inventories, ['apply'])
   assert.deepEqual(
     apply.calls.map(([command]) => command),
-    ['init', 'show', 'show', 'apply'],
+    ['init', 'show', 'apply'],
   )
   assert.deepEqual(apply.calls.at(-1), [
     'apply',
@@ -132,6 +127,38 @@ test('first use only applies the exact reviewed plan with a lock and a fresh emp
     recheck.calls.map(([command]) => command),
     ['init', 'plan'],
   )
+})
+
+test('only an accepted, saved plan publishes the allowlisted GitHub summary', async (t) => {
+  t.mock.method(Date, 'now', () => Date.UTC(2026, 11, 23, 14, 30))
+  const create = scenario('plan')
+  create.json.extra = 'private markdown [link](untrusted)'
+  await create.execute()
+  assert.equal(create.summaries.length, 1)
+  const [summary] = create.summaries
+  assert.match(summary, /2 to add, 0 to change, 0 to destroy/)
+  assert.match(summary, /LON1/)
+  assert.match(summary, /Kubernetes 1\.36 .*one worker \(1 vCPU, 2 GiB\)/)
+  assert.match(summary, /one approved IP/)
+  assert.match(summary, /2026-12-23 15:30:00 UTC/)
+  for (const value of [
+    create.json.extra,
+    plan.toString(),
+    text.toString(),
+    ...Object.values(create.env),
+  ]) {
+    if (value.length >= 4) assert.ok(!summary.includes(value))
+  }
+  const rejected = scenario('plan')
+  rejected.json.resource_changes[1].change.after.ha = true
+  await assert.rejects(rejected.execute)
+  assert.deepEqual(rejected.summaries, [])
+  const unsaved = scenario('plan')
+  unsaved.tools.store.put = () => {
+    throw Error('private details')
+  }
+  await assert.rejects(unsaved.execute)
+  assert.deepEqual(unsaved.summaries, [])
 })
 
 test('untrusted run metadata fails before accessing any backend', async () => {
@@ -154,7 +181,17 @@ test('untrusted run metadata fails before accessing any backend', async () => {
   }
 })
 
-test('block state resets, drift, expired reviews, mismatches and loss of main', async () => {
+test('a plan that expires during inventory cannot apply', async (t) => {
+  const apply = await freshApply()
+  apply.tools.inventory = async () => {
+    const created = Number(apply.env.PLAN_BINDING.split('.')[0])
+    t.mock.method(Date, 'now', () => created + 3600000)
+  }
+  await assert.rejects(apply.execute)
+  assert.ok(!apply.calls.some(([cmd]) => cmd === 'apply'))
+})
+
+test('block state resets, drift, mismatches and loss of main', async () => {
   for (const change of [
     ({ versions }) => (versions[0] = 'existing'),
     ({ tools }) =>
@@ -166,18 +203,13 @@ test('block state resets, drift, expired reviews, mismatches and loss of main', 
         throw Error('changed tip')
       }),
     ({ versions }) => (versions[1] = 'new-version'),
-    ({ tools }) => (tools.openPlan = () => ({ plan, review: text, expires: Date.now() - 1 })),
-    ({ tools }) =>
-      (tools.openPlan = () => ({
-        plan,
-        review: Buffer.from('changed'),
-        expires: Date.now() + 60000,
-      })),
+    ({ env }) => (env.PLAN_BINDING = ''),
+    ({ tools }) => (tools.store.get = () => Buffer.from('changed')),
     ({ json }) => (json.resource_changes[1].change.after.ha = true),
     ({ env }) => (env.AWS_SSE_CUSTOMER_KEY = Buffer.alloc(32, 2).toString('base64')),
     ({ env }) => (env.DO_TEAM_ID = 'b'.repeat(40)),
   ]) {
-    const item = scenario('apply')
+    const item = await freshApply()
     change(item)
     await assert.rejects(item.execute)
     assert.ok(!item.calls.some(([cmd]) => cmd === 'apply'))
@@ -198,16 +230,16 @@ test('failed locks and rechecks cannot succeed or expose private diagnostics', a
     ['apply', 'apply'],
     ['recheck', 'plan'],
   ]) {
-    const { tools, execute } = mode === 'recheck' ? await freshRecheck() : scenario(mode)
+    const { tools, execute } = mode === 'recheck' ? await freshRecheck() : await freshApply()
     const fake = tools.terraform
     tools.terraform = (args) =>
       args[0] === command ? { status: 2, stdout: text, stderr: text } : fake(args)
     await assert.rejects(execute, (error) => !error.message.includes(text.toString()))
   }
-  const unchanged = scenario('apply')
+  const unchanged = await freshApply()
   unchanged.versions[2] = 'empty'
   await assert.rejects(unchanged.execute)
-  const unlocked = scenario('apply')
+  const unlocked = await freshApply()
   unlocked.tools.snapshot = () => ({
     state: unlocked.versions.shift(),
     locks: [],
