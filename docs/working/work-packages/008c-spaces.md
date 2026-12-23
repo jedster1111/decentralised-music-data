@@ -1,5 +1,7 @@
 # 008C · Rehearse GitHub Actions and DigitalOcean Spaces
 
+**Update after Jed clarified the prototype risk tolerance.** The standalone two-hour trial below was an earlier proposal. Follow the [current 008C handoff](008c-private-cluster.md#remote-checks-still-required) to verify the backend during deployment. Preserve credential isolation and private review. No paid work is authorised.
+
 **Approval tested. Storage unproven.** The [manual workflow](../../../.github/workflows/infrastructure.yml) can change one [built-in marker](../../../hosting/marker/main.tf) containing the GitHub run ID. It never loads the cluster configuration. The [deliberate rejection](008c-private-cluster.md#verification-after-merge) stopped the first run before a runner started. The [operator guide](../../../hosting/README.md) covers the offline checks and the prerequisites for a live test. No HCP setup, existing state to migrate or authorised storage spend.
 
 **What Jed would do.** Select a reviewed commit in GitHub Actions and approve planning. Open the private report and check the run ID, revision, state version and single marker change. Approve or reject that saved plan in GitHub. After an approved change, a fresh check for the same run should show no further changes. Terraform runs on GitHub. The public log shows safe identifiers and the approval result. The plan files stay private.

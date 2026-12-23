@@ -139,8 +139,8 @@ GitHub listed one tagged version and no untagged versions. A pull by manifest di
 
 ## Remote checks still required
 
-1. Agree storage terms before creating buckets. Prove separate approval, lock contention, stale plan rejection and recovery with harmless remote runs. Stop if separation fails.
-2. Review the subsequent infrastructure workflow before enabling DOKS. Check actual London availability, plan, team spend alerts, trial duration, authorisation and end state before applying anything. Confirm the empty follow-up plan on a fresh runner.
+1. Follow the [prototype guidance](../../../AGENTS.md#risk-during-early-prototyping). Prepare and review a GitHub Actions workflow for the actual cluster. The existing marker workflow cannot provision it. Keep credentials scoped, state and plans private, and approval tied to the exact saved plan. Verify storage access, state locking and stale plan rejection as part of the first deployment. Avoid a separate rehearsal for resources we can cheaply rebuild.
+2. Agree the exact scope, duration, spend limit and cleanup with Jed before creating credentials or resources. Check London availability, team spend alerts and the approved plan, including `ha = false`. Confirm an empty follow-up plan on a fresh runner. If the trial fails, account for chargeable resources before rebuilding.
 3. Resolve [other Tap and application findings](008b-catalogue-runtime.md#tap-image-checks) before hosted discovery. Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
 No cluster, Pages deployment or live feed resulted from these checks. No cluster measurements are available.
