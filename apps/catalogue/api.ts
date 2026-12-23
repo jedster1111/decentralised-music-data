@@ -3,7 +3,10 @@ import type { DatabaseSync } from 'node:sqlite'
 import { parseAtUriString } from '@atproto/syntax'
 import { release } from '../../shared/generated/uk/co/jedthompson/music/catalogue'
 import { isPublisherDid } from './events'
-import { findArtists, openArtist, openRelease } from './queries'
+import { checkIndex, findArtists, openArtist, openRelease, QueryLimit } from './queries'
+import { type Feed, feedStatus } from './tap'
+
+export const targetBytes = 8192
 
 function releasePublisher(uri: string) {
   const parsed = parseAtUriString(uri, { type: 'public' })
@@ -46,25 +49,44 @@ function lookup(db: DatabaseSync, { pathname, searchParams }: URL) {
   }
 }
 
-export function catalogueRequest(db: DatabaseSync, method: string, path: string) {
+export function catalogueRequest(
+  db: DatabaseSync,
+  method: string,
+  path: string,
+  feed: Feed = feedStatus('serve'),
+) {
   if (method !== 'GET') return failure(405, 'Expected GET')
   if (!path.startsWith('/')) return failure(400, 'Invalid path')
+  if (Buffer.byteLength(path) > targetBytes) return failure(414, 'Request target too long')
   const url = new URL('http://127.0.0.1' + path)
   try {
+    if (path === '/health') return { status: 200, body: { alive: true } }
+    if (path === '/ready') {
+      checkIndex(db)
+      return { status: 200, body: { readable: true } }
+    }
+    if (path === '/feed')
+      return { status: ['connected', 'snapshot'].includes(feed.state) ? 200 : 503, body: feed }
     return lookup(db, url)
   } catch (error) {
-    console.error(error)
+    if (error instanceof QueryLimit) return failure(422, 'Catalogue query exceeds limits')
+    console.error('Catalogue index unavailable')
     return failure(503, 'Catalogue index unavailable')
   }
 }
 
-export function catalogueServer(db: DatabaseSync) {
+export function catalogueServer(db: DatabaseSync, playerOrigin: string, feed: Feed) {
   return createServer((request, response) => {
-    const { status, body } = catalogueRequest(db, request.method ?? '', request.url ?? '')
+    const { status, body } =
+      request.headers['transfer-encoding'] || Number(request.headers['content-length']) > 0
+        ? failure(400, 'Unexpected request body')
+        : catalogueRequest(db, request.method ?? '', request.url ?? '', feed)
     if (status === 405) response.setHeader('Allow', 'GET')
+    if (request.headers.origin === playerOrigin)
+      response.setHeader('Access-Control-Allow-Origin', playerOrigin)
     response.writeHead(status, {
       'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': 'http://127.0.0.1:5174',
+      Vary: 'Origin',
       'Cache-Control': 'no-store',
     })
     response.end(JSON.stringify(body))

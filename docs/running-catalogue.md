@@ -4,6 +4,8 @@ Tap streams public music records to Catalogue, which indexes them in SQLite. You
 
 Use Node.js 26 LTS and npm 12. Run all commands from the repository root, starting with `npm ci` once per checkout. To build an index, start Docker Desktop with Linux containers and connect to the internet. If you already have a copy, [serve it without Docker](#serve-a-snapshot).
 
+For live tests prefer [the isolated image trial](#run-the-built-image). Both workflows use the same official Tap release with a [known connection stall risk](working/work-packages/008b-catalogue-runtime.md#tap-image-checks). The earlier development commands below lack the trial's network and resource limits.
+
 ## Discover publishers
 
 Start with an unused Compose project name and SQLite filename. The project owns Tap's volume. Keep the volume and file together for future runs. Run one Tap instance (port 2480) and one Catalogue server (port 8787) at a time.
@@ -71,3 +73,41 @@ npm run catalogue -- start .catalogue/publisher.sqlite
 ```
 
 Use the same API and Player links. Press Ctrl+C and run `docker compose -p music-publisher down` when finished.
+
+## Run the built image
+
+Build locally on Linux containers. The first command installs the locked dependencies in the builder. The second runs an offline smoke test with no host ports, checkout mount or external network. The last two prepare the trial proxy and the pinned official Tap image.
+
+```sh
+docker build -f docker/catalogue.Dockerfile -t music-008b-catalogue .
+node scripts/checkCatalogueImage.js
+docker build -f docker/catalogue.Dockerfile --target proxy -t music-008b-proxy .
+docker compose -p trial -f compose.catalogue.yaml pull tap
+```
+
+[This Compose project](../compose.catalogue.yaml) publishes only Catalogue on loopback. Tap follows [profile discovery](../compose.discovery.yaml) with replay off. The [trial proxy](../scripts/tapProxy.js) permits HTTPS tunnels only to the relay, PLC directory, test handle and current publisher PDS. Another repository on the same host may appear. Publishers on other hosts can be missed, including the band if it moves.
+
+Pick a fresh project name and keep it throughout. **Stop promptly** to limit relay traffic. Start, follow [the HTTP walkthrough](catalogue-api.md#follow-a-release), restart Catalogue and repeat the lookup.
+
+```sh
+docker compose -p trial -f compose.catalogue.yaml up -d --pull never
+docker compose -p trial -f compose.catalogue.yaml restart catalogue
+docker compose -p trial -f compose.catalogue.yaml down
+```
+
+The last command stops all three services and keeps the paired volumes. Serve the index read-only without Tap. Substitute your project name in `trial_index`. Stop with Ctrl+C.
+
+```sh
+docker run --rm --read-only --cap-drop ALL -e CATALOGUE_HOST=0.0.0.0 -p 127.0.0.1:8787:8787 -v trial_index:/data:ro music-008b-catalogue serve /data/catalogue.sqlite
+```
+
+### Operation
+
+- The image runs as UID and GID 10001. Pass `discover`, `start`, `serve`, `list` or `get` and the SQLite path, plus the AT URI for `get`. Only the live modes need a writable directory for the database and journal. Give each service its own volume with one writer. Keep the volumes together and rebuild both if data might be missing. SIGTERM and Ctrl+C stop ingestion and close the server and index.
+- A one-shot container without network access sets ownership of the Tap volume. Tap itself runs as UID and GID 10001 with a 512 MiB memory limit. Keep Tap internal. The local feed deliberately skips replay, so a stalled connection may require rebuilding the pair.
+- Defaults are `CATALOGUE_HOST=127.0.0.1`, `CATALOGUE_PORT=8787`, `CATALOGUE_TAP_URL=http://127.0.0.1:2480` and `CATALOGUE_PLAYER_ORIGIN=http://127.0.0.1:5174`. For a container listener set the host to `0.0.0.0`. Choose a TCP port from 1 to 65535. Supply exact HTTP or HTTPS origins without credentials, paths or trailing slashes.
+- Check [health, readiness and feed](catalogue-api.md#operator-checks) independently. A disconnected or blocked consumer serves the last committed records. A healthy channel says nothing about the upstream relay. While the trial runs, execute the following twice a few seconds apart. An advancing firehose cursor with no music deliveries is normal. Investigate a stationary cursor or absent relay before trusting freshness.
+
+```sh
+docker compose -p trial -f compose.catalogue.yaml exec -T catalogue /node -e "fetch('http://tap:2480/stats/cursors').then(r=>r.json()).then(x=>console.log(x.firehose))"
+```

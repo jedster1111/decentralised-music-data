@@ -1,5 +1,21 @@
 # Music library prototype
 
+## Active · 008 · Host the prototype
+
+**Active · [008C · Private cluster](work-packages/008c-private-cluster.md#spaces-rehearsal).** The [008A review](work-packages/008a-hosting-review.md#independent-review-and-handoff) and [008B runtime](work-packages/008b-catalogue-runtime.md#review-and-handoff) feed into `codex/008c-private-cluster`. Local container, workflow, simulated approval and rendered manifest checks passed alongside 287 tests and both frontend builds. Try [the offline checks](../../hosting/README.md#try-the-safeguards-offline) or [the earlier read-only demo](work-packages/008b-catalogue-runtime.md#image-demo--23-december-2026). Keep C open for [remote verification](work-packages/008c-private-cluster.md#remote-checks-still-required) before D.
+
+**GitHub checks passed** on [the feature branch at `594a16e`](https://github.com/jedster1111/decentralised-music-data/actions/runs/51341574980) after correcting the [provider lock](work-packages/008c-private-cluster.md#feature-branch-checks). Terraform validated on GitHub without connecting to a backend. No merge, release, paid resources or cloud trial yet.
+
+**[GitHub protections are in place](work-packages/008c-private-cluster.md#github-protections-in-place).** Both CI checks are required on the default branch. Only `main` can deploy. Jed can approve his own runs in all four environments. We read back the settings. An actual rejection test remains.
+
+**Next decision.** The local [Spaces rehearsal](work-packages/008c-spaces.md) replaces the unconfigured HCP client. The workflow only changes a disposable marker. Ask Jed before pushing this revision for automatic checks, including remote Terraform validation. A live storage trial needs separate approval. A new Spaces subscription would bring the [public estimates](work-packages/008-hosting.md#what-it-would-cost) to $30 or $42/month before extras.
+
+**Before spending**, confirm LON1 availability, release permissions and trial terms. [Jed accepted one Tap availability risk](decisions.md#hosting-the-prototype). Review [other image findings and needed controls](work-packages/008b-catalogue-runtime.md#tap-image-checks) before hosted discovery. Measure search capacity separately from resource usage. The 513th retained profile stops every name search.
+
+**Before hosting.** [008](work-packages/008-hosting.md) keeps Player on Pages during the private trial. Make Pages deployment manual in C, verify remote state protections and use the approved operator workstation for cluster changes. The private API still returns inactive publishers’ recordings by link. [Jed deferred the visibility decision](decisions.md#hosting-the-prototype) and blocked public release until it is resolved.
+
+Jed chose [managed Kubernetes and Terraform](decisions.md#hosting-the-prototype) for all three services. Keep Tap private and continuously discovering publishers. Anyone can browse. Writes through the apps stay with the two test accounts. Aim for about $25 per month and justify any increase up to $40 with measurements.
+
 ## Handoff · 007 · Independent music catalogue
 
 All five [007 packages](work-packages/007-catalogue.md) are complete. Each had a package lead, an implementer and a separate reviewer. The local branches build on one another from `1e731d5` through `codex/007a-observe-tap` to `codex/007e-player-catalogue`. The last branch starts at `6872949` and contains the full workstream. Jed decides whether to merge.
@@ -105,10 +121,8 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 
 ## Deferred · A hosted personal library
 
-Hosting and broader account access can proceed separately from the player. The deployment workflow, hosted OAuth metadata and production catalogue search are in place. The hosted journey remains unverified.
+[008](work-packages/008-hosting.md) covers hosted sign-in, live search and repository operations with the dedicated accounts. Broader account access remains separate.
 
-1. **Verify GitHub Pages.** GitHub saved the custom domain and uses [GitHub Actions](../../.github/workflows/check.yml) to deploy `apps/player/dist/` after checks pass on `main`. Check deployment, DNS and HTTPS at `https://music.jedthompson.co.uk/`. Confirm public `/client-metadata.json` returns HTTP 200 and `application/json` without redirects.
-2. **Test with the dedicated account first.** Verify hosted sign-in, live search and repository operations with the test data.
-3. **Before widening access**, check MusicBrainz identification expectations and revisit the [Zod advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). Forcing Zod 4 broke OAuth error handling in the December dependency review. Exposure to oversized arrays remains uncertain.
-4. **Support other listeners.** Use the authenticated account’s DID throughout, including [publication](../../apps/player/library/publishSave.ts) and [write verification](../../apps/player/library/writeChecks.ts). Test switching accounts and ensure pending operations cannot affect another listener. Explain public visibility before the first save. Keep seed and migration scripts restricted to the test account.
-5. **Verify the full journey.** From the deployed URL, sign in with another account, search, save a track, close the browser, return and find it, change its release and remove it. Check live artist and release searches and permissions too. Record what was verified against the live services.
+1. **Before widening access**, check MusicBrainz identification expectations and revisit the [008A dependency assessment](work-packages/008a-hosting-review.md) against the versions then in use.
+2. **Support other listeners.** Use the authenticated account’s DID throughout, including [publication](../../apps/player/library/publishSave.ts) and [write verification](../../apps/player/library/writeChecks.ts). Test switching accounts and ensure pending operations cannot affect another listener. Explain public visibility before the first save. Keep seed and migration scripts restricted to the test account.
+3. **Verify the full journey.** From the deployed URL, sign in with another account, search, save a track, close the browser, return and find it, change its release and remove it. Check live artist and release searches and permissions too. Record what was verified against the live services.

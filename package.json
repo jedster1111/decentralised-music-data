@@ -15,6 +15,7 @@
     "@atproto/oauth-client-browser": "^0.6.1",
     "@atproto/syntax": "^0.8.0",
     "@atproto/tap": "^0.4.30",
+    "@atproto/ws-client": "^0.2.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -36,10 +37,12 @@
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
   },
   "scripts": {
-    "catalogue": "npm run generate && vite build --ssr apps/catalogue/catalogue.ts --outDir node_modules/.music-catalogue && node node_modules/.music-catalogue/catalogue.js",
+    "build:catalogue": "npm run generate && vite build --ssr apps/catalogue/catalogue.ts --outDir dist",
+    "catalogue": "npm run build:catalogue && node dist/catalogue.js",
     "observe:tap": "npm run generate && vite build --ssr apps/catalogue/observe.ts --outDir node_modules/.music-catalogue && node node_modules/.music-catalogue/observe.js",
     "demo:005": "npm run dev",
     "demo:004d": "npm run generate && node demos/north-pier/render-audio.js && node scripts/saveAndPlay.js",

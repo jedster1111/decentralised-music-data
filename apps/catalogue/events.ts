@@ -43,8 +43,8 @@ export function catalogueChange(event: RecordEvent) {
     const value = schema.$parse(event.record)
     checkRecord(value)
     return { uri, cid: event.cid, value: lexStringify(value) }
-  } catch (error) {
-    console.warn('Invalid replacement', uri, error)
+  } catch {
+    console.warn('Invalid replacement', event.id)
     return removal
   }
 }

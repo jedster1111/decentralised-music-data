@@ -5,3 +5,8 @@ dist/
 shared/generated/
 .music-seed-keys.json
 .music-seed-keys.json.*.tmp
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan

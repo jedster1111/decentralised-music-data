@@ -183,3 +183,25 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Use Catalogue for optional browsing in Player.** The index can lag behind an edit. Player checks the listener's repository for saves and looks up the publisher's recording directly for playback. In the [007E outage trial](work-packages/007e-player-catalogue.md#catalogue-outage), a save still led to the new link with Catalogue stopped. Keeping MusicBrainz search in Player also let us use it during the outage.
 
 **Keep the publisher distinct from the credited artist.** The Tide Tables published the *Windowlicker* test records and credited Aphex Twin. The credit alone cannot establish the artist's endorsement. Even a matching profile and credit can come from the same impersonator. Jed agreed to [defer any decision about verifying authorship](artist-attribution.md).
+
+## Hosting the prototype
+
+**Plan one managed DigitalOcean Kubernetes cluster for Player, Artist and Catalogue.** Jed wants one way to operate the growing set of services and chose Terraform to describe the infrastructure. This revisits [GitHub Pages](#after-milestone-2) for Player. Keeping the same public address lets us move the site without changing its OAuth client ID. Pages still serves Player today. Hosting both apps on the cluster means cluster downtime can also interrupt new page loads.
+
+**Aim for about $25 per month.** Start with one small worker for the [008 trial](work-packages/008-hosting.md#what-it-would-cost). Jed is comfortable going up to $40 if measurements justify it. The early demo can tolerate maintenance interruptions. More workers alone would leave Catalogue dependent on a single SQLite writer.
+
+**Offer public browsing with continuous discovery.** Visitors should be able to browse both apps and use the read API. Keep Tap private and follow live profile discovery as in [007D](work-packages/007d-discover-publishers.md) so an artist's edits can appear without a manual refresh of the index. Keep app writes restricted to the two test accounts while we verify hosted sign-in and recovery.
+
+**Publish approved app images publicly on GitHub Container Registry.** The source is public, [public packages are free](https://docs.github.com/en/billing/concepts/product-billing/github-packages) and Kubernetes can [pull them anonymously](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). This avoids maintaining a registry credential in the cluster. The [release plan](work-packages/008-hosting.md#how-images-reach-the-cluster) keeps live data and secrets out of the images.
+
+**Keep checks automatic and make Pages deployment manual in 008C.** Jed wants the existing Player to stay available for rollback. The workflow on `main` requests a Pages deployment on each push. The feature branch moves that request to a separate manual workflow.
+
+**Let Jed approve his own deployments.** As the sole maintainer, Jed wants an explicit approval without needing a second account. The [008C GitHub controls](work-packages/008c-private-cluster.md#github-protections-in-place) require both CI jobs on the default branch, limit deployments to `main` and require Jed to approve each protected job. Administrators cannot bypass approval. Independent review remains part of each package.
+
+**Deploy workloads from an approved workstation.** Jed chose an operator using kubectl and Kustomize through the control plane firewall. This keeps Kubernetes credentials out of GitHub and avoids another controller on the small worker. Terraform still runs remotely for infrastructure changes.
+
+**Pause HCP Terraform and explore GitHub Actions with DigitalOcean Spaces.** Jed raised [HashiCorp’s December CI incident](work-packages/008c-private-cluster.md#github-protections-in-place) after initially choosing to try Free. The [alternative](work-packages/008c-spaces.md) keeps Terraform off the workstation and separates permission to plan from permission to apply. We still depend on the Terraform CLI and would take responsibility for private storage, locking and recovery. A new Spaces subscription adds $5/month. The backend choice remains open until a disposable trial proves those controls.
+
+**Use London (LON1) for the private trial and follow official Tap releases.** Jed prefers upstream maintenance and accepts the [specific Go TLS connection stall risk](work-packages/008b-catalogue-runtime.md#tap-image-checks) for live use including hosting. This supersedes the earlier hold for that issue alone. Keep Tap isolated, monitor cursor progress and recovery, and rescan official updates. Other risks still need separate assessment.
+
+**Defer the visibility change and block public release until decided.** [008A](work-packages/008a-hosting-review.md) found that profiles disappear from discovery on inactivity, yet a release link can still expose that publisher’s music. A track can also point to another publisher’s recording. Jed wants to keep current behaviour in the local and private trials and decide both cases before opening Catalogue to visitors.

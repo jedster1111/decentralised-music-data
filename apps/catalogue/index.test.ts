@@ -5,6 +5,7 @@ import profile from '../../examples/catalogue/profile/self.json'
 import recording from '../../examples/catalogue/recording/3n5c54naqvk2l.json'
 import release from '../../examples/catalogue/release/3n5c54naqvl2l.json'
 import { recordUri } from './events'
+import { catalogueRequest } from './api'
 import { edit, edition, song } from './fixtures'
 import { createIndexer, getRecord, listRecords } from './index'
 import { findArtists, openArtist } from './queries'
@@ -176,4 +177,34 @@ it('applies discovery rules on restart without rewriting the indexed profile', a
   createIndexer(db, 'discover')
   expect(findArtists(db, 'tide')).toEqual([])
   expect(getRecord(db, recordUri(artist))?.value).toEqual(profile)
+})
+
+it('keeps direct and cross-publisher reads through unknown, inactive and reactivated states in the private trial', async () => {
+  const { db, deliver } = fixture('discover')
+  const guest = { ...edition, did: 'did:web:guest.example' } as const
+  const sources = [{ url: 'https://example.com/recording' }]
+  await deliver({ ...song, record: { ...recording, sources } })
+  await deliver(edition)
+  await deliver(guest)
+  await deliver(artist)
+  await deliver({ ...identity, did: guest.did })
+  function check(status: number) {
+    const credit = status === 200 ? [{ name: profile.name }] : null
+    expect(catalogueRequest(db, 'GET', '/artist?did=' + song.did).status).toBe(status)
+    for (const item of [edition, guest]) {
+      expect(
+        catalogueRequest(db, 'GET', '/release?uri=' + encodeURIComponent(recordUri(item))),
+      ).toMatchObject({
+        status: 200,
+        body: { tracks: [{ position: 1, uri, recording: { sources, artistCredits: credit } }] },
+      })
+    }
+  }
+  check(404)
+  await deliver(identity)
+  check(200)
+  await deliver({ ...identity, id: 5, isActive: false, status: 'deactivated' })
+  check(404)
+  await deliver({ ...identity, id: 6 })
+  check(200)
 })

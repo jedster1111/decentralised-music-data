@@ -1,0 +1,100 @@
+name: Rehearse private Spaces state
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed full commit SHA on main
+        type: string
+        required: true
+      first_use:
+        description: Verified new dedicated state bucket with no prior history
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: music-trial
+  cancel-in-progress: false
+
+env:
+  REVISION: ${{ inputs.revision }}
+  FIRST_USE: ${{ inputs.first_use }}
+
+jobs:
+  plan:
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected
+    runs-on: ubuntu-24.04
+    environment: hcp-plan
+    timeout-minutes: 10
+    outputs:
+      receipt: ${{ steps.plan.outputs.receipt }}
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - &tools
+        run: bash hosting/marker-tools.sh
+      - run: node hosting/marker.js plan
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
+          AGE_APPLY_RECIPIENT: ${{ secrets.AGE_APPLY_RECIPIENT }}
+          AGE_REVIEW_RECIPIENT: ${{ secrets.AGE_REVIEW_RECIPIENT }}
+
+  apply:
+    needs: plan
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected && needs.plan.outputs.receipt != ''
+    name: Approve marker receipt ${{ needs.plan.outputs.receipt }}
+    runs-on: ubuntu-24.04
+    environment: hcp-apply
+    timeout-minutes: 10
+    outputs:
+      applied: ${{ steps.apply.outputs.applied }}
+    steps:
+      - *checkout
+      - *node
+      - *tools
+      - run: node hosting/marker.js apply
+        id: apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
+          AGE_APPLY_IDENTITY: ${{ secrets.AGE_APPLY_IDENTITY }}
+          RECEIPT: ${{ needs.plan.outputs.receipt }}
+
+  recheck:
+    needs: apply
+    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected
+    runs-on: ubuntu-24.04
+    environment: hcp-plan
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *node
+      - *tools
+      - run: node hosting/marker.js recheck
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
+          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
+          APPLIED: ${{ needs.apply.outputs.applied }}

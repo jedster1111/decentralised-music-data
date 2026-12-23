@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!lexicons/**/*.json
+!apps/catalogue/*.ts
+!shared/*.ts
+!docker/catalogue.config.js
+!scripts/tapProxy.js
+**/*.test.ts

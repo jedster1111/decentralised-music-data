@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: tap}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: tap}
+spec:
+  accessModes: [ReadWriteOncePod]
+  storageClassName: do-block-storage-retain
+  resources:
+    requests: {storage: 5Gi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: tap}
+spec:
+  type: ClusterIP
+  selector: {app: tap}
+  ports: [{port: 2480}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tap}
+spec:
+  replicas: 0
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: tap}}
+  template:
+    metadata:
+      labels: {app: tap}
+    spec:
+      serviceAccountName: tap
+      containers:
+        - name: tap
+          image: ghcr.io/bluesky-social/indigo/tap@sha256:5e20bfe416d29fcd215ed8bf99f10b2ab825a6de4e5599846dd33967ade2abeb
+          # Keep dumb-init as PID 1. Suppress untrusted upstream diagnostics.
+          args: [/bin/sh, -ec, "exec /tap run >/dev/null 2>&1"]
+          workingDir: /data
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
+            - {name: TAP_BIND, value: "$(POD_IP):2480"}
+            - {name: TAP_NO_REPLAY, value: "false"}
+            - {name: TAP_SIGNAL_COLLECTION, value: uk.co.jedthompson.music.catalogue.profile}
+            - {name: TAP_COLLECTION_FILTERS, value: uk.co.jedthompson.music.catalogue.*}
+            - {name: GOMEMLIMIT, value: 384MiB}
+            - {name: HTTPS_PROXY, value: "http://$(PROXY_SERVICE_HOST):3128"}
+            - {name: HTTP_PROXY, value: "http://$(PROXY_SERVICE_HOST):3128"}
+            - {name: NO_PROXY, value: ""}
+          resources:
+            requests: {cpu: 250m, memory: 320Mi, ephemeral-storage: 8Mi}
+            limits: {cpu: 700m, memory: 512Mi, ephemeral-storage: 64Mi}
+          startupProbe:
+            httpGet: {path: /health, port: 2480}
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: {path: /health, port: 2480}
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 2480}
+            timeoutSeconds: 3
+            failureThreshold: 6
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: tap}
