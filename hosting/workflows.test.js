@@ -67,7 +67,7 @@ test('privileged paths require a manual reviewed main revision and protected env
     }
   }
   const { jobs, concurrency } = parse(source('infrastructure.yml'))
-  assert.equal(concurrency['cancel-in-progress'], false)
+  assert.deepEqual(concurrency, { group: 'music-trial', 'cancel-in-progress': false })
   assert.equal(jobs.apply.needs, 'plan')
   assert.equal(jobs.recheck.needs, 'apply')
   assert.doesNotMatch(
