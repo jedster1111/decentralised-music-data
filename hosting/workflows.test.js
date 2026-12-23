@@ -12,7 +12,19 @@ test('only Check receives untrusted code, with no environment, credentials or de
   assert.deepEqual(on, ['push', 'pull_request', 'workflow_dispatch'])
   assert.deepEqual(permissions, { contents: 'read' })
   assert.doesNotMatch(file, /secrets[.]|environment:|: write|upload-|deploy-pages|github[.]token/)
-  assert.match(jobs.validate.steps.at(-1).run, /-backend=false.*-lockfile=readonly/)
+  assert.equal(jobs.validate.defaults.run['working-directory'], 'hosting/terraform')
+  const commands = jobs.validate.steps.filter((step) => step.run).map((step) => step.run)
+  assert.deepEqual(commands, [
+    'terraform fmt -check',
+    'terraform init -backend=false -input=false -lockfile=readonly',
+    'terraform validate -no-color',
+  ])
+})
+
+test('the provider lock records both archive and directory hashes', () => {
+  const lock = readFileSync(new URL('./terraform/.terraform.lock.hcl', import.meta.url), 'utf8')
+  assert.match(lock, /"zh:[a-f0-9]{64}"/)
+  assert.match(lock, /"h1:[A-Za-z0-9+/]{43}="/)
 })
 
 test('privileged paths require a manual reviewed main revision and protected environments', () => {

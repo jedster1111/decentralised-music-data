@@ -1,8 +1,10 @@
 # DigitalOcean release checksums verified against the Terraform Registry signing key.
+# h1 covers the extracted linux_amd64 package on GitHub Actions and HCP.
 provider "registry.terraform.io/digitalocean/digitalocean" {
   version     = "2.115.0"
   constraints = "2.115.0"
   hashes = [
+    "h1:NWu7jRlmjf+boY/JlA1L0eY/gTyIo5SMyLd1tEtcfHI=",
     "zh:1fd4066760c314fecde3041acc3f517947493413a7fe389b662d177436a7ccb7",
     "zh:271b0848128304bc566a1a205ca01e729b31111a9d33cabe8400b9c5c7c91fce",
     "zh:2f0d0fe110a10a68baffd3fa37dd41bbeae9b9f81ee27d75278a98645f28c803",
