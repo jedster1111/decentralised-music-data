@@ -1,45 +1,19 @@
 import type { RecordEvent } from '@atproto/tap'
 import { expect, it } from 'vitest'
 import profile from '../../examples/catalogue/profile/self.json'
-import recording from '../../examples/catalogue/recording/3n5c54naqvk2l.json'
 import release from '../../examples/catalogue/release/3n5c54naqvl2l.json'
 import { describeEvent } from './events'
-
-const backfill = {
-  id: 2,
-  type: 'record',
-  did: 'did:plc:ghxhnq7kuk2yazw23k3tnoau',
-  action: 'create',
-  live: false,
-  rev: 'first',
-  collection: 'uk.co.jedthompson.music.catalogue.recording',
-  rkey: '3n5c54naqvk2l',
-  record: recording,
-  cid: 'original',
-} satisfies RecordEvent
+import { edit, edition, song as backfill } from './fixtures'
 
 it('links a backfilled release to the same recording across a live title change', () => {
-  const single = describeEvent({
-    ...backfill,
-    collection: 'uk.co.jedthompson.music.catalogue.release',
-    rkey: '3n5c54naqvl2l',
-    record: release,
-  })
+  const single = describeEvent(edition)
   expect(single).toMatchObject({ title: release.title, tracks: release.tracks })
   const uri = release.tracks[0]
   expect(describeEvent(backfill)).toMatchObject({ uri, live: false, cid: 'original' })
-  const update = describeEvent({
-    ...backfill,
-    id: 3,
-    action: 'update',
-    live: true,
-    rev: 'second',
-    cid: 'edited',
-    record: { ...recording, title: 'New title' },
-  })
+  const update = describeEvent(edit)
   expect(update).toMatchObject({
     uri,
-    id: 3,
+    id: 5,
     live: true,
     action: 'update',
     cid: 'edited',

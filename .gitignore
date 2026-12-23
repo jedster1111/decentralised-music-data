@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .musicbrainz/
+.catalogue/
 shared/generated/
 .music-seed-keys.json
 .music-seed-keys.json.*.tmp
