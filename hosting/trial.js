@@ -204,7 +204,7 @@ export async function deploy(mode, env, toolsFor = trialTools) {
   if (mode === 'recheck') return
   progress('Verifying the two planned creations')
   const report = review(tools, config)
-  progress('Encrypting the plan and testing conditional receipt storage')
+  progress('Encrypting the plan and verifying the stored receipt')
   const receipt = tools.seal(tools.store, config, tools.read(), report)
   assert.match(receipt, /^[0-9a-f]{64}$/)
   return 'receipt=' + receipt

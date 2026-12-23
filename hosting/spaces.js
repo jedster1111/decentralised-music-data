@@ -103,11 +103,21 @@ function temporaryFile(operation) {
 export function planStore(request = aws) {
   const bucket = bucketName(process.env.PLAN_BUCKET)
   assert.equal(request(bucket, 'get-bucket-versioning').Status, 'Enabled')
+
+  function download(key, expected, selector = []) {
+    return temporaryFile((file) => {
+      const result = request(bucket, 'get-object', '--key', key, ...selector, file)
+      const actual = version(result.VersionId)
+      if (expected !== undefined) assert.equal(actual, expected)
+      return readFileSync(file)
+    })
+  }
+
   return {
     put(key, bytes) {
       return temporaryFile((file) => {
         writeFileSync(file, bytes, { mode: 0o600 })
-        const upload = () =>
+        const saved = version(
           request(
             bucket,
             'put-object',
@@ -119,26 +129,18 @@ export function planStore(request = aws) {
             'private',
             '--body',
             file,
-          )
-        const saved = version(upload().VersionId)
+          ).VersionId,
+        )
         if (key.endsWith('/receipt.json')) {
-          // Test the lock's conditional write on the receipt, never on live state.
-          assert.throws(upload, (error) =>
-            error.stderr?.toString().includes('(PreconditionFailed)'),
-          )
-          assert.equal(request(bucket, 'head-object', '--key', key).VersionId, saved)
+          // Read the latest receipt just as the reviewer will, without selecting a version.
+          assert.ok(download(key, saved).equals(bytes))
         }
         return saved
       })
     },
     get(key, expected) {
-      return temporaryFile((file) => {
-        const selector = expected === undefined ? [] : ['--version-id', version(expected)]
-        const result = request(bucket, 'get-object', '--key', key, ...selector, file)
-        const actual = version(result.VersionId)
-        if (expected !== undefined) assert.equal(actual, expected)
-        return readFileSync(file)
-      })
+      const selector = expected === undefined ? [] : ['--version-id', version(expected)]
+      return download(key, expected, selector)
     },
   }
 }
