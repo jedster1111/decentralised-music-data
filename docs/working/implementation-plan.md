@@ -22,7 +22,7 @@ All five [007 packages](work-packages/007-catalogue.md) are complete. Each had a
 
 **Possible next demos.** Watch a publisher create its first music profile while Tap is running to learn whether new artists become searchable. Or edit a recording with Tap stopped and compare a restart with a fresh rebuild to see which changes can go missing.
 
-**Question for Jed.** Should search require an active music profile, even if a publisher explicitly credits every release?
+**Deferred after discussion.** A publisher can credit a guest who has no profile. An impersonator can create a convincing profile. Jed left [artist attribution and discovery](artist-attribution.md) open for a future workstream, including whether we should assess claims of authorship at all.
 
 ## Handoff · 006 · Player and Artist
 
@@ -98,6 +98,7 @@ This is a proof of concept. Prioritise a convincing demonstration and sound arch
 
 ## Later experiments
 
+- [Artist attribution and discovery](artist-attribution.md) could compare searching for publisher profiles with finding music by credit. Can a listener tell who made each claim?
 - [Player experiments](player-experiments.md) include comparing local files with YouTube, album editions, track queues and matching. The order is open.
 - A listener could ask an agent to save an album and see it in either player. Agree how to authorise and verify public changes before adding any write tools.
 - After 005, compare a signed-out preview with full playback for a subscriber. Check what access the player needs.
