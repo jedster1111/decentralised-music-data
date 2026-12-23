@@ -169,3 +169,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Group the frontends by who uses them.** After [005](work-packages/005-public-records.md) demonstrated that an independent player could follow a public save, Jed wanted to manage and play music in a single listener app. [Player](../apps/player/) uses one library for both and keeps listening available while signed out. [Artist](../apps/artist/) manages the publisher’s profile and recordings. Separate origins, builds, account checks and permissions keep their writes apart. The browser apps share catalogue reads and generated bindings. MCP still tests the public library independently.
 
 **Read singles from the publisher’s repository.** Jed wanted to publish new one-track singles and find them in Player. [006](work-packages/006-player-artist.md) creates the recording and release together, reuses their addresses for retries and reads both back. Keep the recording address on a title or link edit so saved tracks and releases follow the change. The release has its own title, and listener saves retain their display details.
+
+## Independent music catalogue
+
+**Make Catalogue usable by other clients.** Jed wants an independent service where Player and other apps can look up ATProto artists and their releases. A developer should be able to use the catalogue without running Player or signing into a listener account. This lets us replace the catalogue and the player independently while artists keep publishing in their own repositories.
