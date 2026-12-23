@@ -6,7 +6,7 @@
 
 ## Scope and acceptance
 
-**Before using HCP Terraform**, verify that the [free tier Jed chose to try](../decisions.md#hosting-the-prototype) can separate planning from approval in a private workspace. Stop and discuss alternatives with Jed if it cannot. This decision grants no permission to change accounts or spend money.
+**Backend under review.** Jed asked for a [GitHub Actions and DigitalOcean Spaces plan](008c-spaces.md). The [current workflow](../../../.github/workflows/infrastructure.yml) still targets HCP Terraform. Leave it unconfigured. There is no remote state to migrate. Agree on the implementation and obtain approval for any storage cost before creating a bucket.
 
 **Use London (LON1)** and confirm availability there. [Jed chose official Tap releases](../decisions.md#hosting-the-prototype) and accepted the specific Go TLS stall risk for live use. Start with the [008B pinned official digest](../../../compose.catalogue.yaml). Recheck [other advisories](008b-catalogue-runtime.md#tap-image-checks) before cloud discovery. Watch for upstream fixes and rescan replacements. Verify network isolation, DNS, resource limits, storage, log handling, alerts on a stuck relay cursor or blocked feed, and recovery with replay on the cluster.
 
@@ -72,7 +72,7 @@ On 23 December 2026 Jed approved the following controls. We saved them in GitHub
 - [All four environments](https://github.com/jedster1111/decentralised-music-data/settings/environments) allow only the branch `main` and zero tags. Each requires `jedster1111` as reviewer, permits self-review and disables administrator bypass. This covers `github-pages`, `catalogue-release`, `hcp-plan` and `hcp-apply`. The latter two names match the proposed workflow. No service was connected and no credentials were added.
 - No workflow was dispatched. A rejected deployment and successful approval remain to be demonstrated. The existing Pages workflow can still request deployment on a push to `main` until the manual workflow lands. Keep the fallback intact.
 
-The HCP portal was signed in. [HCP Terraform](https://app.terraform.io/app/organizations) requested email verification before account linking. The Free workspace permissions remain unverified. Jed raised [HashiCorp’s December CI incident](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-17-2026/78844). Hold HCP setup while considering alternatives.
+The HCP portal was signed in. [HCP Terraform](https://app.terraform.io/app/organizations) requested email verification before account linking. The Free workspace permissions remain unverified. Jed raised [HashiCorp’s December CI incident](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-17-2026/78844). HashiCorp reported exposed internal credentials, verified the Terraform releases and reported no evidence of customer data access through a platform compromise. Hold HCP setup while considering alternatives.
 
 ## Remote checks still required
 

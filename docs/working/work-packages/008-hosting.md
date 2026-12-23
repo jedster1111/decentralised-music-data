@@ -44,6 +44,8 @@ flowchart LR
 
 ### Who applies changes
 
+**Proposed change for 008C.** [Run Terraform on GitHub Actions with DigitalOcean Spaces](008c-spaces.md) for private storage. The checked-in workflow still uses HCP Terraform. No backend has been provisioned.
+
 Jed wants to run Terraform without installing or invoking it on his machine. For [008C](008c-private-cluster.md), propose a dedicated GitHub Actions workflow. It plans infrastructure changes for a trusted revision, shows a safe summary for review, applies the reviewed plan after approval and checks for remaining differences. Use protected remote state with locking. Keep the infrastructure credentials separate from image publishing. This workflow only needs access to the state backend and DigitalOcean API.
 
 For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A change to worker size goes through the infrastructure workflow separately. If a release needs more capacity, provision it first.
@@ -76,6 +78,8 @@ Illustrative USD per month, checked 23 December 2026. Confirm the available bund
 | 10 GiB total of [standard volumes](https://docs.digitalocean.com/products/volumes/details/pricing/), e.g. 5 Tap, 4 Catalogue, 1 TLS | $1 | $1 |
 | [Public GHCR image storage and transfer](https://docs.github.com/en/billing/concepts/product-billing/github-packages) | $0 | $0 |
 | **Estimated fixed cost** | **$25** | **$37** |
+
+These figures exclude remote state. If the team needs a new [Spaces Standard subscription](https://docs.digitalocean.com/products/spaces/details/pricing/), add $5/month. The private trial would start at about $17.90/month for the worker, 9 GiB of disks and Spaces. The public setup would reach **$30/month** on the small worker or **$42/month** on the larger one, before tax and extras. The larger option would exceed the $40 ceiling. Confirm any existing subscription and get approval before creating the first bucket.
 
 **Both estimates require `ha = false` at cluster creation.** [DOKS 1.36 and later](https://docs.digitalocean.com/products/kubernetes/how-to/create-clusters/) default to a highly available control plane if the API request omits this field. That [adds $40/month](https://docs.digitalocean.com/products/kubernetes/details/pricing/) and still leaves us with one worker. [Default network load balancing](https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/) adds $3 compared with the selected HTTP type.
 
