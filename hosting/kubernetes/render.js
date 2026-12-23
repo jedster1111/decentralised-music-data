@@ -48,7 +48,8 @@ function configurePair(directory, pair, image) {
       })
     }
   }
-  writeFileSync(path, stringify(config))
+  // Keep string labels such as "on" quoted for Kustomize's YAML 1.1 reader.
+  writeFileSync(path, JSON.stringify(config))
 }
 
 export function render(inventory, image = release) {

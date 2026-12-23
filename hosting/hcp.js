@@ -110,7 +110,8 @@ async function review(call, binding, applying) {
     assert.equal(a['has-changes'], false)
     return { changed: false }
   }
-  if (!applying && !a.actions['is-confirmable']) return
+  if (!applying && a.status !== 'planned_and_saved') return
+  assert.equal(a.status, 'planned_and_saved')
   assert.equal(a.actions['is-confirmable'], true)
   assert.equal(a.permissions['can-apply'], applying)
   assert.equal(a['has-changes'], true)

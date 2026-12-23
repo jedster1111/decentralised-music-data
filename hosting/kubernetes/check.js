@@ -43,6 +43,8 @@ assert.throws(() => render(inventory, { ...fixture, digest: 'latest' }))
 if (release.source === null && release.digest === null) assert.throws(() => render(inventory))
 const approved = release.source === null && release.digest === null ? fixture : release
 const trial = documents(render(inventory, approved))
+const ambiguous = documents(render({ ...inventory, pair: 'on' }, approved))
+for (const resource of ambiguous) assert.equal(resource.metadata.labels.pair, 'on')
 const all = [...documents(bootstrap), ...trial]
 function find(kind, name) {
   const items = all.filter((x) => x.kind === kind && x.metadata.name === name)

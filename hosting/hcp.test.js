@@ -37,7 +37,7 @@ function fixture(mode) {
     'is-destroy': false,
     'plan-only': false,
     'has-changes': true,
-    status: 'planned',
+    status: 'planned_and_saved',
     message:
       'music ' + env.GITHUB_SHA + ' Actions 123 ' + (mode === 'recheck' ? 'recheck' : 'plan'),
   }
@@ -170,6 +170,8 @@ test('no apply on stale, unexpected or mismatched reviews', async () => {
     ({ attributes }) => (attributes.permissions['can-apply'] = false),
     ({ attributes }) => (attributes['save-plan'] = false),
     ({ attributes }) => (attributes.status = 'discarded'),
+    ({ attributes }) => (attributes.status = 'planned'),
+    ({ attributes }) => (attributes.status = 'unknown'),
     ({ plan }) => (plan['resource-destructions'] = 1),
   ]) {
     const context = fixture('apply')
