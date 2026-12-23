@@ -1,6 +1,6 @@
 # What if artists could publish directly to music players?
 
-Imagine The Tide Tables publish [*North Pier*](../examples/library/track/3jzfcijpj2z2c.json) in their AT Protocol repository. You discover it in a social app, listen and save it. Later, you open a different player and find it alongside Radiohead. The band only had to publish once.
+Imagine The Tide Tables publish [*North Pier*](../../examples/library/track/3jzfcijpj2z2c.json) in their AT Protocol repository. You discover it in a social app, listen and save it. Later, you open a different player and find it alongside Radiohead. The band only had to publish once.
 
 This fictional example guides [work package 003](work-packages/003-atproto-music-distribution.md). The band's publication, your library save and evidence of a purchase serve different purposes. If the marketplace closes, which of those can each party recover and what would a new player need to play the song?
 

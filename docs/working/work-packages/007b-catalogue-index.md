@@ -6,7 +6,7 @@
 
 ## Scope
 
-Extend the consumer into a standalone Catalogue process. Try SQLite with a separate file from Tap. Store valid [catalogue records](../lexicons.md#artist-catalogue) by full AT URI, retaining their CID and value. Use the generated validators and [recording address rules](../../shared/identifiers.ts). Keep a way to inspect one record and list indexed addresses locally. Defer HTTP, search and Player.
+Extend the consumer into a standalone Catalogue process. Try SQLite with a separate file from Tap. Store valid [catalogue records](../../lexicons.md#artist-catalogue) by full AT URI, retaining their CID and value. Use the generated validators and [recording address rules](../../../shared/identifiers.ts). Keep a way to inspect one record and list indexed addresses locally. Defer HTTP, search and Player.
 
 ## Demo and acceptance
 
@@ -38,7 +38,7 @@ npm run catalogue -- get .catalogue/first.sqlite at://did:plc:ghxhnq7kuk2yazw23k
 
 If Tap is still running, repeat just the `start` command with the same file. To try the interruption, stop Catalogue alone, change the recording title in Artist and check the [public value](https://pds-e09a0bfc.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did:plc:ghxhnq7kuk2yazw23k3tnoau&collection=uk.co.jedthompson.music.catalogue.recording&rkey=3n5c54naqvk2l). Restart Catalogue, check the changed CID with `get`, then restore the title and check again.
 
-If both processes stopped, run both startup commands with the same names to reuse the copy. [Tap skips the relay backlog](../../compose.yaml). An edit made while Tap was down may be missing. Use a rebuild to verify current state.
+If both processes stopped, run both startup commands with the same names to reuse the copy. [Tap skips the relay backlog](../../../compose.yaml). An edit made while Tap was down may be missing. Use a rebuild to verify current state.
 
 ### Rebuild
 
@@ -53,7 +53,7 @@ Stop Catalogue with Ctrl+C after backfill, then run `docker compose -p catalogue
 
 ## Live checks · 23 December 2026
 
-**Backfill.** With the [configured publisher](../../shared/catalogue.ts), the first index stored one profile, two releases and two recordings within 1.8 seconds of logging `Tracking`. Every URI, CID and full value matched paginated PDS reads.
+**Backfill.** With the [configured publisher](../../../shared/catalogue.ts), the first index stored one profile, two releases and two recordings within 1.8 seconds of logging `Tracking`. Every URI, CID and full value matched paginated PDS reads.
 
 **Interruption.** Catalogue stopped at 03:32:05 UTC. Tap stayed online. At 03:32:14.963 Artist submitted a temporary title change to the recording above. The PDS showed the edit while SQLite still held the old title and Tap reported one queued event. On restart, Catalogue applied event 7 within 57 ms of logging `Tracking`. Artist submitted the restore at 03:32:41.788. The same recording kept its YouTube link throughout.
 
@@ -67,10 +67,10 @@ Stop Catalogue with Ctrl+C after backfill, then run `docker compose -p catalogue
 
 ## Review and handoff
 
-The [index](../../apps/catalogue/index.ts) assumes increasing event IDs per address within one Tap volume. Each SQLite write commits before acknowledgement. A deletion or invalid replacement clears the value and retains the latest ID so an older delivery cannot restore it. The `records` view exposes only current values. We tested recovery with Catalogue offline. Recovery of edits made with **Tap offline** remains unverified.
+The [index](../../../apps/catalogue/index.ts) assumes increasing event IDs per address within one Tap volume. Each SQLite write commits before acknowledgement. A deletion or invalid replacement clears the value and retains the latest ID so an older delivery cannot restore it. The `records` view exposes only current values. We tested recovery with Catalogue offline. Recovery of edits made with **Tap offline** remains unverified.
 
 The independent reviewer compared both complete copies with the PDS and passed all nine Catalogue tests. Their separate file-backed test verified committed changes through a second read-only connection during acknowledgement. A trigger forced a failed delete, which stayed unacknowledged and succeeded on retry. Old deliveries after restart, edits, deletion and an invalid credit left the newer state intact. A release arriving first, six malformed recording references and unrelated later events behaved as expected.
 
-`npm run check` passed formatting, lint, TypeScript, 250 tests and both frontend builds. On the first run an [unrelated Player sign-out test](../../apps/player/App.test.tsx#L92) observed an un-aborted request. It passed in isolation and on the full rerun without any changes. Both Catalogue commands built separately.
+`npm run check` passed formatting, lint, TypeScript, 250 tests and both frontend builds. On the first run an [unrelated Player sign-out test](../../../apps/player/App.test.tsx#L92) observed an un-aborted request. It passed in isolation and on the full rerun without any changes. Both Catalogue commands built separately.
 
 **For [007C](007c-catalogue-api.md).** Use `.catalogue/rebuild.sqlite` to try the HTTP reader with Tap stopped. Can another client follow *North Pier (Single)* to *Loud Bark* by address and tell an unresolved track from a recording with no links?

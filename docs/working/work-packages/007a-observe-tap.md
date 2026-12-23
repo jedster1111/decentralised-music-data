@@ -6,12 +6,12 @@
 
 ## Scope
 
-Give Jed a repeatable local command to start [Tap](https://github.com/bluesky-social/indigo/blob/main/cmd/tap/README.md) and a small [TypeScript consumer](https://github.com/bluesky-social/atproto/blob/main/packages/tap/README.md). Track the [test publisher DID](../../shared/catalogue.ts) explicitly. Select the [profile, recording and release collections](../lexicons.md#artist-catalogue). Keep Tap local and its state out of Git. Leave discovery, the catalogue database, API and frontend changes for later.
+Give Jed a repeatable local command to start [Tap](https://github.com/bluesky-social/indigo/blob/main/cmd/tap/README.md) and a small [TypeScript consumer](https://github.com/bluesky-social/atproto/blob/main/packages/tap/README.md). Track the [test publisher DID](../../../shared/catalogue.ts) explicitly. Select the [profile, recording and release collections](../../lexicons.md#artist-catalogue). Keep Tap local and its state out of Git. Leave discovery, the catalogue database, API and frontend changes for later.
 
 ## Demo and acceptance
 
 1. Start from fresh local Tap state. Show the existing profile, one release and its referenced recording. Compare their full AT URIs and versions with public PDS reads. Show how to distinguish initial data from a live change.
-2. Use [Artist](../../apps/artist/publish.ts) with the verified publisher account to make a temporary title edit on *North Pier*. Read it back from the PDS. Show the update arriving at the same recording URI with a changed CID. Restore the original title and verify both reads again. Leave the release and library alone.
+2. Use [Artist](../../../apps/artist/publish.ts) with the verified publisher account to make a temporary title edit on *North Pier*. Read it back from the PDS. Show the update arriving at the same recording URI with a changed CID. Restore the original title and verify both reads again. Leave the release and library alone.
 3. Record the versions, start and stop commands, time to initial data, observed edit delay and a short sample of resource usage including inbound traffic. Identify anything the local setup needs after a restart.
 
 **Reviewer challenge.** Confirm the event came through Tap while Player was closed. Check that unrelated record collections were filtered out. Identity events are expected. Keep credentials out of the evidence.
@@ -27,11 +27,11 @@ docker compose -p observe-music up --wait
 npm run observe:tap
 ```
 
-The [observer](../../apps/catalogue/observe.ts) registers the publisher and prints one JSON object per event to the terminal. Use only one consumer per Tap instance. [Tap splits events between connected clients](https://github.com/bluesky-social/indigo/blob/main/cmd/tap/README.md#http-api). The observer acknowledges after printing, so using it on an indexer's volume could consume the indexer's updates. No account or credentials are required to observe.
+The [observer](../../../apps/catalogue/observe.ts) registers the publisher and prints one JSON object per event to the terminal. Use only one consumer per Tap instance. [Tap splits events between connected clients](https://github.com/bluesky-social/indigo/blob/main/cmd/tap/README.md#http-api). The observer acknowledges after printing, so using it on an indexer's volume could consume the indexer's updates. No account or credentials are required to observe.
 
 For a temporary edit, follow the recording URI from *North Pier (Single)*. Note its current title and CID, change only the title in Artist, then compare the `live: true` update with the [public recording](https://pds-e09a0bfc.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did:plc:ghxhnq7kuk2yazw23k3tnoau&collection=uk.co.jedthompson.music.catalogue.recording&rkey=3n5c54naqvk2l). Restore the starting title and check both again. The checked-in example may be older than the live record.
 
-**Stop** with Ctrl+C, then `docker compose -p observe-music down`. This keeps the Docker volume outside Git. Restart with the same commands. Tap can redeliver pending events or print nothing. For a fresh backfill, use a new project name after `-p` in both Docker commands. [Compose](../../compose.yaml) listens on loopback and skips replaying the relay's backlog on startup. A restart can miss edits made while Tap was stopped. Use a fresh backfill to check the current state.
+**Stop** with Ctrl+C, then `docker compose -p observe-music down`. This keeps the Docker volume outside Git. Restart with the same commands. Tap can redeliver pending events or print nothing. For a fresh backfill, use a new project name after `-p` in both Docker commands. [Compose](../../../compose.yaml) listens on loopback and skips replaying the relay's backlog on startup. A restart can miss edits made while Tap was stopped. Use a fresh backfill to check the current state.
 
 ## Live checks · 23 December 2026
 
@@ -69,6 +69,6 @@ From the automated Artist clicks at 03:26:30.576 and 03:26:52.586 UTC to the obs
 
 The independent reviewer reproduced the five-record backfill, checked the live transcript against public reads and found a restart case. Stopping Tap about two seconds after printing left six events in its outbox. Restarting with that volume redelivered IDs 1–6 without another repository fetch. Restarting our first volume showed an empty outbox and no events in five seconds. The indexer must handle repeated deliveries.
 
-`npm run check` passed formatting, lint, TypeScript, 244 tests and both frontend builds. The [three new tests](../../apps/catalogue/events.test.ts) exercise release references, changes at the same address, deletes, unexpected input and invalid records. `npm run complexity` flagged no new functions.
+`npm run check` passed formatting, lint, TypeScript, 244 tests and both frontend builds. The [three new tests](../../../apps/catalogue/events.test.ts) exercise release references, changes at the same address, deletes, unexpected input and invalid records. `npm run complexity` flagged no new functions.
 
 **For [007B](007b-catalogue-index.md).** A malformed record currently triggers an error before acknowledgement. Retrying it could block later changes from that publisher. The indexer needs to distinguish invalid data from a failed database write, check recording references beyond schema validation and acknowledge only after the result is stored. Can a stopped consumer catch up while Tap stays online, and does a fresh rebuild agree with the PDS?

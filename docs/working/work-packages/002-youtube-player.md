@@ -1,6 +1,6 @@
 # 002 · Independent YouTube player
 
-> The standalone player below was folded into [Player](../../README.md#listen-without-signing-in) in 006. The old commands apply to the earlier branch.
+> The standalone player below was folded into [Player](../../../README.md#listen-without-signing-in) in 006. The old commands apply to the earlier branch.
 
 **Milestone 2 · Complete.** Implemented and independently reviewed on `codex/002-youtube-player`, starting at `bcce6266561c7f7e377a1acd649955dfcfde4de6`. Merged into local `main` with Jed's approval.
 
@@ -10,7 +10,7 @@ Open a new player in a fresh browser with the manager and MCP server off. Enter 
 
 ## Scope and acceptance
 
-- Build an independent local browser app in `player/` using the [draft](../library.md), [Lexicons](../../lexicons/uk/co/jedthompson/music/library/) and [examples](../../examples/library/). Generate its own bindings. No dependencies on manager or MCP code, installs, services or storage. See the [player experiments](../player-experiments.md).
+- Build an independent local browser app in `player/` using the [draft](../library.md), [Lexicons](../../../lexicons/uk/co/jedthompson/music/library/) and [examples](../../../examples/library/). Generate its own bindings. No dependencies on manager or MCP code, installs, services or storage. See the [player experiments](../player-experiments.md).
 - Accept only the dedicated test handle. Resolve and verify its identity, page through the three public collections directly from its PDS and make AT URIs inspectable. Keep saves distinct from credits and release associations. Retain valid saves and distinguish partial or malformed reads from empty results.
 - Browse from saves alone. On selecting a track, use any explicit local preference first. Otherwise look up its MusicBrainz recording URL relationships on demand. Rate limit, cache successful results and allow retry. Select a usable YouTube link automatically and offer alternatives when present. Require listener action to play in a visible YouTube embed. Explain the source of each selection.
 - Offer an external YouTube search prefilled with credits and title, and a way to paste a video link, including when the track lacks an ID or discovery fails. Validate URLs and embed only extracted video IDs. Keep unavailable videos and failed lookups recoverable without losing saves or preferences.

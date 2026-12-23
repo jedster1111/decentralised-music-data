@@ -1,8 +1,8 @@
 # Music Lexicon reference
 
-The [Lexicons](../lexicons/uk/co/jedthompson/music/) describe a listener's public library and a publisher's [artist catalogue](#artist-catalogue). The listener keeps one record per explicit save. The publisher maintains an artist profile, recordings and release editions.
+The [Lexicons](../lexicons/uk/co/jedthompson/music/) describe a listener's public library and an [artist catalogue](#artist-catalogue). The listener keeps one record per explicit save. The account that publishes the profile, recordings and release editions is the **publisher**. In the [demo](architecture.md), the band publishes its own catalogue.
 
-[Record types](#record-types) · [Fields](#fields) · [Artist credits](#artist-credits) · [Release context](#release-context) · [Catalogue IDs](#catalogue-ids) · [Examples](#examples) · [Artist catalogue](#artist-catalogue)
+[Record types](#record-types) · [Fields](#fields) · [Artist credits](#artist-credits) · [Release context](#release-context) · [Catalogue IDs](#catalogue-ids) · [Examples](#examples) · [Artist catalogue](#artist-catalogue) · [Current app support](#current-app-support)
 
 ## Record types
 
@@ -41,7 +41,7 @@ Every record includes its full `$type`. A dash means the Lexicon defines no such
 | `version` | — | — | Optional | String, 1–4096 bytes, such as “Live session” |
 | `release` | — | — | Optional | One [release context](#release-context) object |
 
-The [library draft](library.md) also asks writers to use nonblank names, titles and version labels. A length check alone allows whitespace. Omit optional fields when their values are unknown. Player and MCP also skip blank labels and impossible calendar dates. Preserve unfamiliar fields when editing an existing save.
+Use nonblank names, titles and version labels. A length check alone allows whitespace. [Player](../apps/player/library/library.ts) and [Music Library MCP](../mcp/src/saves.ts) skip saves with blank labels or impossible calendar dates. Omit optional fields when their values are unknown. Preserve unfamiliar fields when editing an existing save.
 
 ## Artist credits
 
@@ -66,7 +66,7 @@ Between names, a missing `joinPhrase` adds a comma and a space. An empty string 
 
 ## Catalogue IDs
 
-Each entry is a string of 5–1278 bytes. Artist saves, release saves, credits and release context all use [`uk.co.jedthompson.music.library.defs#catalogueId`](../lexicons/uk/co/jedthompson/music/library/defs.json). The [library rules](library.md#catalogue-ids) give it the form `domain:id`.
+Each entry is a string of 5–1278 bytes. Artist saves, release saves, credits and release context all use [`uk.co.jedthompson.music.library.defs#catalogueId`](../lexicons/uk/co/jedthompson/music/library/defs.json). Use the form `domain:id`. [Player](../shared/identifiers.ts) and [MCP](../mcp/src/saves.ts) check the two parts separately.
 
 - Split at the first colon. The lowercase domain can have up to 253 characters. The nonblank ID can have up to 1024 UTF-8 bytes. In `catalogue.example:Studio:AbC`, preserve `Studio:AbC` exactly.
 - All entries in a list identify the same item. Order carries no preference. Avoid duplicates and preserve unfamiliar IDs.
@@ -122,7 +122,7 @@ In this save of *Nude*, the top-level ID identifies the recording. The two neste
 
 ### A track saved from a catalogue
 
-This [public save](work-packages/005-public-records.md#live-verification) follows the [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json). The listener copies the display details and keeps the same recording address as the publisher's tracklist. A separate save with only a MusicBrainz ID remains distinct even when the titles match.
+This [public save](https://scalycap.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Ajjo5byrotxycqwottwh2tlfd&collection=uk.co.jedthompson.music.library.track&rkey=3n5bzwqyjxs2v) of *Windowlicker* uses the same [recording](../examples/catalogue/recording/3n5byzkyd4k2i.json) address as the [release tracklist](../examples/catalogue/release/3n5byzkyd4l2i.json). The listener copies the display details. A separate save with only a MusicBrainz ID remains distinct even when the titles match.
 
 ```json
 {
@@ -145,7 +145,7 @@ One artist profile lives at `at://<publisher DID>/uk.co.jedthompson.music.catalo
 | --- | --- | --- |
 | [`uk.co.jedthompson.music.catalogue.profile`](../lexicons/uk/co/jedthompson/music/catalogue/profile.json) | Current artist name for this repository. | [The Tide Tables](../examples/catalogue/profile/self.json) |
 | [`uk.co.jedthompson.music.catalogue.recording`](../lexicons/uk/co/jedthompson/music/catalogue/recording.json) | One recording with its current sources. | [North Pier](../examples/catalogue/recording/3n5c54naqvk2l.json) · [Windowlicker](../examples/catalogue/recording/3n5byzkyd4k2i.json) |
-| [`uk.co.jedthompson.music.catalogue.release`](../lexicons/uk/co/jedthompson/music/catalogue/release.json) | One edition with its own running order. | [North Pier (Single)](../examples/catalogue/release/3n5c54naqvl2l.json) · [005 test release](../examples/catalogue/release/3n5byzkyd4l2i.json) |
+| [`uk.co.jedthompson.music.catalogue.release`](../lexicons/uk/co/jedthompson/music/catalogue/release.json) | One edition with its own running order. | [North Pier (Single)](../examples/catalogue/release/3n5c54naqvl2l.json) · [Windowlicker](../examples/catalogue/release/3n5byzkyd4l2i.json) |
 
 | Field | Recording | Release | Type and limits |
 | --- | --- | --- | --- |
@@ -175,24 +175,26 @@ The Tide Tables published the *Windowlicker* test records with an explicit credi
 
 Use the complete `at://<publisher DID>/uk.co.jedthompson.music.catalogue.recording/<TID>` in release tracklists and library tracks. Check the DID, collection and key in addition to the Lexicon's string constraints. Reject handles, queries, fragments and extra path segments. Compare the whole address exactly. Omitting the CID lets a player find new links after the publisher updates the recording.
 
-Player and MCP [read these addresses](../interop/fixtures.ts) alongside domain-prefixed IDs. Player [checks for an existing save](../apps/player/library/recordingWrites.test.ts) by exact identifier before creating a track. Editing its release preserves the recording address. MCP returns the references unchanged. Both skip a save containing a malformed recording address, even alongside a valid ID. The [numeric domain case](work-packages/004c-reader-interoperability.md#what-survived) remains open. Player accepts `catalogue.123:x` and MCP rejects it.
+Player and MCP read these addresses alongside domain-prefixed IDs. MCP returns the references unchanged. The [reader tests](../interop/fixtures.ts) cover three cases worth checking when exchanging saves.
+
+- Both readers skip the entire save if a recording address is malformed, even alongside a valid ID.
+- Player accepts `catalogue.123:x`. MCP skips a save containing this ID because its domain check rejects the numeric final label.
+- Both readers recognise the trial collection `example.music.recording`. It lies outside these Lexicons. Player [blocks public creation, edits and removal](../apps/player/library/recordingWrites.test.ts) of saves containing a trial reference.
 
 ### Current app support
 
-The [Tap observer](work-packages/007a-observe-tap.md#try-it-locally) prints the test publisher's profile, recording and release events. It checks the record keys and generated schemas, and shows release track addresses as supplied. It keeps no searchable copy.
+The [prototype apps](architecture.md) limit writes to the test publisher (`thetidetables.bsky.social`) and listener (`music-data-test.bsky.social`).
 
-The [Catalogue index](work-packages/007b-catalogue-index.md#try-it-locally) stores records by full AT URI with their CID and value. It checks the generated schemas and record keys, rejects blank names and titles, validates explicit credits and requires every track to be a catalogue recording address. Releases can arrive before their recordings. Catalogue keeps the complete tracklist in order, including repeats and references to other publishers. A deletion or invalid replacement removes the old version from local reads.
+**Publishing.** [Artist](../apps/artist/publish.ts) creates a recording and a one-track release with fresh TIDs in one batch. Both use the profile credit. The release title defaults to the track title. Editing a recording's title or sources keeps its address, explicit credits and release intact. Removing the last link sets `sources` to `[]`. The editor accepts [direct Apple Music song and YouTube video links](../shared/providers.ts) and keeps existing unfamiliar links if left in place. The Lexicon permits other URI schemes and providers.
 
-[Discovery mode](work-packages/007d-discover-publishers.md#try-it-locally) asks Tap to find repositories using the profile collection. For this trial, Catalogue lists a publisher only after receiving a valid `self` profile and an active account event. An explicit credit alone creates no search result. Configured mode tracks the test publisher and accepts profiles from older indexes without account data. Both modes hide profiles when Tap reports inactivity. This search rule leaves the shared records unchanged.
+**Indexing.** [Catalogue](../apps/catalogue/events.ts) checks keys and schemas, rejects blank names and titles, validates explicit credits and requires every track to be a catalogue recording address. It stores the CID and value under each full AT URI. A deletion or invalid replacement removes the previous value from local reads. The [Catalogue API](catalogue-api.md) preserves track order, repeats and references to other publishers. A missing recording gives `recording: null`. A recording with no links has `sources: []`.
 
-The [Catalogue API](catalogue-api.md) searches indexed profiles and reads releases by full address. It resolves each credit from its own record and repository. Each track keeps its position and address even when the recording is missing. The API uses `recording: null` for that case. An indexed recording with no links returns `sources: []`.
+The standalone [Tap observer](../apps/catalogue/observe.ts) checks the test publisher’s record keys and schemas and prints release track addresses as supplied. It keeps no searchable copy.
 
-[Artist](../apps/artist/publish.ts) publishes a recording and a one-track release with fresh TIDs in one batch. Both use the profile credit. The release title defaults to the track title. Editing a recording changes its title or source list at the existing address. The release title, tracklist and explicit credits stay intact. Removing the last link sets `sources` to `[]`. The editor accepts [direct Apple Music song and YouTube video links](../shared/providers.ts) and keeps existing unfamiliar links if left in place. The Lexicon permits other URI schemes and providers.
+**Artist search.** The [index](../apps/catalogue/index.ts) lists publishers by their `self` profile. An explicit credit alone creates no search result. [Discovery](running-catalogue.md#discover-publishers) requires an active account event from Tap. [Configured mode](running-catalogue.md#track-one-publisher) follows the test publisher and accepts a profile without account data. Both hide profiles when Tap reports inactivity.
 
-By default, [Player](../apps/player/catalogue/ArtistRelease.tsx) reads the test publisher's one-track releases directly and joins each single to its recording by exact address. In the [local Catalogue demo](work-packages/007e-player-catalogue.md#try-it-locally), Player searches indexed profiles by name, distinguishes publishers by DID and opens an edition by its full AT URI. It shows tracks in order, including repeats and missing recordings. The publisher, release credit and each recording credit can differ.
+**Browsing.** By default, [Player](../shared/catalogue.ts) reads the test publisher's singles directly, matching each recording by exact address. In development, the [indexed browser](../apps/player/catalogue/CatalogueBrowser.tsx) searches profiles by name, distinguishes publishers by DID and opens a full tracklist by release AT URI.
 
-The demo allows track saves only when both the edition and recording belong to the test publisher and the recording credit is available. The listener keeps the recording AT URI in `catalogueIds` and copies the recording title, resolved recording credits and release title. Saving a track creates no release save.
+**Saving.** In either catalogue view, the signed-in listener can save a track only when the test publisher owns both the edition and recording and the recording credit is available. Player [copies](../apps/player/catalogue/trackFromSingle.ts) the recording title, resolved recording credits and release title as displayed. Indexed details can lag behind an edit. Player [checks the listener's repository](../apps/player/library/publishSave.ts) for the exact recording AT URI before creating the track save and reads the collection back to verify it. Changing the associated release preserves the recording address in `catalogueIds`.
 
-Player can display a library track with no credit, release or recognised ID. [Playback](../apps/player/playback/Playback.tsx) reads the saved credit and follows only a top-level recording address for the test publisher. It checks the current recording on selection, independently of the profile and release. Apple playback uses the region and song ID from a direct HTTPS song URL on `music.apple.com`. YouTube can use publisher links, a MusicBrainz recording lookup or a listener-supplied link. Browser preferences use the save's AT URI and stay outside public records.
-
-The [004C reader trial](work-packages/004c-reader-interoperability.md#what-survived) and local demos also use `example.music.recording`. That collection remains read-only in Player. The [artist catalogue draft](artist-catalogue.md) discusses additional ideas such as DIDs in credits. Only the fields above are defined by these Lexicons.
+**Playback.** Player can display a saved track with no credit, release or recognised ID. [Listen](../apps/player/playback/Playback.tsx) uses the first top-level recording address for the test publisher. It reads the current recording directly from the publisher's repository, independently of Catalogue, the profile and the release. Apple Music uses the region and song ID from a direct HTTPS song URL on `music.apple.com`. YouTube can use publisher links, a MusicBrainz recording lookup or a listener-supplied link. Browser preferences use the save's AT URI and stay outside public records.

@@ -6,7 +6,7 @@
 
 ## Scope
 
-Try Tap's [signal collection and record filters](https://github.com/bluesky-social/indigo/blob/main/cmd/tap/README.md#network-boundary-modes) with the current [catalogue collections](../lexicons.md#artist-catalogue).
+Try Tap's [signal collection and record filters](https://github.com/bluesky-social/indigo/blob/main/cmd/tap/README.md#network-boundary-modes) with the current [catalogue collections](../../lexicons.md#artist-catalogue).
 
 ```env
 TAP_SIGNAL_COLLECTION=uk.co.jedthompson.music.catalogue.profile
@@ -34,13 +34,13 @@ docker compose -p music-trial -f compose.yaml -f compose.discovery.yaml up --wai
 npm run catalogue -- discover .catalogue/trial.sqlite
 ```
 
-In another terminal, follow the [007C HTTP walkthrough](../catalogue-api.md#follow-a-release). Retry the search for up to 30 seconds. The release and recording can arrive separately. A timeout leaves discovery inconclusive. Stop Catalogue with Ctrl+C and stop Tap promptly to limit relay traffic.
+In another terminal, follow the [007C HTTP walkthrough](../../catalogue-api.md#follow-a-release). Retry the search for up to 30 seconds. The release and recording can arrive separately. A timeout leaves discovery inconclusive. Stop Catalogue with Ctrl+C and stop Tap promptly to limit relay traffic.
 
 ```sh
 docker compose -p music-trial -f compose.yaml -f compose.discovery.yaml down
 ```
 
-The [override](../../compose.discovery.yaml) selects repositories by profile collection. The [consumer](../../apps/catalogue/tap.ts) uses only the event channel in `discover` mode. Avoid `start` and the observer on this volume because both explicitly register a publisher. Keep the volume with its matching SQLite file for restarts. Tap skips relay replay, so rebuild with a fresh pair if either copy is missing or a change may have happened while Tap was stopped.
+The [override](../../../compose.discovery.yaml) selects repositories by profile collection. The [consumer](../../../apps/catalogue/tap.ts) uses only the event channel in `discover` mode. Avoid `start` and the observer on this volume because both explicitly register a publisher. Keep the volume with its matching SQLite file for restarts. Tap skips relay replay, so rebuild with a fresh pair if either copy is missing or a change may have happened while Tap was stopped.
 
 ## Live checks · 23 December 2026
 
@@ -59,7 +59,7 @@ The original CID returned. Two Docker samples during this trial showed 10.46–1
 
 ## Review and handoff
 
-The [index](../../apps/catalogue/index.ts) keeps account activity separately from source records. A SQLite view lists valid `self` profiles with a positive active identity event. Configured mode also accepts unknown activity for older copies. Both modes hide inactive profiles. A direct release lookup can still return tracks and explicit credits. The view is recreated on live startup so changing the trial rule leaves the source records intact.
+The [index](../../../apps/catalogue/index.ts) keeps account activity separately from source records. A SQLite view lists valid `self` profiles with a positive active identity event. Configured mode also accepts unknown activity for older copies. Both modes hide inactive profiles. A direct release lookup can still return tracks and explicit credits. The view is recreated on live startup so changing the trial rule leaves the source records intact.
 
 The live edit trial used an initial build that keyed activity by DID. The final build keys activity by profile URI for direct lookup. The independent reviewer used a second fresh pair on this build. Search was empty at 2.569 seconds, found The Tide Tables at **2.710 seconds** and returned complete releases at 2.746 seconds. Searching for Aphex Twin returned no profile. All five records in both trials matched the configured copy by URI, CID and value after restoration. Serving the reviewer's index offline repeated the same lookup.
 

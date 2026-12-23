@@ -12,11 +12,11 @@ I saved the studio recording of *North Pier* from *Low Water*. Can I see it in t
 
 ## Give all three readers the same records
 
-Use one set of simulated repository responses through the clients' own read paths. Start with the confirmed track value in [004B's fixtures](../../demos/north-pier/fixtures.js). Use the existing test account's DID in the simulated listener envelope so the account checks stay intact. Keep the same save URI across variants. Share test data and expected results, keeping each reader independently implemented and buildable.
+Use one set of simulated repository responses through the clients' own read paths. Start with the confirmed track value in [004B's fixtures](../../../demos/north-pier/fixtures.js). Use the existing test account's DID in the simulated listener envelope so the account checks stay intact. Keep the same save URI across variants. Share test data and expected results, keeping each reader independently implemented and buildable.
 
 | Case | What to verify |
 | --- | --- |
-| [Original title and credit](../../examples/library/track/3jzfcijpj2z2c.json) only | The save stays visible and unmatched. Identical text cannot establish A. |
+| [Original title and credit](../../../examples/library/track/3jzfcijpj2z2c.json) only | The save stays visible and unmatched. Identical text cannot establish A. |
 | A alone | All three retain the save and the exact recording URI without contacting the band. The anniversary remaster B remains distinct. |
 | Conventional IDs alone, then mixed with A in either order | Use a synthetic MusicBrainz ID that identifies A exactly. Preserve unfamiliar domain IDs, including case and extra colons in their suffixes. Order changes neither membership nor discovery. |
 | A and B on separate saves | Each exact URI finds only its own save. Keep both listener addresses. A MusicBrainz ID [shared across masters](../artist-catalogue.md#matching-across-catalogues) cannot tell them apart. Demonstrate that ambiguity separately. |
@@ -27,11 +27,11 @@ For this trial, use DID-based record addresses in the illustrative `example.musi
 
 ## What each client must demonstrate
 
-- **Manager.** Exercise [repository reads](../../apps/player/reader/repository.ts), [display](../../apps/player/library/LibraryView.tsx) and the [membership index](../../apps/player/library/membership.ts). Inspect the recording reference without treating `at` as a catalogue domain. A valid mixed save still counts as saved in MusicBrainz search. A partial read cannot establish absence.
-- **MCP server.** Exercise [get_library](../../mcp/src/library.ts) through the tool. Check the track count, listener URI, returned identifiers and completeness or issues. A credit or release association creates no extra save.
+- **Manager.** Exercise [repository reads](../../../apps/player/reader/repository.ts), [display](../../../apps/player/library/LibraryView.tsx) and the [membership index](../../../apps/player/library/membership.ts). Inspect the recording reference without treating `at` as a catalogue domain. A valid mixed save still counts as saved in MusicBrainz search. A partial read cannot establish absence.
+- **MCP server.** Exercise [get_library](../../../mcp/src/library.ts) through the tool. Check the track count, listener URI, returned identifiers and completeness or issues. A credit or release association creates no extra save.
 - **Side A.** Exercise [library loading](006-player-artist.md#earlier-apps) and [track selection](006-player-artist.md#earlier-apps). A alone stays selectable without a MusicBrainz request. A mixed save uses only its MusicBrainz ID for existing video discovery. Stub that lookup and check that preferences still belong to the listener save URI.
 
-Keep the experiment read-only. The manager uses [readSave](../../apps/player/library/library.ts) during [creation](../../apps/player/library/publishSave.ts) and [edits](../../apps/player/library/editTrack.ts) too. Verify that the trial cannot enable writes of experimental references or silently strip them. Keep existing saves and ordinary operations working. Use no live requests, sign-in or public writes. Leave the [library draft](../library.md), Lexicons and published examples unchanged. Defer migration, matching by listener confirmation, artist lookups and new playback integrations.
+Keep the experiment read-only. The manager uses [readSave](../../../apps/player/library/library.ts) during [creation](../../../apps/player/library/publishSave.ts) and [edits](../../../apps/player/library/editTrack.ts) too. Verify that the trial cannot enable writes of experimental references or silently strip them. Keep existing saves and ordinary operations working. Use no live requests, sign-in or public writes. Leave the [library draft](../library.md), Lexicons and published examples unchanged. Defer migration, matching by listener confirmation, artist lookups and new playback integrations.
 
 ## Verification and handoff
 
@@ -54,15 +54,15 @@ Look for **A alone** in each client's output. Compare these two addresses, then 
 | Listener's save | `at://did:plc:jjo5byrotxycqwottwh2tlfd/uk.co.jedthompson.music.library.track/3jzfcijpj2z2e` |
 | The Tide Tables' studio recording A | `at://did:web:tidetables.example/example.music.recording/A` |
 
-The [manager](../../apps/player/reader/interoperability.test.tsx) opens the save and prints its **Recording AT URI** label and record. With A alone, the MusicBrainz result has no matching ID. Add `musicbrainz.org:11111111-2222-4333-8444-555555555555` and the result says **✓ In library** in either order.
+The [manager](../../../apps/player/reader/interoperability.test.tsx) opens the save and prints its **Recording AT URI** label and record. With A alone, the MusicBrainz result has no matching ID. Add `musicbrainz.org:11111111-2222-4333-8444-555555555555` and the result says **✓ In library** in either order.
 
-The [MCP client](../../mcp/test/interoperability.mjs) calls `get_library` over the SDK's in-memory transport. For A alone the result has one track, no artists or releases, `complete: true` and no issues. The tool preserves the listener URI and the original identifier order in both text and structured output.
+The [MCP client](../../../mcp/test/interoperability.mjs) calls `get_library` over the SDK's in-memory transport. For A alone the result has one track, no artists or releases, `complete: true` and no issues. The tool preserves the listener URI and the original identifier order in both text and structured output.
 
 [Side A](006-player-artist.md#earlier-apps) opens the library and selects *North Pier*. It shows **The Tide Tables · Low Water** and both addresses. A alone triggers no discovery. Either mixed order sends just the UUID to the stub once. The stub returns no links. A pasted video preference follows the listener's address when the ID list changes and stays off the remaster.
 
 ## What survived
 
-We ran the original readers before editing them and replayed the [same inputs](../../interop/fixtures.ts) after the changes. The reviewer also replayed the 30 cases against the starting commit. Each cell shows **before → after**. A skipped record makes the manager warn by address, MCP report `complete: false` with a count per affected collection, and Side A show the skip count for that collection.
+We ran the original readers before editing them and replayed the [same inputs](../../../interop/fixtures.ts) after the changes. The reviewer also replayed the 30 cases against the starting commit. Each cell shows **before → after**. A skipped record makes the manager warn by address, MCP report `complete: false` with a count per affected collection, and Side A show the skip count for that collection.
 
 | Simulated input | Manager | MCP | Side A |
 | --- | --- | --- | --- |
@@ -80,12 +80,12 @@ We ran the original readers before editing them and replayed the [same inputs](.
 
 **What disappears?** Pair the good MusicBrainz ID with `at://did:web:host.example/example.host.audio/3jzfcijpj2z2a`. Every reader skips the whole *North Pier* save, including the good ID. The manager can't establish absence or offer an add from that partial read. The same happens with a release URI, handle, missing key, malformed DID or escape, extra path, query, fragment or reserved key. None displaces *First Ferry*.
 
-**Where do they disagree?** For `[A, "catalogue.123:x"]` the manager indexes both identifiers. Anyone asking MCP or browsing Side A loses *North Pier*. We also tried `catalogue.123:x` alone at `3925487` and reproduced the split. The [manager](../../shared/identifiers.ts) accepts a numeric final domain label. [MCP](../../mcp/src/saves.ts) and [Side A](006-player-artist.md#earlier-apps) use handle validation, which requires that label to start with a letter. The extra case records this difference without changing conventional validation.
+**Where do they disagree?** For `[A, "catalogue.123:x"]` the manager indexes both identifiers. Anyone asking MCP or browsing Side A loses *North Pier*. We also tried `catalogue.123:x` alone at `3925487` and reproduced the split. The [manager](../../../shared/identifiers.ts) accepts a numeric final domain label. [MCP](../../../mcp/src/saves.ts) and [Side A](006-player-artist.md#earlier-apps) use handle validation, which requires that label to start with a letter. The extra case records this difference without changing conventional validation.
 
 ## Independent review and checks
 
 - The reviewer inspected the diff from `3925487` through `793f324`, then checked the extra case in `e15d586`. They reran the comparison and verified byte-identical simulated responses for the disputed case. No blocker for the read-only experiment.
-- The manager's original preparation check left an already built retry unchecked. Allowing repository reads of A also made removal possible. We now check the actual candidate before creation and the existing value before edits or removal. The [write tests](../../apps/player/library/recordingWrites.test.ts) cover these paths and a stale edit missing A. A conventional duplicate still finds the existing mixed save. The reviewer's separate probe used 16 simulated GETs and observed zero writes, including with stale edit and removal inputs.
+- The manager's original preparation check left an already built retry unchecked. Allowing repository reads of A also made removal possible. We now check the actual candidate before creation and the existing value before edits or removal. The [write tests](../../../apps/player/library/recordingWrites.test.ts) cover these paths and a stale edit missing A. A conventional duplicate still finds the existing mixed save. The reviewer's separate probe used 16 simulated GETs and observed zero writes, including with stale edit and removal inputs.
 - The comparison runs 36 manager tests, one MCP test covering all 31 inputs and 37 player tests. Unexpected fetches fail the checks even when a reader catches a request error. Each client builds its own bindings and implements its own reader. They share the simulated repository and test expectations.
 - `npm run check` passed 171 manager tests, `npm --prefix mcp run check` passed 14 MCP tests and `npm --prefix player run check` passed 73 player tests. All three built independently. `npm run complexity` flagged four unchanged functions in seeding, release edits and catalogue requests. No changed function was above 10.
 

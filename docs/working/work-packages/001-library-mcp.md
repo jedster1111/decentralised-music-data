@@ -14,7 +14,7 @@ Then ask the same agent to show the public record addresses supporting its answe
 
 Start with one read-only tool, `get_library(handle)`. For this milestone, accept only the dedicated public test account `music-data-test.bsky.social`. Return structured artist, release and track saves with their AT URIs. Preserve credits, catalogue references and missing optional fields. Make incomplete reads visible to the caller.
 
-Read directly from the listener's PDS using the [library draft](../library.md), [Lexicons](../../lexicons/uk/co/jedthompson/music/library/) and [examples](../../examples/library/). Keep the server independently buildable. Use the public contract to implement the reader without importing the manager's code or generated bindings. No sign-in, write tools, catalogue searches or playback.
+Read directly from the listener's PDS using the [library draft](../library.md), [Lexicons](../../../lexicons/uk/co/jedthompson/music/library/) and [examples](../../../examples/library/). Keep the server independently buildable. Use the public contract to implement the reader without importing the manager's code or generated bindings. No sign-in, write tools, catalogue searches or playback.
 
 ## How to verify
 
@@ -26,11 +26,11 @@ Read directly from the listener's PDS using the [library draft](../library.md), 
 
 ## Try it locally
 
-From the repository root with Node 26 and npm 12, run `npm --prefix mcp ci`, then `npm --prefix mcp run check`. Run `npm --prefix mcp run demo` to see the live result. To ask the questions above in a chat, [configure a local MCP client](../../mcp/README.md) to launch `node` with the absolute path to `mcp/dist/index.js`.
+From the repository root with Node 26 and npm 12, run `npm --prefix mcp ci`, then `npm --prefix mcp run check`. Run `npm --prefix mcp run demo` to see the live result. To ask the questions above in a chat, [configure a local MCP client](../../../mcp/README.md) to launch `node` with the absolute path to `mcp/dist/index.js`.
 
 ## Live demo
 
-On 21 December 2026 the [demo client](../../mcp/demo.mjs) discovered only `get_library`. The tool returned `complete: true`, no issues and eight saves. For a second check, an MCP client launched a standalone build over stdio outside the manager. All eight AT URIs and full record values matched separate `listRecords` requests to the account's PDS with a page size of two.
+On 21 December 2026 the [demo client](../../../mcp/demo.mjs) discovered only `get_library`. The tool returned `complete: true`, no issues and eight saves. For a second check, an MCP client launched a standalone build over stdio outside the manager. All eight AT URIs and full record values matched separate `listRecords` requests to the account's PDS with a page size of two.
 
 **Agent answer.** You saved **Radiohead** as an artist. They also appear on *Nude*. The other artists credited on your tracks are **Aphex Twin**, **Queen**, **David Bowie** and **The Tide Tables**. *Under Pressure* credits Queen and David Bowie separately. Noah and the Whale appear on a saved release only. David Bowie and The Tide Tables are credited by name without an artist ID.
 
@@ -56,6 +56,6 @@ On 21 December 2026 the [demo client](../../mcp/demo.mjs) discovered only `get_l
 - The server build and all 13 tests passed with `npm --prefix mcp run check`. They also passed after a separate `npm ci` in a temporary copy with only the server, shared Lexicons and examples. The in-memory MCP client exercised discovery, invocation, restricted input, empty results, partial failures, pagination and duplicate addresses. Prettier passed and no handwritten MCP function scored above 10 for complexity.
 - The manager's `npm run check` passed all 131 tests and its production build. The independent reviewer reran the server tests, checked the demo and evidence table, and reported no remaining findings.
 
-**Limits.** The live checks used SDK clients. Jed's own chat client setup remains untested. Public saves can change between requests. The [server limits](../../mcp/README.md#interpreting-a-result) bound requests to the test account, ten pages per collection and twenty seconds overall. If the artist read is incomplete, a missing artist save cannot establish that the artist appears only in credits.
+**Limits.** The live checks used SDK clients. Jed's own chat client setup remains untested. Public saves can change between requests. The [server limits](../../../mcp/README.md#interpreting-a-result) bound requests to the test account, ten pages per collection and twenty seconds overall. If the artist read is incomplete, a missing artist save cannot establish that the artist appears only in credits.
 
-**Follow-up discussion.** Jed asked whether every tool call reloads the library. Each invocation [reads the three collections in parallel](../../mcp/src/library.ts) and [follows each cursor](../../mcp/src/repository.ts). The server keeps no library cache between calls. We discussed Tap for maintaining a mirror. The eight-save demo leaves open how long a large library would take to fetch and how much of the agent's context the result would consume.
+**Follow-up discussion.** Jed asked whether every tool call reloads the library. Each invocation [reads the three collections in parallel](../../../mcp/src/library.ts) and [follows each cursor](../../../mcp/src/repository.ts). The server keeps no library cache between calls. We discussed Tap for maintaining a mirror. The eight-save demo leaves open how long a large library would take to fetch and how much of the agent's context the result would consume.

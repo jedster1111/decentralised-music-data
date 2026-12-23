@@ -28,7 +28,7 @@ These are inferences from the linked checks and sources. Assume the original app
 
 A track’s [AT URI](https://atproto.com/specs/at-uri-scheme) identifies a publication. Its content identifier (CID) identifies one version of the record. The audio blob CID identifies exact bytes. Two encodings of one recording can have different file CIDs.
 
-[*North Pier*](../../examples/library/track/3jzfcijpj2z2c.json) has no recording ID. A listener-confirmed publication would give a player a starting point. It still wouldn't establish that tomorrow’s audio is the performance they chose. On *Library Music Sampler*, [all 14 addresses resolved but none of the referenced versions matched](003-public-trace.md#can-a-new-app-find-the-album). We couldn't recover the referenced version of *Run* from its PDS. Another album matched 15 out of 15.
+[*North Pier*](../../../examples/library/track/3jzfcijpj2z2c.json) has no recording ID. A listener-confirmed publication would give a player a starting point. It still wouldn't establish that tomorrow’s audio is the performance they chose. On *Library Music Sampler*, [all 14 addresses resolved but none of the referenced versions matched](003-public-trace.md#can-a-new-app-find-the-album). We couldn't recover the referenced version of *Run* from its PDS. Another album matched 15 out of 15.
 
 Try one read-only comparison with a current match, a changed reference and *North Pier* left unresolved. Show which version the player can substantiate before offering playback. Keep any test choices local. This would tell us when a listener needs to intervene before we consider a shared reference. An [artist’s edition](https://github.com/zzstoatzz/plyr.fm/blob/283e04b25d50b133f623643cd04205b3c55e97c8/app/lexicons/release.json#L8-L41) also differs from our [across-edition release save](../library.md#musicbrainz-mapping).
 
@@ -60,7 +60,7 @@ Imagine a small band selling an album directly. A fan wants those songs in their
 ### Practical checks
 
 - Trace one real, openly playable artist track from its AT URI to the public record on the artist's PDS. Compare what a client can obtain directly with what the original service supplies. Record the steps, dependencies and observed result. Distinguish finding a URL from successfully playing audio. If a step fails, show where and why, or mark the cause unknown.
-- Compare that trace with the fictional [North Pier save](../../examples/library/track/3jzfcijpj2z2c.json) and the [library draft](../library.md). The save has a title and artist credit but no catalogue ID. What would let a player reliably connect it to an artist's publication? A matching name alone cannot establish identity.
+- Compare that trace with the fictional [North Pier save](../../../examples/library/track/3jzfcijpj2z2c.json) and the [library draft](../library.md). The save has a title and artist credit but no catalogue ID. What would let a player reliably connect it to an artist's publication? A matching name alone cannot establish identity.
 - Walk through a hypothetical purchase of *North Pier* using the [distribution notes](../music-distribution.md). Identify who could verify the purchase after the storefront closes and who could still supply the audio. Label untested steps explicitly.
 
 Keep live checks read-only and use publicly accessible material. Leave publishing, purchases, paid access tests, new application code and shared record changes for separate decisions. Surface concrete gaps before proposing a new format.

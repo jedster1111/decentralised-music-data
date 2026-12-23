@@ -1,6 +1,6 @@
 # Music Library MCP server
 
-Ask an agent about the public saves of `music-data-test.bsky.social`. This local stdio server offers one read-only tool, `get_library(handle)`. You can leave the manager closed. No sign-in or catalogue access is needed.
+Ask an agent about the public saves of `music-data-test.bsky.social`. This local stdio server offers one read-only tool, `get_library(handle)`. It works without Player, Artist, Catalogue or a sign-in.
 
 ## Build and test offline
 
@@ -42,7 +42,7 @@ Ask the agent these questions.
 
 ## Interpreting a result
 
-Each entry in `artists`, `releases` or `tracks` contains its `uri` and original record `value`. Only `artists` establishes artist saves. Use `tracks[].value.artistCredits` for track credits. A release credit or a track’s associated release creates no additional save. The [library draft](../docs/library.md) explains the optional fields.
+Each entry in `artists`, `releases` or `tracks` contains its `uri` and original record `value`. Only `artists` establishes artist saves. Use `tracks[].value.artistCredits` for track credits. A release credit or a track’s associated release creates no additional save. The [Lexicon reference](../docs/lexicons.md#fields) explains the optional fields.
 
 Check `complete` before drawing conclusions about missing saves. When false, `issues` identifies the affected collections. The tool keeps readable saves and flags malformed records, repeated addresses and interrupted pagination. An empty, complete library has three empty arrays and no issues. Reads span separate requests, so concurrent edits may still affect the result.
 

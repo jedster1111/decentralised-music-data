@@ -19,7 +19,7 @@ Build a small local browser player. Give Jed a simple control to simulate the ba
 ## Scope and acceptance
 
 - Use the [004A catalogue draft](../artist-catalogue.md#each-edition-has-its-own-running-order) as local test data. Reconstruct the three ordered releases from their recording references. Only A and B need audio. Use short original or cleared local samples, the same audio for A at both distributors and a distinguishable version for B. Label the simulation clearly.
-- Start with a separate [confirmed save of A](../artist-catalogue.md#one-list-of-recording-identifiers) at a stable fictional listener AT URI. Keep its address and contents and all three tracklists unchanged throughout. The [existing title-only example](../../examples/library/track/3jzfcijpj2z2c.json) must stay unmatched. Test it separately.
+- Start with a separate [confirmed save of A](../artist-catalogue.md#one-list-of-recording-identifiers) at a stable fictional listener AT URI. Keep its address and contents and all three tracklists unchanged throughout. The [existing title-only example](../../../examples/library/track/3jzfcijpj2z2c.json) must stay unmatched. Test it separately.
 - Read the save, follow the band's recording URI and resolve its [current sources](../artist-catalogue.md#where-can-i-hear-north-pier) independently of the manager, MCP server and Side A. The simulation changes the data the player reads. The player must discover the new source from that data. Keep provider references out of the save.
 - Distinguish a provider the player doesn't support, a listed source that fails to play, an empty list and an unreadable recording. Don't offer stale audio as a current source after refresh. Keep all requests local.
 - Leave the [three existing readers](004a-artist-catalogue.md#listener-reference-check), shared library draft, Lexicons and existing examples unchanged. No artist publishing UI, live repositories, authentication, public writes, real provider integrations, payments or migration. Raise any proposed shared format change with Jed using the concrete case that exposed it.
@@ -41,7 +41,7 @@ npm --prefix demos/north-pier start
 
 Open [North Pier](http://127.0.0.1:5175/). The server starts with Harbour Audio. All tabs on that server share the same simulated band. For a fresh run from source, stop the server with Ctrl+C and use `npm --prefix demos/north-pier run dev`.
 
-The [audio generator](../../demos/north-pier/render-audio.js) renders an original 20-second instrumental twice. Both distributors serve the same studio WAV. The remaster brings the bell melody forward, adds stereo echoes and brightens the percussion.
+The [audio generator](../../../demos/north-pier/render-audio.js) renders an original 20-second instrumental twice. Both distributors serve the same studio WAV. The remaster brings the bell melody forward, adds stereo echoes and brightens the percussion.
 
 1. Play **North Pier**. Look for **Saved** on *Low Water* track 3 and the single's track 1. Open **View records** to compare the listener's save with the band's recording A.
 2. Under **Band simulation**, select **New distributor**. Press **Refresh catalogue**, then play the saved track. The source changes from Harbour Audio to Beacon Audio. In **View records** only A's `sources` have changed.

@@ -1,16 +1,16 @@
 # A listener's library
 
-**Discussion draft.** Each record in the listener's public repository means “I keep this item in my library.” Anyone may retain copies, including dates, after deletion. See the [Lexicon reference](lexicons.md) for the fields and limits in `uk.co.jedthompson.music.library`.
+**Discussion draft.** Each record in the listener's public repository means “I keep this item in my library.” Anyone may retain copies, including dates, after deletion. See the [Lexicon reference](../lexicons.md) for the fields and limits in `uk.co.jedthompson.music.library`.
 
 ## What belongs in each collection?
 
 | Collection | What a save means | Example |
 | --- | --- | --- |
-| [artist](../lexicons/uk/co/jedthompson/music/library/artist.json) | Keep a performer or group in my library, even if I haven't saved any of their music. No notifications implied. | [Radiohead](../examples/library/artist/3jzfcijpj2z2a.json) |
-| [release](../lexicons/uk/co/jedthompson/music/library/release.json) | Keep an album, EP or single across editions. | [In Rainbows](../examples/library/release/3jzfcijpj2z2b.json) |
-| [track](../lexicons/uk/co/jedthompson/music/library/track.json) | Keep a particular recording, wherever it appears. A live performance and a studio recording are distinct. | [Bohemian Rhapsody](../examples/library/track/3jzfcijpj2z2d.json) |
+| [artist](../../lexicons/uk/co/jedthompson/music/library/artist.json) | Keep a performer or group in my library, even if I haven't saved any of their music. No notifications implied. | [Radiohead](../../examples/library/artist/3jzfcijpj2z2a.json) |
+| [release](../../lexicons/uk/co/jedthompson/music/library/release.json) | Keep an album, EP or single across editions. | [In Rainbows](../../examples/library/release/3jzfcijpj2z2b.json) |
+| [track](../../lexicons/uk/co/jedthompson/music/library/track.json) | Keep a particular recording, wherever it appears. A live performance and a studio recording are distinct. | [Bohemian Rhapsody](../../examples/library/track/3jzfcijpj2z2d.json) |
 
-All three examples include a MusicBrainz reference. [North Pier](../examples/library/track/3jzfcijpj2z2c.json) shows how to save a track without a known catalogue ID.
+All three examples include a MusicBrainz reference. [North Pier](../../examples/library/track/3jzfcijpj2z2c.json) shows how to save a track without a known catalogue ID.
 
 Saving *In Rainbows* adds one release. A player can show its tracks and include Radiohead in a derived artist browser. Neither creates additional saves. Removing the album leaves explicit artist and track saves alone. Listening history must also survive removal.
 
@@ -76,9 +76,9 @@ The library names describe what a listener keeps. Use the following MusicBrainz 
 
 An artist, release, track or individual artist credit may have a `catalogueIds` array with up to 32 strings. A track's release context can also carry IDs. For domain-prefixed IDs, split each string at the **first colon only**. For example, `catalogue.example:album:482` identifies `album:482` in `catalogue.example`. Preserve the suffix exactly, including case and any further colons.
 
-A track's top-level list also accepts [DID-based recording AT URIs](lexicons.md#recording-addresses). Keep each full address as a single identifier. A track can use both forms for the same recording, in either order. The [Windowlicker example](lexicons.md#a-track-saved-from-a-catalogue) points straight to the publisher's recording. Changing a source there leaves the listener's save intact.
+A track's top-level list also accepts [DID-based recording AT URIs](../lexicons.md#recording-addresses). Keep each full address as a single identifier. A track can use both forms for the same recording, in either order. The [Windowlicker example](../lexicons.md#a-track-saved-from-a-catalogue) points straight to the publisher's recording. Changing a source there leaves the listener's save intact.
 
-Start with [the album example](../examples/library/release/3jzfcijpj2z2b.json). Suppose a second catalogue identifies the same album across editions. After confirming the match, update just the following field in the existing record. The second catalogue is fictional.
+Start with [the album example](../../examples/library/release/3jzfcijpj2z2b.json). Suppose a second catalogue identifies the same album across editions. After confirming the match, update just the following field in the existing record. The second catalogue is fictional.
 
 ```json
 {
@@ -91,7 +91,7 @@ Start with [the album example](../examples/library/release/3jzfcijpj2z2b.json). 
 
 A player that understands only the second catalogue can now resolve the album. The AT URI and save date stay the same. The record's content hash changes. If a match proves wrong, remove that ID. If none remain, omit `catalogueIds`. A temporary lookup failure alone changes nothing.
 
-The following rules supplement the [Lexicon](../lexicons/uk/co/jedthompson/music/library/defs.json).
+The following rules supplement the [Lexicon](../../lexicons/uk/co/jedthompson/music/library/defs.json).
 
 - Use a stable lowercase domain of up to 253 characters and a nonblank ID of up to 1024 UTF-8 bytes. Treat the domain as an identifier, never as an instruction to fetch a URL. Preserve unfamiliar catalogue IDs. Order has no meaning. Avoid duplicate strings.
 - For `musicbrainz.org`, use the lowercase hyphenated UUID of the corresponding entity in the mapping above.

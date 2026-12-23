@@ -1,12 +1,13 @@
 # Working with Jed
 
 For prototype work, read the [README](README.md), [Lexicon reference](docs/lexicons.md),
-[library draft](docs/library.md), [prototype plan](docs/implementation-plan.md)
-and [decision notes](docs/decisions.md).
+[library draft](docs/working/library.md), [prototype plan](docs/working/implementation-plan.md)
+and [decision notes](docs/working/decisions.md).
 Follow the plan's link to the current work package. Check the current code and examples against those notes.
 The manager history and archive describe earlier experiments.
 
 - Start from Jed's current request. The plan is a handoff between chats. A suggested next step or a future idea doesn't authorize implementation or settle a design choice.
+- Keep guides and references for the current apps in [docs](docs/README.md). Put drafts, handoffs, decisions and work packages in [working notes](docs/working/README.md).
 - Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
 - During early prototyping, use the real music records on our dedicated test accounts (`thetidetables.bsky.social` and `music-data-test.bsky.social`). Within an agreed experiment, create and edit them as needed without asking about each write. We control the accounts and clients. Check the signed-in DID and read changes back. Skip extra review screens, simulations and migrations whose only purpose is to avoid changing test data. Revisit this when other people depend on the records.
 - When Jed asks you to orchestrate a milestone, use the agreed work package to brief an implementation agent and a separate reviewer. Coordinate fixes, verify the result and bring the demo back to Jed. Outside that workflow, keep implementation in the main chat unless Jed asks for subagents.

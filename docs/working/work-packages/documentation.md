@@ -1,0 +1,22 @@
+# Separate current documentation from working notes
+
+Local branch `codex/docs-structure` starts at `b3238092fae9bdb4f6132b48c2e453cef7c0ebb4` on `codex/007e-player-catalogue`. This documentation change leaves the [prototype handoff](../implementation-plan.md) at 007.
+
+## Scope and review
+
+Jed wanted readers to understand the current apps without having to identify which experiments still apply. Four agents handled separate parts of the change.
+
+| Part | Check |
+| --- | --- |
+| [Working notes](../README.md) | Preserve the 25 existing documents and repair relative links after the move. |
+| [Architecture](../../architecture.md) | Show direct repository access and the optional Catalogue service. Trace one listener save through playback. |
+| [Catalogue setup](../../running-catalogue.md) and [HTTP API](../../catalogue-api.md) | Give a new reader a path from an empty index to a release lookup without relying on a particular developer’s files. |
+| [Lexicon reference](../../lexicons.md) | Keep the existing reference address. Check schemas, examples and client limits against the current code. |
+
+The lead updated the entry points and a separate reviewer checked the changes. The moved documents kept their text apart from relative link targets. The review found no outstanding issues.
+
+## Verification
+
+Both diagrams rendered in Mermaid CLI. Local links and heading references resolved. Generated validators accepted all nine example files and four inline records. The live read-only MCP demo found the two distinct *Windowlicker* saves. The PowerShell API walkthrough opened *North Pier (Single)* on the existing local service and returned *Loud Bark* at the example recording address.
+
+Root checks passed with 270 tests and both frontend builds. MCP passed 14 tests and North Pier passed 11. Both Compose configurations were checked without starting Tap. We didn’t rebuild a live index or change public records.

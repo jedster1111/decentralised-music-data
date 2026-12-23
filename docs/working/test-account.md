@@ -4,7 +4,7 @@ The dedicated account is already set up and migrated. Neither script is needed t
 
 ## Migrate the original public saves
 
-Run `npm run migrate` to check the test account and preview the batch without signing in. It compares all five collections with the [four original saves](../scripts/original-saves.json) and the validated current examples. Keep `.music-seed-keys.json` in place.
+Run `npm run migrate` to check the test account and preview the batch without signing in. It compares all five collections with the [four original saves](../../scripts/original-saves.json) and the validated current examples. Keep `.music-seed-keys.json` in place.
 
 Only the test account operator should run `npm run migrate -- --publish`. Review the batch before entering a temporary app password at the hidden prompt. Blank Enter cancels. The batch updates Radiohead in place, creates one release and two tracks with their original keys and deletes the three old records. Their AT URIs change. Anyone may retain the public data. Revoke the app password afterwards.
 

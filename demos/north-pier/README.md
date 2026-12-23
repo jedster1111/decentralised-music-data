@@ -2,9 +2,9 @@
 
 For the public library, open [Player](../../README.md). This folder holds the earlier local simulations.
 
-A local player for [004B](../../docs/work-packages/004b-distributor-change.md). The band, listener and distributors are fictional. The browser makes same-origin requests to a single loopback server. No installation or account is needed.
+A local player for [004B](../../docs/working/work-packages/004b-distributor-change.md). The band, listener and distributors are fictional. The browser makes same-origin requests to a single loopback server. No installation or account is needed.
 
-For [004D](../../docs/work-packages/004d-save-and-play.md), run `npm run demo:004d` from the **repository root** with the root dependencies installed. Start in the [manager](http://127.0.0.1:5176/), save a track and open the [library player](http://127.0.0.1:5176/player). The [local repository](journey.js) retains your saves until you reset in the manager or stop the server. The [library player](public/library.js) reads those saves and looks up a recording only when selected. The instructions below run 004B with its fixed save.
+For [004D](../../docs/working/work-packages/004d-save-and-play.md), run `npm run demo:004d` from the **repository root** with the root dependencies installed. Start in the [manager](http://127.0.0.1:5176/), save a track and open the [library player](http://127.0.0.1:5176/player). The [local repository](journey.js) retains your saves until you reset in the manager or stop the server. The [library player](public/library.js) reads those saves and looks up a recording only when selected. The instructions below run 004B with its fixed save.
 
 From this directory with Node 26 and npm 12, run the following commands.
 
@@ -19,7 +19,7 @@ The server shares one scenario across its tabs. Choose **Original distributor** 
 
 ## What runs locally
 
-- [Fixtures](fixtures.js) reproduce the [004A running orders](../../docs/artist-catalogue.md#each-edition-has-its-own-running-order). Changing the simulation affects A's listing or its availability. The [server](server.js) retires old media paths and logs each media request and status.
+- [Fixtures](fixtures.js) reproduce the [004A running orders](../../docs/working/artist-catalogue.md#each-edition-has-its-own-running-order). Changing the simulation affects A's listing or its availability. The [server](server.js) retires old media paths and logs each media request and status.
 - The [reader](public/catalogue.js) follows the listener's confirmed recording URI and the three releases' ordered references. It understands this band's example collection and two mock providers. The [player](public/player.js) only requests audio after a click.
 - The [audio generator](render-audio.js) creates two original 20-second clips. The studio clip is identical at both distributors. The remaster emphasises the higher notes and stereo echoes. The recording metadata describes the fictional full track.
 
