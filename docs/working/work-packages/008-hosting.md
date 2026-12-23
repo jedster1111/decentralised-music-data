@@ -1,10 +1,10 @@
 # 008 · Host Player, Artist and Catalogue
 
-**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C verified privately](008c-private-cluster.md#private-rollout-and-handoff).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. [008E](008e-public-catalogue.md#public-demo) verified the public API. [008F](008f-hosted-apps.md) is proposed next.
+**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C verified privately](008c-private-cluster.md#private-rollout-and-handoff).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. [008E](008e-public-catalogue.md#public-demo) verified the public API. [008F](008f-hosted-apps.md) deployed Artist and pinned Player for [008G](008g-player-cutover.md).
 
 ## What Jed should be able to try
 
-With the development machine off, publish a single in Artist, find it from another network through both Player and an ordinary HTTP client, save it, then follow an edited link from the same save. Visitors can browse all three services. Only the two [dedicated accounts](../../../README.md#run-player-and-artist) can make changes through the apps. An operator can update the services, recover a missed edit and explain the monthly bill.
+With the development machine off, publish a single in Artist, find it from another network through both Player and an ordinary HTTP client, save it, then follow an edited link from the same save. Visitors can browse all three services. Only the two [dedicated accounts](../../../README.md#run-player-and-artist) can make changes through the apps. An operator can update the services and explain the monthly bill. Recovery of missed edits remains open.
 
 | Package | What the reviewer can demonstrate |
 | --- | --- |
@@ -13,9 +13,9 @@ With the development machine off, publish a single in Artist, find it from anoth
 | [008C · Private cluster](008c-private-cluster.md) | Run Terraform remotely, apply a reviewed plan, confirm a second plan is empty and read a release privately after replacing the pods. |
 | [008D · Live discovery](008d-live-discovery.md) | Skipped. Missed edits and rebuilding from empty stores remain unverified. |
 | [008E · Public Catalogue](008e-public-catalogue.md) | Follow a release over HTTPS and demonstrate rate limiting, recovery and private administration. |
-| [008F · Hosted apps](008f-hosted-apps.md) | Sign in to Artist on its own origin and preview the new Player build against the live API. |
-| [008G · Move Player](008g-player-cutover.md) | Keep the existing URL and OAuth identity, prove which version is serving and rehearse rollback. |
-| [008H · Hosted demo](008h-hosted-demo.md) | Repeat the [007E journey](007e-player-catalogue.md) publicly, survive a Catalogue outage and review a full day of usage. |
+| [008F · Hosted apps](008f-hosted-apps.md) | Sign in to Artist on its own origin and check the Player build’s Catalogue destination. |
+| [008G · Move Player](008g-player-cutover.md) | Sign in at the same URL and find The Tide Tables through the live Catalogue. |
+| [008H · Hosted demo](008h-hosted-demo.md) | Publish a single, find it over HTTP and in Player, save it and follow an edited link from the same save. |
 
 A and B need no cloud spend. C provisions the London cluster. E opens the first new public route. G changes an existing public site. Leave the local MCP server, old demos, audio hosting, multi-user writes, shared record format changes and [authorship questions](../artist-attribution.md) outside 008.
 
@@ -52,7 +52,7 @@ For a Player release, change its image digest in the Kubernetes manifest, roll i
 
 ### Where HTTPS ends
 
-The load balancer forwards the encrypted connection to [Traefik at the cluster edge](008e-public-catalogue.md). Traefik presents the certificate for each hostname, renews it with Let's Encrypt and applies HTTP routing, timeouts and rate limits. This avoids giving the load balancer our keys or moving DNS to use [DigitalOcean’s managed Let's Encrypt integration](https://docs.digitalocean.com/products/networking/load-balancers/details/limits/). The [Player switch](008g-player-cutover.md) needs a valid certificate while Pages still handles public requests.
+The load balancer forwards the encrypted connection to [Traefik at the cluster edge](008e-public-catalogue.md). Traefik presents the certificate for each hostname, renews it with Let's Encrypt and applies HTTP routing, timeouts and rate limits. This avoids giving the load balancer our keys or moving DNS to use [DigitalOcean’s managed Let's Encrypt integration](https://docs.digitalocean.com/products/networking/load-balancers/details/limits/). The [Player switch](008g-player-cutover.md) uses HTTP-01 after DNS changes. A short interruption is acceptable.
 
 The last hop from Traefik to the three internal Services uses plain HTTP. Restrict those paths with network policies and assess the residual risk in [008A](008a-hosting-review.md), including OAuth callback queries. DigitalOcean includes [network and transport DDoS protection](https://docs.digitalocean.com/platform/ddos-protection/). Defer a paid web application firewall unless a specific threat warrants it. Neither protects the index from oversized publisher data arriving through Tap.
 

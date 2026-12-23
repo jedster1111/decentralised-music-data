@@ -62,7 +62,7 @@ kubectl kustomize hosting/kubernetes/edge
 
 For each approved browser release, repeat the anonymous pull and label check above with the selected app in the image path. Skip the Catalogue-specific script. In the [Artist](kubernetes/artist/kustomization.yaml) or [Player](kubernetes/player/kustomization.yaml) overlay, add an `images` entry with `name: browser.invalid/unreleased`, `newName: ghcr.io/jedster1111/decentralised-music-data/artist` (or `player`) and the verified `digest: sha256:…`. Record the source commit alongside it. Never apply the placeholder. Check the rendered digest, selectors, namespace isolation and available memory on the existing worker. Each pod requests 32 MiB and has a 64 MiB limit.
 
-Review the server diff for just that overlay, apply it and verify the running image and internal Service. [Enable Artist separately](kubernetes/edge/README.md#artist). Player stays internal until [cutover](../docs/working/work-packages/008g-player-cutover.md). Neither app needs Terraform, another volume or another load balancer.
+Review the server diff for just that overlay, apply it and verify the running image and internal Service. [Artist and Player share the HTTPS edge](kubernetes/edge/README.md#update-artist-or-player). Changing a browser image leaves the edge running. Neither app needs Terraform, another volume or another load balancer.
 
 ## Deploy the London cluster
 
