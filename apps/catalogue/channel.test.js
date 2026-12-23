@@ -4,7 +4,7 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import { WebSocketServer } from 'ws'
 import { catalogueRequest } from './api'
 import { recordUri } from './events'
-import { edition, song } from './fixtures'
+import { edition, identity, song } from './fixtures'
 import { createIndexer } from './index'
 import { limits } from './queries'
 import { consumeTap, feedStatus, transportLimits } from './tap'
@@ -82,6 +82,7 @@ it('acknowledges a new event queued alongside a full repeated release read', asy
   const { connect, stop, index, read } = await fixture()
   const tracks = Array(limits.positions).fill(recordUri(song))
   const sources = Array(40).fill({ url: 'https://example.com/music' })
+  await index(identity, { ack: async () => {} })
   await index({ ...edition, record: { ...edition.record, tracks } }, { ack: async () => {} })
   await index({ ...song, record: { ...song.record, sources } }, { ack: async () => {} })
   const { socket, done } = await connect()

@@ -1,0 +1,50 @@
+http:
+  routers:
+    redirect:
+      entryPoints: [web]
+      rule: Host(`catalogue.jedthompson.co.uk`)
+      middlewares: [https]
+      service: noop@internal
+    catalogue:
+      entryPoints: [websecure]
+      rule: >-
+        Host(`catalogue.jedthompson.co.uk`) && Method(`GET`) &&
+        (Path(`/artists`) || Path(`/artist`) || Path(`/release`))
+      tls: {certResolver: letsencrypt}
+      middlewares: [public, rate, concurrent, body]
+      service: catalogue
+
+  middlewares:
+    https:
+      redirectScheme: {scheme: https}
+    public:
+      headers:
+        customRequestHeaders:
+          Authorization: ""
+          Cookie: ""
+          Forwarded: ""
+          # One bucket across all three routes, regardless of caller headers.
+          X-Catalogue-Bucket: public
+        customResponseHeaders:
+          Cache-Control: no-store
+          X-Content-Type-Options: nosniff
+    rate:
+      rateLimit:
+        sourceCriterion: {requestHeaderName: X-Catalogue-Bucket}
+        average: 12
+        period: 1m
+        burst: 12
+    concurrent:
+      inFlightReq:
+        sourceCriterion: {requestHeaderName: X-Catalogue-Bucket}
+        amount: 4
+    body:
+      buffering:
+        maxRequestBodyBytes: 1024
+        disableResponseBuffer: true
+
+  services:
+    catalogue:
+      loadBalancer:
+        servers:
+          - url: http://catalogue:8787

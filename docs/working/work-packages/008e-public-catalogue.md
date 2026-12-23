@@ -8,7 +8,7 @@
 
 Keep the private pair. Add one file-configured [Traefik](https://doc.traefik.io/traefik/reference/install-configuration/providers/others/file/) with no cluster credentials and one [regional load balancer](https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/) explicitly set to `REGIONAL`. Forward TCP. Use port 80 only for [HTTP-01](https://letsencrypt.org/docs/challenge-types/) and redirects. Terminate TLS at Traefik with one private certificate volume and one writer. Only the edge can reach Catalogue over HTTP. Leave Tap and the existing operator access private.
 
-Before publication agree the [visibility rule](../decisions.md#hosting-the-prototype), reviewed revision, hostname and spending with Jed. The [publisher](../../../.github/workflows/catalogue.yml) requires the current commit on main. Check DNS ownership and collisions before changing only `catalogue.jedthompson.co.uk`. One [regional HTTP node](https://docs.digitalocean.com/products/networking/load-balancers/details/pricing/) adds $12/month and [1 GiB](https://docs.digitalocean.com/products/volumes/details/pricing/) adds $0.10. Estimated total $30/month before usage and tax. Check transfer and spend alerts separately.
+Jed approved [active publishers only and a shared request limit](../decisions.md#hosting-the-prototype), the reviewed PR and release, and keeping the demo running within $40/month. The [publisher](../../../.github/workflows/catalogue.yml) requires the current commit on main. Check DNS ownership and collisions before changing only `catalogue.jedthompson.co.uk`. One [regional HTTP node](https://docs.digitalocean.com/products/networking/load-balancers/details/pricing/) adds $12/month and [1 GiB](https://docs.digitalocean.com/products/volumes/details/pricing/) adds $0.10. Estimated total $30/month before usage and tax. Check transfer and spend alerts separately.
 
 ## Checks that change the launch decision
 
@@ -23,6 +23,8 @@ Before publication agree the [visibility rule](../decisions.md#hosting-the-proto
 **Independent review.** Repeat the lookup from the guide alone. Challenge exposure and cost. Record evidence, anything untested and how to withdraw the edge without touching discovery.
 
 ## What we cut and why
+
+- One shared limit replaces client IP forwarding and fairness tests. Check it across the three routes. At 12 requests/minute even continuous 1 MiB answers would send about 506 GiB in 30 days, before error responses, headers, TLS and other traffic. This bounds successful response bodies only.
 
 - [API tests](../../../apps/catalogue/api.test.ts) already cover empty results, malformed queries, missing editions, unavailable SQLite and oversized requests. Keep those tests. A second live suite would exercise the same code. Check the Player error display when [008F](008f-hosted-apps.md) enables hosted browsing.
 - Use real certificate issuance, inspect the private mount and document reissue. Skip the staging renewal rehearsal and forced restart. Certificate renewal remains unproven until observed.

@@ -3,7 +3,7 @@ import { MessageTooBigError, websocket, type WebSocketOptions } from '@atproto/w
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { catalogueRequest } from './api'
 import { recordUri } from './events'
-import { edit, edition, song } from './fixtures'
+import { edit, edition, identity, song } from './fixtures'
 import { createIndexer, getRecord } from './index'
 import { consumeTap, decode, feedStatus, transportLimits } from './tap'
 
@@ -121,6 +121,7 @@ it('processes one delivery at a time and commits before ack, including invalid r
 
 it('leaves a failed write unacknowledged and accepts redelivery after storage recovery', async () => {
   const { db, index, run, send, feed, read } = fixture()
+  await index(identity, { ack: async () => {} })
   await index(edition, { ack: async () => {} })
   db.exec('PRAGMA query_only = ON')
   await run([message()])

@@ -27,17 +27,29 @@ export function createIndexer(db: DatabaseSync, mode: Mode = 'start') {
       event_id INTEGER NOT NULL,
       active INTEGER NOT NULL
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS deletions (
+      did TEXT PRIMARY KEY,
+      event_id INTEGER NOT NULL
+    ) STRICT;
     BEGIN;
     DROP VIEW IF EXISTS profiles;
-    CREATE VIEW profiles AS
+    DROP VIEW IF EXISTS visible_records;
+    -- Take the at://<DID>/ prefix from each record, including guest recordings.
+    -- The account event can exist without a corresponding profile record.
+    CREATE VIEW visible_records AS
       SELECT uri, value FROM records
-      LEFT JOIN accounts ON uri = profile_uri
-      WHERE uri GLOB 'at://*/${profile.$type}/self'
-        AND active ${mode === 'discover' ? '= 1' : 'IS NOT 0'};
+      LEFT JOIN accounts ON profile_uri =
+        substr(uri, 1, 5 + instr(substr(uri, 6), '/')) || '${profile.$type}/self'
+      WHERE active ${mode === 'discover' ? '= 1' : 'IS NOT 0'};
+    CREATE VIEW profiles AS
+      SELECT uri, value FROM visible_records WHERE uri GLOB 'at://*/${profile.$type}/self';
     COMMIT;
   `)
   const write = db.prepare(`
-    INSERT INTO latest (uri, event_id, cid, value) VALUES (?, ?, ?, ?)
+    INSERT INTO latest (uri, event_id, cid, value)
+    SELECT ?, ?, ?, ? WHERE NOT EXISTS (
+      SELECT 1 FROM deletions WHERE did = ? AND event_id >= ?
+    )
     ON CONFLICT(uri) DO UPDATE SET
       event_id = excluded.event_id, cid = excluded.cid, value = excluded.value
     WHERE excluded.event_id > latest.event_id
@@ -49,11 +61,28 @@ export function createIndexer(db: DatabaseSync, mode: Mode = 'start') {
     WHERE excluded.event_id > accounts.event_id
   `)
 
+  // A later activation must not bring back the deleted catalogue. Remember the
+  // cutoff even for records that had not arrived when the deletion was handled.
+  function deleteCatalogue(did: string, id: number) {
+    const prefix = `at://${did}/`
+    db.prepare(
+      `
+      INSERT INTO deletions VALUES (?, ?)
+      ON CONFLICT(did) DO UPDATE SET event_id = max(event_id, excluded.event_id)
+    `,
+    ).run(did, id)
+    db.prepare('DELETE FROM latest WHERE uri >= ? AND uri < ? AND event_id <= ?').run(
+      prefix,
+      prefix + '\x7f',
+      id,
+    )
+  }
+
   function indexRecord(event: RecordEvent) {
     const change = catalogueChange(event)
     if (change) {
       const { uri, cid, value } = change
-      const { changes } = write.run(uri, event.id, cid, value)
+      const { changes } = write.run(uri, event.id, cid, value, event.did, event.id)
       if (changes) console.log(new Date().toISOString(), event.id, cid ? 'indexed' : 'removed')
     }
   }
@@ -64,6 +93,7 @@ export function createIndexer(db: DatabaseSync, mode: Mode = 'start') {
     if (event.type === 'identity') {
       const active = event.isActive && event.status === 'active'
       updateAccount.run(`at://${event.did}/${profile.$type}/self`, event.id, Number(active))
+      if (event.status === 'deleted') deleteCatalogue(event.did, event.id)
     } else indexRecord(event)
     await ack()
   }

@@ -1,0 +1,52 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: edge-to-catalogue}
+spec:
+  podSelector: {matchLabels: {app: catalogue}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: edge}}
+      ports: [{protocol: TCP, port: 8787}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: edge}
+spec:
+  podSelector: {matchLabels: {app: edge}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    # The regional load balancer opens TCP connections from the dedicated VPC.
+    - from:
+        - ipBlock: {cidr: 10.210.0.0/20}
+      ports: [{protocol: TCP, port: 8000}, {protocol: TCP, port: 8443}]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app: catalogue}}
+      ports: [{protocol: TCP, port: 8787}]
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+    # ACME over public IPv4. Namespace policy also denies hosts and the API.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 0.0.0.0/8
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.0.0.0/24
+              - 192.0.2.0/24
+              - 192.88.99.0/24
+              - 192.168.0.0/16
+              - 198.18.0.0/15
+              - 198.51.100.0/24
+              - 203.0.113.0/24
+              - 224.0.0.0/3
+      ports: [{protocol: TCP, port: 443}]

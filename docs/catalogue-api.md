@@ -45,7 +45,11 @@ Search and release lists have no pagination. Search covers listed profiles only.
 
 Every track keeps its one-based `position` and the recording's full AT `uri`, including repeats. A missing recording gives `"recording":null`. Otherwise `recording` contains `title`, `artistCredits` and `sources`. Each source has a `url`. An empty `sources` array means the publisher lists no source. Check which providers and URL schemes your client supports before opening a link.
 
-`artistCredits` is an ordered array of [credits](lexicons.md#artist-credits), each with a `name` and optional `joinPhrase` and `catalogueIds`. A release and each recording independently use their explicit credits or the profile name from their own repository. A missing or unlisted profile leaves the publisher's `name` and any credit that depends on it `null`. During the private trial an indexed release remains readable by address even if its publisher is inactive. Tracks can still return recordings from another inactive publisher.
+`artistCredits` is an ordered array of [credits](lexicons.md#artist-credits), each with a `name` and optional `joinPhrase` and `catalogueIds`. A release and each recording independently use their explicit credits or the profile name from their own repository. A missing profile leaves the publisher's `name` and any credit that depends on it `null`.
+
+**Visibility in discovery.** Each publisher needs an active account event. An unknown or inactive release owner gives 404, even by direct link. An active publisher can list a track from another account. If that account is unknown or inactive, the position and address remain but `recording` is `null`, including when it had explicit credits or links. Active accounts need no profile for these reads. Deactivation hides data until reactivation. An account deletion removes the publisher's indexed records. New records must arrive before they can appear again.
+
+Local configured mode allows unknown activity. Older read-only snapshots retain their original visibility rules. Use the current live `discover` command for public serving. Results reflect the last events received, so interruptions can delay withdrawals.
 
 ## Limits per request
 
@@ -69,7 +73,7 @@ Errors have a JSON `error` string, for example `{"error":"Invalid release URI"}`
 | Status | Meaning |
 | --- | --- |
 | 400 | Missing, extra, repeated, blank or invalid query parameter, or an unexpected request body |
-| 404 | Unknown route, unlisted artist or absent release |
+| 404 | Unknown route, unlisted artist or absent or hidden release |
 | 405 | Unsupported method. Only GET is allowed. |
 | 414 | Encoded request target too long. Very large requests can also hit Node's HTTP parser limit and return 431 before Catalogue runs. |
 | 422 | `Catalogue query exceeds limits`. The index work or complete answer exceeds a limit above. |
