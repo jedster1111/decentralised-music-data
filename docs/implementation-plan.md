@@ -2,7 +2,7 @@
 
 ## In progress · 007 · Independent music catalogue
 
-Jed asked for the full [007 workstream](work-packages/007-catalogue.md). The local [007D](work-packages/007d-discover-publishers.md) branch `codex/007d-discover-publishers` starts at `5591320` on [007C](work-packages/007c-catalogue-api.md). We're trying [HTTP and JSON](decisions.md#independent-music-catalogue) for independent readers. The latest frontend demo is [006](#handoff--006--player-and-artist).
+Jed asked for the full [007 workstream](work-packages/007-catalogue.md). [007E](work-packages/007e-player-catalogue.md) is active on local `codex/007e-player-catalogue` from `6872949` on [007D](work-packages/007d-discover-publishers.md). Player will try the [HTTP API](catalogue-api.md) using the discovered catalogue.
 
 | Package | What Jed can check |
 | --- | --- |

@@ -20,18 +20,18 @@ For this plan, a separate app means an independently runnable service with a doc
 
 **Order.** A → B → C gives us an independent service for a configured publisher. D and E both depend on C. If discovery is slow or unreliable, E can still run with C's configured publisher. Say which mode the demo used. Searching the local index and discovering new repositories are separate claims.
 
-## What each app would own
+## How the catalogue works
 
 - **Artist** continues publishing and verifying its own records directly on the publisher's PDS.
-- **Tap** would send the existing public catalogue records and subsequent changes to Catalogue. Start with one DID. Test automatic discovery separately. See the [server](https://github.com/bluesky-social/indigo/blob/main/cmd/tap/README.md) and [TypeScript client](https://github.com/bluesky-social/atproto/blob/main/packages/tap/README.md).
-- **Catalogue** would run as a Node/TypeScript app with one process consuming events and answering queries. Try a local SQLite index separate from Tap's own state. Keep the original record addresses so another implementation can rebuild the same view. Catalogue needs no listener data or write credentials.
-- **Player** would ask Catalogue for artist and release information. Keep existing direct library reads, write checks and playback lookups during this trial. The index can lag behind an edit.
+- **Tap** sends existing public records and subsequent changes through its [TypeScript client](https://github.com/bluesky-social/atproto/blob/main/packages/tap/README.md). Use a configured DID or [discover repositories by profile](007d-discover-publishers.md#try-it-locally).
+- **Catalogue** validates the records and keeps their addresses, CIDs and values in SQLite. One Node process consumes events and serves the [read API](../catalogue-api.md). It can also serve the last copy with Tap stopped. It needs no listener data or write credentials.
+- **Player** can ask Catalogue for artists and releases. Direct library reads, write checks and playback lookups stay independent because the index can lag behind an edit.
 
-These are proposed experiment boundaries. Keep the [existing Lexicons](../lexicons.md#artist-catalogue). Bring concrete record-format problems back to Jed before changing anything. The [006 read path](../../shared/catalogue.ts) assumes a single publisher and one track per release. Keep those limits out of the new service.
+The [record Lexicons](../lexicons.md#artist-catalogue) are unchanged. The [006 read path](../../shared/catalogue.ts) assumes a single publisher and one track per release. [Catalogue tests](../../apps/catalogue/api.test.ts) cover multiple publishers and ordered releases with missing or repeated recordings.
 
 ## Where should MusicBrainz fit?
 
-Try leaving [MusicBrainz search](../../apps/player/search/catalogueRequest.ts) and [YouTube discovery](../../apps/player/playback/discovery.ts) in Player throughout 007. That gives us a working comparison and lets us test Catalogue outages independently. It leaves open how other clients would find music outside our index.
+[MusicBrainz search](../../apps/player/search/catalogueRequest.ts) and [YouTube discovery](../../apps/player/playback/discovery.ts) stay in Player during 007. That lets us test Catalogue outages independently. How other clients find music outside our index remains open.
 
 | Later option | Benefit | Cost |
 | --- | --- | --- |
