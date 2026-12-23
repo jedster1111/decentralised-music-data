@@ -46,7 +46,9 @@ flowchart LR
 
 Jed wants to run Terraform without installing or invoking it on his machine. For [008C](008c-private-cluster.md), propose a dedicated GitHub Actions workflow. It plans infrastructure changes for a trusted revision, shows a safe summary for review, applies the reviewed plan after approval and checks for remaining differences. Use protected remote state with locking. Keep the infrastructure credentials separate from image publishing. This workflow only needs access to the state backend and DigitalOcean API.
 
-An application release changes a Kubernetes manifest. The current proposal uses Kustomize and an operator with cluster access. A separate Actions job could apply it if we have a safe network path. An in-cluster tool such as [Flux](https://fluxcd.io/flux/components/kustomize/kustomizations/) could instead pull changes from Git and correct manual edits between releases. Decide in [008A](008a-hosting-review.md) whether those benefits justify another running component. Each resource should have a single owner.
+For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A change to worker size goes through the infrastructure workflow separately. If a release needs more capacity, provision it first.
+
+The current proposal uses Kustomize and an operator with cluster access. A separate Actions job could apply the same manifests if we have a safe network path. An in-cluster tool such as [Flux](https://fluxcd.io/flux/components/kustomize/kustomizations/) could instead pull changes from Git and correct manual edits between releases. Decide in [008A](008a-hosting-review.md) whether those benefits justify another running component. Each resource should have a single owner.
 
 ### Where HTTPS ends
 
@@ -69,12 +71,15 @@ Illustrative USD per month, checked 23 December 2026. Confirm the available bund
 | Item | Small trial | If the worker needs more room |
 | --- | ---: | ---: |
 | One [Basic worker](https://www.digitalocean.com/pricing/kubernetes) at [bundled rates](https://www.digitalocean.com/pricing/droplets) | $12 · 1 vCPU, 2 GiB | $24 · 2 vCPU, 4 GiB |
+| [Maximum memory allocatable to pods](https://docs.digitalocean.com/products/kubernetes/details/limits/#allocatable-memory) | 1 GiB | 2.5 GiB |
 | One [regional HTTP load balancer](https://docs.digitalocean.com/products/networking/load-balancers/details/pricing/) | $12 | $12 |
 | 10 GiB total of [standard volumes](https://docs.digitalocean.com/products/volumes/details/pricing/), e.g. 5 Tap, 4 Catalogue, 1 TLS | $1 | $1 |
 | [Public GHCR image storage and transfer](https://docs.github.com/en/billing/concepts/product-billing/github-packages) | $0 | $0 |
 | **Estimated fixed cost** | **$25** | **$37** |
 
-The [standard control plane](https://docs.digitalocean.com/products/kubernetes/details/pricing/) is included. [Default network load balancing](https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/) adds $3 compared with the selected HTTP type. DigitalOcean [recommends more headroom and nodes for production](https://docs.digitalocean.com/products/kubernetes/concepts/best-practices/). Treat the small option as a test. Check registry, monitoring, state storage, backups, transient rebuild space and overages separately. Leave autoscaling off. [Spend alerts](https://docs.digitalocean.com/platform/billing/spend-alerts/) give notice but don't enforce a cap.
+**Both estimates require `ha = false` at cluster creation.** [DOKS 1.36 and later](https://docs.digitalocean.com/products/kubernetes/how-to/create-clusters/) default to a highly available control plane if the API request omits this field. That [adds $40/month](https://docs.digitalocean.com/products/kubernetes/details/pricing/) and still leaves us with one worker. [Default network load balancing](https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/) adds $3 compared with the selected HTTP type.
+
+Treat the small worker as a trial. With [008D's 20% margin](008d-live-discovery.md), the total pod budget is about 819 MiB on the small worker or 2 GiB on the larger one. Check remaining capacity on the live node, including scheduled system pods, recovery and rollout peaks. DigitalOcean [recommends more headroom and nodes for production](https://docs.digitalocean.com/products/kubernetes/concepts/best-practices/). Check registry, monitoring, state storage, backups, transient rebuild space and overages separately. Leave autoscaling off. [Spend alerts](https://docs.digitalocean.com/platform/billing/spend-alerts/) give notice but don't enforce a cap.
 
 **Tap.** [007A](007a-observe-tap.md#live-checks--23-december-2026) measured about 3.9 MB/s received over 8.1 seconds. Held constant for 30 days that is 10.1 TB inbound, about 31 Mbit/s. [Ingress is free](https://www.digitalocean.com/pricing/kubernetes). The small worker contributes up to 2,000 GiB of outbound allowance over a full billing period. [Usage is pooled and prorated](https://docs.digitalocean.com/products/kubernetes/details/pricing/#bandwidth). An extra 100 GiB above the pool costs $1. Count API and static responses through the load balancer once. Measure sent traffic including protocol overhead, CPU, disk and replay before resizing.
 
