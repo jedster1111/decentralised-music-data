@@ -16,9 +16,16 @@ With the development machine off, publish a single in Artist, find it from anoth
 | [008F · Hosted apps](008f-hosted-apps.md) | Sign in to Artist on its own origin and check the Player build’s Catalogue destination. |
 | [008G · Move Player](008g-player-cutover.md) | Sign in at the same URL and find The Tide Tables through the live Catalogue. |
 | [008G1 · Deploy the apps from main](008g1-app-delivery.md) | See a checked change to app code or Kubernetes configuration go live without a workstation rollout. |
+| [008G2 · Retire Pages](008g2-retire-pages.md) | Remove the second Player publication path after 008G1 and verify the same London site. Independent of 008H. |
 | [008H · Hosted demo](008h-hosted-demo.md) | Publish a single, find it over HTTP and in Player, save it and follow an edited link from the same save. |
 
 A and B need no cloud spend. C provisions the London cluster. E opens the first new public route. G changes an existing public site. Leave the local MCP server, old demos, audio hosting, multi-user writes, shared record format changes and [authorship questions](../artist-attribution.md) outside 008.
+
+## Deployment review after 008G
+
+- **Retire Pages separately.** The [fallback](../../../.github/workflows/pages.yml) adds another privileged workflow and serves a different Player build. Restoring it requires DNS changes. [008G2](008g2-retire-pages.md) trades that backup for one supported release path.
+- **Simplify routine releases in [008G1](008g1-app-delivery.md).** Remove manual digest copying and the separate app dispatch. Keep the [private installation steps](../../../hosting/kubernetes/README.md#render-and-review) out of the release guide's everyday path. Reusing them could stop discovery. Keep tests for who can release and which resources change. The [current tests](../../../hosting/workflows.test.js) also pin job names and command order, which makes safe workflow edits harder.
+- **Keep the rest for now.** One [edge](../../../hosting/kubernetes/edge/README.md) handles three hosts, TLS and request limits. The [proxy](../../../scripts/tapProxy.js) restricts where publisher discovery can connect. The [Terraform split](../../../hosting/README.md#access) keeps read and write access separate for billable changes. An app edit can leave all three untouched.
 
 ## Proposed layout
 

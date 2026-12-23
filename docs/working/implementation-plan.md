@@ -14,7 +14,7 @@
 
 **Release.** Local `codex/008g-player-cutover` from `db2cc9e` includes the deployed [edge](../../hosting/kubernetes/edge/README.md) at `0e42895` and the [008F pins](work-packages/008f-hosted-apps.md#public-rollout). Only 13m of CPU requests remain. [008D was skipped](work-packages/008d-live-discovery.md). Missed edits and withdrawals remain possible. Keep [older Catalogue snapshots and images](work-packages/008e-public-catalogue.md#private-update) private because they can expose inactive publishers.
 
-**After app delivery.** Can a listener [save a new single and follow its edited link](work-packages/008h-hosted-demo.md) from another network with the development machine off?
+**After app delivery.** Can a listener [save a new single and follow its edited link](work-packages/008h-hosted-demo.md) from another network with the development machine off? [008G2 · Retire Pages](work-packages/008g2-retire-pages.md) is a separate cleanup after a successful automatic Player release. It needn't delay that demo.
 
 ## Handoff · 007 · Independent music catalogue
 
