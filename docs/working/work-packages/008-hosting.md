@@ -1,6 +1,6 @@
 # 008 · Host Player, Artist and Catalogue
 
-**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C active](008c-private-cluster.md).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. The detailed design and pass criteria below are proposals for the trial.
+**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C active](008c-private-cluster.md).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. The active package records what has been deployed.
 
 ## What Jed should be able to try
 
@@ -17,7 +17,7 @@ With the development machine off, publish a single in Artist, find it from anoth
 | [008G · Move Player](008g-player-cutover.md) | Keep the existing URL and OAuth identity, prove which version is serving and rehearse rollback. |
 | [008H · Hosted demo](008h-hosted-demo.md) | Repeat the [007E journey](007e-player-catalogue.md) publicly, survive a Catalogue outage and review a full day of usage. |
 
-A and B need no cloud spend. C starts the paid trial. E opens the first new public route. G changes an existing public site. Leave the local MCP server, old demos, audio hosting, multi-user writes, shared record format changes and [authorship questions](../artist-attribution.md) outside 008.
+A and B need no cloud spend. C provisions the London cluster. E opens the first new public route. G changes an existing public site. Leave the local MCP server, old demos, audio hosting, multi-user writes, shared record format changes and [authorship questions](../artist-attribution.md) outside 008.
 
 ## Proposed layout
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ### Who applies changes
 
-**First deployment in 008C.** Run Terraform only in [GitHub Actions](../../../.github/workflows/infrastructure.yml). Verify [DigitalOcean Spaces](008c-spaces.md) during the first cluster deployment. The manual workflow can create one VPC and one private trial cluster. Review the saved plan privately, approve that exact plan and require an empty follow-up plan. Keep the infrastructure credentials separate from image publishing and Kubernetes access.
+**First deployment in 008C.** Run Terraform only in [GitHub Actions](../../../.github/workflows/infrastructure.yml). Verify [DigitalOcean Spaces](008c-spaces.md) during the first cluster deployment. The manual workflow can create the `music-data` VPC and cluster. Review the sanitised summary in GitHub, approve that exact plan and require an empty follow-up plan. The saved binary stays in a private Spaces bucket. Keep the infrastructure credentials separate from image publishing and Kubernetes access.
 
 For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A future worker resize needs a separate reviewed change to the creation-only workflow.
 
@@ -68,7 +68,7 @@ Publish three public packages in [GitHub Container Registry](https://docs.github
 
 Illustrative USD per month, checked 23 December 2026. Confirm the available bundled plan, current prices, free allowances and taxes before applying. Jed wants about **$25/month** and will consider up to **$40/month** with measurements.
 
-| Item | Small trial | If the worker needs more room |
+| Item | Small worker | If the worker needs more room |
 | --- | ---: | ---: |
 | One [Basic worker](https://www.digitalocean.com/pricing/kubernetes) at [bundled rates](https://www.digitalocean.com/pricing/droplets) | $12 · 1 vCPU, 2 GiB | $24 · 2 vCPU, 4 GiB |
 | [Maximum memory allocatable to pods](https://docs.digitalocean.com/products/kubernetes/details/limits/#allocatable-memory) | 1 GiB | 2.5 GiB |
@@ -77,11 +77,11 @@ Illustrative USD per month, checked 23 December 2026. Confirm the available bund
 | [Public GHCR image storage and transfer](https://docs.github.com/en/billing/concepts/product-billing/github-packages) | $0 | $0 |
 | **Estimated fixed cost** | **$25** | **$37** |
 
-These figures exclude remote state. If the team needs a new [Spaces Standard subscription](https://docs.digitalocean.com/products/spaces/details/pricing/), add $5/month. The private trial would start at about $17.90/month for the worker, 9 GiB of disks and Spaces. The public setup would reach **$30/month** on the small worker or **$42/month** on the larger one, before tax and extras. The larger option would exceed the $40 ceiling. Confirm any existing subscription and get approval before creating the first bucket.
+Add $5/month for the [Spaces Standard subscription](https://docs.digitalocean.com/products/spaces/details/pricing/) that holds the state and plans. Private hosting comes to about $17.90/month for the worker, 9 GiB of disks and Spaces. The public setup would reach **$30/month** on the small worker or **$42/month** on the larger one, before tax and extras. The larger option would exceed the $40 ceiling.
 
 **Both estimates require `ha = false` at cluster creation.** [DOKS 1.36 and later](https://docs.digitalocean.com/products/kubernetes/how-to/create-clusters/) default to a highly available control plane if the API request omits this field. That [adds $40/month](https://docs.digitalocean.com/products/kubernetes/details/pricing/) and still leaves us with one worker. [Default network load balancing](https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/) adds $3 compared with the selected HTTP type.
 
-Treat the small worker as a trial. With [008D's 20% margin](008d-live-discovery.md), the total pod budget is about 819 MiB on the small worker or 2 GiB on the larger one. Check remaining capacity on the live node, including scheduled system pods, recovery and rollout peaks. DigitalOcean [recommends more headroom and nodes for production](https://docs.digitalocean.com/products/kubernetes/concepts/best-practices/). Check registry, monitoring, state storage, backups, transient rebuild space and overages separately. Leave autoscaling off. [Spend alerts](https://docs.digitalocean.com/platform/billing/spend-alerts/) give notice but don't enforce a cap.
+Start with the small worker. With [008D's 20% margin](008d-live-discovery.md), the total pod budget is about 819 MiB on the small worker or 2 GiB on the larger one. Check remaining capacity on the live node, including scheduled system pods, recovery and rollout peaks. DigitalOcean [recommends more headroom and nodes for production](https://docs.digitalocean.com/products/kubernetes/concepts/best-practices/). Check registry, monitoring, state storage, backups, transient rebuild space and overages separately. Leave autoscaling off. [Spend alerts](https://docs.digitalocean.com/platform/billing/spend-alerts/) give notice but don't enforce a cap.
 
 **Tap.** [007A](007a-observe-tap.md#live-checks--23-december-2026) measured about 3.9 MB/s received over 8.1 seconds. Held constant for 30 days that is 10.1 TB inbound, about 31 Mbit/s. [Ingress is free](https://www.digitalocean.com/pricing/kubernetes). The small worker contributes up to 2,000 GiB of outbound allowance over a full billing period. [Usage is pooled and prorated](https://docs.digitalocean.com/products/kubernetes/details/pricing/#bandwidth). An extra 100 GiB above the pool costs $1. Count API and static responses through the load balancer once. Measure sent traffic including protocol overhead, CPU, disk and replay before resizing.
 
@@ -95,5 +95,5 @@ On 23 December 2026 `npm run check` passed 270 tests and both builds on Node 26.
 
 1. Start from the approved predecessor's actual commit. Record the new local `codex/008…` branch and full starting SHA in that brief. Tell Jed who owns the work and the demo. Keep merges and pushes with Jed unless explicitly authorised.
 2. Brief a **high-effort implementer** and a separate **high-effort reviewer**. Use high effort for any other subagents. Give the reviewer the brief and full diff from the recorded base. Ask them to reproduce the demo independently and challenge the failure case. The lead coordinates fixes and repeats the decisive checks.
-3. The lead coordinates cloud, registry, DNS and live record changes within the agreed scope. Planning grants no authority to spend or publish. Before a paid trial establish its budget, duration and end state. Before publication establish the authorised revision and destinations. Use the two verified test DIDs and read each change back. Keep credentials out of evidence.
+3. The lead coordinates cloud, registry, DNS and live record changes within the agreed scope. Planning grants no authority to spend or publish. Agree the budget and expected ongoing costs before creating paid resources. Before publication establish the authorised revision and destinations. Use the two verified test DIDs and read each change back. Keep credentials out of evidence.
 4. Run `npm run check` and relevant image, infrastructure and live checks. Review module responsibilities, duplication, validation and test gaps. Update current guides and [client support](../../lexicons.md#current-app-support) when behaviour changes. Record observed results, failed checks, fixes, remaining risk, running costs and retry instructions in the brief. Review staged changes, commit only the package work, check status and pass the resulting SHA to the next lead. Refresh the [handoff](../implementation-plan.md) and leave merging to Jed.

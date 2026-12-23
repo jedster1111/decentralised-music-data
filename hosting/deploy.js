@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { settings, checkPlan, checkInventory } from './cluster.js'
-import { seal, openPlan } from './review.js'
+import { savePlan, openPlan } from './review.js'
 import { bucketName, planStore, readSnapshot } from './spaces.js'
 
 const repository = 'jedster1111/decentralised-music-data'
@@ -61,7 +61,7 @@ function checkTip(sha) {
 }
 
 // Copy the module and lock to the same private path on each fresh runner.
-function trialTools(context) {
+function deployTools(context) {
   const {
     RUNNER_TEMP,
     PATH,
@@ -71,7 +71,7 @@ function trialTools(context) {
     DIGITALOCEAN_TOKEN,
   } = process.env
   assert.ok(AWS_ACCESS_KEY_ID && AWS_SECRET_ACCESS_KEY)
-  const cwd = join(RUNNER_TEMP, 'music-trial')
+  const cwd = join(RUNNER_TEMP, 'music-data')
   mkdirSync(cwd, { mode: 0o700 })
   for (const file of ['main.tf', '.terraform.lock.hcl']) {
     copyFileSync(new URL('./terraform/' + file, import.meta.url), join(cwd, file))
@@ -106,8 +106,7 @@ function trialTools(context) {
     snapshot: () => readSnapshot(context.bucket),
     tip: () => checkTip(context.sha),
     store: planStore(),
-    seal,
-    openPlan,
+    summary: (markdown) => appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown),
   }
 }
 
@@ -117,10 +116,22 @@ function invoke(tools, args, expected = 0) {
   return stdout
 }
 
-function review(tools, context) {
+function verifyPlan(tools, context) {
   const json = JSON.parse(invoke(tools, ['show', '-json', planFile]))
   checkPlan(json, context.cluster)
-  return invoke(tools, ['show', '-no-color', planFile])
+}
+
+// checkPlan accepts only this configuration. Keep all raw plan fields private.
+function summary(expires) {
+  const deadline = new Date(expires).toISOString().slice(0, 19).replace('T', ' ')
+  return `## London cluster · 2 to add, 0 to change, 0 to destroy
+
+- Create a dedicated VPC in LON1.
+- Create a Kubernetes 1.36 cluster in that VPC with one worker (1 vCPU, 2 GiB). High availability and autoscaling are off.
+- Control plane restricted to one approved IP. Terraform skips kubeconfig retrieval.
+
+Review this plan before approving **hcp-apply**. Apply must start before **${deadline} UTC**.
+`
 }
 
 // A fresh runner must see the same settings, key and exact state and lock versions.
@@ -132,13 +143,11 @@ function current(context, snapshot) {
   return snapshot.state === context.state
 }
 
-async function apply(tools, context, receipt) {
-  progress('Opening the reviewed plan')
-  assert.match(receipt, /^[a-f0-9]{64}$/)
-  const saved = tools.openPlan(tools.store, context, receipt)
+async function apply(tools, context, binding) {
+  progress('Checking the saved plan and settings')
+  const saved = openPlan(tools.store, context, binding)
   tools.write(saved.plan)
-  progress('Verifying the saved plan and report')
-  assert.ok(review(tools, context).equals(saved.review))
+  verifyPlan(tools, context)
   progress('Checking the team and inventory')
   await tools.inventory('apply')
   progress('Checking main, CI, state and expiry')
@@ -155,7 +164,7 @@ async function apply(tools, context, receipt) {
   return 'applied=' + fingerprint(context, after)
 }
 
-export async function deploy(mode, env, toolsFor = trialTools) {
+export async function deploy(mode, env, toolsFor = deployTools) {
   progress('Checking dispatch, settings and plan storage')
   checkRun(env, mode)
   assert.match(env.AWS_SSE_CUSTOMER_KEY, /^[a-zA-Z0-9+/]{43}=$/)
@@ -190,7 +199,7 @@ export async function deploy(mode, env, toolsFor = trialTools) {
     '-backend-config=state.s3.tfbackend',
     '-lockfile=readonly',
   ])
-  if (mode === 'apply') return apply(tools, config, env.RECEIPT)
+  if (mode === 'apply') return apply(tools, config, env.PLAN_BINDING)
 
   // The planner has no state write access. Serialized jobs and version checks
   // bracket this read. Only the approved apply may acquire the actual lock.
@@ -203,11 +212,11 @@ export async function deploy(mode, env, toolsFor = trialTools) {
   assert.deepEqual(tools.snapshot(), before)
   if (mode === 'recheck') return
   progress('Verifying the two planned creations')
-  const report = review(tools, config)
-  progress('Encrypting the plan and verifying the stored receipt')
-  const receipt = tools.seal(tools.store, config, tools.read(), report)
-  assert.match(receipt, /^[0-9a-f]{64}$/)
-  return 'receipt=' + receipt
+  verifyPlan(tools, config)
+  progress('Saving the private plan')
+  const saved = savePlan(tools.store, config, tools.read())
+  tools.summary(summary(saved.expires))
+  return 'binding=' + saved.binding
 }
 
 if (import.meta.main) {
@@ -215,11 +224,9 @@ if (import.meta.main) {
     process.umask(0o077)
     const output = await deploy(process.argv[2], process.env)
     if (output) appendFileSync(process.env.GITHUB_OUTPUT, output + '\n')
-    if (output?.startsWith('receipt='))
-      appendFileSync(process.env.GITHUB_STEP_SUMMARY, output + '\n')
   } catch {
     console.error(
-      'Trial stopped. Check approvals, inventory, billing, state and lock privately before retrying.',
+      'Deployment stopped. Check approvals, inventory, billing, state and lock privately before retrying.',
     )
     process.exitCode = 1
   }

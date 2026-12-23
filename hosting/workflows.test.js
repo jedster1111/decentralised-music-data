@@ -60,26 +60,28 @@ test('privileged paths require a manual reviewed main revision and protected env
         /github.ref == 'refs\/heads\/main' && github.sha == inputs.revision && github.run_attempt == 1/,
       )
       if (name === 'infrastructure.yml') {
-        checkTrialJob(job, id)
+        checkDeploymentJob(job, id)
       } else {
         assert.ok(job.steps.some((step) => step.run?.includes('/git/ref/heads/main')))
       }
     }
   }
   const { jobs, concurrency } = parse(source('infrastructure.yml'))
-  assert.deepEqual(concurrency, { group: 'music-trial', 'cancel-in-progress': false })
+  assert.deepEqual(concurrency, { group: 'music-data', 'cancel-in-progress': false })
   assert.equal(jobs.apply.needs, 'plan')
+  assert.equal(jobs.plan.outputs.binding, '${{ steps.plan.outputs.binding }}')
+  assert.equal(jobs.apply.steps.at(-1).env.PLAN_BINDING, '${{ needs.plan.outputs.binding }}')
   assert.equal(jobs.recheck.needs, 'apply')
   assert.doesNotMatch(
     source('infrastructure.yml'),
-    /HCP_TOKEN|: write|upload-artifact|hosting\/terraform/,
+    /HCP_TOKEN|: write|upload-artifact|hosting\/terraform|AGE_/,
   )
 })
 
-function checkTrialJob(job, id) {
+function checkDeploymentJob(job, id) {
   assert.match(job.if, /github.ref_protected && inputs.first_use/)
-  assert.equal(job.steps.at(-1).run, 'node hosting/trial.js ' + id)
+  assert.equal(job.steps.at(-1).run, 'node hosting/deploy.js ' + id)
   assert.equal(job.steps.at(-1).env.DIGITALOCEAN_TOKEN, '${{ secrets.DIGITALOCEAN_TOKEN }}')
   for (const step of job.steps.slice(0, -1)) assert.equal(step.env, undefined)
-  assert.equal('AGE_APPLY_IDENTITY' in job.steps.at(-1).env, id === 'apply')
+  assert.equal(job.steps.at(-1).env.AWS_SSE_CUSTOMER_KEY, '${{ secrets.SPACES_SSE_KEY }}')
 }

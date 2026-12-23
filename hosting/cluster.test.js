@@ -30,6 +30,8 @@ test('only an approved pair of linked creates can proceed', () => {
     (p) => (p.action_invocations = [{}]),
     (p) => (p.configuration.root_module.resources[0].provisioners = [{}]),
     (p) => (p.configuration.root_module.resources[1].expressions.vpc_uuid.references = []),
+    (p) => (p.resource_changes[0].change.after.name = 'other'),
+    (p) => (p.resource_changes[1].change.after.name = 'other'),
     (p) => (p.resource_changes[0].change.after.ip_range = '10.0.0.0/16'),
     (p) => (p.resource_changes[0].change.actions = ['delete', 'create']),
     (p) => (p.resource_changes[1].change.actions = ['update']),
@@ -68,7 +70,7 @@ test('both cost and access limits must be known and match the module', () => {
 const regionalDefault = { region: 'lon1', default: true, name: 'default', ip_range: '10.0.0.0/20' }
 const vpc = {
   id: 'new',
-  name: 'music-trial',
+  name: 'music-data',
   region: 'lon1',
   default: false,
   ip_range: '10.210.0.0/20',

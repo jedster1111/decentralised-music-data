@@ -18,7 +18,7 @@ function version(value) {
   return value
 }
 
-// This trial owns a dedicated, versioned bucket. Never infer first use
+// This cluster owns a dedicated, versioned bucket. Never infer first use
 // from a 404, a deleted object or a partial listing.
 export function stateVersion({ Name, IsTruncated, Versions = [], DeleteMarkers = [] }, bucket) {
   assert.equal(Name, bucket)
@@ -104,43 +104,30 @@ export function planStore(request = aws) {
   const bucket = bucketName(process.env.PLAN_BUCKET)
   assert.equal(request(bucket, 'get-bucket-versioning').Status, 'Enabled')
 
-  function download(key, expected, selector = []) {
-    return temporaryFile((file) => {
-      const result = request(bucket, 'get-object', '--key', key, ...selector, file)
-      const actual = version(result.VersionId)
-      if (expected !== undefined) assert.equal(actual, expected)
-      return readFileSync(file)
-    })
-  }
-
   return {
     put(key, bytes) {
       return temporaryFile((file) => {
         writeFileSync(file, bytes, { mode: 0o600 })
-        const saved = version(
-          request(
-            bucket,
-            'put-object',
-            '--key',
-            key,
-            '--if-none-match',
-            '*',
-            '--acl',
-            'private',
-            '--body',
-            file,
-          ).VersionId,
+        const saved = request(
+          bucket,
+          'put-object',
+          '--key',
+          key,
+          '--if-none-match',
+          '*',
+          '--acl',
+          'private',
+          '--body',
+          file,
         )
-        if (key.endsWith('/receipt.json')) {
-          // Read the latest receipt just as the reviewer will, without selecting a version.
-          assert.ok(download(key, saved).equals(bytes))
-        }
-        return saved
+        return version(saved.VersionId)
       })
     },
-    get(key, expected) {
-      const selector = expected === undefined ? [] : ['--version-id', version(expected)]
-      return download(key, expected, selector)
+    get(key) {
+      return temporaryFile((file) => {
+        version(request(bucket, 'get-object', '--key', key, file).VersionId)
+        return readFileSync(file)
+      })
     },
   }
 }

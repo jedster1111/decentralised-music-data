@@ -19,12 +19,20 @@ The manager history and archive describe earlier experiments.
 - Between workstreams, run `npm run check` and briefly review module responsibilities, duplicated logic, input validation and test gaps. Flag concrete maintenance problems for Jed before taking on a wider refactor.
 - When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Suggest one or two possible next demos, what each would teach us and a question for Jed to open the next chat. Record significant decisions with their reasons. Keep suggestions out of the decision log.
 
+## What we're trying to learn
+
+Get to the smallest working demo that lets Jed make the next product decision. Give implementation and review agents the same question to answer. Once the demo answers it, show the result and stop expanding the scope.
+
+- Before adding a check, ask “What would we do differently if it failed?” Skip it if the answer is “nothing”. Test the behaviour we rely on in the real workflow. Prefer the platform’s built-in safeguards over custom machinery for hypothetical failures.
+- If a check we added starts taking more work than the experiment, revisit the assumption behind it before building a workaround. For example, with one deployment workflow, use its concurrency control and Terraform’s lock. Revisit competing writers when we introduce a second way to deploy.
+- Keep the security and spending safeguards below and any checks Jed explicitly requested. Raise any conflict with an agreed requirement before changing it.
+
 ## Risk during early prototyping
 
 - We have no customers yet. Temporary breakage and downtime are acceptable, including on the live Player. Revisit this when other people depend on the prototype.
-- Treat dedicated trial infrastructure as disposable. Within the agreed scope and budget, try the real change and verify it as part of the experiment. Tear down and rebuild when that's simpler than repairing it. Check for ongoing charges after teardown.
+- Treat dedicated prototype infrastructure as replaceable. Within the agreed scope and budget, try the real change and verify it as part of the experiment. Tear down and rebuild when that's simpler than repairing it. Check for ongoing charges after teardown.
 - Skip separate rehearsals and elaborate rollback plans for cheap, reversible changes. If extra precautions are warranted, explain the specific risk and what the additional check would tell us.
-- Keep security standards high. Use the least access needed and keep credentials and private data out of commits, logs and public artefacts. Protect shared resources and irreplaceable data. Ask before exceeding the agreed scope or budget.
+- Keep security standards high. Use the least access needed and keep credentials and private data out of commits, logs and public artefacts. Protect shared resources and irreplaceable data. Check what becomes public and what can keep accruing charges. Ask before exceeding the agreed scope or budget.
 
 ## Code quality
 

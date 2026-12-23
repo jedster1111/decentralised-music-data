@@ -42,16 +42,16 @@ variable "operator_ipv4" {
   }
 }
 
-resource "digitalocean_vpc" "trial" {
-  name     = "music-trial"
+resource "digitalocean_vpc" "music_data" {
+  name     = "music-data"
   region   = "lon1"
   ip_range = "10.210.0.0/20"
 }
 
-resource "digitalocean_kubernetes_cluster" "trial" {
-  name             = "music-trial"
-  region           = digitalocean_vpc.trial.region
-  vpc_uuid         = digitalocean_vpc.trial.id
+resource "digitalocean_kubernetes_cluster" "music_data" {
+  name             = "music-data"
+  region           = digitalocean_vpc.music_data.region
+  vpc_uuid         = digitalocean_vpc.music_data.id
   cluster_subnet   = "10.211.0.0/16"
   service_subnet   = "10.212.0.0/19"
   version          = var.kubernetes_version
