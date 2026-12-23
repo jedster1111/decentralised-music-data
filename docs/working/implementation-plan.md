@@ -6,7 +6,7 @@
 
 **GitHub checks passed** on [the feature branch at `594a16e`](https://github.com/jedster1111/decentralised-music-data/actions/runs/51341574980) after correcting the [provider lock](work-packages/008c-private-cluster.md#feature-branch-checks). Terraform validated on GitHub without connecting to a backend. No merge, release, paid resources or cloud trial yet.
 
-**Before merging**, agree how a sole maintainer will approve releases. The [GitHub review](work-packages/008c-private-cluster.md#github-protection-review--23-december-2026) found no protection on `main` and only the Pages environment. Verify Terraform sign-in and the [Free role split](../../hosting/README.md#establish-the-private-workspace) before adding credentials.
+**[GitHub protections are in place](work-packages/008c-private-cluster.md#github-protections-in-place).** Both CI checks are required on the default branch. Only `main` can deploy. Jed can approve his own runs in all four environments. We read back the settings. An actual rejection test remains. Agree where to run Terraform and keep private state before adding credentials.
 
 **Before spending**, confirm LON1 availability, release permissions and trial terms. [Jed accepted one Tap availability risk](decisions.md#hosting-the-prototype). Review [other image findings and needed controls](work-packages/008b-catalogue-runtime.md#tap-image-checks) before hosted discovery. Measure search capacity separately from resource usage. The 513th retained profile stops every name search.
 

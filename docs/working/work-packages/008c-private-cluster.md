@@ -53,9 +53,9 @@ Jed approved pushing the reviewed CI fix to the same feature branch. [Both jobs 
 
 ## GitHub protection review · 23 December 2026
 
-Read-only inspection in Codex’s signed-in browser. No settings changed. **Hold the merge** until the [release safeguards](../../../hosting/README.md#secure-the-release-paths-first) are agreed and tested.
+The initial read-only inspection below preceded [the changes Jed approved](#github-protections-in-place).
 
-| Control | What GitHub showed | Before merging |
+| Control | What GitHub showed before configuration | Original checks |
 | --- | --- | --- |
 | Default branch | `main` has no [classic protection](https://github.com/jedster1111/decentralised-music-data/settings/branches) or [ruleset](https://github.com/jedster1111/decentralised-music-data/settings/rules). | Require the `check` and `validate` jobs and block force pushes and deletion. Agree a review process that works for a sole maintainer. |
 | [Deployments](https://github.com/jedster1111/decentralised-music-data/settings/environments) | Only `github-pages` exists. It permits `main` and no tags. Required reviewers are off and administrator bypass is on. | Protect Pages and set up `catalogue-release`, `hcp-plan` and `hcp-apply` with the same branch restriction, explicit approvals and bypass disabled. Test rejection. [Preventing self-review](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers) needs another eligible reviewer for runs Jed starts. |
@@ -64,11 +64,19 @@ Read-only inspection in Codex’s signed-in browser. No settings changed. **Hold
 
 [Dependabot alert #1](https://github.com/jedster1111/decentralised-music-data/security/dependabot/1) matches [008A’s Zod finding](008a-hosting-review.md#findings-and-retests), `GHSA-mrhx-c7xc-m3w5` on 3.25.76. Dependabot alerts, security updates and secret push protection were enabled.
 
-The HCP portal was signed in. Its Terraform link returned a sign-in error at [HCP Terraform](https://app.terraform.io/app/organizations). The Free workspace permissions remain unverified.
+## GitHub protections in place
+
+On 23 December 2026 Jed approved the following controls. We saved them in GitHub and checked the settings again after reloading.
+
+- [Protect main](https://github.com/jedster1111/decentralised-music-data/settings/rules/30324452) is active on the default branch, currently `main`. It blocks deletion and force pushes and requires the GitHub Actions checks `check` and `validate`. The bypass list is empty. It does not require a second maintainer to approve a pull request.
+- [All four environments](https://github.com/jedster1111/decentralised-music-data/settings/environments) allow only the branch `main` and zero tags. Each requires `jedster1111` as reviewer, permits self-review and disables administrator bypass. This covers `github-pages`, `catalogue-release`, `hcp-plan` and `hcp-apply`. The latter two names match the proposed workflow. No service was connected and no credentials were added.
+- No workflow was dispatched. A rejected deployment and successful approval remain to be demonstrated. The existing Pages workflow can still request deployment on a push to `main` until the manual workflow lands. Keep the fallback intact.
+
+The HCP portal was signed in. [HCP Terraform](https://app.terraform.io/app/organizations) requested email verification before account linking. The Free workspace permissions remain unverified. Jed raised [HashiCorp’s December CI incident](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-17-2026/78844). Hold HCP setup while considering alternatives.
 
 ## Remote checks still required
 
-1. Verify HCP Free permissions and package access. Agree, configure and test the GitHub controls above before any release. Prove separate approval, lock contention, stale plan rejection and recovery with harmless remote runs. Stop if separation fails. Coordinate the exact default-branch change with Jed and verify automatic checks and a manual Check preserve the existing Pages deployment and OAuth assets.
+1. Agree the remote backend and verify package access. Test the [release safeguards](../../../hosting/README.md#secure-the-release-paths-first) before any release. Prove separate approval, lock contention, stale plan rejection and recovery with harmless remote runs. Stop if separation fails. Coordinate the exact default-branch change with Jed and verify automatic checks and a manual Check preserve the existing Pages deployment and OAuth assets.
 2. Obtain approval for the exact main SHA and Catalogue destination. Verify public pull, source and digest, then review a release file change. Check actual London availability, plan, team spend alerts, trial duration, authorisation and end state before applying anything. Confirm the empty follow-up plan on a fresh runner.
 3. Resolve [other Tap and application findings](008b-catalogue-runtime.md#tap-image-checks) before hosted discovery. Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 

@@ -194,7 +194,9 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Publish approved app images publicly on GitHub Container Registry.** The source is public, [public packages are free](https://docs.github.com/en/billing/concepts/product-billing/github-packages) and Kubernetes can [pull them anonymously](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). This avoids maintaining a registry credential in the cluster. The [release plan](work-packages/008-hosting.md#how-images-reach-the-cluster) keeps live data and secrets out of the images.
 
-**Keep checks automatic and make Pages deployment manual in 008C.** Jed wants the existing Player to stay available for rollback. A push to `main` currently publishes Player, including a push to install the hosting workflows. Protect Pages deployment in that same change so ordinary checks cannot replace the fallback.
+**Keep checks automatic and make Pages deployment manual in 008C.** Jed wants the existing Player to stay available for rollback. The workflow on `main` requests a Pages deployment on each push. The feature branch moves that request to a separate manual workflow.
+
+**Let Jed approve his own deployments.** As the sole maintainer, Jed wants an explicit approval without needing a second account. The [008C GitHub controls](work-packages/008c-private-cluster.md#github-protections-in-place) require both CI jobs on the default branch, limit deployments to `main` and require Jed to approve each protected job. Administrators cannot bypass approval. Independent review remains part of each package.
 
 **Deploy workloads from an approved workstation.** Jed chose an operator using kubectl and Kustomize through the control plane firewall. This keeps Kubernetes credentials out of GitHub and avoids another controller on the small worker. Terraform still runs remotely for infrastructure changes.
 
