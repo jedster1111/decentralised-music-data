@@ -1,6 +1,6 @@
 # 007C · Find an artist and open a release over HTTP
 
-**Draft · follows [007B](007b-catalogue-index.md).** Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Record the actual branch and starting commit here when agreed.
+**Agreed.** Local branch `codex/007c-catalogue-api` starts at `98bfd2a748a65200cab963b4fa642f914bb80fab` on [007B](007b-catalogue-index.md)'s `codex/007b-catalogue-index`. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Jed left the choice of query interface to the workstream lead. We'll try [plain HTTP and JSON](../decisions.md#independent-music-catalogue).
 
 **Question.** Can a developer use Catalogue with no Player code, account or access to Tap?
 

@@ -2,7 +2,7 @@
 
 ## In progress · 007 · Independent music catalogue
 
-Jed asked for the full [007 workstream](work-packages/007-catalogue.md). The local [007B](work-packages/007b-catalogue-index.md) branch `codex/007b-catalogue-index` started at `93a5139` on [007A](work-packages/007a-observe-tap.md). Next is [007C](work-packages/007c-catalogue-api.md), querying the index over HTTP. The latest frontend demo is [006](#handoff--006--player-and-artist).
+Jed asked for the full [007 workstream](work-packages/007-catalogue.md). The local [007C](work-packages/007c-catalogue-api.md) branch `codex/007c-catalogue-api` starts at `98bfd2a` on [007B](work-packages/007b-catalogue-index.md). We're trying [HTTP and JSON](decisions.md#independent-music-catalogue) for independent readers. The latest frontend demo is [006](#handoff--006--player-and-artist).
 
 | Package | What Jed can check |
 | --- | --- |
