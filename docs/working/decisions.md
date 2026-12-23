@@ -183,3 +183,13 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 **Use Catalogue for optional browsing in Player.** The index can lag behind an edit. Player checks the listener's repository for saves and looks up the publisher's recording directly for playback. In the [007E outage trial](work-packages/007e-player-catalogue.md#catalogue-outage), a save still led to the new link with Catalogue stopped. Keeping MusicBrainz search in Player also let us use it during the outage.
 
 **Keep the publisher distinct from the credited artist.** The Tide Tables published the *Windowlicker* test records and credited Aphex Twin. The credit alone cannot establish the artist's endorsement. Even a matching profile and credit can come from the same impersonator. Jed agreed to [defer any decision about verifying authorship](artist-attribution.md).
+
+## Hosting the prototype
+
+**Plan one managed DigitalOcean Kubernetes cluster for Player, Artist and Catalogue.** Jed wants one way to operate the growing set of services and chose Terraform to describe the infrastructure. This revisits [GitHub Pages](#after-milestone-2) for Player. Keeping the same public address lets us move the site without changing its OAuth client ID. Pages still serves Player today. Hosting both apps on the cluster means cluster downtime can also interrupt new page loads.
+
+**Aim for about $25 per month.** Start with one small worker for the [008 trial](work-packages/008-hosting.md#what-it-would-cost). Jed is comfortable going up to $40 if measurements justify it. The early demo can tolerate maintenance interruptions. More workers alone would leave Catalogue dependent on a single SQLite writer.
+
+**Offer public browsing with continuous discovery.** Visitors should be able to browse both apps and use the read API. Keep Tap private and follow live profile discovery as in [007D](work-packages/007d-discover-publishers.md) so an artist's edits can appear without a manual refresh of the index. Keep app writes restricted to the two test accounts while we verify hosted sign-in and recovery.
+
+**Publish approved app images publicly on GitHub Container Registry.** The source is public, [public packages are free](https://docs.github.com/en/billing/concepts/product-billing/github-packages) and Kubernetes can [pull them anonymously](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). This avoids maintaining a registry credential in the cluster. The [release plan](work-packages/008-hosting.md#how-images-reach-the-cluster) keeps live data and secrets out of the images.

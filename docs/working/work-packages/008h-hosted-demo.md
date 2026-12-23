@@ -1,0 +1,17 @@
+# 008H · Publish, save and recover on the public sites
+
+**Proposed · after [008G](008g-player-cutover.md).** Follow the [008 workflow](008-hosting.md#how-to-run-a-package). Record the local branch and starting commit here when work starts.
+
+**Demo.** Stop all local servers. A visitor, an independent HTTP client, the test publisher and the test listener can follow the same release from the internet. Use the [007E trial](007e-player-catalogue.md#live-trial--23-december-2026) as the comparison.
+
+## Acceptance
+
+1. In a fresh signed-out browser on another network, open both sites, read the public library and find *North Pier* via Catalogue. Compare the publisher, track order, recording address and credits with an independent [HTTP lookup](../../catalogue-api.md). Confirm no write controls work signed out. Check desktop and narrow views.
+2. The lead checks both DIDs, publishes one identifiable test single in Artist, finds it in the API and Player, saves it once, then changes the recording title and a supported link. Verify every write directly on the appropriate PDS. Record UTC timings, URIs and CIDs for publication and edit. Aim for both changes to reach the API within 30 seconds each. After reload, the original save and release stay unchanged and Listen follows the new link. Record actual playback separately from loading an embed.
+3. Stop only Catalogue briefly. A fresh Player load must still read the library and follow the saved recording directly. Artist still reads its repository. Search shows a recoverable error. Restore Catalogue and retry successfully. Check a live MusicBrainz search with the existing cooldown. Record any upstream refusal separately. Explain that loss of the **whole cluster** also prevents cold loads of both sites.
+4. Observe **24 hours** of the full deployment with continuous Tap discovery. Keep before and after counters, five-minute resource samples or equivalent monitoring, checks from outside the cluster, ingestion progress, alert history and any interruptions. Repeat the [008D calculations](008d-live-discovery.md) with actual static and API traffic. Compare provider usage including the load balancer with the estimate, avoiding double counting. Reconcile delayed readings when available. Record the monthly forecast, uncertainty and current spend. Report any unresolved budget or capacity failure before claiming success.
+5. Recheck the 008A table and the test publisher's complete current records. Require zero unresolved release blockers, no unexplained divergence, no unplanned restart loop and a working rollback. Record which demo records remain public. Confirm the agreed always-on resources and remove only authorised temporary resources. Check for leftover volumes, load balancers, registry storage, DNS records and alerts.
+
+**Reviewer challenge.** Reproduce the signed-out journey using only the public guide. Trace the signed-in evidence without a second writer. Check that credentials and personal data are absent from the handoff and review the bill and failure recovery independently.
+
+**Handoff.** Update the [README](../../../README.md), [architecture](../../architecture.md), API and operating guides, [client support](../../lexicons.md#current-app-support), [decisions](../decisions.md) and [plan](../implementation-plan.md). Include URLs, deployed revisions, how to release, patch, renew, roll back, rebuild a pair, stop charges and resume. Give Jed the measured demo, remaining uncertainties and one or two possible next experiments. Mark partial observations as pending.

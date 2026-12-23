@@ -1,0 +1,18 @@
+# 008F · Run both browser apps on the cluster
+
+**Proposed · after [008E](008e-public-catalogue.md).** Follow the [008 workflow](008-hosting.md#how-to-run-a-package). Record the local branch and starting commit here when work starts.
+
+**Demo.** Visit Artist on its new HTTPS origin and verify sign-in with the test publisher. Preview the cluster build of Player using the real Catalogue. The public Player URL still serves the known-good Pages build.
+
+## Scope and acceptance
+
+1. Extend the [GHCR release workflow](008-hosting.md#how-images-reach-the-cluster) to two independent static images. Serve only each app's own `dist/` on an unprivileged web server. Use internal Services, resource limits, probes and the shared edge. No dev server, seed scripts, source checkout, PDS credentials or Kubernetes access. Verify anonymous pulls and record both running digests. Check that missing assets fail and a new HTML document won't be trapped behind a stale cache.
+2. Add hosted [Artist sign-in](../../../apps/artist/App.tsx) at the agreed origin, proposed `https://artist.jedthompson.co.uk/`. Reuse [shared OAuth](../../../shared/oauth.ts) and [Player’s build pattern](../../../apps/player/vite.config.js). Generate separate [client metadata](https://atproto.com/specs/oauth) from each app's requested scopes. Preserve the existing Player client ID, both loopback flows, exact origin checks and separate sessions. Reject preview origins, wrong DIDs and missing grants in tests.
+3. Enable [indexed browsing](../../../apps/player/catalogue/catalogueApi.ts) in the cluster Player build with the fixed public HTTPS origin from 008E. A query string must never select an arbitrary service. Preserve direct mode when the hosted setting is absent and the [local options](../../running-catalogue.md#browse-in-player). Test the production bundle after a reload. Cover the OAuth return in an automated test before the live check in 008G. Keep duplicate checks, write verification and playback independent of Catalogue.
+4. Test browser security headers with the real PDS, OAuth, MusicBrainz, Apple and YouTube paths. Keep sessions, callback parameters and search terms out of logs. Use appropriate script, framing and referrer policies and check that embeds still load. Exercise separate host routing and cache behaviour, including `/client-metadata.json` on both builds.
+5. After closing the applicable 008A findings, publish the Artist hostname. Verify its public metadata returns 200 JSON without redirects, the URL, scope and callback match, anonymous reads succeed and the publisher can sign in, reload and sign out.
+6. Prepare a trusted certificate for the existing Player name while Pages is live, for example with a [DNS-01 challenge](https://letsencrypt.org/docs/challenge-types/) using a scoped validation record. Preview Player using a local address override with normal TLS validation. This preserves the exact browser origin for Catalogue without changing public Player routing. Test live Player sign-in after [cutover](008g-player-cutover.md).
+
+**Reviewer challenge.** Inspect both production artefacts. Compare the exact grants, verify a different publisher's recording offers no save and confirm requests reach the expected Catalogue after a cold load. Check existing local tests and production mode separately.
+
+**Handoff.** Document how to reproduce both builds and withdraw Artist. Record public versus preview evidence, remaining OAuth checks and changes to [documented support](../../lexicons.md#current-app-support). Pass the candidate digests and current Pages fallback to [008G](008g-player-cutover.md).
