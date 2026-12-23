@@ -184,11 +184,13 @@ Can Terraform reuse run 4’s VPC and propose only the missing cluster? Local br
 
 **Review.** The implementer and independent reviewer found no reason to add another wrapper or rehearsal. The backend and resource addresses were unchanged. All five hosting tests and offline Kubernetes rendering passed. Three channel tests timed out in the sandbox. With loopback access, `npm run check` passed 287 tests and both builds.
 
-**[Run 5](https://github.com/jedster1111/decentralised-music-data/actions/runs/51397465626)** was dispatched once on that merge and reached `hcp-plan` review. Jed authorised planning only. Expect the VPC unchanged and one cluster creation with no updates or destroys. Check London, one `s-1vcpu-2gb`, HA and autoscaling off, and an enabled firewall with one address. The summary cannot confirm the exact operator address or patch. Verify those privately before apply.
+**[Run 5](https://github.com/jedster1111/decentralised-music-data/actions/runs/51397465626) recovered the VPC from state.** The [plan job](https://github.com/jedster1111/decentralised-music-data/actions/runs/51397465626/job/158807744928) initialised the encrypted backend and saved a private plan. The VPC showed `no-op`. The only addition was the London cluster with one `s-1vcpu-2gb`, HA and autoscaling off, and the firewall enabled for one address. No updates or destroys. The reviewer agreed the result matched inventory. DigitalOcean still listed no clusters after planning.
+
+**Paused at `hcp-apply`.** Jed authorised planning only. The existing Spaces subscription costs $5/month. The worker would add $12/month. The later 9 GiB of disks bring the private estimate to $17.90/month before tax and usage. The summary cannot confirm the exact operator address or patch. Verify those privately before apply. Run 4’s cause and the outcome of cluster creation remain unknown.
 
 ## Remote checks still required
 
-1. Resume [run 5](#resume-from-the-saved-network) at plan review. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
+1. Review [run 5](#resume-from-the-saved-network) with Jed. If main or the deployment settings change, discard the plan. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
 2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
 3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
