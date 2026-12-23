@@ -6,10 +6,6 @@ on:
         description: Reviewed full commit SHA on main
         type: string
         required: true
-      first_use:
-        description: Approved first creation with a new, empty, dedicated state bucket
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -17,93 +13,111 @@ permissions:
 concurrency:
   group: music-data
   cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+    working-directory: hosting/terraform
 
 env:
-  REVISION: ${{ inputs.revision }}
-  FIRST_USE: ${{ inputs.first_use }}
+  TF_IN_AUTOMATION: 'true'
+  TF_INPUT: 'false'
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  SPACES: https://lon1.digitaloceanspaces.com
+  PLAN_KEY: review/${{ github.run_id }}/1/plan.tfplan
+  # Publish counts and error categories only. Provider messages can contain private data.
+  EVENTS: |
+    if .type == "change_summary" then
+      "Terraform: \(.changes.add) to add, \(.changes.change) to change, \(.changes.remove) to destroy."
+    elif .type == "diagnostic" and .diagnostic.severity == "error" then
+      .diagnostic |
+      ([.summary, .detail] | join(" ") |
+        [scan("(?i)(?<=: )[45][0-9]{2}\\b|forbidden|invalid|quota|timeout|state lock|stale")] | unique) as $reason |
+      "Error in \(.address // "Terraform"): \(if $reason == [] then "private details withheld" else $reason | join(", ") end)"
+    else empty end
 
 jobs:
   plan:
-    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected && inputs.first_use
+    if: &main github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected
     runs-on: ubuntu-24.04
     environment: hcp-plan
     timeout-minutes: 10
     outputs:
-      binding: ${{ steps.plan.outputs.binding }}
+      sha256: ${{ steps.save.outputs.sha256 }}
     steps:
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - &node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          node-version: 26.15.1
-          package-manager-cache: false
-      - &tools
-        run: bash hosting/deploy-tools.sh
-      - run: node hosting/deploy.js plan
-        id: plan
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - &check
+        name: Require checked main
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          test -z "$RUNNER_DEBUG"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh run list --workflow check.yml --branch main --event push --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')" = success
+      - &init
+        name: Initialize encrypted state
+        env: &cloud
           DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
-          DO_TEAM_ID: ${{ secrets.DO_TEAM_ID }}
-          OPERATOR_IPV4: ${{ secrets.OPERATOR_IPV4 }}
-          KUBERNETES_VERSION: ${{ secrets.KUBERNETES_VERSION }}
+          TF_VAR_operator_ipv4: ${{ secrets.OPERATOR_IPV4 }}
+          TF_VAR_kubernetes_version: ${{ secrets.KUBERNETES_VERSION }}
           STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
           PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
           AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
+        run: |
+          test -n "$AWS_SSE_CUSTOMER_KEY"
+          terraform init -lockfile=readonly -backend-config="bucket=$STATE_BUCKET" -json 2>/dev/null | jq -r "$EVENTS"
+      - name: Plan with read-only state access
+        env: *cloud
+        run: |
+          terraform plan -lock=false -out=cluster.tfplan -json 2>/dev/null | jq -r "$EVENTS" | tee "$GITHUB_STEP_SUMMARY"
+          terraform show -json cluster.tfplan 2>/dev/null | jq -r '
+            .resource_changes[] |
+            "- \(.type).\(.name) — \(.change.actions | join("/"))",
+            (.change.after | select(. != null) |
+              "  - \(.name) in \(.region)",
+              (.node_pool[]? | "  - \(.node_count) × \(.size), autoscaling: \(.auto_scale)"),
+              (select(has("ha")) | "  - High availability: \(.ha)"),
+              (.control_plane_firewall[]? | "  - Control plane firewall: \(.enabled), approved addresses: \(.allowed_addresses | length)"))
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - name: Save private plan
+        id: save
+        env: *cloud
+        run: |
+          aws --endpoint-url "$SPACES" s3 cp cluster.tfplan "s3://$PLAN_BUCKET/$PLAN_KEY" --acl private --quiet 2>/dev/null
+          echo "sha256=$(sha256sum cluster.tfplan | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
   apply:
     needs: plan
-    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected && inputs.first_use && needs.plan.outputs.binding != ''
-    name: Apply reviewed cluster plan
+    if: *main
     runs-on: ubuntu-24.04
     environment: hcp-apply
     timeout-minutes: 50
-    outputs:
-      applied: ${{ steps.apply.outputs.applied }}
+    env:
+      PLAN_SHA256: ${{ needs.plan.outputs.sha256 }}
     steps:
       - *checkout
-      - *node
-      - *tools
-      - run: node hosting/deploy.js apply
-        id: apply
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
-          DO_TEAM_ID: ${{ secrets.DO_TEAM_ID }}
-          OPERATOR_IPV4: ${{ secrets.OPERATOR_IPV4 }}
-          KUBERNETES_VERSION: ${{ secrets.KUBERNETES_VERSION }}
-          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
-          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
-          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
-          PLAN_BINDING: ${{ needs.plan.outputs.binding }}
-
-  recheck:
-    needs: apply
-    if: github.repository == 'jedster1111/decentralised-music-data' && github.ref == 'refs/heads/main' && github.sha == inputs.revision && github.run_attempt == 1 && github.ref_protected && inputs.first_use
-    runs-on: ubuntu-24.04
-    environment: hcp-plan
-    timeout-minutes: 10
-    steps:
-      - *checkout
-      - *node
-      - *tools
-      - run: node hosting/deploy.js recheck
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
-          DO_TEAM_ID: ${{ secrets.DO_TEAM_ID }}
-          OPERATOR_IPV4: ${{ secrets.OPERATOR_IPV4 }}
-          KUBERNETES_VERSION: ${{ secrets.KUBERNETES_VERSION }}
-          STATE_BUCKET: ${{ secrets.STATE_BUCKET }}
-          PLAN_BUCKET: ${{ secrets.PLAN_BUCKET }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
-          AWS_SSE_CUSTOMER_KEY: ${{ secrets.SPACES_SSE_KEY }}
-          APPLIED: ${{ needs.apply.outputs.applied }}
+      - *terraform
+      - *check
+      - *init
+      - name: Verify the approved plan
+        env: *cloud
+        run: |
+          aws --endpoint-url "$SPACES" s3 cp "s3://$PLAN_BUCKET/$PLAN_KEY" cluster.tfplan --quiet 2>/dev/null
+          echo "$PLAN_SHA256  cluster.tfplan" | sha256sum --check
+      - name: Apply with state locking
+        env: *cloud
+        run: terraform apply -json cluster.tfplan 2>/dev/null | jq -r "$EVENTS"
+      - name: Require no remaining changes
+        env: *cloud
+        run: terraform plan -detailed-exitcode -json 2>/dev/null | jq -r "$EVENTS"

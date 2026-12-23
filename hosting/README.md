@@ -4,7 +4,7 @@ Operating instructions for [008C](../docs/working/work-packages/008c-private-clu
 
 ## Try the safeguards offline
 
-From the repository root with Node 26, npm 12 and kubectl 1.36, install the single YAML dependency once. These checks simulate the cluster workflow, private storage and plan verification, inspect workflow permissions, render the cluster resources with Kustomize and exercise the discovery filters. No kubeconfig needed.
+From the repository root with Node 26, npm 12 and kubectl 1.36, install the single YAML dependency once. These checks inspect workflow permissions, render the cluster resources with Kustomize and exercise the discovery filters. GitHub runs Terraform. No kubeconfig needed.
 
 ```sh
 npm --prefix hosting ci --ignore-scripts
@@ -44,42 +44,38 @@ node scripts/checkCatalogueImage.js "$image@$digest"
 
 Reconcile the registry manifest, its config digest, tested ID and source label. Docker versions may report the config or manifest as the image ID. Record both. Submit the independently verified SHA and digest in [release.json](kubernetes/release.json) as a separate reviewed change. Keep deployed and previous digests pullable. The release workflow has no cluster credentials.
 
-## Create the private cluster once
+## Deploy the London cluster
 
-The [manual workflow](../.github/workflows/infrastructure.yml) can create the [`music-data` VPC and DOKS cluster](terraform/main.tf) on GitHub-hosted runners. It stops on existing state. There is no update, import or destroy mode. Keep Terraform off the workstation. Jed approves each protected job, including his own requests. The names `hcp-plan` and `hcp-apply` identify GitHub environments only. One person still controls both.
+The [GitHub Actions workflow](../.github/workflows/infrastructure.yml) runs the Terraform CLI against the [London configuration](terraform/main.tf). Use the same workflow for an initial deployment and a partial apply. Keep the existing state, including its encryption key. Keep Terraform off the workstation.
 
-### Before the first dispatch
+### Access
 
-1. Agree the team, exact main SHA, resource and bucket names, operator, ongoing costs, spending limit, cleanup and retained data with Jed **before creating credentials or resources**. Recheck [pricing](../docs/working/work-packages/008-hosting.md#what-it-would-cost), team usage, alerts, quota and taxes, including [Spaces](https://docs.digitalocean.com/products/spaces/details/pricing/) from the first bucket. Check the published Catalogue digest still pulls anonymously. Verify signatures and locked dependencies, including [Terraform](https://releases.hashicorp.com/terraform/1.17.3/). Review all privileged code, including [the IPv4 check](../scripts/tapProxy.js). Keep debug and tracing off.
-2. Confirm the exact DOKS 1.36 patch and one `s-1vcpu-2gb` worker are available together in LON1 at the approved price. The [API](https://docs.digitalocean.com/reference/api/reference/kubernetes/) lists options separately. Require a pre-existing London [default VPC](https://docs.digitalocean.com/products/networking/vpc/how-to/set-default-vpc/) so the disposable VPC can be deleted. Leave the default alone. Confirm no `music-data` VPC or cluster and no conflicts with the three ranges below, including secondary subnets, peering and operator networks. The [automated checks](cluster.js) cover names, primary VPC ranges and cluster pod and service ranges. Incomplete listings stop the run.
-3. Have the administrator create **two new, dedicated** [London Standard buckets](https://docs.digitalocean.com/products/spaces/details/availability/) outside Terraform. The London deployment already has both versioned buckets in the **Decentralised Music Data** project. Reuse them. Keep listing and objects private, CDN and website off. [Enable versioning](https://docs.digitalocean.com/products/spaces/how-to/enable-versioning/) before first writes. No other consumers, writers or automatic deletion policies. Inspect each [limited key](https://docs.digitalocean.com/products/spaces/how-to/manage-access/) and [expiring API token](https://docs.digitalocean.com/reference/api/create-personal-access-token/) privately against the table. Bucket writers can change ACLs or remove old versions. Keep administration outside CI. Check anonymous denial of listing and known objects including older versions as they appear.
-4. Use the same random 32-byte [SSE-C key](https://developer.hashicorp.com/terraform/language/backend/s3#sse_customer_key) encoded as standard base64 in both protected environments. Keep its recovery copy safe. Never rotate it by rerunning setup. Only the plan and apply jobs need Spaces keys. Revoke any obsolete review key before storing a plan.
+The `hcp-plan` and `hcp-apply` names refer to protected GitHub environments. The [two private, versioned Spaces buckets](../docs/working/work-packages/008c-spaces.md) already exist in **Decentralised Music Data**. Leave public listing, CDN and website hosting off. Keep the same [SSE-C key](https://developer.hashicorp.com/terraform/language/backend/s3#sse_customer_key) in both environments and keep a recovery copy. Never rerun setup to replace that key.
 
-| Environment secret | `hcp-plan` including recheck | `hcp-apply` |
+| Environment secret | `hcp-plan` | `hcp-apply` |
 | --- | --- | --- |
-| `DO_TEAM_ID` | [Account team UUID](https://docs.digitalocean.com/reference/api/reference/account/) from `account.team.uuid` | Same |
 | `OPERATOR_IPV4`, `KUBERNETES_VERSION` | Single public IPv4 without prefix, full patch slug | Same |
 | `DIGITALOCEAN_TOKEN` | Read token as below | Separate creation token |
 | `STATE_BUCKET`, `PLAN_BUCKET` | Dedicated names | Same |
 | `SPACES_KEY_ID`, `SPACES_SECRET_KEY` | State Read, plans Read/Write/Delete | Separate key with state Read/Write/Delete, plans Read |
 | `SPACES_SSE_KEY` | State and lock encryption key | Same |
 
-Both API tokens need `account:read`, [`vpc:read`](https://docs.digitalocean.com/reference/api/scopes/vpc/read/), [`kubernetes:read`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/read/), `regions:read`, `sizes:read`, `actions:read` and `tag:read` for the provider’s default pool tag. Only apply adds [`vpc:create`](https://docs.digitalocean.com/reference/api/scopes/vpc/create/) and [`kubernetes:create`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/create/). Exclude update, delete and `kubernetes:access_cluster`. These are team-wide scopes. Stop on a permissions failure and review what the provider actually needs.
+The scoped API tokens use `account:read`, [`vpc:read`](https://docs.digitalocean.com/reference/api/scopes/vpc/read/), [`kubernetes:read`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/read/), `regions:read`, `sizes:read`, `actions:read` and `tag:read` for the provider’s default pool tag. Only apply adds [`vpc:create`](https://docs.digitalocean.com/reference/api/scopes/vpc/create/) and [`kubernetes:create`](https://docs.digitalocean.com/reference/api/scopes/kubernetes/create/). Exclude update, delete and `kubernetes:access_cluster`. These are team-wide scopes. Stop on a permissions failure and review what the provider actually needs.
 
 ### Plan, approve and recheck
 
-1. After `check` and `validate` pass on main, dispatch **Create London cluster** with the reviewed main SHA. Select **first use** only for empty state history. Approve `hcp-plan` for that run.
-2. Open the **plan summary** on the GitHub Actions run. Expect two additions in London, no changes or removals. Check the dedicated VPC, one 1 vCPU / 2 GiB worker, HA and autoscaling off, and control plane restricted to one operator IP. Confirm the price and UTC deadline. If anything differs or the hour expires, withhold approval and request a fresh plan.
-3. Approve `hcp-apply` on that run only after review. A fresh runner checks the saved bytes, settings, inventory, current main, state and deadline before applying the exact plan with [state locking](https://docs.digitalocean.com/products/spaces/reference/terraform-backend/).
-4. Approve `hcp-plan` again for the automatic follow-up check. Require an empty plan and matching state and lock history. [Assign the cluster](https://docs.digitalocean.com/products/projects/how-to/move-resources/) to the dedicated project in DigitalOcean. VPCs [remain team-wide](https://docs.digitalocean.com/products/projects/details/features/). Leave application rollout to the [Kubernetes guide](kubernetes/README.md).
+1. After the checks on `main` pass, dispatch **Create London cluster** with that commit SHA. Approve `hcp-plan`. Terraform reads the remote state and saves the proposed plan privately.
+2. Review the **plan summary** on the GitHub run against [the intended resources](terraform/main.tf) and [cost](../docs/working/work-packages/008-hosting.md#what-it-would-cost). The current configuration uses one 1 vCPU / 2 GiB London worker, HA and autoscaling off, and a control plane restricted to the operator’s IP. Approve only agreed changes. If the operator IP or settings changed since planning, reject the pending apply and start a new plan.
+3. Approve `hcp-apply` on the same run. The job verifies the saved file’s checksum, runs [Terraform apply](https://developer.hashicorp.com/terraform/cli/commands/apply) with locking and follows it with a new plan. Expect no remaining changes.
+4. [Move the cluster](https://docs.digitalocean.com/products/projects/how-to/move-resources/) to **Decentralised Music Data** in the control panel. VPCs [remain team-wide](https://docs.digitalocean.com/products/projects/details/features/). Use the [Kubernetes guide](kubernetes/README.md) for application rollout.
 
-The summary is public. The [driver](deploy.js) renders only the configuration accepted by [the plan checks](cluster.js). Never publish Terraform output, bucket names, addresses, keys or state. The [saved binary](https://developer.hashicorp.com/terraform/cli/commands/plan) can contain sensitive settings. The job writes it once to private, versioned Spaces storage and passes a timestamp and digest to apply through GitHub. The plan has no extra client-side encryption. Anyone with read access to the plan bucket can read it. Terraform state and the lock remain encrypted with SSE-C. No private report, workstation key or local Terraform command is needed.
+The summary and logs are public. Keep raw Terraform output, addresses and credentials private. Anyone with read access to the plan bucket can read the [saved binary](https://developer.hashicorp.com/terraform/cli/commands/plan). State and the lock use SSE-C. The plan job has read-only state access, so it runs with `-lock=false`. Keep GitHub Actions as the only writer and all runs in the same concurrency group.
 
 ### Stop and reconcile
 
-On a failure or cancellation freeze dispatches. **Check for billed resources even if apply failed.** Use the last safe stage label, private inventory, bucket history and lock to diagnose. A failed upload can lose the runner’s emergency state. Never enable tracing, bypass a lock, replay a plan, widen permissions or silently reset history. If first use requires a state write by planning, stop. Keep private plans, encrypted state versions and recovery keys safe until reconciliation. Keep recovery remote and separately reviewed. No concurrent-writer or recovery drill has been run.
+If apply fails, check DigitalOcean for resources and charges. Fix the cause and start a new plan against the same backend. Terraform normally records completed changes before exiting. If the plan conflicts with the actual resources, check state and lock history before proceeding. Never replay an old plan, reset state or bypass a lock. Rebuild dedicated infrastructure when simpler and within scope. Leave the default network and other services alone.
 
-For a changed operator IP, withhold access until an authorised administrator verifies the cluster ID and replaces the old address with the new approved /32. Verify access and record the change. Never open the firewall to the world. The creation workflow cannot reconcile edits.
+If the operator IP changes, verify the new address and update both environments. Keep access restricted to a single approved /32. Changes that need additional API permissions require a separate decision.
 
 ### Separately authorised cleanup
 

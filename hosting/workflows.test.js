@@ -41,7 +41,7 @@ test('privileged paths require a manual reviewed main revision and protected env
   const environments = {
     'pages.yml': { build: undefined, deploy: 'github-pages' },
     'catalogue.yml': { publish: 'catalogue-release' },
-    'infrastructure.yml': { plan: 'hcp-plan', apply: 'hcp-apply', recheck: 'hcp-plan' },
+    'infrastructure.yml': { plan: 'hcp-plan', apply: 'hcp-apply' },
   }
   for (const name of readdirSync(directory)) {
     const { on, jobs } = parse(source(name))
@@ -59,29 +59,28 @@ test('privileged paths require a manual reviewed main revision and protected env
         job.if,
         /github.ref == 'refs\/heads\/main' && github.sha == inputs.revision && github.run_attempt == 1/,
       )
-      if (name === 'infrastructure.yml') {
-        checkDeploymentJob(job, id)
-      } else {
-        assert.ok(job.steps.some((step) => step.run?.includes('/git/ref/heads/main')))
-      }
+      assert.ok(job.steps.some((step) => step.run?.includes('/git/ref/heads/main')))
     }
   }
-  const { jobs, concurrency } = parse(source('infrastructure.yml'))
-  assert.deepEqual(concurrency, { group: 'music-data', 'cancel-in-progress': false })
-  assert.equal(jobs.apply.needs, 'plan')
-  assert.equal(jobs.plan.outputs.binding, '${{ steps.plan.outputs.binding }}')
-  assert.equal(jobs.apply.steps.at(-1).env.PLAN_BINDING, '${{ needs.plan.outputs.binding }}')
-  assert.equal(jobs.recheck.needs, 'apply')
-  assert.doesNotMatch(
-    source('infrastructure.yml'),
-    /HCP_TOKEN|: write|upload-artifact|hosting\/terraform|AGE_/,
-  )
 })
 
-function checkDeploymentJob(job, id) {
-  assert.match(job.if, /github.ref_protected && inputs.first_use/)
-  assert.equal(job.steps.at(-1).run, 'node hosting/deploy.js ' + id)
-  assert.equal(job.steps.at(-1).env.DIGITALOCEAN_TOKEN, '${{ secrets.DIGITALOCEAN_TOKEN }}')
-  for (const step of job.steps.slice(0, -1)) assert.equal(step.env, undefined)
-  assert.equal(job.steps.at(-1).env.AWS_SSE_CUSTOMER_KEY, '${{ secrets.SPACES_SSE_KEY }}')
-}
+test('review a private Terraform plan and apply the same bytes under lock', () => {
+  const file = source('infrastructure.yml')
+  const { jobs, concurrency, defaults } = parse(file)
+  assert.deepEqual(concurrency, { group: 'music-data', 'cancel-in-progress': false })
+  assert.equal(defaults.run.shell, 'bash')
+  for (const job of Object.values(jobs)) {
+    assert.match(job.if, /github.ref_protected/)
+    const init = job.steps.find((step) => step.run?.includes('terraform init'))
+    assert.equal(init.env.AWS_SSE_CUSTOMER_KEY, '${{ secrets.SPACES_SSE_KEY }}')
+  }
+  assert.equal(jobs.apply.needs, 'plan')
+  assert.equal(jobs.apply.env.PLAN_SHA256, '${{ needs.plan.outputs.sha256 }}')
+  assert.match(file, /terraform plan -lock=false -out=cluster.tfplan/)
+  assert.match(file, /--acl private/)
+  assert.match(
+    file,
+    /sha256sum --check[\s\S]*terraform apply -json cluster.tfplan[\s\S]*terraform plan -detailed-exitcode/,
+  )
+  assert.doesNotMatch(file, /: write|upload-artifact|terraform apply .*?-lock=false/)
+})

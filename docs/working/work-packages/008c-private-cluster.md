@@ -1,6 +1,6 @@
 # 008C · Build the London cluster for Catalogue and Tap
 
-**Active · after [008B](008b-catalogue-runtime.md).** Continue with [GitHub plan review](#github-plan-review). Initial work on `codex/008c-private-cluster` started at `99f28403c71052244fe61dc6b535f93a4d53bf51`. [PR #2](#verification-after-merge) and [PR #3](#draft-pr-and-remote-checks-for-creation) are merged. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
+**Active · after [008B](008b-catalogue-runtime.md).** Continue with the [Terraform CLI workflow](#terraform-cli). Initial work on `codex/008c-private-cluster` started at `99f28403c71052244fe61dc6b535f93a4d53bf51`. [PR #2](#verification-after-merge) and [PR #3](#draft-pr-and-remote-checks-for-creation) are merged. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
 
 **Demo.** Jed can review, apply and recheck the infrastructure plan remotely without running Terraform on his machine. An operator can read a real release through an authenticated port-forward. No public application route, DNS change or stored Kubernetes admin credentials in GitHub.
 
@@ -17,7 +17,7 @@
 **Before applying**, show the affected resources, [monthly projection](008-hosting.md#what-it-would-cost), authorised spend and cleanup plan. Include the eventual edge and apps. Verify the plan explicitly sets `ha = false` before creation. [Once enabled, control plane HA cannot be disabled](https://docs.digitalocean.com/products/kubernetes/how-to/enable-high-availability/). Track the $25 operating budget separately from team spend alerts.
 
 1. Use [Terraform for DOKS](https://docs.digitalocean.com/reference/terraform/reference/resources/kubernetes_cluster/). Pin provider versions and commit the dependency lock. Select an available region, supported Kubernetes release, VPC-native network, one fixed small Basic worker and included control plane. Record the maintenance window and [upgrade behaviour](https://docs.digitalocean.com/products/kubernetes/how-to/upgrade-cluster/). Restrict [control plane access](https://docs.digitalocean.com/products/kubernetes/how-to/add-control-plane-firewall/) to operators and document regaining access after an IP change.
-2. Run [Terraform in automation](https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform). Check formatting and validate on pull requests without secrets. Use a trusted revision for the real plan and a [protected environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) for apply. Keep plans private and use a recoverable remote backend with [state locking](https://developer.hashicorp.com/terraform/language/state/locking). Set `skip_kube_config` on the DOKS resource to keep cluster credentials out of state. Apply only the reviewed plan. Verify a new run reports no changes.
+2. Run [Terraform in automation](https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform). Check formatting and validate on pull requests without secrets. Use a trusted revision for the real plan and a [protected environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) for apply. Keep plans private and use a recoverable remote backend with [state locking](https://developer.hashicorp.com/terraform/language/state/locking). Set `skip_kube_config` on the DOKS resource to keep cluster credentials out of state. Apply only the reviewed plan. Verify a follow-up plan reports no changes.
 3. Use separate, reviewed Kubernetes manifests for the workloads. Check rendered resources, server-side dry run and the actual diff. Pin the official Tap image and tested Catalogue image by digest.
 4. Give Tap and Catalogue one replica each, individual [persistent volume claims](https://docs.digitalocean.com/products/kubernetes/how-to/add-volumes/) and a shared identifier for the matching pair. Document retention and replacement. Prevent overlapping consumers and writers during updates. Set requests, limits, probes and termination behaviour. Keep storage, credentials and service accounts separate. Drop unnecessary privileges, API tokens and writable mounts. Use internal Services and deny network access by default. Allow only required DNS, feed, PDS, identity, Tap and read traffic. Verify discovery cannot reach cloud metadata or private admin services. Resolve all private hosting blockers from 008A.
 5. Start [profile discovery](../../../compose.discovery.yaml) with saved-cursor replay enabled. The local `TAP_NO_REPLAY=true` setting stays local. Follow [the three requests](../../catalogue-api.md) over port-forward. Replace each pod, verify the same claims and compare one URI and CID with the PDS. Confirm that only Catalogue consumes events. Never attach the observer to this Tap.
@@ -137,7 +137,7 @@ GitHub listed one tagged version and no untagged versions. A pull by manifest di
 
 ## Creation workflow and account check
 
-On `codex/008c-trial-verification` the 008C team replaced the marker in `b180292`. The [manual workflow](../../../.github/workflows/infrastructure.yml) can create one dedicated London VPC and one cluster. It cannot modify or destroy infrastructure. [The checks](../../../hosting/cluster.js) cover the team, networks, approved patch, one fixed worker, HA off, operator /32, skipped credentials and the link to that new VPC. This version used an encrypted report, since replaced by [GitHub review](#github-plan-review). The approval is tied to the same saved binary on a fresh runner.
+On `codex/008c-trial-verification` the 008C team replaced the marker in `b180292` with a first-use workflow. It checked for an empty backend and created an encrypted report. [GitHub review](#github-plan-review) replaced that report.
 
 The [read-only check on 23 December](008c-spaces.md#read-only-check-on-23-december) found the $12 worker, `1.36.6-do.4`, an existing London default VPC and no team spend alerts. Jed prefers to keep the private cluster for 008D. This establishes a planning target of $17.90/month plus tax and usage. No resources were created or reserved. The stock, actual plan, credentials and billing settings need confirmation at deployment.
 
@@ -170,10 +170,16 @@ Branch `codex/008c-github-review` starts at `ca90467312a9c6170a31613407d718d2eb9
 
 Both London buckets have moved to **Decentralised Music Data**. We revoked the obsolete workstation review key. [PR #5](https://github.com/jedster1111/decentralised-music-data/pull/5) names the cluster, VPC and Kubernetes namespace `music-data`. Move the cluster through the DigitalOcean panel after creation so the workflow needs no project management permissions. VPCs remain team-wide.
 
+### Terraform CLI
+
+Branch `codex/008c-terraform-cli` starts at `172542259dffe4845a80c55e1f8f81e8e86506bf` after [PR #5](https://github.com/jedster1111/decentralised-music-data/pull/5). [Run 4](https://github.com/jedster1111/decentralised-music-data/actions/runs/51393090144) planned two additions. After approval, Terraform started applying and returned an error. DigitalOcean showed the dedicated London VPC and a state file. No Kubernetes cluster or current lock was visible. The wrapper discarded Terraform’s error, so the cause is unknown.
+
+Use the [same Terraform configuration and backend](../../../hosting/terraform/main.tf). The [workflow](../../../.github/workflows/infrastructure.yml) now calls the CLI directly. Review the next plan against the current inventory. The expected change is a single new cluster on the existing network. Rebuilding dedicated resources is fine if simpler. The default VPC is outside this deployment.
+
 ## Remote checks still required
 
 1. Dispatch on the current main commit after checks pass. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
-2. Review the GitHub summary, budget and time remaining with Jed before applying. Verify [storage access, locking and state checks](008c-spaces.md#what-the-first-deployment-can-show) during deployment. Require an empty follow-up plan on a fresh runner. On failure account for charges before rebuilding.
+2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
 3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
-No cluster, Pages deployment or live feed resulted from these checks. No cluster measurements are available.
+Cluster measurements and a live feed are still outstanding.
