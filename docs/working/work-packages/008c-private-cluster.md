@@ -1,6 +1,6 @@
 # 008C · Bring up a private trial on DigitalOcean
 
-**Active · after [008B](008b-catalogue-runtime.md).** Local branch `codex/008c-private-cluster` started at `99f28403c71052244fe61dc6b535f93a4d53bf51`. After [PR #2](#verification-after-merge) continue on `codex/008c-trial-verification` from `e9062e67ae40088b7d45eee65d3514455fe9d507`. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
+**Active · after [008B](008b-catalogue-runtime.md).** Continue with [GitHub plan review](#github-plan-review). Initial work on `codex/008c-private-cluster` started at `99f28403c71052244fe61dc6b535f93a4d53bf51`. [PR #2](#verification-after-merge) and [PR #3](#draft-pr-and-remote-checks-for-creation) are merged. Follow the [008 workflow](008-hosting.md#how-to-run-a-package).
 
 **Demo.** Jed can review, apply and recheck the infrastructure plan remotely without running Terraform on his machine. An operator can read a real release through an authenticated port-forward. No public application route, DNS change or stored Kubernetes admin credentials in GitHub.
 
@@ -137,7 +137,7 @@ GitHub listed one tagged version and no untagged versions. A pull by manifest di
 
 ## Creation workflow and account check
 
-On `codex/008c-trial-verification` the 008C team replaced the marker in `b180292`. The [manual workflow](../../../.github/workflows/infrastructure.yml) can create one dedicated London VPC and one cluster. It cannot modify or destroy infrastructure. [The checks](../../../hosting/cluster.js) cover the team, networks, approved patch, one fixed worker, HA off, operator /32, skipped credentials and the link to that new VPC. [The operator](../../../hosting/README.md#create-the-private-cluster-once) reviews the encrypted plan report before apply. The approval is tied to the same saved binary on a fresh runner.
+On `codex/008c-trial-verification` the 008C team replaced the marker in `b180292`. The [manual workflow](../../../.github/workflows/infrastructure.yml) can create one dedicated London VPC and one cluster. It cannot modify or destroy infrastructure. [The checks](../../../hosting/cluster.js) cover the team, networks, approved patch, one fixed worker, HA off, operator /32, skipped credentials and the link to that new VPC. This version used an encrypted report, since replaced by [GitHub review](#github-plan-review). The approval is tied to the same saved binary on a fresh runner.
 
 The [read-only check on 23 December](008c-spaces.md#read-only-check-on-23-december) found the $12 worker, `1.36.6-do.4`, an existing London default VPC and no team spend alerts. Jed prefers to keep the private cluster for 008D. This establishes a planning target of $17.90/month plus tax and usage. No resources were created or reserved. The stock, actual plan, credentials and billing settings need confirmation at deployment.
 
@@ -152,10 +152,28 @@ The [read-only check on 23 December](008c-spaces.md#read-only-check-on-23-decemb
 
 **Local verification.** The 008C lead coordinated implementation and independent review of both changes. All 23 hosting tests, offline Kubernetes rendering, actionlint, Bash syntax, static HCL parsing, ESLint and Prettier passed. The render produced 20 resources with all three deployments stopped. Three Catalogue channel tests timed out under the local sandbox. With loopback access, `npm run check` passed all 287 tests and both builds. Terraform has not run on these changes.
 
+## Draft PR and remote checks for creation
+
+Both jobs passed on the [main push](https://github.com/jedster1111/decentralised-music-data/actions/runs/51362382719) after Jed merged [PR #3](https://github.com/jedster1111/decentralised-music-data/pull/3). The London trial began on `codex/008c-london-trial` from `38901cf`.
+
+## London trial
+
+### London setup verification
+
+On 23 December both private LON1 buckets showed versioning enabled, restricted listings and CDN off. The [quoted costs and team alerts](008c-spaces.md#read-only-check-on-23-december) cover a private trial through 008D. The approved configuration is one small worker with HA off. No public application endpoint or larger worker is approved.
+
+[Run 2](https://github.com/jedster1111/decentralised-music-data/actions/runs/51384291005) stopped during receipt storage. [PR #4](https://github.com/jedster1111/decentralised-music-data/pull/4) removed the extra write. [Run 3](https://github.com/jedster1111/decentralised-music-data/actions/runs/51388096768) passed planning, then we cancelled it before apply to replace the workstation review process. Neither run created the cluster. Do not reuse those plans.
+
+### GitHub plan review
+
+Branch `codex/008c-github-review` starts at `ca90467312a9c6170a31613407d718d2eb97bdc1`. Jed chose to review the [validated changes](../../../hosting/README.md#plan-approve-and-recheck) in the GitHub run summary. Each protected environment retains nine deployment settings after retiring the three age secrets. The [plan file](008c-spaces.md#access-and-approval) stays private. Keep the existing state encryption key and its recovery copy.
+
+Use one dedicated project for both buckets and the future cluster. Move the cluster through the DigitalOcean panel after creation so the workflow needs no project management permissions. VPCs remain team-wide.
+
 ## Remote checks still required
 
-1. Coordinate the branch push, CI and merge with Jed. The [new workflow](../../../.github/workflows/infrastructure.yml) must be on main before dispatch. Terraform runs only on GitHub. Use the approved operator workstation for kubectl and private review.
-2. Agree the exact resources, duration through D, spend limit, alert and cleanup with Jed before creating credentials or resources. Check stock and the saved plan, including `ha = false`. Verify [storage access, locking and state checks](008c-spaces.md#what-the-first-deployment-can-show) during deployment. Require an empty follow-up plan on a fresh runner. On failure account for charges before rebuilding.
+1. Dispatch on the current main commit after checks pass. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
+2. Review the GitHub summary, budget and time remaining with Jed before applying. Verify [storage access, locking and state checks](008c-spaces.md#what-the-first-deployment-can-show) during deployment. Require an empty follow-up plan on a fresh runner. On failure account for charges before rebuilding.
 3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
 No cluster, Pages deployment or live feed resulted from these checks. No cluster measurements are available.

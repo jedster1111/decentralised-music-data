@@ -44,7 +44,7 @@ flowchart LR
 
 ### Who applies changes
 
-**First deployment in 008C.** Run Terraform only in [GitHub Actions](../../../.github/workflows/infrastructure.yml). Verify [DigitalOcean Spaces](008c-spaces.md) during the first cluster deployment. The manual workflow can create one VPC and one private trial cluster. Review the saved plan privately, approve that exact plan and require an empty follow-up plan. Keep the infrastructure credentials separate from image publishing and Kubernetes access.
+**First deployment in 008C.** Run Terraform only in [GitHub Actions](../../../.github/workflows/infrastructure.yml). Verify [DigitalOcean Spaces](008c-spaces.md) during the first cluster deployment. The manual workflow can create one VPC and one private trial cluster. Review the sanitised summary in GitHub, approve that exact plan and require an empty follow-up plan. The saved binary stays in a private Spaces bucket. Keep the infrastructure credentials separate from image publishing and Kubernetes access.
 
 For a Player release, change its image digest in the Kubernetes manifest, roll it out and check the result. Rolling back restores the old digest. Neither operation needs access to Terraform state. A future worker resize needs a separate reviewed change to the creation-only workflow.
 
