@@ -200,9 +200,17 @@ Can Terraform reuse run 4’s VPC and propose only the missing cluster? Local br
 
 **Diagnosis.** The [run 4 apply job](https://github.com/jedster1111/decentralised-music-data/actions/runs/51393090144/job/158793190390) passed [team and cluster reads](https://github.com/jedster1111/decentralised-music-data/blob/172542259dffe4845a80c55e1f8f81e8e86506bf/hosting/cluster.js) with the previous credential. Run 6 used the read-only plan token for refresh. The regenerated apply token has yet to demonstrate a successful API read. The panel still showed no previous use. That indicator alone cannot establish the cause.
 
+### Local review of apply access
+
+Can the apply token read the expected team and list Kubernetes clusters? Jed chose two reads in the existing [apply job](../../../.github/workflows/infrastructure.yml) after the repeated 401. Both run after checksum verification and before the locked apply. The step uses the existing token and team ID. It prints the operation and HTTP status and withholds the response body. [The operator guide](../../../hosting/README.md#stop-and-reconcile) explains which failure to investigate. The Terraform configuration and permissions are unchanged.
+
+**Checked locally.** The reviewer found no blocker. Five hosting tests, actionlint 1.7.12, the offline Kubernetes render and `npm run check` with loopback access passed, including 287 tests and both builds. We ran the extracted Bash step with dummy responses and real jq. Matching account and cluster reads passed. Account 401, wrong team, cluster 401, malformed cluster data and a redirect each stopped execution without printing the dummy private values. A wrong team returned HTTP 200, so we added a message for unexpected response data and repeated all six cases.
+
+**Still unknown.** Neither read has run on GitHub with the regenerated token. If they both pass and creation still fails, investigate the cluster request with DigitalOcean before changing permissions.
+
 ## Remote checks still required
 
-1. Investigate the [repeated 401](#retry-with-a-regenerated-token) before another attempt. Use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
+1. After Jed reviews the [local workflow change](#local-review-of-apply-access) and it reaches checked main, use a fresh plan against the same backend. Terraform runs only on GitHub. Use the approved operator workstation for kubectl.
 2. Review the GitHub summary and budget before applying. The apply job checks for remaining changes with a second plan. [Assign the cluster to the project](../../../hosting/README.md#plan-approve-and-recheck). On failure account for charges before rebuilding.
 3. Follow the [operator guide](../../../hosting/kubernetes/README.md). Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity, TLS and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 

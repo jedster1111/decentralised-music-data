@@ -10,7 +10,7 @@
 
 **[Catalogue is published](work-packages/008c-private-cluster.md#published-catalogue-image).** GitHub showed public access immediately after push, before the planned private verification. The tested image ID and registry config matched, the anonymous pull and isolated runtime checks passed and the [operator pin](../../hosting/kubernetes/release.json) uses the registry manifest. No cluster is running.
 
-**[Saved state worked](work-packages/008c-private-cluster.md#resume-from-the-saved-network).** Run 5 proposed only the cluster. The operator address and patch matched the setup record. Apply verified the plan but the cluster request failed. No new billable resources appeared. Resolve authentication before a fresh run.
+**[Apply access checks ready for local review](work-packages/008c-private-cluster.md#local-review-of-apply-access).** Runs 5 and 6 proposed only the cluster. No new billable resources appeared. The local workflow checks the apply token against the expected team and Kubernetes API before creation. The live cause of the 401 remains unknown.
 
 **[London storage and credentials](work-packages/008c-private-cluster.md#london-setup-verification).** Both private, versioned buckets share a $5/month subscription. Both are in the dedicated DigitalOcean project. Assign the `music-data` cluster there once created. Keep the cluster running for Catalogue and Tap. Budget $17.90/month including storage before extras. The [later public setup](work-packages/008-hosting.md#what-it-would-cost) would be about $30/month. Hold the larger $42 option.
 
