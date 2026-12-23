@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: catalogue}
+spec:
+  podSelector: {matchLabels: {app: catalogue}}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app: tap}}
+      ports: [{protocol: TCP, port: 2480}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: tap}
+spec:
+  podSelector: {matchLabels: {app: tap}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: catalogue}}
+      ports: [{protocol: TCP, port: 2480}]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app: proxy}}
+      ports: [{protocol: TCP, port: 3128}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: proxy}
+spec:
+  podSelector: {matchLabels: {app: proxy}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: tap}}
+      ports: [{protocol: TCP, port: 3128}]

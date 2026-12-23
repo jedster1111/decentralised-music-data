@@ -1,0 +1,14 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: isolate, namespace: music-trial}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: deny-hosts, namespace: music-trial}
+spec:
+  endpointSelector: {}
+  egressDeny:
+    - toEntities: [host, remote-node, kube-apiserver]

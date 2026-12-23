@@ -1,4 +1,4 @@
-// For the short local discovery demo only. Tap has no route to the internet.
+// Trial proxy for an isolated Tap. The local demo has a fixed set of origins.
 import { resolve4 } from 'node:dns/promises'
 import { createServer } from 'node:http'
 import { BlockList, connect, isIPv4 } from 'node:net'
@@ -10,8 +10,7 @@ const allowed = new Set([
   'pds-e09a0bfc.us-east.host.bsky.network:443',
 ])
 
-const special = new BlockList()
-for (const range of [
+export const specialRanges = [
   '0.0.0.0/8',
   '10.0.0.0/8',
   '100.64.0.0/10',
@@ -26,21 +25,43 @@ for (const range of [
   '198.51.100.0/24',
   '203.0.113.0/24',
   '224.0.0.0/3',
-]) {
+]
+
+const special = new BlockList()
+for (const range of specialRanges) {
   const [address, prefix] = range.split('/')
   special.addSubnet(address, Number(prefix))
 }
 
-export async function destination(authority, resolve = resolve4) {
-  if (!allowed.has(authority)) return
-  const addresses = await resolve(authority.split(':')[0])
-  // Dial the checked numeric address. Never resolve again between check and use.
-  if (addresses.every((ip) => isIPv4(ip) && !special.check(ip))) return addresses[0]
+export function publicIPv4(ip) {
+  return isIPv4(ip) && !special.check(ip)
 }
 
-async function tunnel(request, client, head) {
+export async function destination(authority, resolve = resolve4) {
+  if (!allowed.has(authority)) return
+  return publicAddress(authority.split(':')[0], [], resolve)
+}
+
+// Cluster discovery follows public PDS and identity hosts beyond the local list.
+export async function publicDestination(authority, excluded, resolve = resolve4) {
+  if (!authority.endsWith(':443')) return
+  const host = authority.slice(0, -4).toLowerCase()
+  const labels = host.split('.')
+  if (host.length > 253 || labels.length < 2 || !/^[a-z]/.test(labels.at(-1))) return
+  if (!labels.every((label) => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return
+  if (['localhost', 'internal', 'local', 'svc', 'arpa'].includes(labels.at(-1))) return
+  return publicAddress(host, excluded, resolve)
+}
+
+async function publicAddress(host, excluded, resolve) {
+  const addresses = await resolve(host)
+  // Dial the checked numeric address. Never resolve again between check and use.
+  if (addresses.every((ip) => publicIPv4(ip) && !excluded.includes(ip))) return addresses[0]
+}
+
+async function tunnel(request, client, head, lookup) {
   client.on('error', () => client.destroy())
-  const host = await destination(request.url).catch(() => undefined)
+  const host = await lookup(request.url).catch(() => undefined)
   if (!host) return client.end('HTTP/1.1 403 Forbidden\r\n\r\n')
   if (client.destroyed) return
   const remote = connect({ host, port: 443 }, () => {
@@ -54,7 +75,9 @@ async function tunnel(request, client, head) {
   remote.on('close', () => client.destroy())
 }
 
-if (import.meta.main) {
+export function createProxy(lookup = destination) {
   const server = createServer((_, res) => res.writeHead(403).end())
-  server.on('connect', tunnel).listen(3128, '0.0.0.0')
+  return server.on('connect', (request, client, head) => tunnel(request, client, head, lookup))
 }
+
+if (import.meta.main) createProxy().listen(3128, '0.0.0.0')
