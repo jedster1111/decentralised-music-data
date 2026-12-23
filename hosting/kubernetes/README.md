@@ -1,6 +1,6 @@
 # Private discovery trial
 
-This is [008C](../../docs/working/work-packages/008c-private-cluster.md). **Hold the rollout.** No approved public Catalogue digest is recorded. The cluster, policies, storage and monitor have not been exercised on DOKS. These are operator instructions for an authorised trial.
+This is [008C](../../docs/working/work-packages/008c-private-cluster.md). **Hold the rollout.** [Catalogue is pinned by digest](release.json) after [the anonymous pull test](../../docs/working/work-packages/008c-private-cluster.md#published-catalogue-image). The cluster, policies, storage and monitor have not been exercised on DOKS. These are operator instructions for an authorised trial.
 
 ## Check offline
 
@@ -11,7 +11,7 @@ npm --prefix hosting ci --ignore-scripts
 node hosting/kubernetes/check.js
 ```
 
-After installing dependencies the check needs no network or kubeconfig. It renders both sets of resources, checks the resulting objects, proxy decisions and alert thresholds, and writes no rollout file. With [release.json](release.json) unset it tests substitution using [008B’s measured local manifest](../../docs/working/work-packages/008b-catalogue-runtime.md#image-demo--23-december-2026) in memory. The operator renderer rejects unset release fields.
+After installing dependencies the check needs no network or kubeconfig. It renders both sets of resources with the recorded digest, checks the resulting objects, proxy decisions and alert thresholds, and writes no rollout file. The operator renderer rejects unset release fields.
 
 ## Before workload changes
 

@@ -28,7 +28,7 @@
 
 ## Local review · 23 December 2026
 
-**Ready for access checks. Keep C active.** The [release and infrastructure runbook](../../../hosting/README.md) covers bootstrap through authorised teardown. The [operator runbook](../../../hosting/kubernetes/README.md) covers paused resources, a network and storage challenge before starting discovery, replacement, monitoring and recovery. The [approved release fields](../../../hosting/kubernetes/release.json) are deliberately empty. No rollout file can be generated for use until the SHA and public digest have been verified.
+**Initial checks before publication.** The [release and infrastructure runbook](../../../hosting/README.md) and [operator runbook](../../../hosting/kubernetes/README.md) cover preparation, paused resources, a network and storage challenge before starting discovery, replacement, monitoring and recovery. At this stage we left the release fields empty. The [later release review](#published-catalogue-image) records the verified SHA and public digest.
 
 Try the local checks from the repository root with Node 26 and kubectl 1.36.1. Use [the image test](../../../hosting/README.md#try-the-safeguards-offline) to repeat the built-container checks.
 
@@ -122,10 +122,25 @@ Both `check` and `validate` passed on the [push to main](https://github.com/jeds
 
 **GitHub controls.** The signed-in owner view showed no existing packages and the repository listed zero packages. The `catalogue-release` environment required Jed’s approval, permitted only `main` with no tags or bypass and had no secrets. The workflow gets package write permission in that job only. Check the tag is still unused before dispatch. A fresh dispatch can overwrite a tag.
 
+## Published Catalogue image
+
+Jed authorised one publication of `e9062e67ae40088b7d45eee65d3514455fe9d507` at `ghcr.io/jedster1111/decentralised-music-data/catalogue`, with private verification before making the package public. [Publish Catalogue #1](https://github.com/jedster1111/decentralised-music-data/actions/runs/51354056963) waited for approval and ran once on that commit. The [job](https://github.com/jedster1111/decentralised-music-data/actions/runs/51354056963/job/158656859624) checked the image and revision before push, rechecked the tip of `main`, pushed the full commit tag and successfully compared the downloaded image ID with the tested ID.
+
+**Visibility differed from the plan.** The package and its settings already showed **Public** at the first inspection after push. The private verification interval was lost. We made no visibility change. [The registry guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) describes a private default. [The Actions guide](https://docs.github.com/en/packages/managing-github-packages-using-github-actions-workflows/publishing-and-installing-a-package-with-github-actions#default-permissions-and-access-settings-for-packages-modified-through-workflows) describes inheritance from the publishing repository, consistent with what we saw. Require approval for public access at the first push in future.
+
+| Verified identity | SHA-256 |
+| --- | --- |
+| Linux amd64 manifest from push, workflow pull, summary, [registry version](https://github.com/users/jedster1111/packages/container/decentralised-music-data%2Fcatalogue/1830254691) and anonymous pull | `c1ce39d56ce66ffe93aba6552ca2a8b18539da231b7a1a9cde1357aa9d8b978d` |
+| Manifest config and runner’s tested image ID | `e3a2e254e6f827923173eef94517e8ddf7fdb2ce7c0d7d202a3eb5e82fdd2a45` |
+
+GitHub listed one tagged version and no untagged versions. A pull by manifest digest with an empty Docker config succeeded. The downloaded image has five layers, the expected repository and revision labels and user `10001:10001`. The isolated [runtime checks](../../../scripts/checkCatalogueImage.js) passed without external networking. Publishing an image did not expose a running Catalogue API.
+
+**Independent verification.** The team verified the manifest, config and all five layers. All 13 filesystem entries matched the clean local build, including file contents, permissions and symlinks. The reviewer independently reproduced the 586,093-byte JS bundle with SHA-256 `50a016e18691eb63c4d3524aa727f6bc969e6434957f6d274c8e664d69d8d667`. [The local pin](../../../hosting/kubernetes/release.json) at `a669be9` uses the registry manifest. The offline render applied that digest and the source revision to Catalogue and the proxy, preserved Tap’s digest and kept all three workloads at zero replicas. All 15 hosting tests passed.
+
 ## Remote checks still required
 
-1. Agree the remote backend and verify package access. Test the [release safeguards](../../../hosting/README.md#secure-the-release-paths-first) before any release. Prove separate approval, lock contention, stale plan rejection and recovery with harmless remote runs. Stop if separation fails.
-2. Obtain approval for the exact main SHA and Catalogue destination. Verify public pull, source and digest, then review a release file change. Check actual London availability, plan, team spend alerts, trial duration, authorisation and end state before applying anything. Confirm the empty follow-up plan on a fresh runner.
+1. Agree storage terms before creating buckets. Prove separate approval, lock contention, stale plan rejection and recovery with harmless remote runs. Stop if separation fails.
+2. Review the subsequent infrastructure workflow before enabling DOKS. Check actual London availability, plan, team spend alerts, trial duration, authorisation and end state before applying anything. Confirm the empty follow-up plan on a fresh runner.
 3. Resolve [other Tap and application findings](008b-catalogue-runtime.md#tap-image-checks) before hosted discovery. Verify server-side diff, retention, exclusive mounts, operator and pod access, public and private traffic, capacity and log handling. Run the port-forward, PDS comparison, replacement and saved-cursor checks. Record actual inventory, revisions, charges and remaining authorisation before D.
 
-No cluster, image publication, Pages deployment or live feed resulted from these checks. No cluster measurements are available.
+No cluster, Pages deployment or live feed resulted from these checks. No cluster measurements are available.

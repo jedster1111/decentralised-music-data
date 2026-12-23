@@ -8,7 +8,9 @@
 
 **[GitHub protections are in place](work-packages/008c-private-cluster.md#github-protections-in-place).** Both CI checks are required on the default branch. Only `main` can deploy. Jed can approve his own runs in all four environments. The [deliberate rejection](https://github.com/jedster1111/decentralised-music-data/actions/runs/51353087581) stopped the Spaces plan before any steps ran. The red run is expected.
 
-**Next decision.** Review the Catalogue image and exact publication destination with Jed. The [Spaces rehearsal](work-packages/008c-spaces.md) replaces the unconfigured HCP client and only changes a disposable marker. A live storage trial needs separate approval. A new Spaces subscription would bring the [public estimates](work-packages/008-hosting.md#what-it-would-cost) to $30 or $42/month before extras.
+**[Catalogue is published](work-packages/008c-private-cluster.md#published-catalogue-image).** GitHub showed public access immediately after push, before the planned private verification. The tested image ID and registry config matched, the anonymous pull and isolated runtime checks passed and the [operator pin](../../hosting/kubernetes/release.json) uses the registry manifest. No cluster is running.
+
+**Next decision.** The [Spaces rehearsal](work-packages/008c-spaces.md) replaces the unconfigured HCP client and only changes a disposable marker. A live storage trial needs separate approval. A new Spaces subscription would bring the [public estimates](work-packages/008-hosting.md#what-it-would-cost) to $30 or $42/month before extras.
 
 **Before spending**, confirm LON1 availability, release permissions and trial terms. [Jed accepted one Tap availability risk](decisions.md#hosting-the-prototype). Review [other image findings and needed controls](work-packages/008b-catalogue-runtime.md#tap-image-checks) before hosted discovery. Measure search capacity separately from resource usage. The 513th retained profile stops every name search.
 
