@@ -34,6 +34,16 @@ Get to the smallest working demo that lets Jed make the next product decision. G
 - Skip separate rehearsals and elaborate rollback plans for cheap, reversible changes. If extra precautions are warranted, explain the specific risk and what the additional check would tell us.
 - Keep security standards high. Use the least access needed and keep credentials and private data out of commits, logs and public artefacts. Protect shared resources and irreplaceable data. Check what becomes public and what can keep accruing charges. Ask before exceeding the agreed scope or budget.
 
+## Writing documentation
+
+Orient the reader first, then let them choose how much detail they need.
+
+- Open each README with what this part of the project does, how it fits into the whole and where a new reader should start.
+- Lead with the most common task. Give a short example someone can try and say what they should see.
+- Explain the overall approach and its trade-offs in plain language. Introduce technical terms as the reader needs them.
+- Use headings and links that match the reader’s questions. Put detailed setup, configuration and recovery procedures in linked guides. Keep prerequisites and warnings beside the steps they affect.
+- Check examples against the current apps and verify links after moving material. A reader should be able to follow the guide without knowing the project’s history.
+
 ## Code quality
 
 Follow the [readability guidelines](README.md#keep-changes-readable).
