@@ -1,6 +1,6 @@
-# Private London cluster
+# London cluster
 
-Operating instructions for [008C](../docs/working/work-packages/008c-private-cluster.md). Each external change needs Jed’s agreement. [Catalogue is published](../docs/working/work-packages/008c-private-cluster.md#published-catalogue-image) and pinned in [release.json](kubernetes/release.json). Review costs and obtain approval before creating the cluster. Keep credentials, private plans and operator inventory out of commits, Actions logs and artefacts. Never run Terraform locally.
+[Release an app](#release-an-app) · [Verify London](#see-whats-live) · [Operator maintenance](#pause-or-recover) · [Infrastructure](#deploy-the-london-cluster)
 
 ## Try the safeguards offline
 
@@ -18,35 +18,60 @@ For the image test in a clean checkout with Docker, Bash and tar, use a new temp
 RUNNER_TEMP="$(mktemp -d)" GITHUB_SHA="$(git rev-parse HEAD)" bash hosting/check-image.sh catalogue-check
 ```
 
-## Secure the release paths first
+## Release an app
 
-1. Verify the owner, repository, existing Pages deployment SHA and correct default branch. Configure [protected environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) **before enabling the workflows**. Allow the branch `main` only, no tags. Require explicit human review for each deployment, disable bypass and arrange a distinct approver if preventing self-review. Confirm enforcement with a rejected request. GitHub can otherwise create an unprotected environment when a job references a missing name.
-2. Protect main, require review of all changes including workflows, lockfiles, scripts and Terraform, prevent force updates and require successful Check jobs. Keep untrusted contributors on forks with read-only tokens and no secrets. Limit repository write access to trusted release operators. Anyone able to push arbitrary workflow code inside this repository could request additional token permissions. Confirm organization and package policy, block write tokens on fork PRs and avoid privileged runners, shared caches and privileged PR triggers. Cancel any old queued deployment and never rerun an old Check from before the safeguard.
-3. The initial install on main [already passed the Player checks](../docs/working/work-packages/008c-private-cluster.md#verification-after-merge). Repeat them when installing workflows in a new repository or changing Pages deployment. Compare the active Pages deployment SHA and the HTTP status, final URL and content hashes of [Player](https://music.jedthompson.co.uk/), its referenced JS and CSS and [OAuth metadata](https://music.jedthompson.co.uk/client-metadata.json) before and after that push and after a manual Check. Expect identical assets, client ID, callback, scope and deployment. On an untrusted fork PR inspect the runner permissions, secret availability and job list. Only [Check](../.github/workflows/check.yml) should run. It builds and tests, runs Terraform formatting, initialization without a backend and validation on GitHub, and never deploys.
-4. Each manual workflow requires the exact reviewed 40-character SHA on main, a fresh dispatch and the correct protected environment. Check the diff and successful Check on that SHA before approval. If main moves, discard the request. [Deploy Player fallback](../.github/workflows/pages.yml) is separate and uses only the Player artefact from the current run. Keep `github-pages` separate from cluster deployment.
+Review the public contents **before merging**. [Check](../.github/workflows/check.yml) runs on pushes, pull requests and manual checks. Only a push to protected `main` in this repository can publish Player, Artist or Catalogue, after `check` and `validate` both succeed. Keep repository and package write access restricted to trusted deployers. A writer can change the workflow or point Flux at a different pod template, including one that mounts private data.
 
-## Publish an application image
+Keep untrusted contributions on forks with read-only tokens and no secrets. Require both jobs on `main` and prevent force pushes and deletion. Review workflow edits, release inputs, dependencies and public layer contents. Check [package access](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility), including every linked repository. Restrict the [Terraform environments](#deploy-the-london-cluster) to `main`, require manual approval without bypass and verify the reviewed SHA before approving. Never rerun old deployment workflows.
 
-**Expect immediate public access.** Our first Actions push created a public package. [GitHub documents visibility inheritance for workflow-created packages](https://docs.github.com/en/packages/managing-github-packages-using-github-actions-workflows/publishing-and-installing-a-package-with-github-actions#default-permissions-and-access-settings-for-packages-modified-through-workflows). Anyone may retain a copy from the first push. If private registry verification must happen first, stop and arrange a separately verified private destination.
+Each app compares its last promoted commit with the checked revision. [Release inputs](select-release.js) include these paths. Update the list and its tests when adding a build input.
 
-For a future release obtain approval for public access at the exact SHA and destination. Check package ownership, Actions access and that the commit tag is unused. Review the Dockerfile, layer contents, dependencies and current security scans including [008B's outstanding findings](../docs/working/work-packages/008b-catalogue-runtime.md#tap-image-checks). Resolve or assess new findings before publication.
+| Change | Apps |
+| --- | --- |
+| [Player](../apps/player/) or [Player overlay](kubernetes/player/) | Player |
+| [Artist](../apps/artist/) or [Artist overlay](kubernetes/artist/) | Artist |
+| [Web template](kubernetes/browser/), browser image or Caddyfile | Both browsers |
+| [Catalogue](../apps/catalogue/) or its [Deployment](kubernetes/workloads/catalogue/) | Catalogue |
+| Shared code, Lexicons, root packages or [release renderer](kubernetes/deployment.js) | All three |
+| Documentation alone, operator networking or Terraform | None |
 
-Dispatch [Publish application image](../.github/workflows/catalogue.yml) for one of `catalogue`, `artist` or `player`. Check the app and revision in the run title before approving `catalogue-release`, the existing protected environment for all three images. This job alone needs package write. It builds linux/amd64 once, tests that image, checks every layer's file list and build history, and logs in with the temporary GitHub token only for publication. It pushes the source SHA tag and checks the pulled digest against the tested ID. A failed verification after push can leave a package behind. Investigate before retrying, never overwrite a known tag.
+Each selected app rebuilds even for a settings change. The [publisher](publish.sh) tests the exact image, verifies its digest anonymously, then publishes **one Deployment** alongside it at `ghcr.io/jedster1111/decentralised-music-data/<app>`. The image tag is the commit SHA. The Deployment tag is `deployment-<sha>`. Only after anonymous retrieval and comparison can the `deployment` tag move. Public packages can be copied immediately. Never include credentials, private inventory, logs or databases.
 
-Confirm the [package settings](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility), linked repository, tag and version. Compare the digest printed by the push with the workflow summary and the package version page. Check the manifest’s config digest against the runner’s tested image ID when using the classic Docker image store. On a clean runner with an empty Docker config, pull anonymously by the **registry digest** from the summary.
+The first release creates all three tags. Later releases queue independently per app. A newer push can supersede an older run. A failed check moves no tags. The next green push picks up any outstanding changes, even if that push only edits documentation. A failed publication can leave versioned files behind. Check the app summary and retry the failed job on current `main` or merge a fix. Never rerun an old manual publisher.
+
+### See what's live
+
+The [Actions summary](https://github.com/jedster1111/decentralised-music-data/actions/workflows/check.yml) gives the source SHA, image and Deployment digests. From the [approved workstation](kubernetes/README.md#reconnect-to-the-running-demo), check London separately.
 
 ```sh
-image=ghcr.io/jedster1111/decentralised-music-data/catalogue
-docker --config "$(mktemp -d)" pull --platform linux/amd64 "$image@$digest"
-docker image inspect --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$image@$digest"
-node scripts/checkCatalogueImage.js "$image@$digest"
+kubectl -n flux-system get ocirepositories,kustomizations
+kubectl -n music-data get deploy,pvc
+kubectl -n music-data get pods -o custom-columns='NAME:.metadata.name,IMAGE:.status.containerStatuses[*].imageID'
 ```
 
-Reconcile the registry manifest, its config digest, tested ID and source label. Docker versions may report the config or manifest as the image ID. Record both. Submit the independently verified Catalogue SHA and digest in [release.json](kubernetes/release.json) as a separate reviewed change. Keep deployed and previous digests pullable. The release workflow has no cluster credentials.
+Allow a few minutes. Both Flux resources should be Ready. Match the Deployment digest to the OCIRepository's `status.artifact.revision` and Kustomization's `status.lastAppliedRevision`. Match the app image digest to its running pod. Check the changed asset on [Player](https://music.jedthompson.co.uk/) or [Artist](https://artist.jedthompson.co.uk/), the site's `/client-metadata.json`, [artist search](https://catalogue.jedthompson.co.uk/artists?q=tide) and the [private feed](kubernetes/README.md#reconnect-to-the-running-demo). A ready Catalogue can still be serving a stale index.
+
+### Pause or recover
+
+Before operator maintenance run `flux suspend kustomization catalogue -n flux-system` (or substitute `artist` or `player`). Check suspension and let any in-flight rollout finish. Publishing continues during suspension. Verify the latest release, available capacity and original claim pair before `flux resume kustomization catalogue -n flux-system`. Flux can undo manual edits or restore a deleted Deployment. Suspend before withdrawing an app or stopping discovery.
+
+For a bad release, revert or fix the affected inputs on `main`, check publication, then verify readiness and HTTPS again. Keep previous good digests. Never restore a Catalogue build predating the [active publisher checks](../docs/working/work-packages/008e-public-catalogue.md#private-update). Never start a second writer, force a replacement or reapply the private installation to roll out an app.
+
+### Install Flux once
+
+Use the verified [Flux v2.10.2 CLI](https://github.com/fluxcd/flux2/releases/tag/v2.10.2), kubectl 1.36 and the hosting dependency above. Confirm capacity first. From PowerShell 7 with the London kubeconfig, render into a private operator directory and inspect before applying.
+
+```powershell
+node hosting/kubernetes/flux/controllers.js > "$work/controllers.yaml"
+kubectl apply --server-side -f "$work/controllers.yaml"
+kubectl -n flux-system get deployments
+```
+
+The [renderer](kubernetes/flux/controllers.js) drops upstream cluster-wide bindings, pins both controllers and confines watches to `flux-system`. Keep Secrets out of that namespace. Check the worker logs for permission errors. **Activation** is a separate operator action after verifying all three public releases and their writers. Review [apps.yaml](kubernetes/flux/apps.yaml), then run `kubectl apply --server-side -f hosting/kubernetes/flux/apps.yaml`. Each account can get and patch one named Deployment and list Pods and ReplicaSets in `music-data` for readiness. Flux polls every two minutes. Services, policies, disks, edge, Tap and proxy remain operator-managed.
 
 ## Browser images
 
-In a clean checkout after `npm ci` and `npm run generate`, use Bash with Docker, curl and tar. These checks replace the local `dist/` for each app. The separate Pages job always runs its own default build.
+In a clean checkout after `npm ci` and `npm run generate`, use Bash with Docker, curl and tar. These checks replace the local `dist/` for each app.
 
 ```sh
 export GITHUB_SHA="$(git rev-parse HEAD)"
@@ -60,9 +85,7 @@ kubectl kustomize hosting/kubernetes/edge
 
 [The image check](check-browser.sh) builds Player with `--mode cluster` for the [fixed public API](../docs/running-catalogue.md#browse-in-player). Each image serves just its own files on port 8080. To try Artist at its loopback sign-in origin, stop any local dev server and run `docker run --rm --read-only --cap-drop ALL -p 127.0.0.1:5180:8080 artist-check`. For Player use `5174` and `player-check`. The public API denies browser reads from loopback. The library and direct playback work independently.
 
-For each approved browser release, repeat the anonymous pull and label check above with the selected app in the image path. Skip the Catalogue-specific script. In the [Artist](kubernetes/artist/kustomization.yaml) or [Player](kubernetes/player/kustomization.yaml) overlay, add an `images` entry with `name: browser.invalid/unreleased`, `newName: ghcr.io/jedster1111/decentralised-music-data/artist` (or `player`) and the verified `digest: sha256:…`. Record the source commit alongside it. Never apply the placeholder. Check the rendered digest, selectors, namespace isolation and available memory on the existing worker. Each pod requests 32 MiB and has a 64 MiB limit.
-
-Review the server diff for just that overlay, apply it and verify the running image and internal Service. [Artist and Player share the HTTPS edge](kubernetes/edge/README.md#update-artist-or-player). Changing a browser image leaves the edge running. Neither app needs Terraform, another volume or another load balancer.
+The [Artist](kubernetes/artist/kustomization.yaml) and [Player](kubernetes/player/kustomization.yaml) pins are installation baselines. Routine releases substitute the published digest. Keep Service selectors and [edge isolation](kubernetes/edge/README.md) in sync when changing the installation.
 
 ## Deploy the London cluster
 

@@ -13,7 +13,7 @@ For Catalogue alone use the [008E revision](../../../docs/working/work-packages/
 
 ## Update Artist or Player
 
-Deploy just the [pinned app image](../../README.md#browser-images). Confirm `artist-web` or `player-web` selects the intended pod and only the edge can reach it on TCP 8080. Leave the namespace default deny in place. No edge restart is needed for a new app digest.
+Use the [app release workflow](../../README.md#release-an-app). [Suspend its Kustomization](../../README.md#pause-or-recover) before withdrawing a managed app. Confirm `artist-web` or `player-web` selects the intended pod and only the edge can reach it on TCP 8080. Leave the namespace default deny in place. No edge restart is needed for a new app digest.
 
 ## Artist
 
@@ -21,13 +21,11 @@ For the [first Artist installation](../../../docs/working/work-packages/008f-hos
 
 To withdraw Artist alone, remove its router, redirect host, upstream and policy entries from the reviewed edge configuration. Restart the edge and verify Artist is no longer served. Remove only the Artist A record and run `kubectl delete -k hosting/kubernetes/artist`. Recheck Catalogue and Player. Keep the shared load balancer and TLS disk.
 
-## Move Player from Pages
+## Player
 
-1. Check the worker has room for 10m CPU and 32 MiB. Review and apply `hosting/kubernetes/player` first. Verify the running digest and ready `player-web` endpoint.
-2. Keep the Pages binding and record the current `music` CNAME and TTL. Replace only that record with an A record for the existing load balancer. Verify public DNS, then [update the edge](#boundaries). Allow time for HTTP-01 and cached DNS answers.
-3. Compare the live Player script with the pinned image over trusted HTTPS. Expect [Player metadata](https://music.jedthompson.co.uk/client-metadata.json) to return 200 JSON without redirects, the same client ID, root callback and seven library actions. Check listener sign-in, reload, live Catalogue search and sign-out. Recheck Artist and Catalogue.
+The `music.jedthompson.co.uk` A record points to the shared London load balancer. [Verify the running release](../../README.md#see-whats-live) and compare the [Player](https://music.jedthompson.co.uk/) script with the running image over trusted HTTPS. Expect [Player metadata](https://music.jedthompson.co.uk/client-metadata.json) to return 200 JSON without redirects, the same client ID, root callback and seven library actions.
 
-If needed, restore the recorded Pages CNAME in place of the A record and verify Pages after DNS caches expire. Restore the [008F edge](../../../docs/working/work-packages/008f-hosted-apps.md#public-rollout) from `db2cc9e` and remove the unused `edge-to-player` policy.
+Choose **Open public library**, expand **Artist catalogue** and search for **tide**. Expect **The Tide Tables**. For a bad release, [fix or revert it on `main`](../../README.md#pause-or-recover). Leave DNS in place.
 
 ## Boundaries
 
