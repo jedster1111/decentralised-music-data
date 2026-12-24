@@ -27,11 +27,9 @@ From the **repository root** with the [root dependencies installed](../../README
 2. Open the [library player](http://127.0.0.1:5176/player) and select the save to look up the recording. Try the same distributor change.
 3. Choose **Reset demo** in the manager or stop the server to clear your [local saves](journey.js).
 
-The [distributor experiment](../../docs/working/work-packages/004b-distributor-change.md) and [two-app experiment](../../docs/working/work-packages/004d-save-and-play.md) record the results.
-
 ## What runs locally
 
-- [Fixtures](fixtures.js) reproduce the [004A running orders](../../docs/working/artist-catalogue.md#each-edition-has-its-own-running-order). Changing the simulation affects the original recording’s listing or its availability. The [server](server.js) retires old media paths and logs each media request and status.
+- [Fixtures](fixtures.js) define the album, single and anniversary edition. Changing the simulation affects the original recording’s listing or its availability. The [server](server.js) retires old media paths and logs each media request and status.
 - The [reader](public/catalogue.js) follows the listener's confirmed recording URI and the three releases' ordered references. It understands this band's example collection and two mock providers. The [player](public/player.js) only requests audio after a click. The [library player](public/library.js) reads the manager’s saves.
 - The [audio generator](render-audio.js) creates two original 20-second clips. The studio clip is identical at both distributors. The remaster emphasises the higher notes and stereo echoes. The recording metadata describes the fictional full track.
 

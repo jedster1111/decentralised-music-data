@@ -1,10 +1,6 @@
 # Working with Jed
 
-For prototype work, read the [README](README.md), [Lexicon reference](docs/lexicons.md),
-[library draft](docs/working/library.md), [prototype plan](docs/working/implementation-plan.md)
-and [decision notes](docs/working/decisions.md).
-Follow the plan's link to the current work package. Check the current code and examples against those notes.
-The manager history and archive describe earlier experiments.
+For prototype work, start with the [README](README.md), [handoff](docs/working/implementation-plan.md) and the linked work package. Read the [Lexicon reference](docs/lexicons.md), [library draft](docs/working/library.md) and [decision notes](docs/working/decisions.md). Check the current code and examples against those notes.
 
 - Start from Jed's current request. The plan is a handoff between chats. A suggested next step or a future idea doesn't authorize implementation or settle a design choice.
 - Follow the [documentation principles](#writing-documentation) when writing, moving or reviewing project docs.
@@ -22,7 +18,7 @@ The manager history and archive describe earlier experiments.
 
 When Jed asks for orchestration, the main chat owns scope, design decisions and the demo across all packages. Brief the implementer or researcher and an independent reviewer directly. Neither delegates further unless Jed asks. Outside this workflow, keep implementation in the main chat unless Jed asks for subagents.
 
-Give both agents the same question and stopping point. Before building custom tooling or a separate rehearsal, ask whether a simpler approach would answer that question safely. Bring consequential trade-offs to Jed before committing to the extra work.
+Open each brief with the same question and the smallest result that would answer it. Give the reviewer the full diff from the recorded base or the research evidence. Before building custom tooling or a separate rehearsal, ask whether a simpler approach would answer that question safely. Bring consequential trade-offs to Jed before committing to the extra work.
 
 Ask the reviewer to answer three questions.
 
@@ -53,11 +49,11 @@ Get to the smallest working demo that lets Jed make the next product decision. O
 
 - Use a README to explain what this part of the project does, how it fits in and where to start. Show what someone can try and why it matters. Let the interface guide routine interactions. Keep click-by-click walkthroughs out of the main README.
 - Use plain language and headings that match the reader’s questions. Explain trade-offs and introduce technical terms as needed. Link to detailed setup, configuration and recovery guides. Keep prerequisites and warnings beside the steps they affect.
-- Give each topic one home. Keep project-wide guides and shared references in [docs](docs/README.md). Put component-specific references beside the code they describe and link them from the docs index. Keep drafts, handoffs, decisions and work packages in [working notes](docs/working/README.md).
-- Document what readers can rely on, including examples, limits and failure behaviour that affect their choices. Link to code, tests or configuration for implementation details. Avoid copying those details into READMEs or repeating them across guides.
-- Update the relevant guide when behaviour changes. Check examples against the current apps and verify links after moves. Keep historical evidence distinct from current instructions.
+- Give each topic one home. Write [current guides](docs/README.md) for people and agents using the project today. Keep shared guidance in `docs/` and component references beside the code. Link both from the docs index. Readers should be able to finish the task without opening working notes.
+- Use [working notes](docs/working/README.md) for collaboration between Jed and agents. Label proposals, skipped work and dated results. Keep the question, scope, acceptance criteria, review and evidence in the package. Record decisions and reasons in the decision log. Replace the handoff at each milestone instead of appending a recap. Keep [archived designs](archive/README.md) with their original examples.
+- When behaviour changes, update the current guide in the same change. Carry over what readers need to act, including examples, limits and failure behaviour. Leave the investigation in the package and link from there to the guide. Mark superseded instructions where readers might still follow them.
 
-When reviewing a document, ask whether its intended reader can find the main point quickly and act on it without knowing the project’s history. If a passage adds no useful information, cut it or link to the better source.
+**Review for the reader’s task.** Can a newcomer find the answer, try it and recognise success or failure? Check examples against the current apps and verify links after moves. If a README or handoff takes more than a few hundred words, look for repeated background or a second task to link out to. Link to code, tests and configuration for implementation details. Keep essential warnings, complete references and recovery steps even when they need more space.
 
 ## Code quality
 
@@ -77,4 +73,4 @@ When reviewing a document, ask whether its intended reader can find the main poi
 
 Run `npm run check` to format-check, lint, type-check, run offline tests (including local loopback connections) and build both frontends. The default Player build goes to `apps/player/dist/`. Artist builds to `apps/artist/dist/`. Both builds include their own OAuth metadata. The [cluster images](docs/hosting/releases.md#browser-images) use a separate Player build with Catalogue enabled.
 
-Run `npm --prefix mcp run check` and `npm --prefix demos/north-pier run check` separately. The local demo tests need loopback access. Run `npm run compare:004c` to compare the two current library readers.
+Run `npm --prefix mcp run check` and `npm --prefix demos/north-pier run check` separately. The local demo tests need loopback access. With dependencies installed in the root and `mcp/`, run `npm run compare:004c` to compare Player and MCP. For deployment changes, also run the [offline hosting checks](hosting/README.md#try-the-safeguards-offline).

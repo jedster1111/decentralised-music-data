@@ -1,6 +1,6 @@
 # 008 · Host Player, Artist and Catalogue
 
-**[008B verified locally](008b-catalogue-runtime.md#review-and-handoff) · [008C verified privately](008c-private-cluster.md#private-rollout-and-handoff).** Planning branch `codex/008-hosting-plan` starts at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) set the direction. [008E](008e-public-catalogue.md#public-demo) verified the public API. [008F](008f-hosted-apps.md) deployed Artist and pinned Player for [008G](008g-player-cutover.md).
+**[008G2 complete](008g2-retire-pages.md#retirement-verified).** London serves all three apps. [008D](008d-live-discovery.md) was skipped. [008H](008h-hosted-demo.md) remains a proposal. Use the [operator guide](../../../hosting/README.md) for changes to the running services.
 
 ## What Jed should be able to try
 
@@ -21,7 +21,11 @@ With the development machine off, publish a single in Artist, find it from anoth
 
 A and B need no cloud spend. C provisions the London cluster. E opens the first new public route. G changes an existing public site. Leave the local MCP server, old demos, audio hosting, multi-user writes, shared record format changes and [authorship questions](../artist-attribution.md) outside 008.
 
-## Deployment review after 008G
+## Original plan and deployment history
+
+Planning branch `codex/008-hosting-plan` started at `29211cb65f4e6526fea845f8546a0936bbc83ce9` on local `main`. [Jed’s choices](../decisions.md#hosting-the-prototype) explain the trade-offs. The manual releases and Pages fallback below were superseded by [automatic releases](008g1-app-delivery.md) and [Pages retirement](008g2-retire-pages.md).
+
+### Deployment review after 008G
 
 - **Retire Pages separately.** The [old fallback](https://github.com/jedster1111/decentralised-music-data/blob/405e4e69fb0a0039f9a1a39d5a92db11e0e9af55/.github/workflows/pages.yml) required a privileged workflow and served a different Player build. Restoring it would require DNS changes. [008G2](008g2-retire-pages.md) trades that backup for one supported release path.
 - **Simplify routine releases in [008G1](008g1-app-delivery.md).** Remove manual digest copying and the separate app dispatch. Keep the [private installation steps](../../../hosting/kubernetes/README.md#render-and-review) out of the release guide's everyday path. Reusing them could stop discovery. Keep tests for who can release and which resources change. The [current tests](../../../hosting/workflows.test.js) also pin job names and command order, which makes safe workflow edits harder.
@@ -103,7 +107,6 @@ On 23 December 2026 `npm run check` passed 270 tests and both builds on Node 26.
 
 ## How to run a package
 
-1. Start from the approved predecessor's actual commit. Record the new local `codex/008…` branch and full starting SHA in that brief. Tell Jed who owns the work and the demo. Keep merges and pushes with Jed unless explicitly authorised.
-2. The workstream orchestrator directly briefs a **high-effort implementer** and a separate **high-effort reviewer** using the [shared review questions](../../../AGENTS.md#orchestrating-a-workstream). Give the reviewer the brief and full diff from the recorded base. Ask them to reproduce the demo independently, challenge the agreed failure case and identify custom tooling or checks we could remove safely. The orchestrator decides which findings block the demo, coordinates fixes and repeats the decisive checks.
-3. The orchestrator coordinates cloud, registry, DNS and live record changes within the agreed scope. Planning grants no authority to spend or publish. Agree the budget and expected ongoing costs before creating paid resources. Before publication establish the authorised revision and destinations. Use the two verified test DIDs and read each change back. Keep credentials out of evidence.
-4. Run `npm run check` and relevant image, infrastructure and live checks. Review module responsibilities, duplication, validation and test gaps. Update current guides and [client support](../../lexicons.md#current-app-support) when behaviour changes. Record observed results, failed checks, fixes, remaining risk, running costs and retry instructions in the brief. Review staged changes, commit only the package work, check status and record the resulting SHA for the next package. Refresh the [handoff](../implementation-plan.md) and leave merging to Jed.
+Follow the [workstream agreement](../../../AGENTS.md#orchestrating-a-workstream). For 008, brief a high-effort implementer and a separate high-effort reviewer. Give the reviewer the full diff from the starting SHA and ask them to repeat the demo and challenge the failure case.
+
+The orchestrator coordinates cloud, registry, DNS and live record changes. Confirm the budget, recurring costs, publication revision and destinations before spending or publishing. Keep pushes and merges with Jed unless explicitly authorised. Run the relevant image, infrastructure and live checks. Record running costs and retry instructions with the results.

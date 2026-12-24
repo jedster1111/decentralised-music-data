@@ -41,7 +41,7 @@ Keep the experiment read-only. The manager uses [readSave](../../../apps/player/
 
 ## Try it offline
 
-Use Node 26 and npm 12 at the repository root with dependencies installed separately in the root, `mcp` and `player`. No app, sign-in or service needs to be running.
+For today’s Player and MCP comparison, follow the [development checks](../../../AGENTS.md#development-checks). The results below are from the original three-reader trial.
 
 ```sh
 npm run compare:004c

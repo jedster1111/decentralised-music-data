@@ -2,7 +2,7 @@
 
 [Try the public library](../README.md#try-it-without-signing-in) without signing in, or [run Player and Artist locally](../README.md#run-player-and-artist). Changes made with the two test accounts are public.
 
-## Guides and references
+## Current guides for people and agents
 
 | If you want to… | Start here |
 | --- | --- |
@@ -13,9 +13,9 @@
 | Search for publishers in Player | [Run Catalogue locally](running-catalogue.md) with a live feed or a saved index |
 | Look up an artist and a release from another client | [Catalogue HTTP API](../apps/catalogue/api.md) with a PowerShell walkthrough |
 | Ask an agent about a listener’s public saves | [Music Library MCP server](../mcp/README.md) |
+| Try a distributor change with fictional records and local audio | [North Pier simulations](../demos/north-pier/README.md) |
+| Check a change locally | [Development checks](../AGENTS.md#development-checks) and [reader comparisons](../interop/) |
 
-## Working on the prototype
+## Planning a change?
 
-This index links to project-wide guides and references kept alongside individual apps. [Working notes](working/README.md) cover proposals, decisions, work packages and handoffs. See the [documentation principles](../AGENTS.md#writing-documentation) when updating a guide.
-
-The [development checks](../AGENTS.md#development-checks) cover both browser apps. [Interoperability tests](../interop/) compare clients, and the [North Pier simulations](../demos/north-pier/README.md) let you try a distributor change with local audio.
+[Working notes](working/README.md) are for Jed and agents collaborating on the prototype. They include proposals and results from earlier versions. Use the guides above for current behaviour and the [documentation principles](../AGENTS.md#writing-documentation) when updating them.

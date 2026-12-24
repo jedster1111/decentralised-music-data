@@ -2,6 +2,8 @@
 
 These notes capture what we agreed and why. Decisions can change. When we revisit one, leave a short note explaining what changed our minds. Open questions and candidate technologies belong in the [prototype plan](implementation-plan.md).
 
+For the current system, see [how the apps work](../architecture.md) and [how changes go live](../hosting.md). Earlier entries describe the choice at the time.
+
 ## Dependency maintenance
 
 **Use Node 26 LTS and npm 12 locally and in CI.** Node 26 has a longer support window than Node 24 and passed the existing checks. Follow patch updates on the LTS line. Check npm packages and GitHub Actions weekly with Dependabot.
@@ -30,7 +32,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 ## After milestone 2
 
-**Host the demo on GitHub Pages.** The public repository qualifies for free static hosting. GitHub Actions can publish the same `dist/` that passed our checks on `main`. The custom domain keeps sign-in portable if we change hosts.
+**Host the demo on GitHub Pages.** [Retired after the London cutover](work-packages/008g2-retire-pages.md#why-retire-it). The public repository qualifies for free static hosting. GitHub Actions can publish the same `dist/` that passed our checks on `main`. The custom domain keeps sign-in portable if we change hosts.
 
 **Use `https://music.jedthompson.co.uk/` for hosted sign-in.** A subdomain Jed controls keeps the OAuth client ID and redirect stable if the static host changes. Generate the public metadata from the same permissions the browser requests. Keep local loopback sign-in separate so development sessions return to the local app.
 
@@ -82,7 +84,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Manage artists independently of credits.** Search MusicBrainz artists by name and match only top-level IDs in the artist collection. A listener can keep a collaboration without saving every credited artist. Sharing the same collection reads and writes as releases keeps membership and removal consistent while preserving the credits on other saves.
 
-**Show only the signed-in listener’s library.** Once all three collections could be managed, keeping a second account open made it harder to tell whose saves a search or change affected. Load the session’s DID automatically and close the library and search on sign-out. This ends anonymous browsing in the app. The repository stays public. Keep the example saves for documentation, tests and seeding, and use the main catalogue preview in place of the temporary review page.
+**Show only the signed-in listener’s library.** [Player later restored signed-out browsing](#player-and-artist). Once all three collections could be managed, keeping a second account open made it harder to tell whose saves a search or change affected. Load the session’s DID automatically and close the library and search on sign-out. This ends anonymous browsing in the app. The repository stays public. Keep the example saves for documentation, tests and seeding, and use the main catalogue preview in place of the temporary review page.
 
 **Use one in-memory library for browsing and search.** Reading a collection on every search meant coordinating two sets of reads with writes. Now sign-in and manual refresh load all saves. Changes from elsewhere can be missing until refresh. Pause writes during a refresh and keep the direct repository checks around every change. A verified read updates the affected collection in memory. The session provides identity, permissions and authenticated requests. Library code decides which records to write.
 
@@ -204,7 +206,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Let Jed approve his own deployments.** As the sole maintainer, Jed wants an explicit approval without needing a second account. The [008C GitHub controls](work-packages/008c-private-cluster.md#github-protections-in-place) require both CI jobs on the default branch, limit deployments to `main` and require Jed to approve each protected job. Administrators cannot bypass approval. Independent review remains part of each package.
 
-**Deploy workloads from an approved workstation.** Jed chose an operator using kubectl and Kustomize through the control plane firewall. This keeps Kubernetes credentials out of GitHub and avoids another controller on the small worker. Terraform still runs remotely for infrastructure changes.
+**Deploy workloads from an approved workstation.** [008G1 automated routine app releases](work-packages/008g1-app-delivery.md#what-a-merge-means). Jed chose an operator using kubectl and Kustomize through the control plane firewall. This keeps Kubernetes credentials out of GitHub and avoids another controller on the small worker. Terraform still runs remotely for infrastructure changes.
 
 **Pause HCP Terraform and explore GitHub Actions with DigitalOcean Spaces.** Jed raised [HashiCorp’s December CI incident](work-packages/008c-private-cluster.md#github-protections-in-place) after initially choosing to try Free. The [alternative](work-packages/008c-spaces.md) keeps Terraform off the workstation and separates permission to plan from permission to apply. We still depend on the Terraform CLI and take responsibility for private storage, locking and recovery. A new Spaces subscription adds $5/month. Check these controls during the first deployment.
 

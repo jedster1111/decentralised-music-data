@@ -1,6 +1,6 @@
 # Test account setup and migration
 
-The dedicated account is already set up and migrated. Neither script is needed to run the browser.
+**Historical setup, already complete.** These commands describe the original four saves. The [migration](../../scripts/migration.js) stops if extra saves exist. Do not rerun it to set up the apps or remove later saves to make it pass. Use the [current setup](../../README.md#run-player-and-artist).
 
 ## Migrate the original public saves
 
