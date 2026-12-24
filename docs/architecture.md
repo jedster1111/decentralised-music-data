@@ -32,7 +32,9 @@ flowchart LR
 
 Apple Music and YouTube provide embedded playback and decide what's playable. Listeners can paste a YouTube link. **Prefer this video** stores the choice [in this browser](../apps/player/playback/videos.ts) under the listener's save address.
 
-Player also [searches MusicBrainz](../apps/player/search/searchCatalogue.ts) for artists, releases and tracks. Development uses local search samples by default. For tracks with a MusicBrainz recording ID, Player can [look up YouTube links](../apps/player/playback/discovery.ts) directly on MusicBrainz even in development.
+### MusicBrainz search
+
+Player [searches MusicBrainz](../apps/player/search/searchCatalogue.ts) for artists, releases and tracks. Development uses local samples by default. From the repository root, start Player with `npm run dev:live` for direct searches or `npm run dev:record` to save successful responses in `.musicbrainz/`. For tracks with a MusicBrainz recording ID, Player can [look up YouTube links](../apps/player/playback/discovery.ts) directly on MusicBrainz even in development.
 
 ## Optional artist search with Catalogue
 

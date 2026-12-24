@@ -24,7 +24,7 @@ All five [007 packages](work-packages/007-catalogue.md) are complete. Each had a
 
 **Try the saved single.** Open [Player with Catalogue](http://127.0.0.1:5174/?catalogue), choose **Open public library** if prompted and search **Artist catalogue** for “tide”. Choose **The Tide Tables** and open *Loud Bark (007 test single)*. The recording now says *Loud Bark (007 link test)* and shows **In library**. Choose **Listen** on the saved *Loud Bark (007 test)* to follow the artist's new link. Another client can start with [artist search](http://127.0.0.1:8787/artists?q=tide) and [follow the release over HTTP](../catalogue-api.md).
 
-**Restart locally.** Run `npm run dev` and `npm run catalogue -- serve .catalogue/discovery-review.sqlite` in separate terminals. This copy includes the published test single. Tap is stopped to save bandwidth. To follow new edits, stop the read-only server and start the [matching Tap volume and index](work-packages/007d-discover-publishers.md#review-and-handoff). For a new installation, [build a fresh pair](../../README.md#discover-an-artist-through-catalogue).
+**Restart locally.** Run `npm run dev` and `npm run catalogue -- serve .catalogue/discovery-review.sqlite` in separate terminals. This copy includes the published test single. Tap is stopped to save bandwidth. To follow new edits, stop the read-only server and start the [matching Tap volume and index](work-packages/007d-discover-publishers.md#review-and-handoff). For a new installation, [build a fresh pair](../running-catalogue.md#discover-publishers).
 
 | Package | What we verified |
 | --- | --- |
@@ -46,7 +46,7 @@ All five [007 packages](work-packages/007-catalogue.md) are complete. Each had a
 
 [006](work-packages/006-player-artist.md) is on local `codex/006-player-artist`, starting at `5a084ff` on unmerged 005. Jed chose to include publishing new one-track singles and finding them in Player. The merge decision stays with Jed.
 
-**Try it.** Run `npm run dev` at the root. [Player](http://127.0.0.1:5174/) combines listening with library management. [Artist](http://127.0.0.1:5180/) edits the public profile, publishes singles and updates recording titles and links. Follow the [walkthrough](../../README.md#publish-a-single-and-save-it) with the two test accounts. The [Lexicons](../lexicons.md#current-app-support) are unchanged.
+**Try it.** Run `npm run dev` at the root. [Player](http://127.0.0.1:5174/) combines listening with library management. [Artist](http://127.0.0.1:5180/) edits the public profile, publishes singles and updates recording titles and links. Follow the [walkthrough](../running-catalogue.md#publish-a-single-and-save-it) with the two test accounts. The [Lexicons](../lexicons.md#current-app-support) are unchanged.
 
 **Checked.** Both apps read the live data signed out. Player showed eight tracks, two releases and one artist. The two *Windowlicker* saves played separately through Apple Music and YouTube. [All 266 tests and both frontend builds passed](work-packages/006-player-artist.md#verification). The tests exercised writes with simulated responses. Live sign-in and writes, narrow screens and subscriber playback remain unverified.
 

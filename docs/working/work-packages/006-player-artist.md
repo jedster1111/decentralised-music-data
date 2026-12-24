@@ -12,7 +12,7 @@ Check both builds, session boundaries, publication and retry, refresh and save, 
 
 ## How to try it
 
-Run `npm run dev` at the root. Open [Player](http://127.0.0.1:5174/) and [Artist](http://127.0.0.1:5180/). Each has its own sign-in. The [walkthrough](../../../README.md#publish-a-single-and-save-it) uses the publisher to create a single and the listener to save it. If Player's catalogue is already open, press **Refresh catalogue** after publishing. To hear a changed link, choose **Listen** again on the existing save.
+Run `npm run dev` at the root. Open [Player](http://127.0.0.1:5174/) and [Artist](http://127.0.0.1:5180/). Each has its own sign-in. The [walkthrough](../../running-catalogue.md#publish-a-single-and-save-it) uses the publisher to create a single and the listener to save it. If Player's catalogue is already open, press **Refresh catalogue** after publishing. To hear a changed link, choose **Listen** again on the existing save.
 
 ## What changed
 

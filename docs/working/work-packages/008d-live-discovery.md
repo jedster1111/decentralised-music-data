@@ -14,7 +14,7 @@ Count retained profiles including inactive accounts, live editions per publisher
 
 ## Recovery drills
 
-The lead uses [local Artist](../../../README.md#publish-a-single-and-save-it) and the verified test publisher. Record the initial title and CID before each drill. Verify and restore each temporary edit directly on the PDS, even if a drill fails.
+The lead uses [local Artist](../../../README.md#run-player-and-artist) and the verified test publisher. Record the initial title and CID before each drill. Verify and restore each temporary edit directly on the PDS, even if a drill fails.
 
 | Interruption | Evidence required |
 | --- | --- |

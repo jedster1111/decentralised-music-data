@@ -39,18 +39,27 @@ Get to the smallest working demo that lets Jed make the next product decision. G
 Orient the reader first, then let them choose how much detail they need.
 
 - Open each README with what this part of the project does, how it fits into the whole and where a new reader should start.
-- Lead with the most common task. Give a short example someone can try and say what they should see.
+- Show what someone can try and why it matters. Let the interface guide routine interactions. Keep click-by-click walkthroughs out of the main README.
 - Explain the overall approach and its trade-offs in plain language. Introduce technical terms as the reader needs them.
 - Use headings and links that match the reader’s questions. Put detailed setup, configuration and recovery procedures in linked guides. Keep prerequisites and warnings beside the steps they affect.
 - Check examples against the current apps and verify links after moving material. A reader should be able to follow the guide without knowing the project’s history.
 
 ## Code quality
 
-Follow the [readability guidelines](README.md#keep-changes-readable).
-
-- Write functions that communicate intent at a consistent level of abstraction. A reader should understand what a function does without needing to inspect every implementation detail.
-- Prefer immutable transformations and pure functions. Use mutation deliberately where it makes the logic easier to follow.
+- Give each function one job. Write at a consistent level of abstraction so readers can follow the intent without inspecting every implementation detail.
+- Prefer `const`, pure functions and immutable transformations. Keep mutation local and use it deliberately when it makes the logic easier to follow.
 - Keep related behaviour together. Separate domain logic from UI, network requests and other side effects where practical.
-- Use complexity measurements to identify opportunities for improvement. Don't extract arbitrary helpers just to satisfy a metric.
 - Prefer simple, concrete implementations over speculative abstractions.
+- Run `npm run complexity` to review functions scoring above 10. CI allows up to 12. Extract a step when its name makes the caller easier to read. Avoid arbitrary helpers just to meet the limit.
 - When refactoring, preserve observable behaviour and add regression tests where existing coverage is insufficient.
+
+### Where code belongs
+
+- Keep tests and fixtures beside the feature they exercise. In Player, use [library](apps/player/library/) for saves, [reader](apps/player/reader/) for repository reads, [session](apps/player/session/) for listener permissions, [search](apps/player/search/) for MusicBrainz, [catalogue](apps/player/catalogue/) for artist releases and [playback](apps/player/playback/) for listening. Wire these together in [App.tsx](apps/player/App.tsx).
+- Keep Artist's [forms](apps/artist/TrackForm.tsx) separate from [publication and verification](apps/artist/publish.ts). Put code used by both apps in [shared](shared/). Keep each app’s write permissions and operations in that app.
+
+### Development checks
+
+Run `npm run check` to format-check, lint, type-check, run offline tests (including local loopback connections) and build both frontends. The default Player build goes to `apps/player/dist/`. Artist builds to `apps/artist/dist/`. Both builds include their own OAuth metadata. The [cluster images](docs/hosting/releases.md#browser-images) use a separate Player build with Catalogue enabled.
+
+Run `npm --prefix mcp run check` and `npm --prefix demos/north-pier run check` separately. The local demo tests need loopback access. Run `npm run compare:004c` to compare the two current library readers.

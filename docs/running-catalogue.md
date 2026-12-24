@@ -54,11 +54,19 @@ With Catalogue running, start the apps with `npm run dev` in another terminal if
 2. Expand **Artist catalogue**, enter **tide** and choose **Search Catalogue**. Select **The Tide Tables** and open *North Pier (Single)*. Compare the recording address with the HTTP result.
 3. Open *Windowlicker (005 test release)*. The Tide Tables published it. Aphex Twin gets both the release and recording credits.
 
-To see a new single arrive, keep Tap running and use Catalogue’s `discover` or `start` command. If you’re serving a snapshot, [restart the live feed](#restart-or-rebuild) first. Then [publish a single and save it](../README.md#publish-a-single-and-save-it). Reopen the Player link after sign-in and choose **Refresh releases** if needed.
-
 By default, [local Player](http://127.0.0.1:5174/) reads singles directly from The Tide Tables’ repository. The standard Player build (`npm run build`) does the same. In development, `?catalogue` selects `http://127.0.0.1:8787`. Setting `VITE_CATALOGUE_URL` to a service origin before starting Player overrides this and enables Catalogue even without the flag.
 
 The [cluster build](hosting/releases.md#browser-images) always uses `https://catalogue.jedthompson.co.uk`, including after sign-in and reload. Both production builds ignore the development options. The [public API](catalogue-api.md#requests) allows browser reads only from `https://music.jedthompson.co.uk`. Use the local API for browser testing on loopback.
+
+### Publish a single and save it
+
+**Both actions create public records**, even when running locally. Use the [two test accounts](../README.md#run-player-and-artist).
+
+The default local setup reads singles directly from the band’s account. To test discovery through the index instead, [start the live feed](#discover-publishers) before publishing. A snapshot won’t pick up new releases.
+
+Publish a single in [Artist](http://127.0.0.1:5180/) as The Tide Tables. Sign in to [Player](http://127.0.0.1:5174/) as the listener. If you’re using the index, reopen [Player with Catalogue](http://127.0.0.1:5174/?catalogue) after sign-in. Refresh the band’s releases and save the track.
+
+In either setup, if you change the streaming link in Artist, [the same save follows the edit](architecture.md#what-happens-when-you-save-a-track), even before the index catches up.
 
 ## Restart or rebuild
 

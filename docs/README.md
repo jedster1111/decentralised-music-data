@@ -18,4 +18,4 @@
 
 Keep guides and references here in `docs/` aligned with the code. Put proposals, decisions, work packages and handoffs in [`docs/working/`](working/README.md). When an experiment changes how the apps work, update the relevant guide so readers can follow it without the experiment notes.
 
-The [development checks](../README.md#keep-changes-readable) cover both browser apps. [Interoperability tests](../interop/) compare clients, and the [North Pier simulations](../demos/north-pier/README.md) let you try a distributor change with local audio.
+The [development checks](../AGENTS.md#development-checks) cover both browser apps. [Interoperability tests](../interop/) compare clients, and the [North Pier simulations](../demos/north-pier/README.md) let you try a distributor change with local audio.

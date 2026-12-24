@@ -35,7 +35,7 @@ npm run dev
 
 The `?catalogue` flag selects `http://127.0.0.1:8787` by default. To use another service, set `VITE_CATALOGUE_URL` to its origin before starting Player. This enables Catalogue even without the flag. Both options apply only in development. Production builds keep the direct reader.
 
-For live publishing, replace `serve` with the [007D discovery setup](007d-discover-publishers.md#try-it-locally). Use a fresh pair for a new installation. In [Artist](http://127.0.0.1:5180/), sign in as `thetidetables.bsky.social` and [publish a single](../../../README.md#publish-a-single-and-save-it). In Player, sign in as `music-data-test.bsky.social` and reopen [the demo](http://127.0.0.1:5174/?catalogue) after the redirect. Find The Tide Tables and choose **Refresh releases** if needed. Open the new single and choose **Add to library**. Both publication and saving are public.
+For live publishing, replace `serve` with the [007D discovery setup](007d-discover-publishers.md#try-it-locally). Use a fresh pair for a new installation. In [Artist](http://127.0.0.1:5180/), sign in as `thetidetables.bsky.social` and [publish a single](../../running-catalogue.md#publish-a-single-and-save-it). In Player, sign in as `music-data-test.bsky.social` and reopen [the demo](http://127.0.0.1:5174/?catalogue) after the redirect. Find The Tide Tables and choose **Refresh releases** if needed. Open the new single and choose **Add to library**. Both publication and saving are public.
 
 ## Live trial · 23 December 2026
 

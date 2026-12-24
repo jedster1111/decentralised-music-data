@@ -1,6 +1,6 @@
 # 002 · Independent YouTube player
 
-> The standalone player below was folded into [Player](../../../README.md#listen-without-signing-in) in 006. The old commands apply to the earlier branch.
+> The standalone player below was folded into [Player](../../../README.md#try-it-without-signing-in) in 006. The old commands apply to the earlier branch.
 
 **Milestone 2 · Complete.** Implemented and independently reviewed on `codex/002-youtube-player`, starting at `bcce6266561c7f7e377a1acd649955dfcfde4de6`. Merged into local `main` with Jed's approval.
 
