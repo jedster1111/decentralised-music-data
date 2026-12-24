@@ -7,7 +7,7 @@
 | If you want to… | Start here |
 | --- | --- |
 | See how a saved track follows a publisher’s new link | [Architecture diagrams and the journey of a track](architecture.md) |
-| Understand what runs in London and how a change goes live | [Hosting and deployment](hosting.md) |
+| Understand what we host and how changes go live | [Hosting and deployment](hosting.md) |
 | Check a release or maintain the cluster | [Operator guide](../hosting/README.md) |
 | Read or write a music record | [Lexicon reference](lexicons.md) with [JSON schemas](../lexicons/uk/co/jedthompson/music/) and [example records](../examples/) |
 | Search for publishers in Player | [Run Catalogue locally](running-catalogue.md) with a live feed or a saved index |

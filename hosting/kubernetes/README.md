@@ -1,6 +1,6 @@
 # Keeping artist search up to date
 
-[Catalogue](../../docs/catalogue-api.md) answers searches from a local index in London. Tap follows public records on the AT Protocol network through an outbound proxy. Both Tap and the proxy are private. The [public edge](edge/README.md) exposes just three Catalogue reads.
+[Catalogue](../../docs/catalogue-api.md) answers searches from an index on the Kubernetes cluster. Tap follows public records on the AT Protocol network through an outbound proxy. Both Tap and the proxy are private. The [public edge](edge/README.md) exposes just three Catalogue reads.
 
 If a publisher’s edit is missing from search, **check the feed first**. Catalogue can keep answering requests while Tap is stopped. For app updates, follow the [release guide](../README.md#release-an-app). For the wider picture, see [Hosting and deployment](../../docs/hosting.md).
 

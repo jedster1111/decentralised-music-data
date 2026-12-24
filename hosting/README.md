@@ -1,6 +1,6 @@
 # Hosting the music apps
 
-Player, Artist and Catalogue run together in London. **A checked merge to `main` releases the affected apps automatically.** GitHub publishes each release and Flux, running in London, installs it. Ordinary app changes need no cluster login or Terraform run.
+Player, Artist and Catalogue share one Kubernetes cluster in DigitalOcean’s London region. **A checked merge to `main` releases the affected apps automatically.** GitHub publishes each release and Flux installs it inside the cluster. Ordinary app changes need no cluster login or Terraform run.
 
 Start with [Hosting and deployment](../docs/hosting.md) for a tour of the system and the trade-offs behind it.
 

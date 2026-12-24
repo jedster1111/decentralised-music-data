@@ -1,6 +1,6 @@
 # Release Player, Artist or Catalogue
 
-Use this guide to review what a merge will publish, check the result in London or recover from a bad release. For the overall design see [Hosting and deployment](../hosting.md).
+Use this guide to review what a merge will publish, verify the running version or recover from a bad release. For the overall design see [Hosting and deployment](../hosting.md).
 
 [Verify a release](#see-whats-live) · [Recovery](#pause-or-recover) · [Image checks](#test-the-catalogue-image) · [Browser images](#browser-images) · [First Flux installation](#install-flux-once)
 
@@ -27,7 +27,7 @@ The first release creates all three tags. Later releases queue independently per
 
 ## See what's live
 
-The [Actions summary](https://github.com/jedster1111/decentralised-music-data/actions/workflows/check.yml) gives the source SHA, image and Deployment digests. From the [approved workstation](../../hosting/kubernetes/README.md#reconnect-to-the-running-demo), check London separately.
+The [Actions summary](https://github.com/jedster1111/decentralised-music-data/actions/workflows/check.yml) gives the source SHA, image and Deployment digests. From the [approved workstation](../../hosting/kubernetes/README.md#reconnect-to-the-running-demo), check the running version in the cluster.
 
 ```sh
 kubectl -n flux-system get ocirepositories,kustomizations
@@ -73,7 +73,7 @@ The [Artist](../../hosting/kubernetes/artist/kustomization.yaml) and [Player](..
 
 ## Install Flux once
 
-Use the verified [Flux v2.10.2 CLI](https://github.com/fluxcd/flux2/releases/tag/v2.10.2), kubectl 1.36 and the [hosting dependency](../../hosting/README.md#try-the-safeguards-offline). Confirm capacity first. From PowerShell 7 at the repository root with the London kubeconfig, set `$work` to a private directory outside the checkout. Inspect the rendered file before applying it.
+Use the verified [Flux v2.10.2 CLI](https://github.com/fluxcd/flux2/releases/tag/v2.10.2), kubectl 1.36 and the [hosting dependency](../../hosting/README.md#try-the-safeguards-offline). Confirm capacity first. From PowerShell 7 at the repository root with the kubeconfig for the London cluster, set `$work` to a private directory outside the checkout. Inspect the rendered file before applying it.
 
 ```powershell
 node hosting/kubernetes/flux/controllers.js > "$work/controllers.yaml"

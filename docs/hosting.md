@@ -1,32 +1,32 @@
 # Hosting and deployment
 
-We host Player, Artist and Catalogue together in London. DigitalOcean manages our Kubernetes cluster, which runs all three apps on one server. We can update each app independently and keep the demo online when the development machine is off.
+We host two web apps and a read-only API on a single Kubernetes cluster. They share one server and one load balancer, but we can release each app independently. DigitalOcean manages the cluster in its London region (`lon1`).
 
-## What happens when I open Player?
+## What we host
 
-Open [Player](https://music.jedthompson.co.uk/), choose **Open public library** and search for **tide** under **Artist catalogue**. That short journey uses three different sources.
-
-| What you see | Where it comes from |
+| Service | What runs on the cluster |
 | --- | --- |
-| The Player interface | London sends the files that run in your browser. [Artist](https://artist.jedthompson.co.uk/) works the same way at its own address. |
-| The listener’s saved tracks | Player reads saves directly from the listener’s public AT Protocol repository. Each saved track, artist or release is a record in that account. |
-| [The Tide Tables in search results](https://catalogue.jedthompson.co.uk/artists?q=tide) | Catalogue answers from a searchable copy of public music records in London. A private service called Tap follows changes on the AT Protocol network and feeds them to Catalogue. |
+| [Player](https://music.jedthompson.co.uk/) and [Artist](https://artist.jedthompson.co.uk/) | Each site serves the files for a web app that runs in the visitor’s browser. |
+| [Catalogue](catalogue-api.md#requests) | A public API answers artist and release queries from a searchable copy of public music records. |
+| [Tap](../hosting/kubernetes/README.md) | A private service follows changes on the AT Protocol network and feeds them to Catalogue. |
 
-When a listener saves a track, Player writes to that same repository. Artist publishes to the band’s own repository. The apps restrict writes to the two [test accounts](../README.md#run-player-and-artist).
+The load balancer forwards incoming connections to Traefik, which handles HTTPS and routes requests by hostname. Only the two websites and the three Catalogue API routes are public. Tap and the monitoring tools stay private.
 
-One load balancer receives traffic for all three addresses. Behind it, Traefik handles HTTPS and sends each request to the right app. Visitors can fetch the two sites and use [three read-only Catalogue requests](catalogue-api.md#requests). Tap and the tools for monitoring it stay private.
+## Where the music data lives
 
-**Search can fall behind.** If the band edits a link, Catalogue may still show the previous details. When you choose **Listen** on a save linked to the band’s recording, Player [reads the recording directly](architecture.md#what-happens-when-you-save-a-track). Apple Music or YouTube supplies the audio. An open Player can still follow that link during a Catalogue outage.
+Listeners keep their saves in their own AT Protocol repositories. Artists keep their releases, recordings and streaming links in theirs. The browser apps read and write those records directly. The prototype limits writes to the [two test accounts](../README.md#run-player-and-artist). Apple Music and YouTube provide the audio.
+
+If Catalogue falls behind or goes offline, search results can be stale or unavailable. An open Player can still read the listener’s library. It [looks up current streaming links](architecture.md#what-happens-when-you-save-a-track) directly in the artist’s repository.
 
 ## How does a change go live?
 
-Suppose we change the search hint in Player. **Merging into protected `main` is the release decision.** No one needs to log in to London to install the update.
+**Merging into protected `main` is the release decision.** Routine updates happen automatically, without an operator signing in to the cluster.
 
-1. **GitHub Actions checks the change.** Once the project checks and infrastructure validation pass on `main`, GitHub compares each app with the last version marked for deployment. Only Player needs a new release in this example. A change to shared code can affect all three.
-2. **GitHub publishes the release.** The workflow packages Player into a container image and tests it. It publishes the image to GitHub Container Registry along with instructions telling Kubernetes exactly which version to run. Both are public.
-3. **London pulls the update.** Flux runs inside the cluster and checks the registry every two minutes. It applies the new Player instructions and checks readiness. Artist and Catalogue keep running. GitHub needs no Kubernetes credentials.
+1. **GitHub Actions identifies which apps changed.** Once the project checks and infrastructure validation pass, the workflow compares each app with the last version marked for deployment. A change to Player’s search hint affects only Player. A change to shared code can affect all three.
+2. **GitHub publishes each release.** The workflow builds and tests a container image for each affected app. It publishes the image to GitHub Container Registry along with instructions telling Kubernetes exactly which version to run. Both are public.
+3. **Flux installs the update.** Flux runs inside the cluster and checks the registry every two minutes. It applies the new instructions and checks that the updated app is ready. GitHub needs no Kubernetes credentials.
 
-A successful publication tells us the update is available. To [verify it reached visitors](../hosting/README.md#see-whats-live), compare the published version with the running one and look for the new hint on the public site.
+To [verify a release](../hosting/README.md#see-whats-live), compare the published version with the running one and check the change on the public site.
 
 ## What stays manual?
 
@@ -35,6 +35,6 @@ A successful publication tells us the update is available. To [verify it reached
 
 ## Why one cluster?
 
-Sharing one server (the Kubernetes worker) and one load balancer keeps costs down. The [project estimate](working/work-packages/008e-public-catalogue.md#cost-and-follow-up) is about **$30 per month** before usage and tax. We monitor usage against a $40 monthly budget because spend alerts cannot enforce a cap.
+Sharing the server and load balancer keeps costs down. The [project estimate](working/work-packages/008e-public-catalogue.md#cost-and-follow-up) is about **$30 per month** before usage and tax. We monitor usage against a $40 monthly budget because spend alerts cannot enforce a cap.
 
-The trade-off is downtime. If the worker is unavailable, all three sites can stop responding. Player has no fallback on GitHub Pages. The original music records remain in the listener’s and publisher’s repositories, where other clients can still read them.
+The trade-off is a single point of failure. If the server goes down, both sites and the API go offline. Player has no fallback on GitHub Pages. The original music records remain in the listener’s and publisher’s repositories, where other clients can still read them.
