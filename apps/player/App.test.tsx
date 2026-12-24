@@ -4,7 +4,7 @@ import { parseCatalogueId } from '../../shared/identifiers'
 import nude from './search/nude.test.json'
 import { collections, readSave, type Save } from './library/library'
 import { requestedScope } from './session/oauth'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { testAccount } from './session/testAccount'
 import { parseResults } from './search/musicbrainz'
@@ -90,9 +90,14 @@ test('signing out cancels the initial load and ignores late errors', async () =>
   restoreSession()
   render(<App />)
   await screen.findByText('Loading public library…')
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(1))
+  const signal = read.mock.calls[0][1]
+  expect(signal.aborted).toBe(false)
+
   fireEvent.click(screen.getByText('Sign out'))
   await screen.findByText('Sign in with test account')
-  expect(read.mock.calls[0][1].aborted).toBe(true)
+  await waitFor(() => expect(signal.aborted).toBe(true))
+
   await act(async () => fail(new Error('late failure')))
   expect(screen.queryByRole('alert')).toBeNull()
   expect(screen.queryByText('North Pier')).toBeNull()
