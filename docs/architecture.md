@@ -26,7 +26,7 @@ flowchart LR
 
 ## What happens when you save a track?
 
-1. **Browse.** By default, Player reads singles directly from the band’s repository. The [*Windowlicker* release](../examples/catalogue/release/3n5byzkyd4l2i.json) lists the [recording](../examples/catalogue/recording/3n5byzkyd4k2i.json) by its address, called an AT URI.
+1. **Browse.** [Hosted Player](hosting.md) searches Catalogue. Local Player reads singles directly from the band’s repository by default. In either case, the [*Windowlicker* release](../examples/catalogue/release/3n5byzkyd4l2i.json) lists the [recording](../examples/catalogue/recording/3n5byzkyd4k2i.json) by its address, called an AT URI.
 2. **Add to library.** Player [copies the title, recording credits and release title](../apps/player/catalogue/trackFromSingle.ts) into a [track save](lexicons.md#a-track-saved-from-a-catalogue) with its own address and date. The save points back to the recording through its AT URI in `catalogueIds`. Player [checks the listener's track collection](../apps/player/library/publishSave.ts) for that exact recording address before creating the save and reads the collection again to verify the write.
 3. **Listen.** Player [follows the recording address](../apps/player/playback/Playback.tsx) directly to the band’s PDS for current links. This lookup currently supports only The Tide Tables’ account. Player can find the Apple Music link without looking up the profile or release. A title edit leaves the saved title intact. If the recording disappears, the library still shows the saved details.
 

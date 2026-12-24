@@ -20,3 +20,9 @@ The lead updated the entry points and a separate reviewer checked the changes. T
 Both diagrams rendered in Mermaid CLI. Local links and heading references resolved. Generated validators accepted all nine example files and four inline records. The live read-only MCP demo found the two distinct *Windowlicker* saves. The PowerShell API walkthrough opened *North Pier (Single)* on the existing local service and returned *Loud Bark* at the example recording address.
 
 Root checks passed with 270 tests and both frontend builds. MCP passed 14 tests and North Pier passed 11. Both Compose configurations were checked without starting Tap. We didn’t rebuild a live index or change public records.
+
+## Hosting guide and README update
+
+Local `codex/docs-hosting-guide` starts at `7eb768c0b4917ad2a41d814c595f10379e12497d`. [Hosting and deployment](../../hosting.md) follows an artist search and a Player release. The [hosting README](../../../hosting/README.md) points operators to release, infrastructure and discovery procedures. The project, MCP and North Pier READMEs put a first example before implementation details.
+
+Both public sites returned HTTP 200. Catalogue found The Tide Tables, *North Pier (Single)* and the recording *Loud Bark*. The live MCP demo returned a complete library with two *North Pier* saves. One referenced that recording. We checked the links and heading targets locally. All 295 root tests passed with loopback access and both apps built. The 9 hosting tests, offline Kubernetes rendering, 14 MCP tests and 11 North Pier tests passed. The demo tests used existing local audio. No deployments, sign-ins or public writes.

@@ -58,7 +58,7 @@ To see a new single arrive, keep Tap running and use Catalogue’s `discover` or
 
 By default, [local Player](http://127.0.0.1:5174/) reads singles directly from The Tide Tables’ repository. The standard Player build (`npm run build`) does the same. In development, `?catalogue` selects `http://127.0.0.1:8787`. Setting `VITE_CATALOGUE_URL` to a service origin before starting Player overrides this and enables Catalogue even without the flag.
 
-The [cluster build](../hosting/README.md#browser-images) always uses `https://catalogue.jedthompson.co.uk`, including after sign-in and reload. Both production builds ignore the development options. The [public API](catalogue-api.md#requests) allows browser reads only from `https://music.jedthompson.co.uk`. Use the local API for browser testing on loopback.
+The [cluster build](hosting/releases.md#browser-images) always uses `https://catalogue.jedthompson.co.uk`, including after sign-in and reload. Both production builds ignore the development options. The [public API](catalogue-api.md#requests) allows browser reads only from `https://music.jedthompson.co.uk`. Use the local API for browser testing on loopback.
 
 ## Restart or rebuild
 

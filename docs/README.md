@@ -1,12 +1,14 @@
 # Music data documentation
 
-Start with [Player and Artist](../README.md#run-player-and-artist) to try the prototype. You can open the public library and listen without signing in. Changes made with the two test accounts are public.
+[Try the public library](../README.md#try-it-without-signing-in) without signing in, or [run Player and Artist locally](../README.md#run-player-and-artist). Changes made with the two test accounts are public.
 
 ## Guides and references
 
 | If you want to… | Start here |
 | --- | --- |
 | See how a saved track follows a publisher’s new link | [Architecture diagrams and the journey of a track](architecture.md) |
+| Understand what runs in London and how a change goes live | [Hosting and deployment](hosting.md) |
+| Check a release or maintain the cluster | [Operator guide](../hosting/README.md) |
 | Read or write a music record | [Lexicon reference](lexicons.md) with [JSON schemas](../lexicons/uk/co/jedthompson/music/) and [example records](../examples/) |
 | Search for publishers in Player | [Run Catalogue locally](running-catalogue.md) with a live feed or a saved index |
 | Look up an artist and a release from another client | [Catalogue HTTP API](catalogue-api.md) with a PowerShell walkthrough |

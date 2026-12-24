@@ -1,6 +1,6 @@
 # Working notes
 
-Start with the [prototype handoff](implementation-plan.md) to see what we tested and which questions are still open. For setup instructions and the current record and API references, see the [project documentation](../README.md).
+Start with the [prototype handoff](implementation-plan.md) to see what we tested and which questions are still open. The [project documentation](../README.md) covers the apps as they work today, including [hosting and deployment](../hosting.md).
 
 - [Work packages](work-packages/) collect briefs, checks and review findings. Start with the [008 hosting plan](work-packages/008-hosting.md) or revisit the [007 Catalogue experiment](work-packages/007-catalogue.md). The [documentation update](work-packages/documentation.md) covers the move to this folder.
 - [Decisions](decisions.md) explain what we agreed and why.

@@ -1,26 +1,38 @@
 # Soundings · North Pier
 
-For the public library, open [Player](../../README.md). This folder holds the earlier local simulations.
+What happens to a saved song when the band changes distributors? In these two local demos, the same save can find the original recording at its new home. When the band withdraws it, the listener can still see the save and choose a remaster separately.
 
-A local player for [004B](../../docs/working/work-packages/004b-distributor-change.md). The band, listener and distributors are fictional. The browser makes same-origin requests to a single loopback server. No installation or account is needed.
+The band, listener and distributors are fictional. Everything runs on your machine. For the current public library, [try Player](../../README.md#try-it-without-signing-in).
 
-For [004D](../../docs/working/work-packages/004d-save-and-play.md), run `npm run demo:004d` from the **repository root** with the root dependencies installed. Start in the [manager](http://127.0.0.1:5176/), save a track and open the [library player](http://127.0.0.1:5176/player). The [local repository](journey.js) retains your saves until you reset in the manager or stop the server. The [library player](public/library.js) reads those saves and looks up a recording only when selected. The instructions below run 004B with its fixed save.
+## Change distributors with a track already saved
 
-From this directory with Node 26 and npm 12, run the following commands.
+From `demos/north-pier/` with Node 26 and npm 12, run the following commands. This demo needs no package installation or account.
 
 ```sh
 npm run check
 npm start
 ```
 
-Open [the player](http://127.0.0.1:5175/) and play the saved track. Choose **New distributor** under **Band simulation**, press **Refresh catalogue** and play again. **View records** shows the same save and the band's updated sources. Choose **Original withdrawn** and refresh. You can still play the remaster at track 3 on the anniversary edition.
+1. Open [Soundings](http://127.0.0.1:5175/) and play *North Pier*.
+2. Under **Band simulation**, choose **New distributor**, then **Refresh catalogue**. Play the track again. **View records** shows the same save and the band’s updated sources.
+3. Choose **Original withdrawn** and refresh. Try the remaster at track 3 on the anniversary edition.
 
-The server shares one scenario across its tabs. Choose **Original distributor** and refresh to reset. To try a second simulation independently, set the `PORT` environment variable for a second process.
+Choose **Original distributor** and refresh to reset. All tabs share the scenario. Set `PORT` on a second process to run an independent simulation.
+
+## Save a track in one app and play it in another
+
+From the **repository root** with the [root dependencies installed](../../README.md#run-player-and-artist), run `npm run demo:004d`.
+
+1. In the [local manager](http://127.0.0.1:5176/), save *North Pier* from *Low Water*.
+2. Open the [library player](http://127.0.0.1:5176/player) and select the save to look up the recording. Try the same distributor change.
+3. Choose **Reset demo** in the manager or stop the server to clear your [local saves](journey.js).
+
+The [distributor experiment](../../docs/working/work-packages/004b-distributor-change.md) and [two-app experiment](../../docs/working/work-packages/004d-save-and-play.md) record the results.
 
 ## What runs locally
 
-- [Fixtures](fixtures.js) reproduce the [004A running orders](../../docs/working/artist-catalogue.md#each-edition-has-its-own-running-order). Changing the simulation affects A's listing or its availability. The [server](server.js) retires old media paths and logs each media request and status.
-- The [reader](public/catalogue.js) follows the listener's confirmed recording URI and the three releases' ordered references. It understands this band's example collection and two mock providers. The [player](public/player.js) only requests audio after a click.
+- [Fixtures](fixtures.js) reproduce the [004A running orders](../../docs/working/artist-catalogue.md#each-edition-has-its-own-running-order). Changing the simulation affects the original recording’s listing or its availability. The [server](server.js) retires old media paths and logs each media request and status.
+- The [reader](public/catalogue.js) follows the listener's confirmed recording URI and the three releases' ordered references. It understands this band's example collection and two mock providers. The [player](public/player.js) only requests audio after a click. The [library player](public/library.js) reads the manager’s saves.
 - The [audio generator](render-audio.js) creates two original 20-second clips. The studio clip is identical at both distributors. The remaster emphasises the higher notes and stereo echoes. The recording metadata describes the fictional full track.
 
 ## Checks and build
