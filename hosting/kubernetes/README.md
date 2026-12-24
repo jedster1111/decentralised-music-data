@@ -1,6 +1,6 @@
 # Keeping artist search up to date
 
-[Catalogue](../../docs/catalogue-api.md) answers searches from an index on the Kubernetes cluster. Tap follows public records on the AT Protocol network through an outbound proxy. Both Tap and the proxy are private. The [public edge](edge/README.md) exposes just three Catalogue reads.
+[Catalogue](../../apps/catalogue/api.md) answers searches from an index on the Kubernetes cluster. Tap follows public records on the AT Protocol network through an outbound proxy. Both Tap and the proxy are private. The [public edge](edge/README.md) exposes just three Catalogue reads.
 
 If a publisher’s edit is missing from search, **check the feed first**. Catalogue can keep answering requests while Tap is stopped. For app updates, follow the [release guide](../README.md#release-an-app). For the wider picture, see [Hosting and deployment](../../docs/hosting.md).
 
@@ -27,7 +27,7 @@ kubectl -n music-data port-forward --address 127.0.0.1 service/catalogue 8787:87
 
 In the second terminal run `node hosting/kubernetes/watch.js` and keep it attended. The watcher checks whether Tap is progressing and whether Catalogue can receive updates. If it alerts or stops, [investigate the feed](../../docs/hosting/discovery.md#stop-recover-or-roll-back).
 
-In a separate shell, check [health, readiness and feed](../../docs/catalogue-api.md#operator-checks) and [follow a release](../../docs/catalogue-api.md#follow-a-release) through the tunnel. Substitute `$base = 'http://127.0.0.1:8787'` for the public URL in the walkthrough. Ctrl+C ends the port-forward without stopping discovery.
+In a separate shell, check [health, readiness and feed](../../apps/catalogue/api.md#operator-checks) and [follow a release](../../apps/catalogue/api.md#follow-a-release) through the tunnel. Substitute `$base = 'http://127.0.0.1:8787'` for the public URL in the walkthrough. Ctrl+C ends the port-forward without stopping discovery.
 
 ## Check offline
 

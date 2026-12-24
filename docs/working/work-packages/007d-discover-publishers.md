@@ -34,7 +34,7 @@ docker compose -p music-trial -f compose.yaml -f compose.discovery.yaml up --wai
 npm run catalogue -- discover .catalogue/trial.sqlite
 ```
 
-In another terminal, follow the [007C HTTP walkthrough](../../catalogue-api.md#follow-a-release). Retry the search for up to 30 seconds. The release and recording can arrive separately. A timeout leaves discovery inconclusive. Stop Catalogue with Ctrl+C and stop Tap promptly to limit relay traffic.
+In another terminal, follow the [007C HTTP walkthrough](../../../apps/catalogue/api.md#follow-a-release). Retry the search for up to 30 seconds. The release and recording can arrive separately. A timeout leaves discovery inconclusive. Stop Catalogue with Ctrl+C and stop Tap promptly to limit relay traffic.
 
 ```sh
 docker compose -p music-trial -f compose.yaml -f compose.discovery.yaml down

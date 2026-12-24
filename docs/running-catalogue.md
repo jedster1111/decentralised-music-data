@@ -2,7 +2,7 @@
 
 Tap streams public music records to Catalogue, which indexes them in SQLite. You can search the index without signing in or running either frontend.
 
-For every [HTTP walkthrough](catalogue-api.md#follow-a-release) in this local guide, use `$base = 'http://127.0.0.1:8787'`. The public URL reads a different index.
+For every [HTTP walkthrough](../apps/catalogue/api.md#follow-a-release) in this local guide, use `$base = 'http://127.0.0.1:8787'`. The public URL reads a different index.
 
 Use Node.js 26 LTS and npm 12. Run all commands from the repository root, starting with `npm ci` once per checkout. To build an index, start Docker Desktop with Linux containers and connect to the internet. If you already have a copy, [serve it without Docker](#serve-a-snapshot).
 
@@ -21,7 +21,7 @@ npm run catalogue -- discover .catalogue/demo.sqlite
 
 The [discovery settings](../compose.discovery.yaml) ask Tap to find repositories by music profile. Catalogue creates the database and starts the HTTP API while records arrive. Keep this terminal open.
 
-Open [artist search](http://127.0.0.1:8787/artists?q=tide) and look for **The Tide Tables**. In another terminal, [follow the release in PowerShell](catalogue-api.md#follow-a-release) to check that *North Pier (Single)* and its recording have both arrived. Retry after a few seconds if anything is missing. An empty result only describes this index.
+Open [artist search](http://127.0.0.1:8787/artists?q=tide) and look for **The Tide Tables**. In another terminal, [follow the release in PowerShell](../apps/catalogue/api.md#follow-a-release) to check that *North Pier (Single)* and its recording have both arrived. Retry after a few seconds if anything is missing. An empty result only describes this index.
 
 ## Stop the live feed
 
@@ -33,7 +33,7 @@ docker compose -p music-demo -f compose.yaml -f compose.discovery.yaml down
 
 ## Serve a snapshot
 
-With Tap off, serve the existing file read-only. The same [HTTP API](catalogue-api.md) works without fetching new records. Stop with Ctrl+C.
+With Tap off, serve the existing file read-only. The same [HTTP API](../apps/catalogue/api.md) works without fetching new records. Stop with Ctrl+C.
 
 ```sh
 npm run catalogue -- serve .catalogue/demo.sqlite
@@ -56,7 +56,7 @@ With Catalogue running, start the apps with `npm run dev` in another terminal if
 
 By default, [local Player](http://127.0.0.1:5174/) reads singles directly from The Tide Tables’ repository. The standard Player build (`npm run build`) does the same. In development, `?catalogue` selects `http://127.0.0.1:8787`. Setting `VITE_CATALOGUE_URL` to a service origin before starting Player overrides this and enables Catalogue even without the flag.
 
-The [cluster build](hosting/releases.md#browser-images) always uses `https://catalogue.jedthompson.co.uk`, including after sign-in and reload. Both production builds ignore the development options. The [public API](catalogue-api.md#requests) allows browser reads only from `https://music.jedthompson.co.uk`. Use the local API for browser testing on loopback.
+The [cluster build](hosting/releases.md#browser-images) always uses `https://catalogue.jedthompson.co.uk`, including after sign-in and reload. Both production builds ignore the development options. The [public API](../apps/catalogue/api.md#requests) allows browser reads only from `https://music.jedthompson.co.uk`. Use the local API for browser testing on loopback.
 
 ### Publish a single and save it
 
@@ -99,7 +99,7 @@ docker compose -p trial -f compose.catalogue.yaml pull tap
 
 [This Compose project](../compose.catalogue.yaml) publishes only Catalogue on loopback. Tap follows [profile discovery](../compose.discovery.yaml) with replay off. The [trial proxy](../scripts/tapProxy.js) permits HTTPS tunnels only to the relay, PLC directory, test handle and current publisher PDS. Another repository on the same host may appear. Publishers on other hosts can be missed, including the band if it moves.
 
-Pick a fresh project name and keep it throughout. **Stop promptly** to limit relay traffic. Start, follow [the HTTP walkthrough](catalogue-api.md#follow-a-release), restart Catalogue and repeat the lookup.
+Pick a fresh project name and keep it throughout. **Stop promptly** to limit relay traffic. Start, follow [the HTTP walkthrough](../apps/catalogue/api.md#follow-a-release), restart Catalogue and repeat the lookup.
 
 ```sh
 docker compose -p trial -f compose.catalogue.yaml up -d --pull never
@@ -118,7 +118,7 @@ docker run --rm --read-only --cap-drop ALL -e CATALOGUE_HOST=0.0.0.0 -p 127.0.0.
 - The image runs as UID and GID 10001. Pass `discover`, `start`, `serve`, `list` or `get` and the SQLite path, plus the AT URI for `get`. Only the live modes need a writable directory for the database and journal. Give each service its own volume with one writer. Keep the volumes together and rebuild both if data might be missing. SIGTERM and Ctrl+C stop ingestion and close the server and index.
 - A one-shot container without network access sets ownership of the Tap volume. Tap itself runs as UID and GID 10001 with a 512 MiB memory limit. Keep Tap internal. The local feed deliberately skips replay, so a stalled connection may require rebuilding the pair.
 - Defaults are `CATALOGUE_HOST=127.0.0.1`, `CATALOGUE_PORT=8787`, `CATALOGUE_TAP_URL=http://127.0.0.1:2480` and `CATALOGUE_PLAYER_ORIGIN=http://127.0.0.1:5174`. For a container listener set the host to `0.0.0.0`. Choose a TCP port from 1 to 65535. Supply exact HTTP or HTTPS origins without credentials, paths or trailing slashes.
-- Check [health, readiness and feed](catalogue-api.md#operator-checks) independently. A disconnected or blocked consumer serves the last committed records. A healthy channel says nothing about the upstream relay. While the trial runs, execute the following twice a few seconds apart. An advancing firehose cursor with no music deliveries is normal. Investigate a stationary cursor or absent relay before trusting freshness.
+- Check [health, readiness and feed](../apps/catalogue/api.md#operator-checks) independently. A disconnected or blocked consumer serves the last committed records. A healthy channel says nothing about the upstream relay. While the trial runs, execute the following twice a few seconds apart. An advancing firehose cursor with no music deliveries is normal. Investigate a stationary cursor or absent relay before trusting freshness.
 
 ```sh
 docker compose -p trial -f compose.catalogue.yaml exec -T catalogue /node -e "fetch('http://tap:2480/stats/cursors').then(r=>r.json()).then(x=>console.log(x.firehose))"

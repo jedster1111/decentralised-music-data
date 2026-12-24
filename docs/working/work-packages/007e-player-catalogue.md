@@ -1,6 +1,6 @@
 # 007E · Find a band and open its releases in Player
 
-**Agreed.** Local branch `codex/007e-player-catalogue` starts at `6872949d3f9f70027c5e2a0811d9d39e39f7d62e` on [007D](007d-discover-publishers.md)'s `codex/007d-discover-publishers`. Use the [007C API](../../catalogue-api.md) with the verified discovery index. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package).
+**Agreed.** Local branch `codex/007e-player-catalogue` starts at `6872949d3f9f70027c5e2a0811d9d39e39f7d62e` on [007D](007d-discover-publishers.md)'s `codex/007d-discover-publishers`. Use the [007C API](../../../apps/catalogue/api.md) with the verified discovery index. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package).
 
 **Question.** Can a listener find an ATProto artist by name and browse their releases through the same public API another developer used?
 
@@ -29,7 +29,7 @@ npm run catalogue -- serve .catalogue/discovery-review.sqlite
 npm run dev
 ```
 
-1. Open [Player with Catalogue](http://127.0.0.1:5174/?catalogue). If signed out, choose **Open public library**. Open **Artist catalogue** and search for “tide”. Choose The Tide Tables by DID and open *North Pier (Single)*. Compare the recording address and credits with a [direct HTTP lookup](../../catalogue-api.md#follow-a-release).
+1. Open [Player with Catalogue](http://127.0.0.1:5174/?catalogue). If signed out, choose **Open public library**. Open **Artist catalogue** and search for “tide”. Choose The Tide Tables by DID and open *North Pier (Single)*. Compare the recording address and credits with a [direct HTTP lookup](../../../apps/catalogue/api.md#follow-a-release).
 2. Open *Windowlicker (005 test release)*. The Tide Tables published it and Aphex Twin gets both credits. Try “Aphex” in artist search. Only indexed profiles can match.
 3. Stop Catalogue with Ctrl+C and retry “tide”. The library stays open. Restart the same service and retry. The [standalone Player](http://127.0.0.1:5174/) can read singles directly with Catalogue stopped.
 

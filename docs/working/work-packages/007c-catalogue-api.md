@@ -28,7 +28,7 @@ Keep tracklists useful when a recording is missing. Preserve its position and ad
 
 ## Checkpoint · 23 December 2026
 
-Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` and follow the [PowerShell walkthrough](../../catalogue-api.md#follow-a-release). The reviewer repeated the lookup from that guide alone. Tap was stopped. The HTTP handlers read only SQLite. No sign-in, listener records or frontend were involved.
+Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` and follow the [PowerShell walkthrough](../../../apps/catalogue/api.md#follow-a-release). The reviewer repeated the lookup from that guide alone. Tap was stopped. The HTTP handlers read only SQLite. No sign-in, listener records or frontend were involved.
 
 “tide” returned The Tide Tables, `did:plc:ghxhnq7kuk2yazw23k3tnoau`. The two indexed releases gave these results. Each had one track.
 

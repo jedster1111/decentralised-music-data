@@ -6,7 +6,7 @@
 
 ## Measure the running pair
 
-Count retained profiles including inactive accounts, live editions per publisher and [422 responses](../../catalogue-api.md#limits-per-request). At 513 profile candidates **every name search fails**. Measure headroom for this limit independently of CPU and storage.
+Count retained profiles including inactive accounts, live editions per publisher and [422 responses](../../../apps/catalogue/api.md#limits-per-request). At 513 profile candidates **every name search fails**. Measure headroom for this limit independently of CPU and storage.
 
 - Use [007D discovery](007d-discover-publishers.md) on empty state, with no configured DID or registration call. Time the first complete release. Compare all three test publisher collections against paginated public PDS reads by full URI, CID and value. Report other publishers separately. This checks one known publisher, never network completeness.
 - Separate backfill from **at least 60 continuous minutes** of steady operation. Record UTC start and end, at least twelve evenly spaced samples, node allocatable resources, per-workload CPU and memory, restarts, both disk sizes and growth, queue depth and relay cursor progress. Include system pods. Note any gaps or counter resets.

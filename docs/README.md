@@ -11,11 +11,11 @@
 | Check a release or maintain the cluster | [Operator guide](../hosting/README.md) |
 | Read or write a music record | [Lexicon reference](lexicons.md) with [JSON schemas](../lexicons/uk/co/jedthompson/music/) and [example records](../examples/) |
 | Search for publishers in Player | [Run Catalogue locally](running-catalogue.md) with a live feed or a saved index |
-| Look up an artist and a release from another client | [Catalogue HTTP API](catalogue-api.md) with a PowerShell walkthrough |
+| Look up an artist and a release from another client | [Catalogue HTTP API](../apps/catalogue/api.md) with a PowerShell walkthrough |
 | Ask an agent about a listener’s public saves | [Music Library MCP server](../mcp/README.md) |
 
 ## Working on the prototype
 
-Keep guides and references here in `docs/` aligned with the code. Put proposals, decisions, work packages and handoffs in [`docs/working/`](working/README.md). When an experiment changes how the apps work, update the relevant guide so readers can follow it without the experiment notes.
+This index links to project-wide guides and references kept alongside individual apps. [Working notes](working/README.md) cover proposals, decisions, work packages and handoffs. See the [documentation principles](../AGENTS.md#writing-documentation) when updating a guide.
 
 The [development checks](../AGENTS.md#development-checks) cover both browser apps. [Interoperability tests](../interop/) compare clients, and the [North Pier simulations](../demos/north-pier/README.md) let you try a distributor change with local audio.

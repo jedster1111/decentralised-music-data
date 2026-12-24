@@ -103,7 +103,7 @@ node hosting/kubernetes/watch.js
 
 Keep the watcher attended. Every 15 seconds it checks Catalogue’s channel and Tap’s relay cursor via a short-lived exec in Catalogue. Blocked feeds, missing access, reversed cursors or a cursor stationary for 60 seconds trigger a terminal alert and exit 1. Treat loss of monitor as an alert too. Test by stopping Tap and separately simulating a stationary cursor and blocked channel in isolation before relying on it. A quiet channel can be healthy. Alerts appear only in the operator’s terminal. Never expose Tap, open its channel for monitoring or use the observer.
 
-1. Check [health, readiness and feed](../catalogue-api.md#operator-checks) separately. Trace the [three HTTP requests](../catalogue-api.md#follow-a-release) through the loopback port-forward, checking the DID and recording URI returned for *North Pier (Single)*. Inspect actual mounts, probes, image identities, log rotation, restarts and network paths again.
+1. Check [health, readiness and feed](../../apps/catalogue/api.md#operator-checks) separately. Trace the [three HTTP requests](../../apps/catalogue/api.md#follow-a-release) through the loopback port-forward, checking the DID and recording URI returned for *North Pier (Single)*. Inspect actual mounts, probes, image identities, log rotation, restarts and network paths again.
 2. Compare with the publisher’s PDS. Use PowerShell 7.4 or later with the same private `KUBECONFIG` and the `$band` and `$did` from the three requests. Verify the current service endpoint from the publisher DID document before using it below as `$pds`. Check matching full URI, CID and record value privately.
 
 ```powershell

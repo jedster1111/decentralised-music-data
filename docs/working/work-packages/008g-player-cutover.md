@@ -24,7 +24,7 @@ The independent reviewer checks the rendered access rules and public release evi
 
 **Chrome.** Player restored the existing listener session at the original URL. After sign-out and reload, the public library and search still worked. Jed then authorised a fresh login as `music-data-test.bsky.social`. Player returned to the root URL with no callback parameters. Account details showed `did:plc:jjo5byrotxycqwottwh2tlfd` with create and delete access to all three library collections and update access to tracks only.
 
-After another reload, the listener stayed signed in with nine tracks, two releases and one artist. Searching **tide** returned The Tide Tables. *North Pier (Single)* opened the same *Loud Bark* recording as the [HTTP lookup](../../catalogue-api.md#follow-a-release) and showed **In library**. Signing out and reloading restored **Sign in with test account** and **Open public library**.
+After another reload, the listener stayed signed in with nine tracks, two releases and one artist. Searching **tide** returned The Tide Tables. *North Pier (Single)* opened the same *Loud Bark* recording as the [HTTP lookup](../../../apps/catalogue/api.md#follow-a-release) and showed **In library**. Signing out and reloading restored **Sign in with test account** and **Open public library**.
 
 **DNS and cache.** After a Windows DNS cache refresh the old IPv6 result still led to Pages while IPv4 had switched. By 22:35 UTC a normal HTTPS request reached London. The in-app browser continued loading the old `index-B7Z6gY65.js` past the original DNS lifetime. At 22:52 UTC a new in-app tab still showed **Singles**. Use Chrome for the indexed demo. The reason for the difference is unconfirmed.
 

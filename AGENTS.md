@@ -7,7 +7,7 @@ Follow the plan's link to the current work package. Check the current code and e
 The manager history and archive describe earlier experiments.
 
 - Start from Jed's current request. The plan is a handoff between chats. A suggested next step or a future idea doesn't authorize implementation or settle a design choice.
-- Keep guides and references for the current apps in [docs](docs/README.md). Put drafts, handoffs, decisions and work packages in [working notes](docs/working/README.md).
+- Follow the [documentation principles](#writing-documentation) when writing, moving or reviewing project docs.
 - Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
 - During early prototyping, use the real music records on our dedicated test accounts (`thetidetables.bsky.social` and `music-data-test.bsky.social`). Within an agreed experiment, create and edit them as needed without asking about each write. We control the accounts and clients. Check the signed-in DID and read changes back. Skip extra review screens, simulations and migrations whose only purpose is to avoid changing test data. Revisit this when other people depend on the records.
 - When Jed asks you to orchestrate a milestone, use the agreed work package to brief an implementation agent and a separate reviewer. Coordinate fixes, verify the result and bring the demo back to Jed. Outside that workflow, keep implementation in the main chat unless Jed asks for subagents.
@@ -36,13 +36,15 @@ Get to the smallest working demo that lets Jed make the next product decision. G
 
 ## Writing documentation
 
-Orient the reader first, then let them choose how much detail they need.
+**Bottom line up front (BLUF).** Know who’s reading and what they need to decide or do. Lead with the answer, recommendation or outcome. Give the reasoning and detail afterwards.
 
-- Open each README with what this part of the project does, how it fits into the whole and where a new reader should start.
-- Show what someone can try and why it matters. Let the interface guide routine interactions. Keep click-by-click walkthroughs out of the main README.
-- Explain the overall approach and its trade-offs in plain language. Introduce technical terms as the reader needs them.
-- Use headings and links that match the reader’s questions. Put detailed setup, configuration and recovery procedures in linked guides. Keep prerequisites and warnings beside the steps they affect.
-- Check examples against the current apps and verify links after moving material. A reader should be able to follow the guide without knowing the project’s history.
+- Use a README to explain what this part of the project does, how it fits in and where to start. Show what someone can try and why it matters. Let the interface guide routine interactions. Keep click-by-click walkthroughs out of the main README.
+- Use plain language and headings that match the reader’s questions. Explain trade-offs and introduce technical terms as needed. Link to detailed setup, configuration and recovery guides. Keep prerequisites and warnings beside the steps they affect.
+- Give each topic one home. Keep project-wide guides and shared references in [docs](docs/README.md). Put component-specific references beside the code they describe and link them from the docs index. Keep drafts, handoffs, decisions and work packages in [working notes](docs/working/README.md).
+- Document what readers can rely on, including examples, limits and failure behaviour that affect their choices. Link to code, tests or configuration for implementation details. Avoid copying those details into READMEs or repeating them across guides.
+- Update the relevant guide when behaviour changes. Check examples against the current apps and verify links after moves. Keep historical evidence distinct from current instructions.
+
+When reviewing a document, ask whether its intended reader can find the main point quickly and act on it without knowing the project’s history. If a passage adds no useful information, cut it or link to the better source.
 
 ## Code quality
 

@@ -7,7 +7,7 @@ We host two web apps and a read-only API on a single Kubernetes cluster. They sh
 | Service | What runs on the cluster |
 | --- | --- |
 | [Player](https://music.jedthompson.co.uk/) and [Artist](https://artist.jedthompson.co.uk/) | Each site serves the files for a web app that runs in the visitor’s browser. |
-| [Catalogue](catalogue-api.md#requests) | A public API answers artist and release queries from a searchable copy of public music records. |
+| [Catalogue](../apps/catalogue/api.md#requests) | A public API answers artist and release queries from a searchable copy of public music records. |
 | [Tap](../hosting/kubernetes/README.md) | A private service follows changes on the AT Protocol network and feeds them to Catalogue. |
 
 The load balancer forwards incoming connections to Traefik, which handles HTTPS and routes requests by hostname. Only the two websites and the three Catalogue API routes are public. Tap and the monitoring tools stay private.

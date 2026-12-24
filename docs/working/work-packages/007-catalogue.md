@@ -4,7 +4,7 @@
 
 ## The demo
 
-A developer can [find The Tide Tables and read a release](../../catalogue-api.md) without either frontend. A listener can [do the same in Player](007e-player-catalogue.md#try-it-locally). In the [live trial](007e-player-catalogue.md#live-trial--23-december-2026), Artist published a single. The API, Player and the listener's public save all identified the same recording. With Catalogue stopped, the library stayed readable and the save followed the artist's new link.
+A developer can [find The Tide Tables and read a release](../../../apps/catalogue/api.md) without either frontend. A listener can [do the same in Player](007e-player-catalogue.md#try-it-locally). In the [live trial](007e-player-catalogue.md#live-trial--23-december-2026), Artist published a single. The API, Player and the listener's public save all identified the same recording. With Catalogue stopped, the library stayed readable and the save followed the artist's new link.
 
 For this plan, a separate app means an independently runnable service with a documented read API. A command-line HTTP client is enough to demonstrate independent use. A separate Catalogue website, hosting and opening up the test accounts can wait.
 
@@ -24,7 +24,7 @@ For this plan, a separate app means an independently runnable service with a doc
 
 - **Artist** continues publishing and verifying its own records directly on the publisher's PDS.
 - **Tap** sends existing public records and subsequent changes through its [TypeScript client](https://github.com/bluesky-social/atproto/blob/main/packages/tap/README.md). Use a configured DID or [discover repositories by profile](007d-discover-publishers.md#try-it-locally).
-- **Catalogue** validates the records and keeps their addresses, CIDs and values in SQLite. One Node process consumes events and serves the [read API](../../catalogue-api.md). It can also serve the last copy with Tap stopped. It needs no listener data or write credentials.
+- **Catalogue** validates the records and keeps their addresses, CIDs and values in SQLite. One Node process consumes events and serves the [read API](../../../apps/catalogue/api.md). It can also serve the last copy with Tap stopped. It needs no listener data or write credentials.
 - **Player** can ask Catalogue for artists and releases. Direct library reads, write checks and playback lookups stay independent because the index can lag behind an edit.
 
 The [record Lexicons](../../lexicons.md#artist-catalogue) are unchanged. The [006 read path](../../../shared/catalogue.ts) assumes a single publisher and one track per release. [Catalogue tests](../../../apps/catalogue/api.test.ts) cover multiple publishers and ordered releases with missing or repeated recordings.

@@ -50,7 +50,7 @@ flowchart LR
 
 [Tap](../compose.yaml) collects existing public records from publisher repositories and follows changes on the AT Protocol network. It tracks the test publisher or [discovers repositories by music profile](../compose.discovery.yaml). Publishers can use any app that writes the [catalogue records](lexicons.md#artist-catalogue).
 
-[Catalogue](../apps/catalogue/) validates incoming profiles, releases and recordings and stores them in a local SQLite index. Its [read-only HTTP API](catalogue-api.md) can serve that copy with Tap stopped. It needs no listener credentials.
+[Catalogue](../apps/catalogue/) validates incoming profiles, releases and recordings and stores them in a local SQLite index. Its [read-only HTTP API](../apps/catalogue/api.md) can serve that copy with Tap stopped. It needs no listener credentials.
 
 The [cluster build](running-catalogue.md#browse-in-player) enables publisher search and ordered release tracklists through the public Catalogue. In development, use `?catalogue` or `VITE_CATALOGUE_URL` to enable the same view. Signed-in listeners can save tracks here only when the test publisher owns both the release and recording and the recording credit is available.
 

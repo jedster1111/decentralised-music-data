@@ -10,7 +10,7 @@ Jed wanted readers to understand the current apps without having to identify whi
 | --- | --- |
 | [Working notes](../README.md) | Preserve the 25 existing documents and repair relative links after the move. |
 | [Architecture](../../architecture.md) | Show direct repository access and the optional Catalogue service. Trace one listener save through playback. |
-| [Catalogue setup](../../running-catalogue.md) and [HTTP API](../../catalogue-api.md) | Give a new reader a path from an empty index to a release lookup without relying on a particular developer’s files. |
+| [Catalogue setup](../../running-catalogue.md) and [HTTP API](../../../apps/catalogue/api.md) | Give a new reader a path from an empty index to a release lookup without relying on a particular developer’s files. |
 | [Lexicon reference](../../lexicons.md) | Keep the existing reference address. Check schemas, examples and client limits against the current code. |
 
 The lead updated the entry points and a separate reviewer checked the changes. The moved documents kept their text apart from relative link targets. The review found no outstanding issues.
