@@ -2,7 +2,9 @@
 
 ## Active · 008 · Host the prototype
 
-**Next · [008G1 · Deploy the apps from main](work-packages/008g1-app-delivery.md).** Jed wants Flux to deploy only affected apps and their settings once both checks pass on `main`. First check whether two controllers fit on the London worker. The [current release process](../../hosting/README.md#publish-an-application-image) still needs manual publication and a workstation rollout.
+**[008G2 · Retire Pages](work-packages/008g2-retire-pages.md).** Verify that deleting the fallback leaves the London release unchanged.
+
+**[008G1 · Automatic delivery verified](work-packages/008g1-app-delivery.md).** [PR #10](https://github.com/jedster1111/decentralised-music-data/pull/10) brought all three apps under Flux. [PR #11](https://github.com/jedster1111/decentralised-music-data/pull/11) reached London in 126 seconds. Only Player changed pods. Open [Player](https://music.jedthompson.co.uk/) and expand **Artist catalogue** in the public library to see **Try tide**. The two-second probe timeout also arrived. Artist and Catalogue remain at `cc4430c`, Player at `405e4e6`.
 
 **[008G · Player live in London](work-packages/008g-player-cutover.md#public-cutover--23-december-2026).** [Open Player](https://music.jedthompson.co.uk/) in Chrome, open the public library, expand **Artist catalogue** and search **tide**. Chrome passed both session restoration and fresh sign-in with the original listener permissions. After reload, *North Pier (Single)* showed *Loud Bark* as **In library**. Sign-out persisted and public search worked. The in-app browser still showed the earlier **Singles** view.
 
@@ -12,9 +14,9 @@
 
 **Running in London.** One worker, one regional load balancer, 10 GiB of volumes and Spaces cost about **$30/month** before usage and tax. Keep running within $40. Check the first updated [transfer report](work-packages/008e-public-catalogue.md#cost-and-follow-up) on 24 December. Team spend alerts cannot enforce this budget. [Withdraw just the edge](../../hosting/kubernetes/edge/README.md#withdraw) if needed. Check the [private feed](../../hosting/kubernetes/README.md#reconnect-to-the-running-demo) separately.
 
-**Release.** Local `codex/008g-player-cutover` from `db2cc9e` includes the deployed [edge](../../hosting/kubernetes/edge/README.md) at `0e42895` and the [008F pins](work-packages/008f-hosted-apps.md#public-rollout). Only 13m of CPU requests remain. [008D was skipped](work-packages/008d-live-discovery.md). Missed edits and withdrawals remain possible. Keep [older Catalogue snapshots and images](work-packages/008e-public-catalogue.md#private-update) private because they can expose inactive publishers.
+**[Release guide](../../hosting/README.md#release-an-app).** Checked changes on protected `main` now publish affected apps to GHCR. Compare Flux readiness and HTTPS separately. Suspend reconciliation before manual maintenance. Only 13m CPU and about 179 MiB remain unreserved. [008D was skipped](work-packages/008d-live-discovery.md). Missed edits and withdrawals remain possible. Keep [older Catalogue snapshots and images](work-packages/008e-public-catalogue.md#private-update) private because they can expose inactive publishers.
 
-**After app delivery.** Can a listener [save a new single and follow its edited link](work-packages/008h-hosted-demo.md) from another network with the development machine off? [008G2 · Retire Pages](work-packages/008g2-retire-pages.md) is a separate cleanup after a successful automatic Player release. It needn't delay that demo.
+**Question for Jed.** Shall we try [008H](work-packages/008h-hosted-demo.md) next? Can a listener [save a new single and follow its edited link](work-packages/008h-hosted-demo.md) from another network with the development machine off?
 
 ## Handoff · 007 · Independent music catalogue
 

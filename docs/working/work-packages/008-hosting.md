@@ -23,7 +23,7 @@ A and B need no cloud spend. C provisions the London cluster. E opens the first 
 
 ## Deployment review after 008G
 
-- **Retire Pages separately.** The [fallback](../../../.github/workflows/pages.yml) adds another privileged workflow and serves a different Player build. Restoring it requires DNS changes. [008G2](008g2-retire-pages.md) trades that backup for one supported release path.
+- **Retire Pages separately.** The [old fallback](https://github.com/jedster1111/decentralised-music-data/blob/405e4e69fb0a0039f9a1a39d5a92db11e0e9af55/.github/workflows/pages.yml) required a privileged workflow and served a different Player build. Restoring it would require DNS changes. [008G2](008g2-retire-pages.md) trades that backup for one supported release path.
 - **Simplify routine releases in [008G1](008g1-app-delivery.md).** Remove manual digest copying and the separate app dispatch. Keep the [private installation steps](../../../hosting/kubernetes/README.md#render-and-review) out of the release guide's everyday path. Reusing them could stop discovery. Keep tests for who can release and which resources change. The [current tests](../../../hosting/workflows.test.js) also pin job names and command order, which makes safe workflow edits harder.
 - **Keep the rest for now.** One [edge](../../../hosting/kubernetes/edge/README.md) handles three hosts, TLS and request limits. The [proxy](../../../scripts/tapProxy.js) restricts where publisher discovery can connect. The [Terraform split](../../../hosting/README.md#access) keeps read and write access separate for billable changes. An app edit can leave all three untouched.
 

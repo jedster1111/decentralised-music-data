@@ -14,7 +14,7 @@ test('the jobs that check untrusted code have read-only access', () => {
     if (name === 'publish') continue
     assert.equal(job.permissions, undefined)
     assert.equal(job.environment, undefined)
-    assert.doesNotMatch(JSON.stringify(job), /secrets[.]|upload-|deploy-pages|github[.]token/)
+    assert.doesNotMatch(JSON.stringify(job), /secrets[.]|upload-|github[.]token/)
   }
   assert.equal(jobs.validate.defaults.run['working-directory'], 'hosting/terraform')
   const checks = jobs.validate.steps.filter((step) => step.run)
@@ -71,30 +71,32 @@ test('the cluster module keeps encrypted, locked state in London', () => {
   assert.match(module, /^\s+use_lockfile += true$/m)
 })
 
-test('Pages and infrastructure still require a manual main revision and protected environments', () => {
-  const environments = {
-    'pages.yml': { build: undefined, deploy: 'github-pages' },
-    'infrastructure.yml': { plan: 'hcp-plan', apply: 'hcp-apply' },
-  }
-  for (const name of readdirSync(directory)) {
-    const { on, jobs } = parse(source(name))
+test('both workflows pin actions and only Check can publish packages', () => {
+  const workflows = readdirSync(directory).sort()
+  assert.deepEqual(workflows, ['check.yml', 'infrastructure.yml'])
+  for (const name of workflows) {
+    const { jobs } = parse(source(name))
     for (const job of Object.values(jobs)) {
       if (name !== 'check.yml') assert.notEqual(job.permissions?.packages, 'write')
       for (const step of job.steps) {
         if (step.uses) assert.match(step.uses, /@[0-9a-f]{40}$/)
       }
     }
-    if (name === 'check.yml') continue
-    assert.deepEqual(Object.keys(on), ['workflow_dispatch'])
-    assert.deepEqual(Object.keys(jobs), Object.keys(environments[name]))
-    for (const [id, job] of Object.entries(jobs)) {
-      assert.equal(job.environment?.name ?? job.environment, environments[name][id])
-      assert.match(
-        job.if,
-        /github.ref == 'refs\/heads\/main' && github.sha == inputs.revision && github.run_attempt == 1/,
-      )
-      assert.ok(job.steps.some((step) => step.run?.includes('/git/ref/heads/main')))
-    }
+  }
+})
+
+test('infrastructure requires a manual main revision and protected environments', () => {
+  const { on, jobs } = parse(source('infrastructure.yml'))
+  const environments = { plan: 'hcp-plan', apply: 'hcp-apply' }
+  assert.deepEqual(Object.keys(on), ['workflow_dispatch'])
+  assert.deepEqual(Object.keys(jobs), Object.keys(environments))
+  for (const [id, job] of Object.entries(jobs)) {
+    assert.equal(job.environment?.name ?? job.environment, environments[id])
+    assert.match(
+      job.if,
+      /github.ref == 'refs\/heads\/main' && github.sha == inputs.revision && github.run_attempt == 1/,
+    )
+    assert.ok(job.steps.some((step) => step.run?.includes('/git/ref/heads/main')))
   }
 })
 
