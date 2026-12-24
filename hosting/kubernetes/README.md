@@ -27,7 +27,7 @@ kubectl -n music-data port-forward --address 127.0.0.1 service/catalogue 8787:87
 
 In the second terminal run `node hosting/kubernetes/watch.js` and keep it attended. The watcher checks whether Tap is progressing and whether Catalogue can receive updates. If it alerts or stops, [investigate the feed](../../docs/hosting/discovery.md#stop-recover-or-roll-back).
 
-In a separate shell, check [health, readiness and feed](../../apps/catalogue/api.md#operator-checks) and [follow a release](../../apps/catalogue/api.md#follow-a-release) through the tunnel. Substitute `$base = 'http://127.0.0.1:8787'` for the public URL in the walkthrough. Ctrl+C ends the port-forward without stopping discovery.
+In a separate shell, check [health, readiness and feed](../../apps/catalogue/api.md#operator-checks) and [follow a release](../../apps/catalogue/api.md#follow-a-release) through the tunnel. Choose `$base = 'http://127.0.0.1:8787'` for the private tunnel. Ctrl+C ends the port-forward without stopping discovery.
 
 ## Check offline
 

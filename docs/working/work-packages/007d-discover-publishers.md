@@ -1,6 +1,6 @@
 # 007D · Discover a publisher without a DID list
 
-**Agreed.** Local branch `codex/007d-discover-publishers` starts at `55913207a23898541e7b36cb3795711ee2f04e68` on [007C](007c-catalogue-api.md)'s `codex/007c-catalogue-api`. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Allow 30 seconds for the initial discovery trial.
+**Complete.** Local branch `codex/007d-discover-publishers` starts at `55913207a23898541e7b36cb3795711ee2f04e68` on [007C](007c-catalogue-api.md)'s `codex/007c-catalogue-api`. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Allow 30 seconds for the initial discovery trial.
 
 **Question.** Can a publisher appear in search simply by maintaining a music profile in their own repository?
 
@@ -27,14 +27,14 @@ The signal selects repositories to inspect. Catalogue still has to check the pro
 
 ## Try it locally
 
-Use Node 26, `npm ci` and Docker Desktop with Linux containers. Choose a **new Compose project and a new SQLite file** for each clean trial. Check that `docker volume ls` and the `.catalogue` directory contain neither name. Stop other Catalogue and Tap instances first.
+For current instructions, [run Catalogue locally](../../running-catalogue.md). This experiment used Node 26, `npm ci` and Docker Desktop with Linux containers. Choose a **new Compose project and a new SQLite file** for each clean trial. Check that `docker volume ls` and the `.catalogue` directory contain neither name. Stop other Catalogue and Tap instances first.
 
 ```sh
 docker compose -p music-trial -f compose.yaml -f compose.discovery.yaml up --wait
 npm run catalogue -- discover .catalogue/trial.sqlite
 ```
 
-In another terminal, follow the [007C HTTP walkthrough](../../../apps/catalogue/api.md#follow-a-release). Retry the search for up to 30 seconds. The release and recording can arrive separately. A timeout leaves discovery inconclusive. Stop Catalogue with Ctrl+C and stop Tap promptly to limit relay traffic.
+In another terminal, choose the loopback address in the [007C HTTP walkthrough](../../../apps/catalogue/api.md#follow-a-release). Retry the search for up to 30 seconds. The release and recording can arrive separately. A timeout leaves discovery inconclusive. Stop Catalogue with Ctrl+C and stop Tap promptly to limit relay traffic.
 
 ```sh
 docker compose -p music-trial -f compose.yaml -f compose.discovery.yaml down

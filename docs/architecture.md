@@ -30,7 +30,7 @@ flowchart LR
 2. **Add to library.** Player [copies the title, recording credits and release title](../apps/player/catalogue/trackFromSingle.ts) into a [track save](lexicons.md#a-track-saved-from-a-catalogue) with its own address and date. The save points back to the recording through its AT URI in `catalogueIds`. Player [checks the listener's track collection](../apps/player/library/publishSave.ts) for that exact recording address before creating the save and reads the collection again to verify the write.
 3. **Listen.** Player [follows the recording address](../apps/player/playback/Playback.tsx) directly to the band’s PDS for current links. This lookup currently supports only The Tide Tables’ account. Player can find the Apple Music link without looking up the profile or release. A title edit leaves the saved title intact. If the recording disappears, the library still shows the saved details.
 
-Apple Music and YouTube provide embedded playback and decide what's playable. Listeners can paste a YouTube link. **Prefer this video** stores the choice [in this browser](../apps/player/playback/videos.ts) under the listener's save address.
+Apple Music and YouTube provide embedded playback and decide what's playable. Listeners can paste a YouTube link. **Prefer this video** stores the choice [in this browser](../apps/player/playback/videos.ts) under the listener's save address. A preferred video takes precedence over the publisher’s suggested video until you clear the preference.
 
 ### MusicBrainz search
 

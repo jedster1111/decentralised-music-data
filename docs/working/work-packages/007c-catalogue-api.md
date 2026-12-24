@@ -1,6 +1,6 @@
 # 007C · Find an artist and open a release over HTTP
 
-**Agreed.** Local branch `codex/007c-catalogue-api` starts at `98bfd2a748a65200cab963b4fa642f914bb80fab` on [007B](007b-catalogue-index.md)'s `codex/007b-catalogue-index`. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Jed left the choice of query interface to the workstream lead. We'll try [plain HTTP and JSON](../decisions.md#independent-music-catalogue).
+**Complete.** Local branch `codex/007c-catalogue-api` starts at `98bfd2a748a65200cab963b4fa642f914bb80fab` on [007B](007b-catalogue-index.md)'s `codex/007b-catalogue-index`. Follow the [007 orchestration guide](007-catalogue.md#how-to-orchestrate-one-package). Jed left the choice of query interface to the workstream lead. We'll try [plain HTTP and JSON](../decisions.md#independent-music-catalogue).
 
 **Question.** Can a developer use Catalogue with no Player code, account or access to Tap?
 
@@ -28,7 +28,7 @@ Keep tracklists useful when a recording is missing. Preserve its position and ad
 
 ## Checkpoint · 23 December 2026
 
-Run `npm run catalogue -- serve .catalogue/rebuild.sqlite` and follow the [PowerShell walkthrough](../../../apps/catalogue/api.md#follow-a-release). The reviewer repeated the lookup from that guide alone. Tap was stopped. The HTTP handlers read only SQLite. No sign-in, listener records or frontend were involved.
+We served `.catalogue/rebuild.sqlite` locally. For a [local index](../../running-catalogue.md), choose the loopback address in the [PowerShell walkthrough](../../../apps/catalogue/api.md#follow-a-release). The reviewer repeated the lookup from that guide alone. Tap was stopped. The HTTP handlers read only SQLite. No sign-in, listener records or frontend were involved.
 
 “tide” returned The Tide Tables, `did:plc:ghxhnq7kuk2yazw23k3tnoau`. The two indexed releases gave these results. Each had one track.
 
