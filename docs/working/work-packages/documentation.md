@@ -44,3 +44,9 @@ The review covered 62 Markdown files. Both reviewers found that replacing the di
 Jed agreed to keep common safeguards in [AGENTS.md](../../../AGENTS.md) and link to guidance by task. Preserve the decisions and their reasons. Consolidate implemented library rules in the [Lexicon reference](../../lexicons.md) and keep open questions separate. No app, schema, deployment or data changes.
 
 Check the reading paths for code, documentation, records, hosting and orchestration. Compare the old and new guidance for missing safeguards and unique examples, check client behaviour against the code and verify local links and headings.
+
+**Outcome.** Common reading fell from 11,405 to 1,162 words, counting the instructions and required background before the package and task-specific guides. [AGENTS.md](../../../AGENTS.md) routes all five tasks. The [topic index](../README.md#what-did-we-decide) links to the unchanged decision history. Agents still see public write checks, limits on authority and spending, local commits and milestone duties on entry. The orchestration guide retains the three review questions.
+
+**Library review.** Compared the draft with schemas, examples and Player’s membership, retry, edit and removal paths. The [reference](../../lexicons.md#working-with-saves) distinguishes Player’s release edit from the example of another client adding an ID. [Duplicate merging and listening history](../library.md) remain open. Updated historical links without treating earlier trials as current behaviour.
+
+**Checked locally.** Verified local Markdown links and headings across 65 files. Generated validators accepted nine example files and four inline records. With loopback access, all 295 root tests and both builds passed. MCP passed 14 tests and North Pier passed 11 using existing audio files. The reader comparison passed with the known numeric-domain difference. Complexity reported ten existing warnings. No live changes.

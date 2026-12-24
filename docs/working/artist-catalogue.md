@@ -37,7 +37,7 @@ Kai sings on *The Crossing*, track 4 on both editions of *Low Water*. The band p
 }
 ```
 
-A player can display **The Tide Tables feat. Kai** from the credit alone. The example borrows the [library's credit order and joining text](library.md#artist-credits). The text “feat.” doesn't tell the player what Kai sang or played.
+A player can display **The Tide Tables feat. Kai** from the credit alone. The example borrows the [library's credit order and joining text](../lexicons.md#artist-credits). The text “feat.” doesn't tell the player what Kai sang or played.
 
 A name is enough to credit a guest. A DID links to the guest's own account and catalogue IDs link to entries in other catalogues. Either link can stand alone. If Kai later opens an account, the band could keep the catalogue link and update just the guest credit.
 
@@ -83,7 +83,7 @@ The Tide Tables publish three releases. Each row represents one recording. The n
 
 The anniversary edition reuses nine recordings, replaces track 3 and adds two previously unreleased performances. A player can reconstruct its twelve tracks without first finding the original album. The band establishes which recordings are shared by referring to them in both lists. Matching titles alone wouldn't establish that.
 
-The [listener's release save](library.md#what-belongs-in-each-collection) covers an album across editions. A save of *Low Water* alone can't tell a player whether the listener wants the ten-track or twelve-track running order. Neither edition's identifier would stand for the whole album in that save.
+The [listener's release save](../lexicons.md#record-types) covers an album across editions. A save of *Low Water* alone can't tell a player whether the listener wants the ten-track or twelve-track running order. Neither edition's identifier would stand for the whole album in that save.
 
 ### How releases follow a recording
 
@@ -230,4 +230,4 @@ The same list can include a conventional catalogue ID when it identifies exactly
 
 MusicBrainz links *Where Is My Mind?* on the [original UK vinyl](https://musicbrainz.org/release/98dec9e6-ba4f-4956-92d9-f9dc204663ac) and the [2007 digital remaster](https://musicbrainz.org/release/f4b8b745-995f-4fe7-aed9-ee4ed0146e31) of *Surfer Rosa* to [one recording](https://musicbrainz.org/recording/d201070b-ff15-49ce-877b-f91032617faf). Its [guidelines](https://musicbrainz.org/doc/Style/Recording#Recordings_with_different_mastering) treat mastering differences as part of the release.
 
-If A and B shared a MusicBrainz recording ID, a save with just that ID couldn't tell a player which master the listener chose. The [library draft](library.md#catalogue-ids) expects each ID to identify the saved item at the same level of detail. The [manager's membership check](../../apps/player/library/membership.ts) would find the same save for both.
+If A and B shared a MusicBrainz recording ID, a save with just that ID couldn't tell a player which master the listener chose. The [Lexicon reference](../lexicons.md#catalogue-ids) expects each ID to identify the saved item at the same level of detail. The [manager's membership check](../../apps/player/library/membership.ts) would find the same save for both.

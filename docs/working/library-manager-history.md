@@ -72,7 +72,7 @@ All 20 remaining high findings trace to the [Zod advisory](https://github.com/ad
 
 **Readability pass.** [Code organisation and checks](../development.md#code-quality) cover the new folders and ESLint limits. All 61 tests and the production build passed via `npm run check`. A new reader test verifies that a duplicate address on a later page keeps the first valid save. The review page built separately and the offline seed preview warned about provisional keys as expected. Live search, browser sign-in and preparation were not exercised in this pass.
 
-**3B recognition experiment.** The [track draft](library.md#recognising-a-saved-track) now supports `durationMs`, `version` and one optional `release`. All 60 tests and the build passed via `npm run check`. Tests cover invalid metadata, selection across sorting, grouping editions, omitting a release, preserving the choice during preparation and recognising an existing save on another release.
+**3B recognition experiment.** The draft gained [track fields](../lexicons.md#fields) for `durationMs`, `version` and one optional `release`. All 60 tests and the build passed via `npm run check`. Tests cover invalid metadata, selection across sorting, grouping editions, omitting a release, preserving the choice during preparation and recognising an existing save on another release.
 
 **Browser check with local results.** On the retired review page, the studio preview included the *In Rainbows* release group ID. Choosing the *Nude* single preserved 255386 ms and displayed 4:15. The offline comparison distinguished both *Weird Fishes/Arpeggi* performances. The live performance uses a sample version description. The stored *Nude* results lack release group IDs, so selections retain titles only. Live MusicBrainz search returned HTTP 503. A live search with release IDs and signed-in track preparation are still unverified. No browser writes were added.
 
@@ -110,7 +110,7 @@ Can a listener find music, save it, correct a match and remove a save while keep
 
 **Test one save end to end.** Agree on a new public test item with Jed. Find it on MusicBrainz, save it, then verify the public record independently and check that it appears alongside the original four. Try saving the same match again and check the original key and date survive. Start with one collection before extending the flow to the others.
 
-**Edit and remove.** Correct a reference on the new test save and compare its AT URI, CID and save date before and after. Check the [draft’s conflict handling](library.md#how-clients-work-together) against a stale edit. Remove the new save and verify that the four originals remain. Discuss any concrete problems before changing the shared record format.
+**Edit and remove.** Correct a reference on the new test save and compare its AT URI, CID and save date before and after. Check the [conflict handling](../lexicons.md#working-with-saves) against a stale edit. Remove the new save and verify that the four originals remain. Discuss any concrete problems before changing the shared record format.
 
 ## What milestone 2 established
 

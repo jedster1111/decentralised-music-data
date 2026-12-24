@@ -2,11 +2,11 @@
 
 The [Lexicons](../lexicons/uk/co/jedthompson/music/) describe a listener's public library and an [artist catalogue](#artist-catalogue). The listener keeps one record per explicit save. The account that publishes the profile, recordings and release editions is the **publisher**. In the [demo](architecture.md), the band publishes its own catalogue.
 
-[Record types](#record-types) · [Fields](#fields) · [Artist credits](#artist-credits) · [Release context](#release-context) · [Catalogue IDs](#catalogue-ids) · [Examples](#examples) · [Artist catalogue](#artist-catalogue) · [Current app support](#current-app-support)
+[Record types](#record-types) · [Fields](#fields) · [Artist credits](#artist-credits) · [Release context](#release-context) · [Catalogue IDs](#catalogue-ids) · [Working with saves](#working-with-saves) · [Examples](#examples) · [Artist catalogue](#artist-catalogue) · [Current app support](#current-app-support)
 
 ## Record types
 
-The listener publishes each record in the collection named by its `$type`. Select a type to open its JSON schema.
+The listener publishes each record in the collection named by its `$type`. Select a type to open its JSON schema. Anyone can retain copies of public saves, including dates, after deletion.
 
 | Collection and `$type` | What the listener keeps | Example |
 | --- | --- | --- |
@@ -16,6 +16,8 @@ The listener publishes each record in the collection named by its `$type`. Selec
 
 [`uk.co.jedthompson.music.library.defs`](../lexicons/uk/co/jedthompson/music/library/defs.json) defines two reusable types, `artistCredit` and `catalogueId`. They appear inside records and have no collection of their own.
 
+Saving *In Rainbows* creates one release save. A client can list Radiohead and the album’s tracks without creating any more saves. Removing the album leaves explicit artist and track saves alone.
+
 ### Address of a save
 
 All three collections use a [TID record key](https://atproto.com/specs/record-key). The [AT URI](https://atproto.com/specs/at-uri-scheme) combines the listener's DID, collection and key. For example, this is the test listener's [public save of *North Pier*](https://scalycap.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Ajjo5byrotxycqwottwh2tlfd&collection=uk.co.jedthompson.music.library.track&rkey=3n525uouti32z).
@@ -24,7 +26,9 @@ All three collections use a [TID record key](https://atproto.com/specs/record-ke
 at://did:plc:jjo5byrotxycqwottwh2tlfd/uk.co.jedthompson.music.library.track/3n525uouti32z
 ```
 
-Generate a fresh key for each new save. Keep it through retries and edits. A repository read returns the address (`uri`), the content identifier for that version (`cid`) and the record itself (`value`). The fields below belong in `value`.
+Generate a fresh key for each new save, including imports. Never derive it from the title or a catalogue ID. Keep it through retries and edits. The key can reveal roughly when the record was created. An imported save’s original `savedAt` may be much earlier.
+
+A repository read returns the address (`uri`), the content identifier for that version (`cid`) and the record itself (`value`). The fields below belong in `value`.
 
 ## Fields
 
@@ -43,6 +47,8 @@ Every record includes its full `$type`. A dash means the Lexicon defines no such
 
 Use nonblank names, titles and version labels. A length check alone allows whitespace. [Player](../apps/player/library/library.ts) and [Music Library MCP](../mcp/src/saves.ts) skip saves with blank labels or impossible calendar dates. Omit optional fields when their values are unknown. Preserve unfamiliar fields when editing an existing save.
 
+Keep display text and known credits so the library stays readable offline. A client can leave the listener’s copy unchanged after a catalogue correction. Keep playback URLs, file paths and service accounts outside the save. Round `durationMs` only for display.
+
 ## Artist credits
 
 [`uk.co.jedthompson.music.library.defs#artistCredit`](../lexicons/uk/co/jedthompson/music/library/defs.json) describes one credited performer in the library or artist catalogue. A credit creates no artist save.
@@ -53,11 +59,13 @@ Use nonblank names, titles and version labels. A length check alone allows white
 | `joinPhrase` | No | String, 0–4096 bytes. Append it verbatim after this name. |
 | `catalogueIds` | No | 1–32 IDs for this artist. |
 
-Between names, a missing `joinPhrase` adds a comma and a space. An empty string adds nothing. For example, `[{"name":"Queen","joinPhrase":" & "},{"name":"David Bowie"}]` renders as **Queen & David Bowie**.
+Between names, a missing `joinPhrase` adds a comma and a space. An empty string adds nothing. For example, `[{"name":"Queen","joinPhrase":" & "},{"name":"David Bowie"}]` renders as **Queen & David Bowie**. Keep the order and spacing. In **North Pier Trio & The Tide Tables feat. Kai**, the first two joining phrases are `" & "` and `" feat. "`. They imply no formal roles.
+
+A single act named “A & B” can have one credit. Avoid splitting free text on punctuation. Leave uncertain identities unlinked.
 
 ## Release context
 
-[`uk.co.jedthompson.music.library.track#releaseContext`](../lexicons/uk/co/jedthompson/music/library/track.json) describes the release the listener associates with a track. Changing it keeps the same track save. It creates no release save.
+[`uk.co.jedthompson.music.library.track#releaseContext`](../lexicons/uk/co/jedthompson/music/library/track.json) describes the release the listener associates with a track. Changing it preserves the track save’s address and date. It creates no release save. A compilation can contain the same recording. Match the track by its own IDs regardless of release, duration or version.
 
 | Field | Required | Type and meaning |
 | --- | --- | --- |
@@ -68,8 +76,8 @@ Between names, a missing `joinPhrase` adds a comma and a space. An empty string 
 
 Each entry is a string of 5–1278 bytes. Artist saves, release saves, credits and release context all use [`uk.co.jedthompson.music.library.defs#catalogueId`](../lexicons/uk/co/jedthompson/music/library/defs.json). Use the form `domain:id`. [Player](../shared/identifiers.ts) and [MCP](../mcp/src/saves.ts) check the two parts separately.
 
-- Split at the first colon. The lowercase domain can have up to 253 characters. The nonblank ID can have up to 1024 UTF-8 bytes. In `catalogue.example:Studio:AbC`, preserve `Studio:AbC` exactly.
-- All entries in a list identify the same item. Order carries no preference. Avoid duplicates and preserve unfamiliar IDs.
+- Split at the first colon. Choose a stable lowercase domain of up to 253 characters. The nonblank ID can have up to 1024 UTF-8 bytes. In `catalogue.example:Studio:AbC`, preserve `Studio:AbC` exactly. The domain identifies a catalogue. Never use it as an instruction to fetch a URL.
+- All entries in a list must identify the same item at the same level of detail. Leave uncertain matches out. Order carries no preference. Avoid duplicates and preserve unfamiliar IDs.
 - Match a save by collection and complete top-level ID. A nested ID identifies the credited artist or associated release. Matching display text alone cannot establish identity.
 
 For `musicbrainz.org`, use the lowercase hyphenated UUID of the appropriate entity.
@@ -77,10 +85,22 @@ For `musicbrainz.org`, use the lowercase hyphenated UUID of the appropriate enti
 | Where the ID appears | MusicBrainz entity |
 | --- | --- |
 | Artist save or artist credit | Artist |
-| Release save or a track's `release` | Release group |
-| Track save | Recording |
+| Release save or a track's `release` | Release group across editions. A MusicBrainz release ID identifies just one edition. |
+| Track save | Recording across releases. A MusicBrainz track ID identifies one appearance on a release. |
 
 Only a [track's top-level `catalogueIds`](../lexicons/uk/co/jedthompson/music/library/track.json) can also contain [recording AT URIs](#recording-addresses). Each entry can use either form. The same length and count limits apply. The artist keeps provider links on the recording.
+
+## Working with saves
+
+**Guidance for clients.** A save’s address identifies the listener’s entry. Its top-level catalogue IDs identify the music. Two saves can point to the same recording and still have different dates and addresses.
+
+1. **Browse.** Page through `com.atproto.repo.listRecords` for each collection. [Index](../apps/player/library/membership.ts) every complete top-level ID by listener and collection, keeping all matching keys. Concurrent saves and imports can produce duplicates. Preserve each record, even if you group matches for display.
+2. **Save.** Check the complete collection for matches before `createRecord`. A repeat save keeps its original date. If the outcome is uncertain, check the intended address before retrying with the same key and date. A collision counts as success only if the value matches.
+3. **Edit or remove.** Read the selected record and preserve unfamiliar fields and references on edits. Supply its observed CID as `swapRecord` to [`putRecord` or `deleteRecord`](../apps/player/library/LibraryWriter.ts). On conflict, reread before applying any change. Verify writes against the repository. Delete only the selected entry. Saving again later creates a new entry.
+
+**What Player supports.** Player [checks the entire affected collection](../apps/player/library/writeChecks.ts) directly before and after a write. An incomplete check blocks the write or leaves its outcome uncertain. Player can add and remove all three kinds of save. The only [edit](../apps/player/library/editTrack.ts) it offers is changing or clearing a track’s associated release. If the existing release contains unfamiliar fields or IDs from catalogues other than MusicBrainz, Player blocks replacement to avoid losing them.
+
+**Example for other clients.** Suppose a second catalogue identifies [*In Rainbows*](../examples/library/release/3jzfcijpj2z2b.json) across editions. After confirming the match with catalogue data or the listener, a client could append `catalogue.example:album:482` to the existing list. The save keeps its address and date and gets a new CID. Remove an ID if the match proves wrong. Omit the field when none remain. A temporary lookup failure alone changes nothing.
 
 ## Examples
 

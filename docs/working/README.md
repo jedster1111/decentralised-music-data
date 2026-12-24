@@ -8,7 +8,7 @@ Start with the [handoff](implementation-plan.md) to pick up the current question
 
 Look up the relevant decision and check for later revisions in the same topic.
 
-- [Initial scope](decisions.md#initial-scope) · [Repository and test account](decisions.md#public-repository-experiment) · [Search and library writes](decisions.md#after-milestone-2)
+- [Initial scope](decisions.md#initial-scope) · [Local browser](decisions.md#local-browser) · [Repository and test account](decisions.md#public-repository-experiment) · [Search and library writes](decisions.md#after-milestone-2)
 - [Work packages and independent clients](decisions.md#after-building-the-library-manager) · [MCP](decisions.md#read-only-music-library-mcp-server) · [YouTube playback](decisions.md#independent-youtube-player)
 - [Distribution](decisions.md#artist-led-distribution) · [Artist records and listener references](decisions.md#artist-catalogue-design) · [Player and Artist](decisions.md#player-and-artist)
 - [Catalogue and discovery](decisions.md#independent-music-catalogue) · [Hosting and releases](decisions.md#hosting-the-prototype) · [Dependencies](decisions.md#dependency-maintenance)
@@ -17,7 +17,7 @@ Look up the relevant decision and check for later revisions in the same topic.
 
 Can artists change distributors and get paid without losing their listeners? Can listeners change apps without losing their library or purchases? [Brittany Ellich’s Agent Apps](https://brittany-ellich.offprint.app/a/3n4vg6pm7gl23-agent-apps-interoperable-apps-your-personal-agent-can-use) inspired the prototype.
 
-- [Listener library](library.md) and [artist catalogue](artist-catalogue.md) explore how clients interpret records. Check [implemented fields](../lexicons.md) before using draft examples.
+- [Listener library questions](library.md) cover duplicate saves and listening history. The [artist catalogue draft](artist-catalogue.md) explores how clients interpret records. Check the [Lexicon reference](../lexicons.md) for implemented behaviour.
 - [Artist attribution](artist-attribution.md) asks how to distinguish a publisher’s claims from an artist’s endorsement.
 - [Player experiments](player-experiments.md) cover matching, queues and portable preferences. [Distribution ideas](music-distribution.md) ask how access and purchases could survive a change of provider.
 - Other open questions include subscriber playback versus previews and how an agent could get permission to make and verify a public save.

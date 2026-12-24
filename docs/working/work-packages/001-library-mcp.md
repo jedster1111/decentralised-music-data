@@ -14,7 +14,7 @@ Then ask the same agent to show the public record addresses supporting its answe
 
 Start with one read-only tool, `get_library(handle)`. For this milestone, accept only the dedicated public test account `music-data-test.bsky.social`. Return structured artist, release and track saves with their AT URIs. Preserve credits, catalogue references and missing optional fields. Make incomplete reads visible to the caller.
 
-Read directly from the listener's PDS using the [library draft](../library.md), [Lexicons](../../../lexicons/uk/co/jedthompson/music/library/) and [examples](../../../examples/library/). Keep the server independently buildable. Use the public contract to implement the reader without importing the manager's code or generated bindings. No sign-in, write tools, catalogue searches or playback.
+Read directly from the listener's PDS using the [library definitions](../../lexicons.md#record-types), [Lexicons](../../../lexicons/uk/co/jedthompson/music/library/) and [examples](../../../examples/library/). Keep the server independently buildable. Use the public contract to implement the reader without importing the manager's code or generated bindings. No sign-in, write tools, catalogue searches or playback.
 
 ## How to verify
 
@@ -47,7 +47,7 @@ On 21 December 2026 the [demo client](../../../mcp/demo.mjs) discovered only `ge
 
 ## Findings
 
-- **Manager validation.** I called the manager's `readSave` offline with an artist name, release title and track title each set to `"   "`. All three passed. Empty strings failed. The Lexicons require a minimum length of one, while the [draft](../library.md#what-stays-stable) requires nonblank display text. A reader that follows the draft must flag these saves as invalid, so the manager and server can report different totals. The manager and shared record format are unchanged.
+- **Manager validation.** I called the manager's `readSave` offline with an artist name, release title and track title each set to `"   "`. All three passed. Empty strings failed. The Lexicons require a minimum length of one, while the draft requires [nonblank display text](../../lexicons.md#fields). A reader that follows the draft must flag these saves as invalid, so the manager and server can report different totals. The manager and shared record format are unchanged.
 - **Account resolution.** Initial review found that a later alias could override an earlier handle and only relative service IDs worked. The reader now checks the first valid handle and accepts relative or DID-qualified PDS service IDs, following the [AT Protocol DID rules](https://atproto.com/specs/did#did-documents).
 - **Save dates.** The independent reviewer found that the generated validator accepted `2026-02-31T12:01:00Z`. The manager accepted it in all three collections too. The server now checks the calendar date. The reviewer confirmed that the bad record makes the result incomplete while a valid leap-day save keeps its original time zone offset.
 

@@ -26,6 +26,6 @@ What happens if you listen on two different players? Both need to know how much 
 
 ## What should travel with you?
 
-A [library save](library.md) says you want to keep a recording. The artist's offer says what it costs today. A receipt could show what you bought under yesterday's terms.
+A [library save](../lexicons.md#record-types) says you want to keep a recording. The artist's offer says what it costs today. A receipt could show what you bought under yesterday's terms.
 
 If you buy *North Pier* and the original storefront closes, can a new player still recognise your purchase and find a copy to play?
