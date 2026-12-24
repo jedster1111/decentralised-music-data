@@ -14,8 +14,8 @@
 | Look up an artist and a release from another client | [Catalogue HTTP API](../apps/catalogue/api.md) with a PowerShell walkthrough |
 | Ask an agent about a listener’s public saves | [Music Library MCP server](../mcp/README.md) |
 | Try a distributor change with fictional records and local audio | [North Pier simulations](../demos/north-pier/README.md) |
-| Check a change locally | [Development checks](../AGENTS.md#development-checks) and [reader comparisons](../interop/) |
+| Check a change locally | [Development checks](development.md#development-checks) and [reader comparisons](../interop/) |
 
 ## Planning a change?
 
-[Working notes](working/README.md) are for Jed and agents collaborating on the prototype. They include proposals and results from earlier versions. Use the guides above for current behaviour and the [documentation principles](../AGENTS.md#writing-documentation) when updating them.
+[Working notes](working/README.md) are for Jed and agents collaborating on the prototype. They include proposals and results from earlier versions. Use the guides above for current behaviour. Follow the [development guide](development.md) for code changes and the [writing guide](writing-documentation.md) for documentation.

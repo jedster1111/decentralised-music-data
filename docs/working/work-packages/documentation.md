@@ -36,3 +36,11 @@ The review covered 62 Markdown files. Both reviewers found that replacing the di
 **Outcome.** Current guides stand alone. The only routes from them to working notes are the docs index and contributor instructions. The handoff now points to the latest results, outstanding checks and one question. We used a few hundred words as a prompt to review a README or handoff. A fixed limit could encourage cutting essential warnings or splitting a procedure across pages.
 
 **Checked locally.** Fixed the existing API Markdown formatting failure. Three loopback tests timed out in the sandbox. With loopback access, all 295 root tests and both builds passed. The 9 hosting tests, offline Kubernetes render, three Compose configurations, 14 MCP tests and two-reader comparison passed. Checked local Markdown paths and headings. The numeric-domain discrepancy remains. Complexity reported ten existing warnings. No live installs, recovery drills, billing checks or public writes.
+
+## Agent onboarding
+
+**Can an agent start a task without reading the full decision history and two descriptions of the library?** Local `codex/agent-onboarding` starts at `68a78a885ef0cb5e2619eab9579bc9ed86460f42` on `codex/docs-guidance`.
+
+Jed agreed to keep common safeguards in [AGENTS.md](../../../AGENTS.md) and link to guidance by task. Preserve the decisions and their reasons. Consolidate implemented library rules in the [Lexicon reference](../../lexicons.md) and keep open questions separate. No app, schema, deployment or data changes.
+
+Check the reading paths for code, documentation, records, hosting and orchestration. Compare the old and new guidance for missing safeguards and unique examples, check client behaviour against the code and verify local links and headings.

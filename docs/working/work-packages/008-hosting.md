@@ -107,6 +107,6 @@ On 23 December 2026 `npm run check` passed 270 tests and both builds on Node 26.
 
 ## How to run a package
 
-Follow the [workstream agreement](../../../AGENTS.md#orchestrating-a-workstream). For 008, brief a high-effort implementer and a separate high-effort reviewer. Give the reviewer the full diff from the starting SHA and ask them to repeat the demo and challenge the failure case.
+Follow the [workstream agreement](../orchestration.md). For 008, brief a high-effort implementer and a separate high-effort reviewer. Give the reviewer the full diff from the starting SHA and ask them to repeat the demo and challenge the failure case.
 
 The orchestrator coordinates cloud, registry, DNS and live record changes. Confirm the budget, recurring costs, publication revision and destinations before spending or publishing. Keep pushes and merges with Jed unless explicitly authorised. Run the relevant image, infrastructure and live checks. Record running costs and retry instructions with the results.

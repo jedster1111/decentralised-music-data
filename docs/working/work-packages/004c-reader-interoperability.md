@@ -41,7 +41,7 @@ Keep the experiment read-only. The manager uses [readSave](../../../apps/player/
 
 ## Try it offline
 
-For today’s Player and MCP comparison, follow the [development checks](../../../AGENTS.md#development-checks). The results below are from the original three-reader trial.
+For today’s Player and MCP comparison, follow the [development checks](../../development.md#development-checks). The results below are from the original three-reader trial.
 
 ```sh
 npm run compare:004c

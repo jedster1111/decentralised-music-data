@@ -4,7 +4,14 @@ Start with the [handoff](implementation-plan.md) to pick up the current question
 
 ## What did we decide?
 
-[Decisions](decisions.md) record the reasons behind choices and when we changed direction. [Work packages](work-packages/) hold the brief, starting revision, review, evidence and remaining uncertainty for each experiment. The [hosting plan](work-packages/008-hosting.md) links the individual deployments.
+[Decisions](decisions.md) record the reasons behind choices and when we changed direction. [Work packages](work-packages/) hold the brief, starting revision, review, evidence and remaining uncertainty for each experiment. The [hosting plan](work-packages/008-hosting.md) links the individual deployments. When Jed requests orchestration, use the [briefing and review agreement](orchestration.md).
+
+Look up the relevant decision and check for later revisions in the same topic.
+
+- [Initial scope](decisions.md#initial-scope) · [Repository and test account](decisions.md#public-repository-experiment) · [Search and library writes](decisions.md#after-milestone-2)
+- [Work packages and independent clients](decisions.md#after-building-the-library-manager) · [MCP](decisions.md#read-only-music-library-mcp-server) · [YouTube playback](decisions.md#independent-youtube-player)
+- [Distribution](decisions.md#artist-led-distribution) · [Artist records and listener references](decisions.md#artist-catalogue-design) · [Player and Artist](decisions.md#player-and-artist)
+- [Catalogue and discovery](decisions.md#independent-music-catalogue) · [Hosting and releases](decisions.md#hosting-the-prototype) · [Dependencies](decisions.md#dependency-maintenance)
 
 ## What could we try?
 
