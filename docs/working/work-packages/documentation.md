@@ -50,3 +50,11 @@ Check the reading paths for code, documentation, records, hosting and orchestrat
 **Library review.** Compared the draft with schemas, examples and Player’s membership, retry, edit and removal paths. The [reference](../../lexicons.md#working-with-saves) distinguishes Player’s release edit from the example of another client adding an ID. [Duplicate merging and listening history](../library.md) remain open. Updated historical links without treating earlier trials as current behaviour.
 
 **Checked locally.** Verified local Markdown links and headings across 65 files. Generated validators accepted nine example files and four inline records. With loopback access, all 295 root tests and both builds passed. MCP passed 14 tests and North Pier passed 11 using existing audio files. The reader comparison passed with the known numeric-domain difference. Complexity reported ten existing warnings. No live changes.
+
+Jed approved the full documentation branch. We replayed it on GitHub’s `main` and verified identical final files. Both [branch checks](https://github.com/jedster1111/decentralised-music-data/actions/runs/51483972468) passed before fast-forwarding to `e7f9898`. The [main run](https://github.com/jedster1111/decentralised-music-data/actions/runs/51484183863) passed after retrying the intermittent [Player sign-out test](../../../apps/player/App.test.tsx#L83). All three apps skipped publication.
+
+## Review before committing
+
+**Can Jed review uncommitted changes and pick up unfinished work in another chat?** Local `codex/review-workflow` starts at `e7f989845a0cef79b22d720aa98168e8eff58ba9` on `main`.
+
+The [agent instructions](../../../AGENTS.md#finish-the-work) cover review, feedback, approval and a checked fast-forward. Jed flagged that a pending review entry would go stale as soon as he approved the changes. Use the working tree during review and add an entry to the [handoff](../implementation-plan.md) only when another chat needs to pick up unfinished work.

@@ -2,7 +2,7 @@
 
 When Jed asks for orchestration, the main chat owns scope, design decisions and the demo across all packages. Brief the implementer or researcher and an independent reviewer directly. Neither delegates further unless Jed asks. When handing work over, tell Jed who owns the next step, what they are checking or changing and why.
 
-Open each brief with the same question and the smallest result that would answer it. Give the reviewer the full diff from the recorded base or the research evidence. Before building custom tooling or a separate rehearsal, ask whether a simpler approach would answer that question safely. Bring consequential trade-offs to Jed before committing to the extra work.
+Open each brief with the same question and the smallest result that would answer it. Give the reviewer the full diff from the recorded base, including uncommitted changes and new files, or the research evidence. Before building custom tooling or a separate rehearsal, ask whether a simpler approach would answer that question safely. Bring consequential trade-offs to Jed before committing to the extra work.
 
 Ask the reviewer to answer three questions.
 

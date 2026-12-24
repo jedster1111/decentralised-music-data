@@ -100,7 +100,9 @@ For the current system, see [how the apps work](../architecture.md) and [how cha
 
 **Use one orchestrator chat per milestone.** A fresh chat at each milestone limits how much old discussion carries into the next one. Jed steers the product and agrees the scope of each assignment. The orchestrator coordinates implementation and independent review. Keeping briefs and results together in local Markdown files lets the next chat pick up the work without needing the full conversation or a separate issue tracker.
 
-**Use one local feature branch per work package.** Agents can commit on the assigned branch. This keeps the changes together for independent review and lets Jed try the result before deciding whether to merge it into `main`. Keep the work local unless Jed asks to publish it.
+**Use one local feature branch per work package.** The original agreement allowed commits on the assigned branch so Jed could try the work before deciding what to merge. We kept work local until Jed asked to publish it.
+
+**Review before committing.** Jed prefers to inspect the working tree and resolve feedback before committing. Clear approval of the finished work covers committing and merging it. Carry unfinished work into the next chat so reviewed changes reach `main`. Prefer linear history. The [onboarding update](work-packages/documentation.md#agent-onboarding) demonstrated that a temporary branch can run the required checks before a fast-forward push.
 
 ## Read-only Music Library MCP server
 

@@ -1,6 +1,8 @@
 # Working with Jed
 
-Start with Jed’s request. For prototype work, read the [README](README.md), [handoff](docs/working/implementation-plan.md) and the agreed work package. A suggested demo or past experiment doesn’t authorise work or settle a design choice.
+Start with Jed’s request. Before editing or switching branches, check `git status --short --branch` and the handoff for unfinished work. Preserve existing changes and flag anything at risk of being left behind.
+
+For prototype work, read the [README](README.md), [handoff](docs/working/implementation-plan.md) and the agreed work package. A suggested demo or past experiment doesn’t authorise work or settle a design choice.
 
 Use the [current guides](docs/README.md) for today’s behaviour. Check relevant [decisions by topic](docs/working/README.md#what-did-we-decide) before revisiting a choice. Verify assumptions against the code and examples.
 
@@ -25,6 +27,9 @@ Use the [current guides](docs/README.md) for today’s behaviour. Check relevant
 
 ## Finish the work
 
-- For an agreed package, record its local feature branch and starting commit in the package. Review staged changes and commit only your work at natural stops and at wrap-up, including the handoff. Keep work local. Jed decides merges. Check `git status` and report uncommitted work.
+- Record the local branch and starting commit in the agreed package. Leave changes **uncommitted for Jed’s review**. Show what changed and what you checked. Answer questions and address feedback.
+- Clear approval of the finished changes, such as “looks good”, authorises commit, push and merge once feedback is resolved. Review the staged diff and include only the approved work. Rebase if needed, run required checks on the final commit and prefer a fast-forward to `main`. Verify the push.
+- Before handing back, check `git status` and report anything uncommitted or unmerged.
+- Add a **Pending review** entry to the [handoff](docs/working/implementation-plan.md) only when handing unfinished work to another chat. Include the branch, review status, outstanding feedback, next step and any earlier work awaiting merge. Check Git when resuming. Remove the entry before committing the approved changes.
 - Between workstreams, run `npm run check`. Review module responsibilities, duplication, input validation and test gaps. Flag concrete problems before wider refactoring.
 - At milestones, replace the handoff with what works, what was tested and what remains uncertain. Suggest one or two demos, what each would teach and a question for Jed. Record significant decisions and reasons in the [decision log](docs/working/decisions.md). Keep suggestions out.
