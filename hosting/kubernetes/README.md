@@ -6,7 +6,7 @@ If a publisher’s edit is missing from search, **check the feed first**. Catalo
 
 ## Reconnect to the running demo
 
-[Suspend Flux](../README.md#pause-or-recover) before changing a managed Deployment, scaling down Catalogue or replacing a pair. The [release renderer](deployment.js) selects the current pair by name. Update it only after checking both claim identities and the paired stores.
+[Suspend Flux](../README.md#pause-or-recover) before changing a managed Deployment, scaling down Catalogue or replacing a pair. If either disk needs replacing, follow [pair replacement](../../docs/hosting/discovery.md#replace-a-storage-pair) before resuming.
 
 **Do not reapply the initial manifests to reconnect.** They set all three deployments to zero replicas. Leave both claims in place.
 
@@ -18,7 +18,7 @@ kubectl config current-context
 kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
 ```
 
-In the first terminal, check that Catalogue, Tap and the proxy are ready and both original storage claims for `music-data-01` are bound. Forward only Catalogue to loopback.
+In the first terminal, check that Catalogue, Tap and the proxy are ready and both storage claims for the [deployed pair](deployment.js) are bound to the expected volumes. Forward only Catalogue to loopback.
 
 ```powershell
 kubectl -n music-data get deploy,pvc
@@ -42,7 +42,7 @@ After installing dependencies the check needs no network or kubeconfig. It rende
 
 ## Render and review
 
-Use the [private installation guide](../../docs/hosting/discovery.md) for a new installation or a rebuild. It covers the network inventory, storage, isolation tests and startup. [The original rollout](../../docs/working/work-packages/008c-private-cluster.md#private-rollout-and-handoff) records what we verified.
+Use the [private installation guide](../../docs/hosting/discovery.md) for a new installation or a rebuild. It covers the network inventory, storage, isolation tests and startup.
 
 Tap remembers which changes it has delivered. Catalogue stores the corresponding index on a separate disk. **Keep the two disks together.** Mixing a fresh index with an old delivery position can skip records. For a missing disk or a gap in updates, follow the [recovery procedure](../../docs/hosting/discovery.md#stop-recover-or-roll-back).
 

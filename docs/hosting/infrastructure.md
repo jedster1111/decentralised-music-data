@@ -4,7 +4,7 @@ The [GitHub Actions workflow](../../.github/workflows/infrastructure.yml) runs t
 
 ## Access
 
-The `hcp-plan` and `hcp-apply` names refer to protected GitHub environments. The [two private, versioned Spaces buckets](../working/work-packages/008c-spaces.md) already exist in **Decentralised Music Data**. Leave public listing, CDN and website hosting off. Keep the same [SSE-C key](https://developer.hashicorp.com/terraform/language/backend/s3#sse_customer_key) in both environments and keep a recovery copy. Never rerun setup to replace that key.
+The `hcp-plan` and `hcp-apply` names refer to protected GitHub environments. Check token expiry and access before dispatch. The two private, versioned Spaces buckets for state and plans already exist in **Decentralised Music Data**. Leave public listing, CDN and website hosting off. Keep the same [SSE-C key](https://developer.hashicorp.com/terraform/language/backend/s3#sse_customer_key) in both environments and keep a recovery copy. Never rerun setup to replace that key.
 
 | Environment secret | `hcp-plan` | `hcp-apply` |
 | --- | --- | --- |
@@ -22,11 +22,13 @@ Only `hcp-apply` adds [`vpc:create`](https://docs.digitalocean.com/reference/api
 ## Plan, approve and recheck
 
 1. After the checks on `main` pass, dispatch **Create London cluster** with that commit SHA. Approve `hcp-plan`. Terraform reads the remote state and saves the proposed plan privately.
-2. Review the **plan summary** on the GitHub run against [the intended resources](../../hosting/terraform/main.tf) and [cost](../working/work-packages/008e-public-catalogue.md#cost-and-follow-up). The current configuration uses one 1 vCPU / 2 GiB London worker, HA and autoscaling off, and a control plane restricted to the operator’s IP. Approve only agreed changes. If the operator IP or settings changed since planning, reject the pending apply and start a new plan.
+2. Review the **plan summary** on the GitHub run against [the intended resources](../../hosting/terraform/main.tf) and [budget](../hosting.md#what-keeps-costing-money). The current configuration uses one 1 vCPU / 2 GiB London worker, HA and autoscaling off, and a control plane restricted to the operator’s IP. Approve only agreed changes. If the operator IP or settings changed since planning, reject the pending apply and start a new plan.
 3. Approve `hcp-apply` on the same run. After verifying the saved file’s checksum, the job uses the apply token to check the active [account and team](https://docs.digitalocean.com/reference/api/reference/account/) and [list clusters](https://docs.digitalocean.com/reference/api/reference/kubernetes/). If both reads pass, it runs [Terraform apply](https://developer.hashicorp.com/terraform/cli/commands/apply) with locking and follows it with a new plan. Expect no remaining changes.
-4. [Move the cluster](https://docs.digitalocean.com/products/projects/how-to/move-resources/) to **Decentralised Music Data** in the control panel. VPCs [remain team-wide](https://docs.digitalocean.com/products/projects/details/features/). Use the [Kubernetes guide](../../hosting/kubernetes/README.md) for the initial workload installation. Use the [app release guide](../../hosting/README.md) for subsequent releases.
+4. On first creation, [move the cluster](https://docs.digitalocean.com/products/projects/how-to/move-resources/) to **Decentralised Music Data** in the control panel. VPCs [remain team-wide](https://docs.digitalocean.com/products/projects/details/features/). Use the [Kubernetes guide](../../hosting/kubernetes/README.md) for the initial workload installation. Use the [app release guide](../../hosting/README.md) for subsequent releases.
 
 The summary and logs are public. Keep raw Terraform output, addresses and credentials private. Anyone with read access to the plan bucket can read the [saved binary](https://developer.hashicorp.com/terraform/cli/commands/plan). State and the lock use SSE-C. The plan job has read-only state access, so it runs with `-lock=false`. Keep GitHub Actions as the only writer and all runs in the same concurrency group.
+
+**After a run**, check for a saved plan even if the run failed or was rejected. The workflow leaves it in private storage. Have the administrator purge consumed, expired or rejected plans within one day, including versions and delete markers. Keep pending plans, state, locks and recovery keys intact.
 
 ## Stop and reconcile
 
@@ -44,4 +46,4 @@ If the operator IP changes, verify the new address and update both environments.
 
 1. Stop runs and confirm no active writer. Reconcile the team and resource IDs against before/after inventory. Freeze workload changes. Account for any retained disks, snapshots and external services separately. Stop on uncertain ownership or shared dependencies.
 2. With explicit cleanup approval, the administrator uses the DigitalOcean control panel to delete only the verified `music-data` cluster. Avoid bulk deletion of associated resources. Confirm its worker is gone. Check the `music-data` VPC ID and membership again and remove only that empty, non-default VPC. Do not alter the existing default. Check for residual workers, volumes, load balancers, addresses, snapshots and charges. Reconcile any partial creation the same way before rebuilding.
-3. Remove deployment secrets, revoke keys and tokens, and have the administrator purge consumed, expired or rejected plan objects including versions and delete markers within one day. After agreed retention and reconciliation, empty and delete only the approved deployment buckets, including version histories. Verify billing after teardown. Any remaining team bucket keeps the subscription open. A rebuild requires fresh approval and empty dedicated state.
+3. Remove deployment secrets and revoke deployment keys and tokens. Follow the [plan retention rule](#plan-approve-and-recheck). After agreed retention and reconciliation, empty and delete only the approved deployment buckets, including version histories. Verify billing after teardown. Any remaining team bucket keeps the subscription open. A rebuild requires fresh approval and empty dedicated state.

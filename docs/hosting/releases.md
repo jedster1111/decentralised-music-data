@@ -10,7 +10,7 @@ Use this guide to review what a merge will publish, verify the running version o
 
 Keep untrusted contributions on forks with read-only tokens and no secrets. Require both jobs on `main` and prevent force pushes and deletion. Review workflow edits, release inputs, dependencies and public layer contents. Check [package access](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility), including every linked repository. Restrict the [Terraform environments](infrastructure.md#access) to `main`, require manual approval without bypass and verify the reviewed SHA before approving. Never rerun old deployment workflows.
 
-Each app compares its last promoted commit with the checked revision. [Release inputs](../../hosting/select-release.js) include these paths. Update the list and its tests when adding a build input.
+Each app compares its last promoted commit with the checked revision. [Release inputs](../../hosting/select-release.js) include the examples below. Update the list and its tests when adding a build input.
 
 | Change | Apps |
 | --- | --- |
@@ -39,9 +39,11 @@ Allow a few minutes. For each affected app, both Flux resources should be Ready.
 
 ## Pause or recover
 
-Before operator maintenance run `flux suspend kustomization catalogue -n flux-system` (or substitute `artist` or `player`). Check suspension and let any in-flight rollout finish. Publishing continues during suspension. Verify the latest release, available capacity and original claim pair before `flux resume kustomization catalogue -n flux-system`. Flux can undo manual edits or restore a deleted Deployment. Suspend before withdrawing an app or stopping discovery.
+**Pause before maintenance.** Flux can undo manual edits. Run `flux suspend kustomization catalogue -n flux-system` (or substitute `artist` or `player`). Check suspension and let any in-flight rollout finish. Publishing continues during suspension.
 
-For a bad release, revert or fix the affected inputs on `main`, check publication, then verify readiness and HTTPS again. Keep previous good digests. Never restore a Catalogue build predating the [active publisher checks](../working/work-packages/008e-public-catalogue.md#private-update). Never start a second writer, force a replacement or reapply the private installation to roll out an app.
+**Before resuming**, verify capacity and the latest promoted Deployment. For Catalogue, check that its claim matches the intended Tap and Catalogue pair. For replacement disks, complete the [pair checks](discovery.md#replace-a-storage-pair) first. Stop if either identity is uncertain. Once verified, resume with `flux resume kustomization catalogue -n flux-system`. Check the [running release](#see-whats-live) again.
+
+For a bad release, revert or fix the affected inputs on `main`, check publication, then verify readiness and HTTPS again. Keep previous good digests. Never restore a Catalogue build predating the [active publisher checks](../../apps/catalogue/api.md#requests). Never start a second writer, force a replacement or reapply the private installation to roll out an app.
 
 ## Test the Catalogue image
 
@@ -72,6 +74,8 @@ kubectl kustomize hosting/kubernetes/edge
 The [Artist](../../hosting/kubernetes/artist/kustomization.yaml) and [Player](../../hosting/kubernetes/player/kustomization.yaml) pins are installation baselines. Routine releases substitute the published digest. Keep Service selectors and [edge isolation](../../hosting/kubernetes/edge/README.md) in sync when changing the installation.
 
 ## Install Flux once
+
+First check that the [private services](discovery.md) and [browser Deployments and Services](../../hosting/kubernetes/edge/README.md#first-installation) exist. Each release contains only a Deployment. Check the promoted Catalogue claim against the installed pair before activation.
 
 Use the verified [Flux v2.10.2 CLI](https://github.com/fluxcd/flux2/releases/tag/v2.10.2), kubectl 1.36 and the [hosting dependency](../../hosting/README.md#try-the-safeguards-offline). Confirm capacity first. From PowerShell 7 at the repository root with the kubeconfig for the London cluster, set `$work` to a private directory outside the checkout. Inspect the rendered file before applying it.
 

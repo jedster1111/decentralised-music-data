@@ -35,6 +35,10 @@ To [verify a release](../hosting/README.md#see-whats-live), compare the publishe
 
 ## Why one cluster?
 
-Sharing the server and load balancer keeps costs down. The [project estimate](working/work-packages/008e-public-catalogue.md#cost-and-follow-up) is about **$30 per month** before usage and tax. We monitor usage against a $40 monthly budget because spend alerts cannot enforce a cap.
+Sharing the server and load balancer keeps costs down. If the server goes down, both sites and the API go offline. Player has no fallback on GitHub Pages. The original music records remain in the listener’s and publisher’s repositories, where other clients can still read them.
 
-The trade-off is a single point of failure. If the server goes down, both sites and the API go offline. Player has no fallback on GitHub Pages. The original music records remain in the listener’s and publisher’s repositories, where other clients can still read them.
+## What keeps costing money?
+
+**The prototype budget is $40 per month.** The December 2026 estimate was $30 per month before usage and tax. That covered one worker ($12), a regional load balancer ($12), 10 GiB of disks ($1) and Spaces ($5). Check current rates, the team transfer report and actual project charges before resizing or rebuilding. Allow for retained disks during recovery. Team alerts can arrive after the project exceeds its budget.
+
+Stopping pods leaves the resources billable. [Withdrawing the public sites](../hosting/kubernetes/edge/README.md#withdraw) can retire the load balancer and certificate disk. The worker, discovery disks and Spaces remain. [Full cleanup](hosting/infrastructure.md#separately-authorised-cleanup) needs separate approval and a check for residual charges.

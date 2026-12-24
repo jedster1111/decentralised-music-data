@@ -1,6 +1,6 @@
 # Separate current documentation from working notes
 
-Local branch `codex/docs-structure` starts at `b3238092fae9bdb4f6132b48c2e453cef7c0ebb4` on `codex/007e-player-catalogue`. This documentation change leaves the [prototype handoff](../implementation-plan.md) at 007.
+Local branch `codex/docs-structure` starts at `b3238092fae9bdb4f6132b48c2e453cef7c0ebb4` on `codex/007e-player-catalogue`. This first update covered the apps as of 007.
 
 ## Scope and review
 
@@ -26,3 +26,9 @@ Root checks passed with 270 tests and both frontend builds. MCP passed 14 tests 
 Local `codex/docs-hosting-guide` starts at `7eb768c0b4917ad2a41d814c595f10379e12497d`. [Hosting and deployment](../../hosting.md) follows an artist search and a Player release. The [hosting README](../../../hosting/README.md) points operators to release, infrastructure and discovery procedures. The project, MCP and North Pier READMEs put a first example before implementation details.
 
 Both public sites returned HTTP 200. Catalogue found The Tide Tables, *North Pier (Single)* and the recording *Loud Bark*. The live MCP demo returned a complete library with two *North Pier* saves. One referenced that recording. We checked the links and heading targets locally. All 295 root tests passed with loopback access and both apps built. The 9 hosting tests, offline Kubernetes rendering, 14 MCP tests and 11 North Pier tests passed. The demo tests used existing local audio. No deployments, sign-ins or public writes.
+
+## Keep current guidance separate from working notes
+
+**Can a person or agent maintain the prototype without reconstructing a past experiment?** Local `codex/docs-guidance` starts at `ee7fc2fd7c832c6ce86b88e2735c16ef7c0acbcc` on `codex/docs-hosting-guide`. The first commit includes the pending orchestration agreement at Jed’s request.
+
+The review covered 62 Markdown files. Both reviewers found that replacing the discovery disks could leave automatic releases pointing to the old index. They also found temporary maintenance linked to permanent withdrawal. Trace those paths against the manifests, clarify local checks and make the handoff easy to replace. Keep the historical evidence. No rollout, data changes or new enforcement tools.
