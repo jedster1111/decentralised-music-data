@@ -2,7 +2,15 @@
 
 You should be able to cancel your last streaming subscription and still have a music library.
 
-This prototype lets a listener keep public saves in their own AT Protocol account. Artists publish recordings and streaming links in theirs. A listener can switch players and keep the same library, even if a recording becomes unavailable.
+## One library, many apps
+
+Spotify brings music discovery, library management and playback together in one service. What if you could choose a different app for each?
+
+Imagine discovering *North Pier* in an app dedicated to your local music scene. You save it there, organise it in another app and open your favourite player to listen. The track is already in your library.
+
+In our prototype, artists publish releases, recordings and streaming links in their own AT Protocol accounts. You keep your saves in yours. Both sets of records are public, so any app that understands the [record formats](docs/lexicons.md) can read them. A save can point to the artist’s recording and stay valid even when the streaming link changes.
+
+Independent apps could then compete at each layer. A new discovery service could build on the catalogues artists have already published. A new player could start with the library you’ve spent years building.
 
 ## Try it without signing in
 
