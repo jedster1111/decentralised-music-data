@@ -10,7 +10,6 @@ The manager history and archive describe earlier experiments.
 - Follow the [documentation principles](#writing-documentation) when writing, moving or reviewing project docs.
 - Keep the work small enough for Jed to try and steer. Before making a consequential choice, explain the trade-offs in plain language and give Jed room to respond. Handle routine details directly.
 - During early prototyping, use the real music records on our dedicated test accounts (`thetidetables.bsky.social` and `music-data-test.bsky.social`). Within an agreed experiment, create and edit them as needed without asking about each write. We control the accounts and clients. Check the signed-in DID and read changes back. Skip extra review screens, simulations and migrations whose only purpose is to avoid changing test data. Revisit this when other people depend on the records.
-- When Jed asks you to orchestrate a milestone, use the agreed work package to brief an implementation agent and a separate reviewer. Coordinate fixes, verify the result and bring the demo back to Jed. Outside that workflow, keep implementation in the main chat unless Jed asks for subagents.
 - When delegating or handing work between agents, briefly tell Jed who owns the next step, what they are checking or changing, and what prompted the handoff.
 - For an agreed package, record the local feature branch and starting commit in its file. Keep the work local and leave merging into `main` to Jed's decision.
 - Commit your work on the package branch at natural stopping points and when wrapping up, including the final handoff. Review the staged diff and include only your own changes. Check `git status` before handing back and mention any work left uncommitted.
@@ -19,9 +18,23 @@ The manager history and archive describe earlier experiments.
 - Between workstreams, run `npm run check` and briefly review module responsibilities, duplicated logic, input validation and test gaps. Flag concrete maintenance problems for Jed before taking on a wider refactor.
 - When wrapping up a milestone, refresh the handoff with what works, what was actually tested and what remains uncertain. Suggest one or two possible next demos, what each would teach us and a question for Jed to open the next chat. Record significant decisions with their reasons. Keep suggestions out of the decision log.
 
+## Orchestrating a workstream
+
+When Jed asks for orchestration, the main chat owns scope, design decisions and the demo across all packages. Brief the implementer or researcher and an independent reviewer directly. Neither delegates further unless Jed asks. Outside this workflow, keep implementation in the main chat unless Jed asks for subagents.
+
+Give both agents the same question and stopping point. Before building custom tooling or a separate rehearsal, ask whether a simpler approach would answer that question safely. Bring consequential trade-offs to Jed before committing to the extra work.
+
+Ask the reviewer to answer three questions.
+
+1. Does the demo or research answer the agreed question? What evidence supports that conclusion?
+2. What concrete correctness, security or spending risks remain? Explain the consequence of each blocker.
+3. What could we remove or simplify while preserving the result and agreed safeguards? If nothing stands out, say so.
+
+Separate blockers from optional improvements. The orchestrator decides which findings need action now, coordinates fixes, verifies the result and brings it back to Jed. Leave optional improvements out of the package unless Jed agrees to expand it.
+
 ## What we're trying to learn
 
-Get to the smallest working demo that lets Jed make the next product decision. Give implementation and review agents the same question to answer. Once the demo answers it, show the result and stop expanding the scope.
+Get to the smallest working demo that lets Jed make the next product decision. Once the demo answers the question, show the result and stop expanding the scope.
 
 - Before adding a check, ask “What would we do differently if it failed?” Skip it if the answer is “nothing”. Test the behaviour we rely on in the real workflow. Prefer the platform’s built-in safeguards over custom machinery for hypothetical failures.
 - If a check we added starts taking more work than the experiment, revisit the assumption behind it before building a workaround. For example, with one deployment workflow, use its concurrency control and Terraform’s lock. Revisit competing writers when we introduce a second way to deploy.

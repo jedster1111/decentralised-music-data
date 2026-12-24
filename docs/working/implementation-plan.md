@@ -100,7 +100,9 @@ See the [manager history](library-manager-history.md) and [decision notes](decis
 
 ## Coordinating the work
 
-Use one orchestrator chat per milestone. Link each local Markdown work package here and show which one is active. Once Jed approves a package, the orchestrator delegates implementation or research, arranges independent review and follows up on findings. Bring Jed the demo or research assessment and raise consequential choices as they arise.
+Use one orchestrator chat for the whole workstream. Link each local Markdown work package here and show which one is active. Once Jed approves a package, brief the implementer or researcher and independent reviewer directly. Follow the [orchestration and review instructions](../../AGENTS.md#orchestrating-a-workstream).
+
+Open each brief with the question Jed wants answered and the smallest result that would answer it. Give the reviewer the brief and the full change or research evidence. Ask what can be simplified and which findings block the demo. The orchestrator resolves blockers, raises consequential choices with Jed and presents the result.
 
 Keep each package short enough for a fresh agent to pick up. Include what the listener should be able to do, what's out of scope, relevant files, acceptance criteria and how to verify them. Append the review findings, fixes, checks actually run, how to try the result and any remaining uncertainty to the same file.
 
