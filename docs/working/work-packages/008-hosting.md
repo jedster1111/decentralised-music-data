@@ -1,8 +1,22 @@
 # 008 · Host Player, Artist and Catalogue
 
-**[008G2 complete](008g2-retire-pages.md#retirement-verified).** London serves all three apps. [008D](008d-live-discovery.md) was skipped. [008H](008h-hosted-demo.md) remains a proposal. Use the [operator guide](../../../hosting/README.md) for changes to the running services.
+**Hosting and automatic delivery complete · 24 December 2026.** London serves all three apps. [GitHub Pages is retired](008g2-retire-pages.md#retirement-verified). Use the [operator guide](../../../hosting/README.md) for releases and recovery.
 
-## What Jed should be able to try
+## What we verified
+
+- **Public reads.** In signed-out [Player](https://music.jedthompson.co.uk/), open the public library and search **Artist catalogue** for **tide**. Choose **The Tide Tables** and **North Pier (Single)**. Player showed *Loud Bark* as **In library**. Expanding *Loud Bark* in [Artist](https://artist.jedthompson.co.uk/) and [following the release over HTTP](../../../apps/catalogue/api.md#follow-a-release) gave the same recording URI as Player, ending in `3n5c54naqvk2l`.
+- **Sign-in.** The [publisher](008f-hosted-apps.md#public-rollout) and [listener](008g-player-cutover.md#public-cutover--23-december-2026) each signed in, reloaded and signed out on their own sites. Neither trial changed a record.
+- **Delivery.** In [008G1](008g1-app-delivery.md#player-only-proof--24-december-2026), a checked merge updated Player in 126 seconds. Artist, Catalogue and Tap kept running in the same pods.
+
+**Independent review.** The reviewer repeated the three HTTP requests and checked the recording against the publisher’s public repository. Its full URI, title and source URL matched. The URI stays the same across edits, so matching it alone could hide a stale link. We [skipped 008D](008d-live-discovery.md). Recovery of missed edits and withdrawals remains unverified.
+
+**Hosted writes.** [008H](008h-hosted-demo.md) remains a proposal. Only the [local trial](007e-player-catalogue.md#live-trial--23-december-2026) followed an edited link from a new save. It opened the embed. Actual playback remains unverified.
+
+**Cost.** At 01:58 UTC on 24 December the [team transfer report](008e-public-catalogue.md#cost-and-follow-up) still showed the 23 December update. Check again after the daily refresh and compare project charges with the [monthly budget](../../hosting.md#what-keeps-costing-money). The $30 estimate covers fixed resources before usage and tax. The ceiling is $40.
+
+**Closeout checks.** Local branch `codex/008-wrap-up` started at `1a52493ae03cc554329d115322ca381d20e2bc8b`. Both sites and their scripts returned HTTP 200 without redirects. Both OAuth client IDs matched their sites. We made no public writes. After a fast-forward to `9adfddc`, `npm run check` passed 295 tests and both builds. All nine hosting tests and offline Kubernetes checks passed.
+
+## Original demo and package scope
 
 With the development machine off, publish a single in Artist, find it from another network through both Player and an ordinary HTTP client, save it, then follow an edited link from the same save. Visitors can browse all three services. Only the two [dedicated accounts](../../../README.md#run-player-and-artist) can make changes through the apps. An operator can update the services and explain the monthly bill. Recovery of missed edits remains open.
 
@@ -17,7 +31,7 @@ With the development machine off, publish a single in Artist, find it from anoth
 | [008G · Move Player](008g-player-cutover.md) | Sign in at the same URL and find The Tide Tables through the live Catalogue. |
 | [008G1 · Deploy the apps from main](008g1-app-delivery.md) | See a checked change to app code or Kubernetes configuration go live without a workstation rollout. |
 | [008G2 · Retire Pages](008g2-retire-pages.md) | Remove the second Player publication path after 008G1 and verify the same London site. Independent of 008H. |
-| [008H · Hosted demo](008h-hosted-demo.md) | Publish a single, find it over HTTP and in Player, save it and follow an edited link from the same save. |
+| [008H · Hosted demo](008h-hosted-demo.md) | Proposed. Publish a single, find it over HTTP and in Player, save it and follow an edited link from the same save. |
 
 A and B need no cloud spend. C provisions the London cluster. E opens the first new public route. G changes an existing public site. Leave the local MCP server, old demos, audio hosting, multi-user writes, shared record format changes and [authorship questions](../artist-attribution.md) outside 008.
 

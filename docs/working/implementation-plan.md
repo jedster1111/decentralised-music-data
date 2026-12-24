@@ -1,14 +1,15 @@
 # Prototype handoff
 
-**London serves Player, Artist and Catalogue.** After [Pages retirement](work-packages/008g2-retire-pages.md#retirement-verified) on 24 December 2026, a signed-out search in [Player](https://music.jedthompson.co.uk/) found The Tide Tables. [Automatic delivery](work-packages/008g1-app-delivery.md#player-only-proof--24-december-2026) had already updated Player without replacing the other two apps.
+**[008 · Hosting](work-packages/008-hosting.md#what-we-verified) is complete.** London serves Player, Artist and Catalogue. On 24 December 2026 we found the same *Loud Bark* recording in both apps while signed out and through the public API. A [Player-only release](work-packages/008g1-app-delivery.md#player-only-proof--24-december-2026) left discovery running. [GitHub Pages is retired](work-packages/008g2-retire-pages.md#retirement-verified).
 
-## What remains open in [008 · Hosting](work-packages/008-hosting.md)?
+**Check costs after the next daily refresh.** DigitalOcean still showed 23 December transfer figures. Compare usage and actual project charges with the [$40 monthly ceiling](../hosting.md#what-keeps-costing-money). Fixed hosting is estimated at $30 before usage and tax.
 
-- **Usage.** Check the first refreshed transfer report against the [monthly budget](../hosting.md#what-keeps-costing-money). The [last observation](work-packages/008g1-app-delivery.md#player-only-proof--24-december-2026) still showed the previous day’s figures.
-- **Freshness.** [Restarting the original pair](work-packages/008c-private-cluster.md#private-rollout-and-handoff) worked. [008D was skipped](work-packages/008d-live-discovery.md). Recovery of missed edits and withdrawals remains unverified. Use the [operator guide](../../hosting/README.md) for live checks.
-- **Hosted journey.** [007E](work-packages/007e-player-catalogue.md#live-trial--23-december-2026) followed an edited link locally. Opening the embed left actual playback untested.
+## What could we try next?
 
-**Question for Jed.** Shall we try [008H](work-packages/008h-hosted-demo.md) to see whether a listener on another network can save a new single and follow its edited link with the development machine off?
+- **[Follow a new single on the hosted sites](work-packages/008h-hosted-demo.md).** With the development machine off, publish in Artist, find the single from another network, save it in Player and edit the link. This would test whether the same save follows the edit. [007E](work-packages/007e-player-catalogue.md#live-trial--23-december-2026) did this locally and stopped at the embed.
+- **Check recovery after an interruption.** [Restarting the original pair](work-packages/008c-private-cluster.md#private-rollout-and-handoff) worked. [008D was skipped](work-packages/008d-live-discovery.md). An edit and withdrawal during a pause would show whether discovery catches up or leaves stale public results.
+
+**Question for Jed.** Should we try following a saved track through an edit first, or check how long a withdrawn track stays visible?
 
 ## Before widening account access
 

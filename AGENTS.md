@@ -2,6 +2,8 @@
 
 Start with Jed’s request. Before editing or switching branches, check `git status --short --branch` and the handoff for unfinished work. Preserve existing changes and flag anything at risk of being left behind.
 
+Keep linked Git worktrees in the folder beside the main checkout named `decentralised-music-data-worktrees`, one subfolder per worktree (for example, `008-wrap-up`).
+
 For prototype work, read the [README](README.md), [handoff](docs/working/implementation-plan.md) and the agreed work package. A suggested demo or past experiment doesn’t authorise work or settle a design choice.
 
 Use the [current guides](docs/README.md) for today’s behaviour. Check relevant [decisions by topic](docs/working/README.md#what-did-we-decide) before revisiting a choice. Verify assumptions against the code and examples.
