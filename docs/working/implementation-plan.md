@@ -2,9 +2,9 @@
 
 ## Active · 008 · Host the prototype
 
-**[008G2 · Retire Pages](work-packages/008g2-retire-pages.md).** Verify that deleting the fallback leaves the London release unchanged.
+**[008G2 · Pages retired](work-packages/008g2-retire-pages.md#retirement-verified).** [PR #12](https://github.com/jedster1111/decentralised-music-data/pull/12) merged as `0a3804f` and published no app. We removed the domain binding and disabled this repository's Pages site. London served the same Player script and OAuth metadata. Open [Player](https://music.jedthompson.co.uk/), choose **Open public library**, expand **Artist catalogue** and search **tide**. The in-app browser now finds **The Tide Tables** signed out.
 
-**[008G1 · Automatic delivery verified](work-packages/008g1-app-delivery.md).** [PR #10](https://github.com/jedster1111/decentralised-music-data/pull/10) brought all three apps under Flux. [PR #11](https://github.com/jedster1111/decentralised-music-data/pull/11) reached London in 126 seconds. Only Player changed pods. Open [Player](https://music.jedthompson.co.uk/) and expand **Artist catalogue** in the public library to see **Try tide**. The two-second probe timeout also arrived. Artist and Catalogue remain at `cc4430c`, Player at `405e4e6`.
+**[008G1 · Automatic delivery verified](work-packages/008g1-app-delivery.md#player-only-proof--24-december-2026).** [PR #10](https://github.com/jedster1111/decentralised-music-data/pull/10) brought all three apps under Flux. [PR #11](https://github.com/jedster1111/decentralised-music-data/pull/11) reached London in 126 seconds. Only Player changed pods. Open [Player](https://music.jedthompson.co.uk/) and expand **Artist catalogue** in the public library to see **Try tide**. The two-second probe timeout also arrived. Artist and Catalogue remain at `cc4430c`, Player at `405e4e6`.
 
 **[008G · Player live in London](work-packages/008g-player-cutover.md#public-cutover--23-december-2026).** [Open Player](https://music.jedthompson.co.uk/) in Chrome, open the public library, expand **Artist catalogue** and search **tide**. Chrome passed both session restoration and fresh sign-in with the original listener permissions. After reload, *North Pier (Single)* showed *Loud Bark* as **In library**. Sign-out persisted and public search worked. The in-app browser still showed the earlier **Singles** view.
 
@@ -16,7 +16,7 @@
 
 **[Release guide](../../hosting/README.md#release-an-app).** Checked changes on protected `main` now publish affected apps to GHCR. Compare Flux readiness and HTTPS separately. Suspend reconciliation before manual maintenance. Only 13m CPU and about 179 MiB remain unreserved. [008D was skipped](work-packages/008d-live-discovery.md). Missed edits and withdrawals remain possible. Keep [older Catalogue snapshots and images](work-packages/008e-public-catalogue.md#private-update) private because they can expose inactive publishers.
 
-**Question for Jed.** Shall we try [008H](work-packages/008h-hosted-demo.md) next? Can a listener [save a new single and follow its edited link](work-packages/008h-hosted-demo.md) from another network with the development machine off?
+**Question for Jed.** Shall we try [008H](work-packages/008h-hosted-demo.md) to see whether a listener can save a new single and follow its edited link from another network with the development machine off?
 
 ## Handoff · 007 · Independent music catalogue
 

@@ -186,7 +186,7 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 ## Hosting the prototype
 
-**Plan one managed DigitalOcean Kubernetes cluster for Player, Artist and Catalogue.** Jed wants one way to operate the growing set of services and chose Terraform to describe the infrastructure. This revisits [GitHub Pages](#after-milestone-2) for Player. Keeping the same public address lets us move the site without changing its OAuth client ID. Pages still serves Player today. Hosting both apps on the cluster means cluster downtime can also interrupt new page loads.
+**Plan one managed DigitalOcean Kubernetes cluster for Player, Artist and Catalogue.** Jed wants one way to operate the growing set of services and chose Terraform to describe the infrastructure. This revisits [GitHub Pages](#after-milestone-2) for Player. Keeping the same public address lets us move the site without changing its OAuth client ID. Pages served Player when we made this plan. Hosting both apps on the cluster means cluster downtime can also interrupt new page loads.
 
 **Aim for about $25 per month.** Start with one small worker for the [London cluster](work-packages/008-hosting.md#what-it-would-cost). Jed is comfortable going up to $40 if measurements justify it. The early demo can tolerate maintenance interruptions. More workers alone would leave Catalogue dependent on a single SQLite writer.
 
@@ -230,4 +230,6 @@ These notes capture what we agreed and why. Decisions can change. When we revisi
 
 **Use Flux for the three app Deployments.** Jed prefers a standard tool even if we need to free CPU on the London worker. Flux can fetch releases from inside the cluster, keeping its API firewall in place and cluster credentials out of Actions. Release only affected apps, including those that share a changed input, so a Player edit leaves discovery running. Automate app settings and leave networking and storage with the operator.
 
-**Plan [Pages retirement](work-packages/008g2-retire-pages.md) separately after automatic Player delivery works.** Jed accepted losing the backup host during cluster outages. The fallback needs DNS changes and serves a different catalogue experience. A single Player release path is easier to maintain while downtime is acceptable.
+**Retire [GitHub Pages](work-packages/008g2-retire-pages.md#retirement-verified) after verifying automatic Player delivery.** Jed accepted losing the backup host during cluster outages. The fallback required DNS changes and served a different catalogue experience. Once London delivered a checked Player change, Jed approved removing the workflow, domain binding and site so we have one release path to maintain.
+
+**Fit Flux on the existing London worker.** In [008G1](work-packages/008g1-app-delivery.md#london-preparation-and-review--23-december-2026), Catalogue used under 1m CPU in the initial sample. Jed accepted reducing its request to 20m while keeping the 300m limit. This gives it less CPU under contention and makes room for two 15m controllers without resizing. Keep controller watches in `flux-system` and use a separate identity for each app. The three identities need to list Pods and ReplicaSets in `music-data` for readiness. Keep pod specifications free of credentials.
