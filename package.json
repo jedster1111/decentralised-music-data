@@ -11,8 +11,8 @@
     }
   },
   "dependencies": {
-    "@atproto/lex": "^0.8.4",
-    "@atproto/oauth-client-browser": "^0.6.1",
+    "@atproto/lex": "^0.8.5",
+    "@atproto/oauth-client-browser": "^0.6.2",
     "@atproto/syntax": "^0.8.0",
     "@atproto/tap": "^0.4.30",
     "@atproto/ws-client": "^0.2.4",
@@ -32,11 +32,11 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jsdom": "^29.1.1",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "ws": "^8.23.4"
   },
